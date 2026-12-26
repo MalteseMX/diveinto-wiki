@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">TCC 三大经典异常（幂等/空回滚/悬挂）与单表终结法</title>
+  <desc id="desc">把分支事务状态和资产冻结放进同一个本地 DB 事务里，一张 tx_control 表即可锁死全部竞态</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三栏对照图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">TCC 三大经典异常（幂等/空回滚/悬挂）与单表终结法</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把分支事务状态和资产冻结放进同一个本地 DB 事务里，一张 tx_control 表即可锁死全部竞态</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  
+    <g filter="url(#sh)">
+  <rect x="44" y="120" width="328" height="204" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="120.7" width="326.6" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="44.7" y="146" width="326.6" height="12.7" fill="#e0f2fe"/>
+  <text x="208" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">① 幂等（Confirm 重试）</text>
+  <line x1="45" y1="158.5" x2="371" y2="158.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="66" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#0c4a6e">Confirm 网络丢包重试两次</text>
+<text x="66" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#0c4a6e">若不判重会扣两次钱！</text>
+<text x="66" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#0c4a6e">→ 查状态已 COMMITTED 直接返 OK</text>
+    
+    <g filter="url(#sh)">
+  <rect x="396" y="120" width="328" height="204" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="396.7" y="120.7" width="326.6" height="38" rx="11" fill="#fef3c7"/>
+  <rect x="396.7" y="146" width="326.6" height="12.7" fill="#fef3c7"/>
+  <text x="560" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">② 空回滚（Try 丢包）</text>
+  <line x1="397" y1="158.5" x2="723" y2="158.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="418" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#78350f">Try 根本没到，超时触发 Cancel</text>
+<text x="418" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#78350f">若无记录不能报错/误加余额！</text>
+<text x="418" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#78350f">→ 插 ROLLBACKED 占位直接返 OK</text>
+    
+    <g filter="url(#sh)">
+  <rect x="748" y="120" width="328" height="204" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="748.7" y="120.7" width="326.6" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="748.7" y="146" width="326.6" height="12.7" fill="#ffe4e6"/>
+  <text x="912" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">③ 悬挂（Cancel 先到）</text>
+  <line x1="749" y1="158.5" x2="1075" y2="158.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="770" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#881337">空回滚完后，迟到的 Try 终于抵达</text>
+<text x="770" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#881337">若继续冻结就会永久死锁！</text>
+<text x="770" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#881337">→ Try 见 ROLLBACKED 直接拒绝</text>
+    
+
+  <g filter="url(#sh)">
+  <rect x="44" y="356" width="1032" height="146" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="45" y="357" width="1030" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="45" y="380" width="1030" height="13" fill="#d1fae5"/>
+  <text x="560" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">统一终结方案：本地事务控制表 tx_control (PK: xid + branch_id, state)</text>
+  <line x1="45" y1="392.5" x2="1075" y2="392.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="82" y="420" width="280" height="48" rx="24" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="222" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">Try: INSERT(TRYING) · 撞 ROLLBACKED 拒绝</text>
+</g>
+  <g>
+  <rect x="417" y="420" width="286" height="48" rx="24" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">Confirm: 若已 COMMITTED → 直接返回成功</text>
+</g>
+  <g>
+  <rect x="761" y="420" width="286" height="48" rx="24" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="904" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">Cancel: 无 TRY → INSERT(ROLLBACKED) 占位</text>
+</g>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">真实建议：除非业务对资金冻结延迟要求极致苛刻，否则优先考虑侵入度更低的 Outbox / RocketMQ 事务消息。</text>
+</svg>

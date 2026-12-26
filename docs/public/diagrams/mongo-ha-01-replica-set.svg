@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 602" width="1120" height="602" role="img" aria-labelledby="t desc">
+  <title id="t">MongoDB 副本集架构对比：PSS 健康拓扑 + 幂等 Oplog vs PSA 仲裁陷阱</title>
+  <desc id="desc">Oplog 把非幂等 $inc 转为幂等 $set 保证重复重放安全；生产强烈建议全数据节点 PSS 杜绝 PSA</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="602" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="600.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">副本集</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">MongoDB 副本集架构对比：PSS 健康拓扑 + 幂等 Oplog vs PSA 仲裁陷阱</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Oplog 把非幂等 $inc 转为幂等 $set 保证重复重放安全；生产强烈建议全数据节点 PSS 杜绝 PSA</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="508" height="392" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="506.4" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="36.8" y="128" width="506.4" height="12.8" fill="#d1fae5"/>
+  <text x="290" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✅ 推荐生产架构：PSS（3 全数据节点）</text>
+  <line x1="37" y1="140.5" x2="543" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="102" y="158" width="376" height="108" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+</g>
+<g>
+  <rect x="116" y="165" width="108" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="170" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Primary (主)</text>
+</g>
+<text x="238" y="176" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">收写：$inc: { views: 1 }</text>
+<rect x="122" y="202" width="336" height="48" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="290" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">Oplog 环形固定集合（自动转为幂等操作！）</text>
+<text x="290" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#d97706">{ op: &quot;u&quot;, o: { $set: { views: 100 } } }</text>
+<line x1="196" y1="266" x2="162" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="384" y1="266" x2="418" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="176" y="289" width="228" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="290" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">主动异步拉取重放 + 2s心跳 / 10s选举</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="64" y="330" width="202" height="86" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+</g>
+<text x="165" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">Secondary 1</text>
+<text x="165" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">完整数据副本 · 可投票</text>
+<text x="165" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">可承担容灾接管与离线读</text>
+<g filter="url(#sh)">
+  <rect x="314" y="330" width="202" height="86" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+</g>
+<text x="415" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">Secondary 2</text>
+<text x="415" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">完整数据副本 · 可投票</text>
+<text x="415" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="600" fill="#047857">挂 1 台仍剩 2 台满足 majority</text>
+<rect x="64" y="432" width="452" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="76" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 挂掉 1 台 Secondary，剩 2 台全数据节点依旧满足 w:&quot;majority&quot;</text>
+<text x="76" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">业务读写零中断！类 Raft 选举通过 term + 1 选出最新 oplog 节点。</text>
+<g filter="url(#sh)">
+  <rect x="576" y="104" width="508" height="392" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="576.8" y="104.8" width="506.4" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="576.8" y="128" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="830" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">❌ 高危陷阱：PSA（带 Arbiter 仲裁空壳）</text>
+  <line x1="577" y1="140.5" x2="1083" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="702" y="158" width="256" height="80" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+<text x="830" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">Primary (唯一存活数据主)</text>
+<text x="830" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">WiredTiger Cache 历史快照暴涨！</text>
+<line x1="774" y1="238" x2="712" y2="302" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<line x1="886" y1="238" x2="948" y2="302" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="604" y="306" width="204" height="90" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+</g>
+<text x="706" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#881337">Secondary ✗</text>
+<g>
+  <rect x="642" y="354" width="128" height="24" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="706" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">宕机 / 维修中!</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="852" y="306" width="204" height="90" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+</g>
+<text x="954" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">Arbiter（空壳）</text>
+<text x="954" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">仅能投票 · 零数据副本</text>
+<text x="954" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="600" fill="#be123c">无法满足 majority 数据确认</text>
+<rect x="604" y="414" width="452" height="66" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="616" y="431" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">⚠️ 致命后果：w:&quot;majority&quot; 写入永久阻塞！</text>
+<text x="616" y="451" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#9f1239">• 仅剩 1 台节点有最新数据 → 永远凑不够 2 台确认；</text>
+<text x="616" y="467.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#9f1239">• Primary 为等待 majority 提交点被迫滞留历史快照，打爆内存！</text>
+<rect x="36" y="512" width="1048" height="46" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="560" y="535" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.9" font-weight="700" fill="#0c4a6e">📏 Oplog Window（环形日志可容纳最久时长）：生产建议 ≥ 24 ~ 72 小时，防止从库短时间维修后被迫触发全量 Initial Sync！</text>
+  <line x1="32" y1="560" x2="1088" y2="560" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="580" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话总结：省钱加 Arbiter 看似 3 节点投票高可用，其实只要挂 1 台 Secondary 就会让 majority 写与内存双崩！</text>
+</svg>

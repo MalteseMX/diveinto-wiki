@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">非公平锁为何吞吐量碾压公平锁（实测 93ms vs 11048ms）</title>
+  <desc id="desc">临界区只要几十纳秒，而 OS 唤醒一个沉睡线程却要数微秒 —— 公平锁的「绝不插队」把大量 CPU 耗死在干等上</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨时序对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">非公平锁为何吞吐量碾压公平锁（实测 93ms vs 11048ms）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">临界区只要几十纳秒，而 OS 唤醒一个沉睡线程却要数微秒 —— 公平锁的「绝不插队」把大量 CPU 耗死在干等上</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="106" width="1048" height="178" rx="13" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="56" y="132" text-anchor="start" dominant-baseline="central" class="sans" font-size="13.4" font-weight="700" fill="#064e3b">上轨：非公平锁 NonfairSync（ReentrantLock 默认）</text>
+<g>
+  <rect x="899" y="120" width="138" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="968" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">实测 93 ms · CPU 满载！</text>
+</g>
+<text x="56" y="176" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">T1 / 热线程 T3</text>
+<rect x="176" y="158" width="88" height="34" rx="5" fill="#047857"/>
+<text x="220" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">T1 持锁干活</text>
+<rect x="268" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="300" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T3插队</text>
+<rect x="336" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="368" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T1连抢</text>
+<rect x="404" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="436" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T3插队</text>
+<rect x="472" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="504" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T1连抢</text>
+<rect x="540" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="572" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T3插队</text>
+<rect x="608" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="640" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T1连抢</text>
+<rect x="676" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="708" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T3插队</text>
+<rect x="744" y="158" width="64" height="34" rx="4" fill="#10b981"/>
+<text x="776" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">T1连抢</text>
+<rect x="812" y="158" width="248" height="34" rx="5" fill="#d1fae5" stroke="#059669"/>
+<text x="936" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">零空窗期！CPU 100% 有效干活</text>
+<text x="56" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#64748b">队列头 Thread B</text>
+<rect x="176" y="216" width="88" height="32" rx="5" fill="#cbd5e1"/>
+<text x="220" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#475569">沉睡 park</text>
+<line x1="264" y1="192" x2="282" y2="216" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="272" y="216" width="380" height="32" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="4 3"/>
+<text x="462" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">OS 正在唤醒 B（耗时几微秒）→ 醒隙里 T3/T1 已干完 8 次短任务!</text>
+<rect x="656" y="216" width="148" height="32" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+<text x="730" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">B 醒来加入抢锁</text>
+<rect x="822" y="206" width="238" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="834" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">唯一代价：极端持续高竞争下，队列里老实排队的线</text>
+<text x="834" y="240.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">程可能短暂饥饿。</text>
+<rect x="36" y="304" width="1048" height="178" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+<text x="56" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="13.4" font-weight="700" fill="#881337">下轨：公平锁 FairSync（new ReentrantLock(true)）</text>
+<g>
+  <rect x="883.5" y="318" width="153" height="24" rx="12" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="960" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#ffffff">实测 11,048 ms · 慢 118 倍!</text>
+</g>
+<text x="56" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">Thread A (刚放锁)</text>
+<rect x="176" y="356" width="76" height="34" rx="5" fill="#0369a1"/>
+<text x="214" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">A 干活(ns)</text>
+<rect x="256" y="356" width="804" height="34" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="5 3"/>
+<text x="658" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#475569">不准插队！即使 A 正热乎空闲，也必须排到队尾睡觉 park()</text>
+<text x="56" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">队列头 B / C</text>
+<rect x="176" y="414" width="76" height="34" rx="5" fill="#cbd5e1"/>
+<text x="214" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#475569">B 沉睡</text>
+<line x1="252" y1="390" x2="270" y2="414" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="256" y="414" width="290" height="34" rx="5" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="401" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">CPU 空等 OS 唤醒 B（切换耗时 &gt;&gt; 临界区！）</text>
+<rect x="550" y="414" width="60" height="34" rx="4" fill="#0369a1"/>
+<text x="580" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">B(ns)</text>
+<rect x="614" y="414" width="290" height="34" rx="5" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="759" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">CPU 再空等 OS 唤醒 C（反复挂起/唤醒！）</text>
+<rect x="908" y="414" width="60" height="34" rx="4" fill="#0369a1"/>
+<text x="938" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">C(ns)</text>
+<rect x="972" y="414" width="88" height="34" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-dasharray="4 2"/>
+<text x="1016" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#881337">又等 D…</text>
+<rect x="36" y="498" width="1048" height="42" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="56" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">实测 JDK 25 / 4 线程 × 20 万次累加：</text>
+<rect x="296" y="510" width="8" height="18" rx="3" fill="#047857"/>
+<text x="312" y="519" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">非公平 93 ms</text>
+<rect x="438" y="510" width="490" height="18" rx="4" fill="#be123c"/>
+<text x="940" y="519" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">公平 11,048 ms (118×)</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">源码差异仅一行：NonfairSync 上来先直接 CAS 抢锁，FairSync 必须先调用 hasQueuedPredecessors() 检查队头</text>
+</svg>

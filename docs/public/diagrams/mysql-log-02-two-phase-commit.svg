@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">两阶段提交（2PC）必要性逐帧对照：先写谁都会裂，唯独 2PC 焊死崩溃死角！</title>
+  <desc id="desc">InnoDB Redo Log 与 Server Binlog 分属两层，靠 XID + prepare/commit 三步把双份日志焊成原子整体</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">一致性基石</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">两阶段提交（2PC）必要性逐帧对照：先写谁都会裂，唯独 2PC 焊死崩溃死角！</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">InnoDB Redo Log 与 Server Binlog 分属两层，靠 XID + prepare/commit 三步把双份日志焊成原子整体</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="384" y="93" width="352" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="560" y="104" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">场景假设：UPDATE users SET age = 19 WHERE id = 1（原值 age = 18）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="36" y="126" width="300" height="356" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="36.75" y="126.75" width="298.5" height="36" rx="10" fill="#ffe4e6"/>
+  <rect x="36.75" y="150" width="298.5" height="12.75" fill="#ffe4e6"/>
+  <text x="186" y="144" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">✗ 方案 1：先 Redo 后 Binlog</text>
+  <line x1="37" y1="162.5" x2="335" y2="162.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="58" y="184" width="256" height="48" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="186" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">① 写完 Redo Log (age=19)</text>
+<line x1="186" y1="232" x2="186" y2="266" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="152" y="239" width="68" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="186" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">⚡ 突然断电!</text>
+</g>
+<rect x="58" y="274" width="256" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="186" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">② Binlog 没来得及写！</text>
+<rect x="58" y="342" width="256" height="122" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="70" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">后果：主从分裂！</text>
+<text x="70" y="379" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 主库重启靠 Redo 恢复出：</text>
+<text x="70" y="395.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">  age = 19 ✓</text>
+<text x="70" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 从库/备份读 Binlog 漏了这笔：</text>
+<text x="70" y="428.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">  age = 18 ✗</text>
+<text x="70" y="445" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">→ 主库比从库多改了一次！</text>
+<g filter="url(#sh)">
+  <rect x="356" y="126" width="300" height="356" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="356.75" y="126.75" width="298.5" height="36" rx="10" fill="#ffe4e6"/>
+  <rect x="356.75" y="150" width="298.5" height="12.75" fill="#ffe4e6"/>
+  <text x="506" y="144" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">✗ 方案 2：先 Binlog 后 Redo</text>
+  <line x1="357" y1="162.5" x2="655" y2="162.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="378" y="184" width="256" height="48" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="506" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">① 写完 Binlog (age=19)</text>
+<line x1="506" y1="232" x2="506" y2="266" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="472" y="239" width="68" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="506" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">⚡ 突然断电!</text>
+</g>
+<rect x="378" y="274" width="256" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="506" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">② Redo Log 没来得及写！</text>
+<rect x="378" y="342" width="256" height="122" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="390" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">后果：主从反向分裂！</text>
+<text x="390" y="379" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 主库重启没 Redo 自动回滚成：</text>
+<text x="390" y="395.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">  age = 18 ✗</text>
+<text x="390" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 从库收到 Binlog 已改成了：</text>
+<text x="390" y="428.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">  age = 19 ✓</text>
+<text x="390" y="445" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">→ 从库比主库多改了一次！</text>
+<g filter="url(#sh)">
+  <rect x="676" y="126" width="408" height="356" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="676.9" y="126.9" width="406.2" height="36" rx="10" fill="#d1fae5"/>
+  <rect x="676.9" y="150" width="406.2" height="12.9" fill="#d1fae5"/>
+  <text x="880" y="144" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">✅ 正解：两阶段提交（2PC · XID 串联）</text>
+  <line x1="677" y1="162.5" x2="1083" y2="162.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="698" y="178" width="364" height="38" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="880" y="197" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#78350f">① Redo Log 写 [prepare] (挂上唯一 XID)</text>
+<line x1="880" y1="216" x2="880" y2="230" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="698" y="230" width="364" height="38" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="880" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#881337">② Server 写 Binlog 并 fsync 落盘 (同 XID!)</text>
+<line x1="880" y1="268" x2="880" y2="282" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="698" y="282" width="364" height="38" rx="7" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="880" y="301" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#064e3b">③ Redo Log 改 [commit] (极轻, 释放锁)</text>
+<rect x="698" y="334" width="364" height="132" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<g>
+  <rect x="710" y="344" width="155" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="787.5" y="353.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">🛡 崩溃恢复判决表（绿盾保命）</text>
+</g>
+<text x="710" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#0c4a6e">• 断在 ①② 间：Redo 是 prepare，Binlog 无此 XID</text>
+<text x="710" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#334155">  → 主库回滚！（主从都是 18，一致！）</text>
+<text x="710" y="418" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#064e3b">• 断在 ②③ 间：Redo 是 prepare，Binlog 有完整 XID</text>
+<text x="710" y="436" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#334155">  → 主库自动提交！（主从都是 19，一致！）</text>
+<text x="710" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#064e3b">• Redo 已 commit → 直接提交！（主从都是 19）</text>
+<rect x="36" y="498" width="1048" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="560" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">★ 点睛结论：在 2PC 的世界里，真正拍板“这个事务到底生还是死”的唯一裁判点，是 Binlog 是否完整落盘成功！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产双 1 配置：innodb_flush_log_at_trx_commit = 1（每次提交 Redo 刷盘）+ sync_binlog = 1（每次提交 Binlog 刷盘）</text>
+</svg>

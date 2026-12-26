@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">Kotlin 编译期空安全双轨类型与操作符分流图</title>
+  <desc id="desc">把十亿美元的 NullPointerException 从运行期线上事故，提前消灭在编译期红线里</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="102" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="83" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Kotlin 空安全</text>
+  <text x="148" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Kotlin 编译期空安全双轨类型与操作符分流图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把十亿美元的 NullPointerException 从运行期线上事故，提前消灭在编译期红线里</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Upper track: non-null String -->
+  <rect x="32" y="112" width="1056" height="106" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="56" y="148" width="148" height="34" rx="17" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="130" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">name: String</text>
+</g>
+  <text x="130" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#047857">非空类型（编译器保证）</text>
+
+  <line x1="204" y1="165" x2="394" y2="165" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="242" y="140" width="116" height="20" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="300" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">绿灯直通</text>
+</g>
+
+  <g>
+  <rect x="400" y="146" width="206" height="38" rx="19" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="503" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">name.length  →  Int</text>
+</g>
+  <line x1="606" y1="165" x2="752" y2="165" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="758" y="146" width="294" height="38" rx="19" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="905" y="165" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 运行期绝对安全 · 零 NPE 风险</text>
+</g>
+
+  <!-- Lower track: nullable String? -->
+  <rect x="32" y="238" width="1056" height="242" rx="12" fill="#f8fafc" stroke="#fde68a" stroke-width="1.5"/>
+  <g>
+  <rect x="56" y="336" width="148" height="34" rx="17" fill="#f59e0b" stroke="none" stroke-width="1"/>
+  <text x="130" y="353" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">name: String?</text>
+</g>
+  <text x="130" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#92400e">可空类型（必经闸门）</text>
+
+  <!-- Direct call blocked -->
+  <path d="M 204 344 C 248 344, 248 272, 298 272" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="304" y="254" width="184" height="34" rx="17" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="396" y="271" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">name.length (直接调用)</text>
+</g>
+  <g>
+  <rect x="516" y="254" width="228" height="34" rx="17" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="630" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">✕ 编译期报错拦截闸！</text>
+</g>
+  <line x1="488" y1="271" x2="512" y2="271" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <!-- 4 Operators -->
+  <line x1="204" y1="353" x2="298" y2="322" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="304" y="304" width="184" height="30" rx="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="396" y="319" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">name?.length</text>
+</g>
+  <text x="504" y="319" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">安全调用：若为 null 短路返回 null，结果类型为 Int?</text>
+
+  <line x1="204" y1="358" x2="298" y2="362" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="304" y="344" width="184" height="30" rx="15" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="396" y="359" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">name ?: &quot;匿名&quot;</text>
+</g>
+  <text x="504" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">Elvis 操作符：为 null 时赋默认值，转回非空 String</text>
+
+  <line x1="204" y1="364" x2="298" y2="400" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="304" y="384" width="184" height="30" rx="15" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="396" y="399" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#134e4a">name?.let { ... }</text>
+</g>
+  <text x="504" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">非空作用域：仅当不为 null 才执行闭包，内部 it 为 String</text>
+
+  <line x1="204" y1="372" x2="298" y2="440" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="304" y="424" width="184" height="30" rx="15" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="396" y="439" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">name!!.length  ⚠</text>
+</g>
+  <g>
+  <rect x="504" y="426" width="388" height="26" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="698" y="439" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">强行绕过检查 → 若为 null 运行期直接炸 NullPointerException!</text>
+</g>
+
+  <!-- Footer analogy -->
+  <rect x="32" y="496" width="1056" height="52" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="513" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">给 Java 开发者的类比：</text>
+<text x="44" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">Kotlin 的可空类型类似于把 Optional&lt;T&gt; 写进了语言类型系统，但零额外对象包装开销，完全靠编译器在编译期校验拦截！</text>
+  
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">团队规范：Code Review 严禁无理由使用 !!（非空断言），优先用 ?. / ?: / requireNotNull()。</text>
+</svg>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 604" width="1120" height="604" role="img" aria-labelledby="t desc">
+  <title id="t">实战算例拆解：搜“钛合金 手机”，三份文档在 BM25 下的真实分数博弈</title>
+  <desc id="desc">使用精确 BM25 公式（k1=1.2, b=0.75, avgdl=10）逐项计算：稀缺词 IDF 与短标题纯度完胜恶意堆词</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="604" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="602.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">评分拆解</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">实战算例拆解：搜“钛合金 手机”，三份文档在 BM25 下的真实分数博弈</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">使用精确 BM25 公式（k1=1.2, b=0.75, avgdl=10）逐项计算：稀缺词 IDF 与短标题纯度完胜恶意堆词</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="102" width="1048" height="52" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="58" y="128" text-anchor="start" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">搜索：“钛合金 手机”</text>
+<g>
+  <rect x="222" y="114" width="196" height="28" rx="14" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="320" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#312e81">“钛合金” IDF = 8.52（高）</text>
+</g>
+<g>
+  <rect x="432" y="114" width="180" height="28" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="522" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#134e4a">“手机” IDF = 3.00（中）</text>
+</g>
+<g>
+  <rect x="626" y="114" width="162" height="28" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="707" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#64748b">“的” IDF = 0.10（忽略）</text>
+</g>
+<g>
+  <rect x="804" y="114" width="256" height="28" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="932" y="128" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0369a1">假设平均长度 avgdl=10 · k1=1.2 · b=0.75</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="36" y="174" width="334" height="212" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="37" y="175" width="332" height="34" rx="10" fill="#d1fae5"/>
+  <rect x="37" y="196" width="332" height="13" fill="#d1fae5"/>
+  <text x="203" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">🏆 Doc A · 优质短标题（第 1 名）</text>
+  <line x1="37" y1="208.5" x2="369" y2="208.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="54" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">&quot;华为 钛合金 旗舰 手机&quot;</text>
+<text x="54" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#047857">长度 dl = 4（短标题加成强）</text>
+<text x="54" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">• “钛合金” × 1 → 贡献 11.40</text>
+<text x="54" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">• “手机”   × 1 → 贡献  4.01</text>
+<g>
+  <rect x="83" y="334" width="240" height="28" rx="14" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="203" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">总分 ≈ 15.41 分（冠军）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="393" y="174" width="334" height="212" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="393.8" y="174.8" width="332.4" height="34" rx="10" fill="#fef3c7"/>
+  <rect x="393.8" y="196" width="332.4" height="12.8" fill="#fef3c7"/>
+  <text x="560" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">🥈 Doc C · 顺嘴提及长文（第 2 名）</text>
+  <line x1="394" y1="208.5" x2="726" y2="208.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="411" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">一篇含 40 个词的评测长文</text>
+<text x="411" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#92400e">长度 dl = 40（dl/avgdl=4 严重稀释）</text>
+<text x="411" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">• “钛合金” × 1 → 贡献  3.82</text>
+<text x="411" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">• “手机”   × 2 → 贡献  2.26</text>
+<g>
+  <rect x="440" y="334" width="240" height="28" rx="14" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="560" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">总分 ≈ 6.08 分（居第二）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="750" y="174" width="334" height="212" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="750.8" y="174.8" width="332.4" height="34" rx="10" fill="#ffe4e6"/>
+  <rect x="750.8" y="196" width="332.4" height="12.8" fill="#ffe4e6"/>
+  <text x="917" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ Doc B · 作弊堆砌垃圾（垫底）</text>
+  <line x1="751" y1="208.5" x2="1083" y2="208.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="768" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">&quot;手机 手机 手机 … (×50 次)&quot;</text>
+<text x="768" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">长度 dl = 50（超长惩罚 + 饱和封顶）</text>
+<text x="768" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#be123c">• “钛合金” × 0 → 贡献  0.00</text>
+<text x="768" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">• “手机”  × 50 → 贡献  6.03</text>
+<g>
+  <rect x="797" y="334" width="240" height="28" rx="14" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="917" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">总分 ≈ 6.03 分（红牌垫底）</text>
+</g>
+<rect x="36" y="406" width="1048" height="152" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="56" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0f172a">横向总分堆叠对比（紫色 = “钛合金”得分 · 青色 = “手机”得分）</text>
+<rect x="740" y="421" width="16" height="12" rx="3" fill="#6366f1"/>
+<text x="762" y="427" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#312e81">钛合金 (IDF=8.52)</text>
+<rect x="896" y="421" width="16" height="12" rx="3" fill="#0d9488"/>
+<text x="918" y="427" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#134e4a">手机 (IDF=3.00)</text>
+<text x="56" y="466" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">Doc A（短标题）</text>
+<rect x="200" y="452" width="524" height="26" rx="4" fill="#6366f1"/>
+<text x="462" y="465" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">11.40</text>
+<rect x="724" y="452" width="184" height="26" rx="4" fill="#0d9488"/>
+<text x="816" y="465" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">4.01</text>
+<text x="920" y="465" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">15.41 分 ✓</text>
+<text x="56" y="500" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">Doc C（长评测）</text>
+<rect x="200" y="486" width="176" height="26" rx="4" fill="#6366f1"/>
+<text x="288" y="499" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">3.82</text>
+<rect x="376" y="486" width="104" height="26" rx="4" fill="#0d9488"/>
+<text x="428" y="499" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">2.26</text>
+<text x="492" y="499" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">6.08 分（长文被稀释）</text>
+<text x="56" y="534" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">Doc B（作弊堆砌）</text>
+<rect x="200" y="520" width="277" height="26" rx="4" fill="#0d9488"/>
+<text x="338" y="533" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">6.03（缺稀缺词 + 饱和）</text>
+<text x="490" y="533" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">6.03 分（堆 50 次也赢不了 Doc A！）</text>
+  <line x1="32" y1="562" x2="1088" y2="562" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="582" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">实算验真：哪怕把“手机”堆砌 50 次，也仅得 6.03 分，连正常命中双词的长文都不如，更远逊于精准短标题。</text>
+</svg>

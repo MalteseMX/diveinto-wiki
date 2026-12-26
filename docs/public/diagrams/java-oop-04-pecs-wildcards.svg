@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">PECS 法则一图通关：? extends T（只读生产者）vs ? super T（只写消费者）</title>
+  <desc id="desc">Producer Extends, Consumer Super —— 不用死背口诀，顺着中央继承链 3 秒就能推导出谁允许 get、谁允许 add</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右边界对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">PECS 法则一图通关：? extends T（只读生产者）vs ? super T（只写消费者）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Producer Extends, Consumer Super —— 不用死背口诀，顺着中央继承链 3 秒就能推导出谁允许 get、谁允许 add</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="444" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="392" height="332" rx="12" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+  <rect x="47" y="121" width="390" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="47" y="146" width="390" height="13" fill="#ccfbf1"/>
+  <text x="242" y="139" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#134e4a">List&lt;? extends Number&gt;（生产者）</text>
+  <line x1="47" y1="158.5" x2="437" y2="158.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="242" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">可接收实参：List&lt;Number&gt; / List&lt;Integer&gt; / List&lt;Double&gt;</text>
+<rect x="68" y="196" width="348" height="104" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<g><circle cx="88" cy="218" r="8.5" fill="#059669"/><path d="M 84.175 218.5 L 87.15 221.23 L 92.08 215.025" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="104" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">允许 get()：读出来一定是 Number！</text>
+<text x="82" y="246" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#064e3b">Number n = src.get(0);  // 安全！</text>
+<text x="82" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">无论底层是 Integer 还是 Double 列表，</text>
+<text x="82" y="282" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">它们都是 Number 的子类，向上转型绝对安全。</text>
+<rect x="68" y="314" width="348" height="116" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<g><circle cx="88" cy="336" r="8.5" fill="#e11d48"/><path d="M 84.77 332.77 L 91.23 339.23 M 91.23 332.77 L 84.77 339.23" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<text x="104" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">禁止 add(new Integer(1))！（唯一例外 null）</text>
+<text x="82" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">因为传入的真实容器可能是 List&lt;Double&gt;！</text>
+<text x="82" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">若允许塞入 Integer，就会毁掉泛型类型安全。</text>
+<text x="82" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">→ 记忆：只往外吐数据（Producer）= 只读</text>
+<g>
+  <rect x="536.5" y="115" width="47" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">继承链</text>
+</g>
+<rect x="492" y="154" width="136" height="44" rx="9" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="560" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#312e81">Object</text>
+<line x1="560" y1="224" x2="560" y2="200" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<rect x="492" y="226" width="136" height="44" rx="9" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+<text x="560" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#134e4a">Number</text>
+<line x1="560" y1="296" x2="560" y2="272" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<rect x="492" y="298" width="136" height="44" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="560" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#064e3b">Integer</text>
+<path d="M 484 232 L 472 232 L 472 342 L 484 342" fill="none" stroke="#0d9488" stroke-width="2"/>
+<text x="465" y="287" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">上界</text>
+<path d="M 636 160 L 648 160 L 648 336 L 636 336" fill="none" stroke="#6366f1" stroke-width="2"/>
+<text x="655" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">下界</text>
+<line x1="440" y1="416" x2="678" y2="416" stroke="#0369a1" stroke-width="2.6" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="502" y="405" width="116" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">copy(src → dest)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="682" y="120" width="392" height="332" rx="12" fill="#fff" stroke="#6366f1" stroke-width="2"/>
+  <rect x="683" y="121" width="390" height="38" rx="11" fill="#e0e7ff"/>
+  <rect x="683" y="146" width="390" height="13" fill="#e0e7ff"/>
+  <text x="878" y="139" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#312e81">List&lt;? super Integer&gt;（消费者）</text>
+  <line x1="683" y1="158.5" x2="1073" y2="158.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="878" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">可接收实参：List&lt;Integer&gt; / List&lt;Number&gt; / List&lt;Object&gt;</text>
+<rect x="704" y="196" width="348" height="104" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<g><circle cx="724" cy="218" r="8.5" fill="#059669"/><path d="M 720.175 218.5 L 723.15 221.23 L 728.08 215.025" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="740" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">允许 add(new Integer(1))！</text>
+<text x="718" y="246" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#064e3b">dest.add(Integer.valueOf(1));  // 安全！</text>
+<text x="718" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">不管真实容器是 Integer、Number 还是 Object，</text>
+<text x="718" y="282" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">Integer 一定是它们的子类，绝对塞得进去！</text>
+<rect x="704" y="314" width="348" height="116" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<g>
+  <rect x="715" y="327" width="18" height="18" rx="9" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="724" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">!</text>
+</g>
+<text x="742" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">限制 get()：只能当成 Object 接住！</text>
+<text x="718" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">因为真实容器可能宽到 List&lt;Object&gt;，</text>
+<text x="718" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">编译器无法保证里面一定是 Integer。</text>
+<text x="718" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">→ 记忆：只往里吞数据（Consumer）= 只写</text>
+<rect x="46" y="466" width="1028" height="60" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="58" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">JDK 标准库教科书示范：java.util.Collections.copy</text>
+<text x="58" y="503" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#0c4a6e">public static &lt;T&gt; void copy(List&lt;? extends T&gt; src, List&lt;? super T&gt; dest)   // src 是生产者只读，dest 是消费者只写</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">JDK 经典签名：Collections.copy(List&lt;? extends T&gt; src, List&lt;? super T&gt; dest) —— 从生产者 src 往外读，往消费者 dest 里写入。</text>
+</svg>

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Interface 内存双字解剖：为什么 typed nil 装进 error 后，err == nil 居然是 false？</title>
+  <desc id="desc">彻底看穿 runtime.iface 的 (tab, data) 16 字节双字铁律，永不踩 typed nil 误判报错 Bug</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Interface 内存双字解剖：为什么 typed nil 装进 error 后，err == nil 居然是 false？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底看穿 runtime.iface 的 (tab, data) 16 字节双字铁律，永不踩 typed nil 误判报错 Bug</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Mini itab card on bottom-left -->
+  <g filter="url(#sh)">
+  <rect x="42" y="298" width="300" height="170" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="42.85" y="298.85" width="298.3" height="32" rx="10" fill="#e0e7ff"/>
+  <rect x="42.85" y="318" width="298.3" height="12.85" fill="#e0e7ff"/>
+  <text x="192" y="314" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">全局缓存 itab 结构体</text>
+  <line x1="43" y1="330.5" x2="341" y2="330.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="58" y="348" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#312e81">inter: *interfacetype (error)</text>
+<text x="58" y="368" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#312e81">_type: *type (*BizError)</text>
+<text x="58" y="388" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#312e81">hash:  0x91e4a2b7</text>
+<text x="58" y="408" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#312e81">fun:   [(*BizError).Error]</text>
+  <text x="58" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#4338ca">全局只构建一份并复用 → 即便指针是 nil，也能知道具体类型是 *BizError！</text>
+
+  <!-- TOP BOX: true nil error -->
+  <g filter="url(#sh)">
+  <rect x="392" y="122" width="430" height="128" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.9"/>
+  <rect x="392.95" y="122.95" width="428.1" height="32" rx="11" fill="#d1fae5"/>
+  <rect x="392.95" y="142" width="428.1" height="12.95" fill="#d1fae5"/>
+  <text x="607" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">上盒 · 真正的 nil error（16B iface）</text>
+  <line x1="393" y1="154.5" x2="821" y2="154.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="414" y="168" width="186" height="62" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="507" y="158" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">offset +0 (8B)</text>
+<text x="507" y="192.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#064e3b">tab = 0x0</text>
+<text x="507" y="213.88" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">（空！无任何类型）</text>
+  <rect x="614" y="168" width="186" height="62" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="707" y="158" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">offset +8 (8B)</text>
+<text x="707" y="192.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#064e3b">data = 0x0</text>
+<text x="707" y="213.88" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">（空！无数据指针）</text>
+
+  <line x1="822" y1="186" x2="874" y2="186" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+  <rect x="878" y="138" width="202" height="96" rx="12" fill="#059669" stroke="#047857" stroke-width="1.8"/>
+</g>
+  <g>
+  <circle cx="914" cy="170" r="12" fill="#10b981"/>
+  <path d="M 908.96 170.48 L 912.8 174.32 L 919.52 166.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  <text x="936" y="170" text-anchor="start" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#fff">err == nil</text>
+  <text x="979" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#d1fae5">返回 true！</text>
+
+  <!-- BOTTOM BOX: typed nil (*BizError)(nil) wrapped into error -->
+  <g filter="url(#sh)">
+  <rect x="392" y="298" width="430" height="128" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.9"/>
+  <rect x="392.95" y="298.95" width="428.1" height="32" rx="11" fill="#ffe4e6"/>
+  <rect x="392.95" y="318" width="428.1" height="12.95" fill="#ffe4e6"/>
+  <text x="607" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">下盒 · typed nil 装进 error（16B iface）</text>
+  <line x1="393" y1="330.5" x2="821" y2="330.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="414" y="344" width="186" height="62" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="507" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">offset +0 (8B)</text>
+<text x="507" y="368.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">tab = 0x7ff6a3f38058</text>
+<text x="507" y="389.88" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">非空！指向 *BizError itab</text>
+  <rect x="614" y="344" width="186" height="62" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="707" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">offset +8 (8B)</text>
+<text x="707" y="368.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#1e293b">data = 0x0</text>
+<text x="707" y="389.88" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">虽然底层指针是 nil</text>
+
+  <!-- Pointer arrow from tab slot to itab card on left -->
+  <path d="M 414 375 L 348 375" fill="none" stroke="#4f46e5" stroke-width="2.4" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="341" y="346.5" width="52" height="17" rx="8.5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="367" y="355" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">非空指针</text>
+</g>
+
+  <line x1="822" y1="362" x2="874" y2="362" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+  <g filter="url(#sh)">
+  <rect x="878" y="314" width="202" height="96" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1.8"/>
+</g>
+  <g>
+  <circle cx="914" cy="346" r="12" fill="#e11d48"/>
+  <path d="M 909.92 341.92 L 918.08 350.08 M 918.08 341.92 L 909.92 350.08" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+  <text x="936" y="346" text-anchor="start" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#fff">err == nil</text>
+  <text x="979" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffe4e6">返回 false！</text>
+
+  <!-- Note strip explaining condition -->
+  <rect x="42" y="122" width="300" height="128" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="192" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0f172a">iface == nil 的底层铁律</text>
+  <g>
+  <rect x="80" y="170" width="224" height="28" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="192" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#7dd3fc">tab == 0 &amp;&amp; data == 0</text>
+</g>
+  <text x="192" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">只有动态类型和动态值「双双为空」才是 nil！</text>
+
+  <!-- Bottom iron rule -->
+  <rect x="42" y="492" width="1038" height="66" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="54" y="509" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">红线铁律：返回 error 接口的函数，成功时必须直接 return nil！</text>
+<text x="54" y="529" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">绝不能写 var err *BizError = nil; return err —— Go 会在返回瞬间把 (*BizError)(nil) 装箱成 tab 非空的 iface，调用方 if err != nil 必定误判为报错！（同理：空接口 eface 是 (_type, data) 双字，也遵守相同规</text>
+<text x="54" y="545.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">则）。</text>
+  
+  
+</svg>

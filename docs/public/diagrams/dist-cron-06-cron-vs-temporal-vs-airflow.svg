@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">四大时间与流程调度物种边界图：XXL-JOB / Temporal / Airflow / RocketMQ</title>
+  <desc id="desc">终结工具选错的经典灾难，根据「简单/复杂依赖」与「在线/离线批处理」精准落位</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">选型矩阵</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">四大时间与流程调度物种边界图：XXL-JOB / Temporal / Airflow / RocketMQ</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">终结工具选错的经典灾难，根据「简单/复杂依赖」与「在线/离线批处理」精准落位</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Quadrant Backgrounds -->
+  <rect x="76" y="108" width="490" height="202" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+  <rect x="574" y="108" width="490" height="202" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.2"/>
+  <rect x="76" y="318" width="490" height="202" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
+  <rect x="574" y="318" width="490" height="202" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+
+  <!-- Axes -->
+  <line x1="70" y1="314" x2="1088" y2="314" stroke="#334155" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <line x1="570" y1="530" x2="570" y2="96" stroke="#334155" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Axis Labels -->
+  <g>
+  <rect x="86" y="303" width="120" height="22" rx="11" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="146" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">← 单跳简单触发</text>
+</g>
+  <g>
+  <rect x="920" y="303" width="144" height="22" rx="11" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="992" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">多步强状态/依赖 →</text>
+</g>
+  <g>
+  <rect x="495" y="97" width="150" height="22" rx="11" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="570" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">↑ 离线海量批处理/ETL</text>
+</g>
+  <g>
+  <rect x="500" y="509" width="140" height="22" rx="11" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="570" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">↓ 实时在线业务</text>
+</g>
+
+  <!-- Top-Left: XXL-JOB / ElasticJob -->
+  <g filter="url(#sh)">
+  <rect x="106" y="142" width="430" height="136" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+</g>
+  <text x="321" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">XXL-JOB / ElasticJob</text>
+  <g>
+  <rect x="240" y="187" width="162" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="321" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0369a1">日历闹钟批处理</text>
+</g>
+  <text x="321" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">凌晨对账 · 分片广播 · 清理缓存/临时表</text>
+<text x="321" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">轻量无状态依赖，微服务标配调度器</text>
+
+  <!-- Top-Right: Airflow / DolphinScheduler (+ PowerJob bridge) -->
+  <g filter="url(#sh)">
+  <rect x="604" y="142" width="430" height="136" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+</g>
+  <text x="819" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#4c1d95">Airflow / DolphinScheduler</text>
+  <g>
+  <rect x="709" y="187" width="220" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="819" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#6d28d9">大数据 ETL DAG（PowerJob 过渡）</text>
+</g>
+  <text x="819" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">Spark / ClickHouse / PyTorch 任务依赖图</text>
+<text x="819" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">支持历史分区回填（Backfill）与数据血缘</text>
+
+  <!-- Bottom-Left: RocketMQ 5.0 Delay -->
+  <g filter="url(#sh)">
+  <rect x="106" y="348" width="430" height="136" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+</g>
+  <text x="321" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#78350f">RocketMQ 5.0 延迟消息</text>
+  <g>
+  <rect x="240" y="393" width="162" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="321" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#92400e">单事件精准倒计时</text>
+</g>
+  <text x="321" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">订单 15 分钟未支付自动关单 · 延迟通知</text>
+<text x="321" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">千万级单事件高吞吐，绝不用 Cron 每秒扫库！</text>
+
+  <!-- Bottom-Right: Temporal -->
+  <g filter="url(#sh)">
+  <rect x="604" y="348" width="430" height="136" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+</g>
+  <text x="819" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#064e3b">Temporal 持久化工作流</text>
+  <g>
+  <rect x="729" y="393" width="180" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="819" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">在线长周期业务编排</text>
+</g>
+  <text x="819" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">扣款 → LLM → 等 72h 人工审批 → 补偿退款</text>
+<text x="819" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">重启永不丢行号，终结手搓状态表地狱</text>
+
+  <!-- Bottom 3 Anti-Pattern Warnings -->
+  <rect x="32" y="542" width="1076" height="44" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+  <text x="570" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#9f1239">三大错用红叉：✗ 别用 Cron 每秒扫未支付订单！  ｜  ✗ 别用 XXL-JOB + 10 张表手搓多步审批流！  ｜  ✗ 别让 Temporal 传几 GB 离线 Parquet 文件！</text>
+  
+  
+</svg>

@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 620" width="1140" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">重试放大风暴（3³ = 27 倍雪崩）vs 指数退避 + Full Jitter 防线</title>
+  <desc id="desc">用一道初中乘法算清多层盲目重试为何把小抖动变成全站宕机，并直观看到 Jitter 怎么抹平波峰</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">重试风暴</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">重试放大风暴（3³ = 27 倍雪崩）vs 指数退避 + Full Jitter 防线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用一道初中乘法算清多层盲目重试为何把小抖动变成全站宕机，并直观看到 Jitter 怎么抹平波峰</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Retry Amplification Tree -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="504" height="404" rx="12" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.6"/>
+  <rect x="32.8" y="98.8" width="502.4" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="32.8" y="124" width="502.4" height="12.8" fill="#ffe4e6"/>
+  <text x="284" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#9f1239">多层盲目重试放大风暴（3³ = 27 倍自杀！）</text>
+  <line x1="33" y1="136.5" x2="535" y2="136.5" stroke="#f43f5e" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <g>
+  <rect x="210" y="154" width="148" height="28" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="284" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Client (1 个请求)</text>
+</g>
+
+  <!-- Level A: 3 nodes -->
+  
+    <line x1="284" y1="182" x2="134" y2="228" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+    <g>
+  <rect x="91" y="230" width="86" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="134" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">服务 A</text>
+</g>
+  
+    <line x1="284" y1="182" x2="284" y2="228" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+    <g>
+  <rect x="241" y="230" width="86" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="284" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">服务 A</text>
+</g>
+  
+    <line x1="284" y1="182" x2="434" y2="228" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+    <g>
+  <rect x="391" y="230" width="86" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="434" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">服务 A</text>
+</g>
+  
+  <text x="472" y="242" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#be123c">×3</text>
+
+  <!-- Level B: 9 nodes -->
+  <line x1="134" y1="254" x2="92" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="76" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="92" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="134" y1="254" x2="134" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="118" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="134" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="134" y1="254" x2="176" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="160" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="176" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="284" y1="254" x2="242" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="226" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="242" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="284" y1="254" x2="284" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="268" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="284" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="284" y1="254" x2="326" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="310" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="326" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="434" y1="254" x2="392" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="376" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="392" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="434" y1="254" x2="434" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="418" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="434" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text><line x1="434" y1="254" x2="476" y2="306" stroke="#e11d48" stroke-width="1.1" marker-end="url(#arr-ro)"/>
+    <rect x="460" y="308" width="32" height="22" rx="5" fill="#fecdd3" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="476" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">B</text>
+  <text x="492" y="319" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#be123c">×9</text>
+
+  <!-- Level C: 27 bars -->
+  <line x1="66" y1="330" x2="66" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="61" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="66" y1="330" x2="82.2" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="77.2" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="66" y1="330" x2="98.4" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="93.4" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="114" y1="330" x2="114.6" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="109.6" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="114" y1="330" x2="130.8" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="125.80000000000001" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="114" y1="330" x2="147" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="142" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="162" y1="330" x2="163.2" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="158.2" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="162" y1="330" x2="179.39999999999998" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="174.39999999999998" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="162" y1="330" x2="195.6" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="190.6" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="220" y1="330" x2="211.79999999999998" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="206.79999999999998" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="220" y1="330" x2="228" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="223" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="220" y1="330" x2="244.2" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="239.2" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="268" y1="330" x2="260.4" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="255.39999999999998" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="268" y1="330" x2="276.6" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="271.6" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="268" y1="330" x2="292.79999999999995" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="287.79999999999995" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="316" y1="330" x2="309" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="304" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="316" y1="330" x2="325.2" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="320.2" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="316" y1="330" x2="341.4" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="336.4" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="374" y1="330" x2="357.59999999999997" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="352.59999999999997" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="374" y1="330" x2="373.8" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="368.8" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="374" y1="330" x2="390" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="385" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="422" y1="330" x2="406.2" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="401.2" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="422" y1="330" x2="422.4" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="417.4" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="422" y1="330" x2="438.59999999999997" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="433.59999999999997" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="470" y1="330" x2="454.79999999999995" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="449.79999999999995" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="470" y1="330" x2="471" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="466" y="388" width="10" height="22" rx="2" fill="#e11d48"/><line x1="470" y1="330" x2="487.2" y2="386" stroke="#f43f5e" stroke-width="0.9" opacity="0.75"/>
+    <rect x="482.2" y="388" width="10" height="22" rx="2" fill="#e11d48"/>
+  <text x="284" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">服务 C / 数据库：瞬间承受 27 倍轰炸！</text>
+  <g>
+  <rect x="91" y="448" width="386" height="28" rx="14" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="284" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">⚠ 若配置“重试 3 次（1首+3重=4）”，三层就是 4³ = 64 倍！</text>
+</g>
+
+  <!-- Right Top: Pure Exponential Backoff (Bad Spikes) -->
+  <g filter="url(#sh)">
+  <rect x="558" y="98" width="550" height="192" rx="12" fill="#fff1f2" stroke="#fb7185" stroke-width="1.5"/>
+  <rect x="558.75" y="98.75" width="548.5" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="558.75" y="120" width="548.5" height="12.75" fill="#ffe4e6"/>
+  <text x="833" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#9f1239">纯指数退避（无 Jitter）：整齐齐射二次踩踏！</text>
+  <line x1="559" y1="132.5" x2="1107" y2="132.5" stroke="#fb7185" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- Axes -->
+  <line x1="590" y1="256" x2="1080" y2="256" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="590" y1="148" x2="590" y2="256" stroke="#64748b" stroke-width="1.5"/>
+  <!-- 3 Sharp red spikes -->
+  <path d="M 590 254 L 642 254 L 652 152 L 662 254 L 740 254 L 750 152 L 760 254 L 916 254 L 926 152 L 936 254 L 1072 254" fill="none" stroke="#e11d48" stroke-width="2.6"/>
+  <text x="652" y="271" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#881337">t = 1s</text>
+  <text x="750" y="271" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#881337">t = 2s</text>
+  <text x="926" y="271" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#881337">t = 4s</text>
+  <text x="840" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">1000 个客户端同时醒来齐射 → 惊群雪崩！</text>
+
+  <!-- Right Bottom: Full Jitter (Smooth) -->
+  <g filter="url(#sh)">
+  <rect x="558" y="310" width="550" height="192" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <rect x="558.75" y="310.75" width="548.5" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="558.75" y="332" width="548.5" height="12.75" fill="#d1fae5"/>
+  <text x="833" y="327" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">✓ 指数退避 + Full Jitter 随机抖动：丝滑铺平波峰</text>
+  <line x1="559" y1="344.5" x2="1107" y2="344.5" stroke="#34d399" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <line x1="590" y1="468" x2="1080" y2="468" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="590" y1="362" x2="590" y2="468" stroke="#64748b" stroke-width="1.5"/>
+  <path d="M 590 442 Q 630 426 675 434 T 760 432 T 850 430 T 940 436 T 1072 440 L 1072 468 L 590 468 Z" fill="#a7f3d0" opacity="0.55"/>
+  <path d="M 590 442 Q 630 426 675 434 T 760 432 T 850 430 T 940 436 T 1072 440" fill="none" stroke="#059669" stroke-width="2.6"/>
+  <g>
+  <rect x="674" y="370" width="320" height="24" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="834" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#065f46">sleep = random(0, min(cap, base * 2^n))</text>
+</g>
+  <text x="834" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">请求均匀摊开在时间轴上 → 下游喘过气来平稳恢复！</text>
+
+  <!-- Bottom Two Iron Rules -->
+  <g>
+  <rect x="46" y="526" width="492" height="36" rx="18" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="292" y="544" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">铁律 ①  只在单层重试 + 全局 10%~20% Retry Budget（防多层乘爆）</text>
+</g>
+  <g>
+  <rect x="602" y="526" width="492" height="36" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="848" y="544" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">铁律 ②  只有读请求 / 带幂等键的写请求，才准开启自动重试！</text>
+</g>
+  
+  
+</svg>

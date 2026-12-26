@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">现代云原生交付铁三角：Terraform + Helm + ArgoCD/Rollouts</title>
+  <desc id="desc">打通基础设施层与应用发布层两条并行 GitOps 流水线，彻底消除职责重叠困惑</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">交付铁三角</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">现代云原生交付铁三角：Terraform + Helm + ArgoCD/Rollouts</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通基础设施层与应用发布层两条并行 GitOps 流水线，彻底消除职责重叠困惑</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="114" width="1028" height="202" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="46.7" y="114.7" width="1026.6" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="46.7" y="136" width="1026.6" height="12.7" fill="#d1fae5"/>
+  <text x="560" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">上泳道：应用交付流水线（高频 · 每天几十次）</text>
+  <line x1="47" y1="148.5" x2="1073" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="70" y="176" width="156" height="82" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="148" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">① App 源码仓库</text>
+<text x="148" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">git push 业务代码</text>
+<line x1="228" y1="217" x2="254" y2="217" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="256" y="176" width="162" height="82" rx="9" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="337" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">② CI 流水线</text>
+<text x="337" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">编译/单测/扫漏洞/推镜像</text>
+<line x1="420" y1="217" x2="446" y2="217" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="448" y="176" width="184" height="82" rx="9" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="540" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">③ GitOps 配置仓</text>
+<text x="540" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#4338ca">Helm Chart + values-prod</text>
+<line x1="634" y1="217" x2="660" y2="217" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="662" y="176" width="168" height="82" rx="9" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<text x="746" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">④ ArgoCD Pull</text>
+<text x="746" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">渲染 Helm · Sync Waves</text>
+<line x1="832" y1="217" x2="858" y2="217" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="860" y="176" width="192" height="82" rx="9" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+<text x="956" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">⑤ Argo Rollouts</text>
+<text x="956" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#115e59">5%→25%→100% 灰度/自动回滚</text>
+<text x="956" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">联动 Prometheus 错误率指标</text>
+<g filter="url(#sh)">
+  <rect x="46" y="342" width="1028" height="170" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="46.7" y="342.7" width="1026.6" height="34" rx="11" fill="#e0f2fe"/>
+  <rect x="46.7" y="364" width="1026.6" height="12.7" fill="#e0f2fe"/>
+  <text x="560" y="359" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">下泳道：云基础设施流水线 Terraform IaC（低频 · 每周数次）</text>
+  <line x1="47" y1="376.5" x2="1073" y2="376.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="70" y="402" width="196" height="78" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="168" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">infra-tf 仓库</text>
+<text x="168" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">PR 修改 VPC / RDS / EKS</text>
+<line x1="268" y1="441" x2="300" y2="441" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="302" y="402" width="204" height="78" rx="9" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="404" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">CI 跑 tf plan</text>
+<text x="404" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">自动贴 Diff 评论 + 审批</text>
+<line x1="508" y1="441" x2="540" y2="441" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="542" y="402" width="206" height="78" rx="9" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="645" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">远端 tfstate + 锁</text>
+<text x="645" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">S3/OSS 加密 + DynamoDB</text>
+<line x1="750" y1="441" x2="782" y2="441" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="784" y="402" width="268" height="78" rx="9" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="918" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">真实云资源（生产底座）</text>
+<text x="918" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">VPC · RDS · Redis · OSS · K8s 集群</text>
+<path d="M 860 400 L 860 326 L 746 326 L 746 260" fill="none" stroke="#4338ca" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-in)"/>
+<g>
+  <rect x="742" y="316.5" width="124" height="19" rx="9.5" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="804" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">K8s 集群承载 ArgoCD 运行</text>
+</g>
+<rect x="46" y="528" width="1028" height="42" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="58" y="545" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">铁三角分工铁律：Terraform 管集群外（云资源）  ｜  Helm 管应用模板包装  ｜  ArgoCD/Rollouts 管集群内持续收敛与灰度！</text>
+  
+</svg>

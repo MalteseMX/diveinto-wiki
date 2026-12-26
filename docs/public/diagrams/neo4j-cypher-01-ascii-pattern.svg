@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 578" width="1120" height="578" role="img" aria-labelledby="t desc">
+  <title id="t">一眼看懂 Cypher 简笔画语法：把白板草图直接敲成可执行查询</title>
+  <desc id="desc">圆括号 () 代表节点，方括号 [] 代表关系，箭头 -&gt; 代表方向 —— 30 秒看懂现代图查询语言</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="578" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="576.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="95" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="79.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Cypher 语法</text>
+  <text x="141" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一眼看懂 Cypher 简笔画语法：把白板草图直接敲成可执行查询</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">圆括号 () 代表节点，方括号 [] 代表关系，箭头 -&gt; 代表方向 —— 30 秒看懂现代图查询语言</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="106" width="1048" height="96" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+</g>
+<text x="74" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#94a3b8">MATCH </text>
+<text x="158" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#38bdf8">(a</text>
+<text x="190" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#34d399">:Account</text>
+<text x="298" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#fbbf24"> {id: $uid}</text>
+<text x="444" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#38bdf8">)</text>
+<text x="460" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#c084fc">-[t:TRANSFER</text>
+<text x="618" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#fb923c">*1..3</text>
+<text x="686" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#c084fc">]-&gt;</text>
+<text x="726" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="20" font-weight="700" fill="#38bdf8">(b:Account)</text>
+<text x="882" y="154" text-anchor="start" dominant-baseline="central" class="sans" font-size="13.5" font-weight="400" fill="#94a3b8">  // 所画即所查</text>
+<line x1="174" y1="202" x2="120" y2="242" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<rect x="36" y="246" width="194" height="128" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="52" y="268" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">a / b · 变量名</text>
+<text x="52" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">类似 SQL 的表别名</text>
+<text x="52" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">后面的 WHERE / RETURN</text>
+<text x="52" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">会接着引用它们。</text>
+<line x1="244" y1="202" x2="294" y2="242" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="246" y="246" width="194" height="128" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="262" y="268" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">:Account · 标签</text>
+<text x="262" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">类似“表名/分类名片”</text>
+<text x="262" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">提醒查询优化器去哪个</text>
+<text x="262" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">索引里快速定位入口！</text>
+<line x1="370" y1="202" x2="536" y2="242" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="456" y="246" width="206" height="128" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="472" y="268" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">{id: $uid} · 过滤</text>
+<text x="472" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">内联属性等值条件</text>
+<text x="472" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">⚠ 变量一定要参数化!</text>
+<text x="472" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">防注入 + 命中执行计划缓存</text>
+<line x1="632" y1="202" x2="774" y2="242" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-vi)"/>
+<rect x="678" y="246" width="406" height="128" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="694" y="268" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#4c1d95">-[t:TRANSFER*1..3]-&gt; · 有向变长关系</text>
+<text x="694" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#6d28d9">• t 为路径上的边列表变量   • :TRANSFER 为关系类型</text>
+<text x="694" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#6d28d9">• -&gt; 代表资金流向          • *1..3 最少 1 跳最多 3 跳</text>
+<text x="694" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">⚠ 生产严禁写无上限 * （极易指数爆炸打死集群！）</text>
+<rect x="36" y="396" width="1048" height="138" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<rect x="36.75" y="396.75" width="1046.5" height="28" rx="11" fill="#ccfbf1"/>
+<rect x="36.75" y="412" width="1046.5" height="12.75" fill="#ccfbf1"/>
+<text x="48" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">与之完全同构的白板简笔画（ASCII 艺术画出来就能直接查！）</text>
+<line x1="37" y1="424.5" x2="1083" y2="424.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+<circle cx="240" cy="478" r="34" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+<text x="240" y="470" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Account</text>
+<text x="240" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#047857">(a: $uid)</text>
+<line x1="274" y1="478" x2="794" y2="478" stroke="#7c3aed" stroke-width="2.8" stroke-dasharray="8 4" marker-end="url(#arr-vi)"/>
+<g>
+  <rect x="416" y="449" width="236" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="534" y="462" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#4c1d95">[:TRANSFER] × 1..3 跳资金流向</text>
+</g>
+<circle cx="832" cy="478" r="34" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+<text x="832" y="470" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">Account</text>
+<text x="832" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">(b)</text>
+  <line x1="32" y1="536" x2="1088" y2="536" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">两大生产铁律：① 变长关系必须显式封顶（如 *1..3，禁写 *）；② 所有输入值必须使用 $param 参数化！</text>
+</svg>

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">AOF 写入全链路（主线程 → AOF Buffer → PageCache → 物理磁盘）与三种刷盘窗口</title>
+  <desc id="desc">分清 write() 与 fsync() 的界线，秒懂 everysec 为什么极端会丢 2 秒甚至拖慢主线程</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">刷盘链路</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">AOF 写入全链路（主线程 → AOF Buffer → PageCache → 物理磁盘）与三种刷盘窗口</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分清 write() 与 fsync() 的界线，秒懂 everysec 为什么极端会丢 2 秒甚至拖慢主线程</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="446" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<line x1="560" y1="108" x2="560" y2="412" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+<g>
+  <rect x="505.5" y="109" width="109" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">用户态 / 内核态边界</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="46" y="162" width="204" height="122" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="46.8" y="162.8" width="202.4" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="46.8" y="186" width="202.4" height="12.8" fill="#e0e7ff"/>
+  <text x="148" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">① Redis 主线程</text>
+  <line x1="47" y1="198.5" x2="249" y2="198.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="60" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">1. 执行命令改内存字典</text>
+<text x="60" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">2. 追加 RESP 文本到缓冲</text>
+<text x="60" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">（先执行，后记日志！）</text>
+<g filter="url(#sh)">
+  <rect x="306" y="162" width="220" height="122" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="306.8" y="162.8" width="218.4" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="306.8" y="186" width="218.4" height="12.8" fill="#e0f2fe"/>
+  <text x="416" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">② 用户态 aof_buf</text>
+  <line x1="307" y1="198.5" x2="525" y2="198.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="320" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">内存缓冲区暂存命令</text>
+<text x="320" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">每轮事件循环末尾</text>
+<text x="320" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">统一调用 write() 系统调用</text>
+<g filter="url(#sh)">
+  <rect x="594" y="162" width="220" height="122" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="594.8" y="162.8" width="218.4" height="36" rx="9" fill="#ccfbf1"/>
+  <rect x="594.8" y="186" width="218.4" height="12.8" fill="#ccfbf1"/>
+  <text x="704" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">③ 内核态 PageCache</text>
+  <line x1="595" y1="198.5" x2="813" y2="198.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="608" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">OS 内核文件页缓存</text>
+<text x="608" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">快速内存拷贝即返回</text>
+<text x="608" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">断电会丢未刷盘数据！</text>
+<g filter="url(#sh)">
+  <rect x="870" y="162" width="204" height="122" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="870.8" y="162.8" width="202.4" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="870.8" y="186" width="202.4" height="12.8" fill="#d1fae5"/>
+  <text x="972" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">④ 物理 SSD / HDD</text>
+  <line x1="871" y1="198.5" x2="1073" y2="198.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="884" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">持久化落盘存储介质</text>
+<text x="884" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">fsync() 耗时最慢</text>
+<text x="884" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">（毫秒~数十毫秒级）</text>
+<line x1="250" y1="222" x2="304" y2="222" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<text x="277" y="206" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">append</text>
+<line x1="526" y1="222" x2="592" y2="222" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="531" y="193" width="56" height="18" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="559" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">write()</text>
+</g>
+<line x1="814" y1="222" x2="868" y2="222" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="813" y="193" width="56" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="841" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">fsync()</text>
+</g>
+<rect x="46" y="312" width="690" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<g>
+  <rect x="58" y="322" width="84" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">no</text>
+</g>
+<text x="156" y="327" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">appendfsync no — 只做到 write()，不主动调 fsync()</text>
+<text x="156" y="344" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">由 OS 自行决定刷盘时机（Linux 常约 30s）；吞吐最高，断电最多丢几十秒数据。</text>
+<rect x="46" y="368" width="980" height="44" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<g>
+  <rect x="58" y="378" width="84" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="100" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">always</text>
+</g>
+<text x="156" y="383" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">appendfsync always — 主线程同步阻塞等 fsync() 完成</text>
+<text x="156" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">每条写命令强制落盘；安全性最高（最多丢 1 条），但磁盘 I/O 把 QPS 拖垮到几百级。</text>
+<rect x="46" y="424" width="980" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<g>
+  <rect x="58" y="434" width="84" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="100" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">everysec</text>
+</g>
+<text x="156" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">appendfsync everysec（生产默认推荐）— 后台 BIO 线程每 1s 刷一次</text>
+<text x="156" y="456" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">主线程只调 write()，fsync() 甩给后台线程；兼顾高性能与秒级数据安全。</text>
+<rect x="46" y="482" width="1028" height="48" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="64" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">⚠ everysec 源码暗坑：若后台 fsync() 卡盘阻塞，主线程在 2 秒内会跳过 write()（极端丢约 2s 数据）；超过 2 秒则强行同步等待，直接反噬主线程卡顿！</text>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产默认：appendfsync everysec（配合 AOF 重写防膨胀，必要时开启 no-appendfsync-on-rewrite）</text>
+</svg>

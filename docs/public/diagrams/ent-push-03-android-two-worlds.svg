@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Android 推送海内外“两个世界”：海外统一 FCM vs 国内六大系统级厂商通道</title>
+  <desc id="desc">国内缺失 GMS 导致必须分别对接各家系统 ROM 常驻服务，但系统级推送无需唤醒 App 进程即可秒弹横幅</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="99" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="81.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Android 推送</text>
+  <text x="145" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Android 推送海内外“两个世界”：海外统一 FCM vs 国内六大系统级厂商通道</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">国内缺失 GMS 导致必须分别对接各家系统 ROM 常驻服务，但系统级推送无需唤醒 App 进程即可秒弹横幅</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<line x1="560" y1="114" x2="560" y2="412" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="486" height="284" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="46.9" y="120.9" width="484.2" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="46.9" y="144" width="484.2" height="12.9" fill="#d1fae5"/>
+  <text x="289" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">海外市场（有 GMS）· 大一统世界</text>
+  <line x1="47" y1="156.5" x2="531" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="76" y="184" width="132" height="56" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="142" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">业务推送网关</text>
+<line x1="208" y1="212" x2="266" y2="212" stroke="#047857" stroke-width="3.2" marker-end="url(#arr-em)"/>
+<rect x="270" y="174" width="234" height="78" rx="10" fill="#059669" stroke="#047857" stroke-width="1.4"/>
+<text x="387" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#fff">FCM (Firebase Cloud)</text>
+<text x="387" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#d1fae5">单一绿色大通道</text>
+<line x1="387" y1="252" x2="387" y2="286" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<rect x="76" y="290" width="428" height="86" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="290" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">Google Play Services 守护进程</text>
+<g>
+  <rect x="100" y="337" width="116" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="158" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">Pixel / 三星</text>
+</g>
+<g>
+  <rect x="227" y="337" width="126" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="290" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">海外版小米/OPPO</text>
+</g>
+<g>
+  <rect x="364" y="337" width="116" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="422" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">一套协议 99% 覆盖</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="588" y="120" width="486" height="284" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="588.9" y="120.9" width="484.2" height="36" rx="9" fill="#fef3c7"/>
+  <rect x="588.9" y="144" width="484.2" height="12.9" fill="#fef3c7"/>
+  <text x="831" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">中国内地市场（无 GMS）· 六大厂商通道</text>
+  <line x1="589" y1="156.5" x2="1073" y2="156.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="610" y="248" width="118" height="64" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="669" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">业务推送网关</text>
+<text x="669" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">按品牌路由</text>
+<line x1="728" y1="280" x2="774" y2="184" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="778" y="170" width="276" height="29" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="790" y="184.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">华为 HMS Push Kit (EMUI / 纯血鸿蒙 NEXT)</text>
+<line x1="728" y1="280" x2="774" y2="222" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="778" y="208" width="276" height="29" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="790" y="222.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">小米 MiPush (MIUI / HyperOS)</text>
+<line x1="728" y1="280" x2="774" y2="260" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="778" y="246" width="276" height="29" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="790" y="260.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">OPPO OPush (ColorOS / Realme / 一加)</text>
+<line x1="728" y1="280" x2="774" y2="298" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<rect x="778" y="284" width="276" height="29" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="790" y="298.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">vivo vPush (OriginOS)</text>
+<line x1="728" y1="280" x2="774" y2="336" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<rect x="778" y="322" width="276" height="29" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="790" y="336.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">荣耀 Honor Push (MagicOS · 已独立于华为!)</text>
+<line x1="728" y1="280" x2="774" y2="374" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<rect x="778" y="360" width="276" height="29" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="790" y="374.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">魅族 Flyme Push (占比小，按需接入)</text>
+<g filter="url(#sh)">
+  <rect x="46" y="426" width="1028" height="112" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="46.9" y="426.9" width="1026.2" height="30" rx="9" fill="#e0f2fe"/>
+  <rect x="46.9" y="444" width="1026.2" height="12.9" fill="#e0f2fe"/>
+  <text x="560" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">核心机制特写：为什么 App 进程已死亡，依然能秒弹通知横幅？</text>
+  <line x1="47" y1="456.5" x2="1073" y2="456.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="67" y="474" width="158" height="36" rx="18" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="146" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">业务 App 进程 ❌ 已死亡</text>
+</g>
+<line x1="225" y1="492" x2="274" y2="492" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="280" y="474" width="204" height="36" rx="18" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="382" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">厂商云 → MiPush 系统常驻进程</text>
+</g>
+<line x1="484" y1="492" x2="534" y2="492" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="540" y="474" width="204" height="36" rx="18" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="642" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">系统进程直接画出通知栏横幅</text>
+</g>
+<line x1="744" y1="492" x2="794" y2="492" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<g>
+  <rect x="800" y="474" width="248" height="36" rx="18" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="924" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">用户点击横幅 → Intent 冷启动 App</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">工程建议：国内项目务必关注华为与荣耀已独立成两套 Push Kit，且提前申请各家“私信/即时通信”白名单避免限额</text>
+</svg>

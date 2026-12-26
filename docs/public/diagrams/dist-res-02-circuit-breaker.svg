@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">熔断器三态状态机（Closed / Open / Half-Open）+ 舱壁隔离防雪崩图</title>
+  <desc id="desc">快速失败（Fail-Fast）如何同时救活上游和下游，以及独立线程池如何隔离慢依赖</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">熔断隔离</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">熔断器三态状态机（Closed / Open / Half-Open）+ 舱壁隔离防雪崩图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">快速失败（Fail-Fast）如何同时救活上游和下游，以及独立线程池如何隔离慢依赖</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left Panel: Circuit Breaker State Machine -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="540" height="392" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="32.75" y="98.75" width="538.5" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="32.75" y="124" width="538.5" height="12.75" fill="#f1f5f9"/>
+  <text x="302" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#0f172a">熔断器三态状态机（Circuit Breaker）</text>
+  <line x1="33" y1="136.5" x2="571" y2="136.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Closed -->
+  <circle cx="164" cy="222" r="56" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+  <text x="164" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#064e3b">Closed</text>
+  <text x="164" y="233" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#047857">正常通行</text>
+
+  <!-- Open -->
+  <circle cx="442" cy="222" r="56" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+  <text x="442" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#881337">Open</text>
+  <text x="442" y="233" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">跳闸 · 快速失败</text>
+  <text x="442" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">0ms 返回兜底</text>
+
+  <!-- Half-Open -->
+  <circle cx="303" cy="396" r="58" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text x="303" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.8" font-weight="700" fill="#78350f">Half-Open</text>
+  <text x="303" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#92400e">半开试探态</text>
+  <text x="303" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#b45309">放行 5 个探针</text>
+
+  <!-- Transitions -->
+  <line x1="222" y1="222" x2="384" y2="222" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="224" y="182" width="158" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="303" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#9f1239">慢调用/失败率 &gt; 50%</text>
+</g>
+
+  <path d="M 412 270 C 392 316, 370 342, 350 356" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="381" y="321" width="122" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="442" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#92400e">冷却 30s 到期</text>
+</g>
+
+  <path d="M 254 358 C 228 334, 208 308, 190 274" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="92" y="323" width="112" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="148" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">探针全部成功</text>
+</g>
+
+  <path d="M 332 346 C 350 318, 372 292, 396 262" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+  <text x="330" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">任一失败</text>
+
+  <!-- Right Panel: Bulkhead Isolation -->
+  <g filter="url(#sh)">
+  <rect x="598" y="98" width="510" height="392" rx="12" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="598.75" y="98.75" width="508.5" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="598.75" y="124" width="508.5" height="12.75" fill="#e0f2fe"/>
+  <text x="853" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">舱壁隔离（Bulkhead）：防止一个慢依赖拖沉整艘船</text>
+  <line x1="599" y1="136.5" x2="1107" y2="136.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Ship hull outline -->
+  <path d="M 624 198 L 1082 198 L 1054 416 L 652 416 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>
+  <!-- 3 Watertight compartments -->
+  <!-- Comp 1 -->
+  <rect x="652" y="210" width="132" height="196" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="718" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">舱 1：支付核心</text>
+  <g>
+  <rect x="664" y="252" width="108" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="718" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">独立池: 100 线程</text>
+</g>
+  <text x="718" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#059669">● 绿灯</text>
+  <text x="718" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">稳稳运行零受影响</text>
+
+  <!-- Comp 2 -->
+  <rect x="794" y="210" width="128" height="196" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="858" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">舱 2：商品读取</text>
+  <g>
+  <rect x="806" y="252" width="104" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="858" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0369a1">独立池: 60 线程</text>
+</g>
+  <text x="858" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#0284c7">● 绿灯</text>
+  <text x="858" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">正常响应 15ms</text>
+
+  <!-- Comp 3: Flooded -->
+  <rect x="932" y="210" width="122" height="196" rx="6" fill="#fecdd3" stroke="#e11d48" stroke-width="2.4"/>
+  <rect x="934" y="294" width="118" height="110" rx="4" fill="#fb7185" opacity="0.55"/>
+  <text x="993" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">舱 3：推荐依赖</text>
+  <g>
+  <rect x="942" y="252" width="102" height="24" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="993" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#ffffff">独立池: 20 线程</text>
+</g>
+  <text x="993" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">下游卡死灌满！</text>
+  <text x="993" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">仅本舱打满降级</text>
+  <text x="993" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">返回默认推荐</text>
+
+  <!-- Watertight walls highlight -->
+  <text x="853" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">▲ 密封水密隔板 = 独立线程池 / 信号量，绝不淹没舱 1 和舱 2！</text>
+
+  <!-- Bottom Warning -->
+  <rect x="32" y="508" width="1076" height="62" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="44" y="525" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚠ 生产血泪提醒：慢调用（Slow Call）比 500 报错可怕 5000 倍！</text>
+<text x="44" y="545" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">一个 HTTP 500 报错 1ms 就释放线程；一个 5 秒慢请求能把线程憋死 5000 倍时间！配熔断规则（Resilience4j / Sentinel）务必盯住 Slow Call Ratio！</text>
+  
+  
+</svg>

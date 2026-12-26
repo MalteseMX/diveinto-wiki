@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">对账差异「挂账缓冲池」与长款/短款自愈闭环流程图</title>
+  <desc id="desc">先用挂账缓冲池消掉 95% 跨午夜切点假差异，再对真正差异分层走自动自愈与双人复核工单</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">决策与闭环流程图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">对账差异「挂账缓冲池」与长款/短款自愈闭环流程图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">先用挂账缓冲池消掉 95% 跨午夜切点假差异，再对真正差异分层走自动自愈与双人复核工单</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Raw Discrepancies -->
+  <rect x="48" y="242" width="168" height="68" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="132" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">T+1 初筛差异集合</text>
+<text x="132" y="283" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#92400e">含大量跨午夜切点误差</text>
+<text x="132" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#92400e">23:59:58 vs 00:00:03</text>
+
+  <line x1="216" y1="276" x2="266" y2="276" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+
+  <!-- Center: Suspense Buffer Pool -->
+  <g filter="url(#sh)">
+  <rect x="268" y="146" width="326" height="260" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="268.7" y="146.7" width="324.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="268.7" y="168" width="324.6" height="12.7" fill="#e0f2fe"/>
+  <text x="431" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">挂账缓冲池 Suspense Pool（核心减噪器!）</text>
+  <line x1="269" y1="180.5" x2="593" y2="180.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="431" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">自动拦截日切点前后 ±5 分钟内的差异</text>
+<text x="431" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">次日拉取 26 日账单后自动重对一遍!</text>
+<text x="431" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">────────────────────────</text>
+<text x="431" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 95%+ 的跨午夜「假差异」</text>
+<text x="431" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">在此无声自动平掉，零人工打扰!</text>
+
+  <!-- Right: 3 Real Discrepancy Closures -->
+  <line x1="594" y1="214" x2="642" y2="174" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="594" y1="276" x2="642" y2="276" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <line x1="594" y1="338" x2="642" y2="378" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <g filter="url(#sh)">
+  <rect x="644" y="122" width="432" height="100" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="644.7" y="122.7" width="430.6" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="644.7" y="138" width="430.6" height="12.7" fill="#d1fae5"/>
+  <text x="860" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">真长款（渠道扣成功，我方未履约）</text>
+  <line x1="645" y1="150.5" x2="1075" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="660" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">• 商品可履约 → 自动补单发货（推进 SUCCESS）</text>
+<text x="660" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">• 活动已结束/无库存 → 自动原路退款 + 推送通知</text>
+
+  <g filter="url(#sh)">
+  <rect x="644" y="234" width="432" height="100" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="644.7" y="234.7" width="430.6" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="644.7" y="250" width="430.6" height="12.7" fill="#ffe4e6"/>
+  <text x="860" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">真短款（我方已发货，渠道未扣款）</text>
+  <line x1="645" y1="262.5" x2="1075" y2="262.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="660" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">• 高危资损警报！立即冻结异常关联账户</text>
+<text x="660" y="301" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">• 走人工双人复核工单 → 尝试追讨或计入坏账核销</text>
+
+  <g filter="url(#sh)">
+  <rect x="644" y="346" width="432" height="100" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="644.7" y="346.7" width="430.6" height="28" rx="9" fill="#e0e7ff"/>
+  <rect x="644.7" y="362" width="430.6" height="12.7" fill="#e0e7ff"/>
+  <text x="860" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">金额不一致 / 重复扣款</text>
+  <line x1="645" y1="374.5" x2="1075" y2="374.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="660" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">• 强拦截并升级 P1 告警通知财务与研发值班</text>
+<text x="660" y="413" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">• 严禁直接改库，一律通过「复式差额调账分录」平账!</text>
+
+  <g>
+  <rect x="335.5" y="457" width="449" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="700" fill="#881337">审计底线：任何人工平账修正都必须「双人复核 + 走正式调账分录」，严禁 DBA 上生产直接 UPDATE 改余额！</text>
+</g>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">财务风控铁律：可逆且金额小的真长款可自动补单/退回；一切真短款与金额偏差必须走人工双人复核留痕。</text>
+</svg>

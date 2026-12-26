@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 632" width="1120" height="632" role="img" aria-labelledby="t desc">
+  <title id="t">DNS 完整 8 步解析之旅：递归查询（客户端→LocalDNS）与迭代查询（LocalDNS→层级树）</title>
+  <desc id="desc">浏览器只发 1 次请求拜托 LocalDNS 查到底（递归），LocalDNS 亲自连问根 / .com / 权威三站（迭代）</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="632" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="630.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">编号步骤时序图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">DNS 完整 8 步解析之旅：递归查询（客户端→LocalDNS）与迭代查询（LocalDNS→层级树）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">浏览器只发 1 次请求拜托 LocalDNS 查到底（递归），LocalDNS 亲自连问根 / .com / 权威三站（迭代）</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="492" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left Column: Recursive side -->
+  <rect x="48" y="122" width="380" height="422" rx="12" fill="#f0fdf4" stroke="#059669" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <g>
+  <rect x="126" y="110" width="224" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="238" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">递归查询区（客户端 → LocalDNS）</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="76" y="162" width="324" height="72" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+  <text x="238" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">🌐 浏览器（输入 example.com）</text>
+  <g>
+  <rect x="116" y="204" width="244" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="238" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">① 先查浏览器内置 DNS 缓存</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="76" y="282" width="324" height="72" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+</g>
+  <text x="238" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">💻 操作系统（OS 缓存 &amp; hosts 文件）</text>
+  <g>
+  <rect x="110" y="324" width="256" height="20" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="238" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#115e59">② 查本地缓存 / /etc/hosts 强绑</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="76" y="404" width="324" height="116" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+</g>
+  <text x="238" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">LocalDNS（递归解析器）</text>
+  <text x="238" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#047857">运营商 / 114.114 / 8.8.8.8 / CoreDNS</text>
+  <rect x="96" y="468" width="284" height="38" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <text x="238" y="487" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#065f46">⏱ 缓存 TTL = 300s · 10 万用户秒回!</text>
+
+  <!-- Arrows left stack -->
+  <line x1="238" y1="236" x2="238" y2="278" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="266" y="248" width="72" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="302" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#92400e">未命中</text>
+</g>
+  <line x1="238" y1="356" x2="238" y2="400" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="136" y="367.5" width="204" height="21" rx="10.5" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="238" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">③ 递归查询：帮我查到底!</text>
+</g>
+
+  <!-- Right Column: Iterative Hierarchy -->
+  <rect x="650" y="122" width="424" height="422" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <g>
+  <rect x="729" y="110" width="266" height="24" rx="12" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="862" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">迭代查询区（对方只指路，不代跑!）</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="684" y="162" width="356" height="86" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.7"/>
+</g>
+  <text x="862" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">根域名服务器 Root DNS（.）</text>
+  <text x="862" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">全球 13 组逻辑根靠 Anycast 任播分布千余节点</text>
+  <text x="862" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#be123c">绝不是全球只有 13 台物理机器！</text>
+
+  <g filter="url(#sh)">
+  <rect x="684" y="288" width="356" height="84" rx="10" fill="#fff" stroke="#d97706" stroke-width="1.7"/>
+</g>
+  <text x="862" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">顶级域服务器 TLD DNS（.com）</text>
+  <text x="862" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">只管 .com 下每个域名对应的权威 NS 地址</text>
+
+  <g filter="url(#sh)">
+  <rect x="684" y="414" width="356" height="98" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+</g>
+  <text x="862" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">权威域名服务器 Auth DNS（example.com）</text>
+  <g>
+  <rect x="715" y="465" width="294" height="26" rx="13" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="862" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#3730a3">A 记录: 93.184.216.34 · TTL=300s</text>
+</g>
+
+  <!-- Iterative round-trip arrows between LocalDNS & Right stack -->
+  <!-- 4 & 5: Root -->
+  <path d="M 402 426 L 466 426 L 466 188 L 680 188" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="504" y="178" width="120" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="564" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">④ 问根: .com在哪?</text>
+</g>
+  <path d="M 680 220 L 486 220 L 486 436 L 402 436" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="509" y="210" width="126" height="20" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="572" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">⑤ 回 .com TLD 地址</text>
+</g>
+
+  <!-- 6 & 7: TLD -->
+  <path d="M 402 452 L 506 452 L 506 314 L 680 314" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="517" y="304" width="122" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="578" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⑥ 问 .com 权威?</text>
+</g>
+  <path d="M 680 346 L 526 346 L 526 462 L 402 462" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="524" y="336" width="124" height="20" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+  <text x="586" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⑦ 回权威 NS 地址</text>
+</g>
+
+  <!-- 8: Auth -->
+  <line x1="402" y1="478" x2="680" y2="478" stroke="#4f46e5" stroke-width="2.2" marker-start="url(#arr-in)" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="475" y="467" width="170" height="22" rx="11" fill="#4f46e5" stroke="#3730a3" stroke-width="1"/>
+  <text x="560" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">⑧ 问权威 → 拿最终 IP!</text>
+</g>
+
+  <!-- Return result up to browser -->
+  <path d="M 74 446 L 58 446 L 58 198 L 72 198" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="-4" y="549" width="224" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="108" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">⑨ 最终 IP 返回浏览器开始建 TCP</text>
+</g>
+  <text x="740" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#92400e">K8s 隐蔽坑：ndots:5 会让短域名多发 4 倍 DNS 查询，拖慢 P99！</text>
+
+  <line x1="32" y1="590" x2="1088" y2="590" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="610" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话分辨递归 vs 迭代：递归 =「你帮我买到奶茶再给我」；迭代 =「你只告诉我奶茶店在哪个路口，我自己走过去」。</text>
+</svg>

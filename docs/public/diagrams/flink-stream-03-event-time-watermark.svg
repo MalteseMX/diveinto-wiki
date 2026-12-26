@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">“班车等迟到乘客”图解 Event Time、Watermark 水位线与木桶短板空分区陷阱</title>
+  <desc id="desc">用事件自带的产生时间驱动窗口计算，再用单调递增的水位线在“低延迟”与“少丢数据”之间取得平衡</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="121" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="92.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Watermark 机制</text>
+  <text x="167" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">“班车等迟到乘客”图解 Event Time、Watermark 水位线与木桶短板空分区陷阱</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用事件自带的产生时间驱动窗口计算，再用单调递增的水位线在“低延迟”与“少丢数据”之间取得平衡</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="102" width="1056" height="288" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="102.7" width="1054.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="32.7" y="126" width="1054.6" height="12.7" fill="#e0f2fe"/>
+  <text x="44" y="120" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0c4a6e">单流演练：Watermark = maxEventTime - 5s（“班车最多再等迟到乘客 5 秒”）</text>
+  <line x1="33" y1="138.5" x2="1087" y2="138.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="776" y1="146" x2="776" y2="380" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4"/>
+<g>
+  <rect x="694.5" y="147" width="163" height="22" rx="11" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
+  <text x="776" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">⚡ 触发 [10:00, 10:01) 班车发车！</text>
+</g>
+<line x1="80" y1="232" x2="1040" y2="232" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<text x="1040" y="218" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">处理到达顺序 →</text>
+<circle cx="164" cy="232" r="7" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+<rect x="96" y="170" width="136" height="46" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="164" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">① 10:00:58</text>
+<text x="164" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#0c4a6e">WM = 10:00:53</text>
+<line x1="164" y1="216" x2="164" y2="224" stroke="#0284c7" stroke-width="1.4"/>
+<circle cx="368" cy="232" r="7" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+<rect x="300" y="170" width="136" height="46" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="368" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">② 10:00:55</text>
+<text x="368" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#78350f">乱序! WM不倒退</text>
+<line x1="368" y1="216" x2="368" y2="224" stroke="#f59e0b" stroke-width="1.4"/>
+<circle cx="572" cy="232" r="7" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+<rect x="504" y="170" width="136" height="46" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="572" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">③ 10:01:03</text>
+<text x="572" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#0c4a6e">WM = 10:00:58</text>
+<line x1="572" y1="216" x2="572" y2="224" stroke="#0284c7" stroke-width="1.4"/>
+<circle cx="776" cy="232" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<rect x="708" y="170" width="136" height="46" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="776" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">④ 10:01:05</text>
+<text x="776" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#064e3b">WM = 10:01:00 ⚡</text>
+<line x1="776" y1="216" x2="776" y2="224" stroke="#059669" stroke-width="1.4"/>
+<circle cx="964" cy="232" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+<rect x="896" y="170" width="136" height="46" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="964" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">⑤ 10:00:50</text>
+<text x="964" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#881337">严重迟到! 越界</text>
+<line x1="964" y1="216" x2="964" y2="224" stroke="#e11d48" stroke-width="1.4"/>
+<text x="78" y="298" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">Watermark 单调递增折线（绝不倒退！）</text>
+<path d="M 164 352 L 368 352 L 572 352 L 572 330 L 776 330 L 776 306 L 964 306" fill="none" stroke="#047857" stroke-width="2.6"/>
+<circle cx="164" cy="352" r="4.5" fill="#047857"/>
+<text x="164" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#064e3b">10:00:53</text>
+<circle cx="368" cy="352" r="4.5" fill="#047857"/>
+<text x="368" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#064e3b">10:00:53</text>
+<circle cx="572" cy="330" r="4.5" fill="#047857"/>
+<text x="572" y="347" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#064e3b">10:00:58</text>
+<circle cx="776" cy="306" r="4.5" fill="#047857"/>
+<text x="776" y="323" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#064e3b">10:01:00</text>
+<circle cx="964" cy="306" r="4.5" fill="#047857"/>
+<text x="964" y="323" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#064e3b">10:01:00</text>
+<text x="964" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#be123c">已晚于 WM，进入迟到兜底</text>
+<text x="368" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#78350f">✓ 稳稳收进 [10:00, 10:01)</text>
+<g filter="url(#sh)">
+  <rect x="32" y="408" width="1056" height="146" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="32.75" y="408.75" width="1054.5" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="32.75" y="432" width="1054.5" height="12.75" fill="#ffe4e6"/>
+  <text x="44" y="426" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">多分区木桶短板陷阱：下游算子取所有上游分区的 min(WM)，一个空分区能冻死全队！</text>
+  <line x1="33" y1="444.5" x2="1087" y2="444.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="456" width="310" height="24" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="80" y="468" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">P0: WM = 10:05</text>
+<line x1="374" y1="468" x2="456" y2="498" stroke="#059669" stroke-width="1.6"/>
+<rect x="64" y="486" width="310" height="24" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="80" y="498" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">P1: WM = 10:04</text>
+<line x1="374" y1="498" x2="456" y2="498" stroke="#059669" stroke-width="1.6"/>
+<rect x="64" y="516" width="310" height="24" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="80" y="528" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">P2: 空闲无数据，WM 卡死在 09:00!</text>
+<line x1="374" y1="528" x2="456" y2="498" stroke="#e11d48" stroke-width="1.6"/>
+<rect x="458" y="468" width="238" height="60" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="577" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#881337">min(10:05, 10:04, 09:00)</text>
+<text x="577" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#be123c">= 09:00（全队窗口冻死！）</text>
+<line x1="696" y1="498" x2="738" y2="498" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="740" y="460" width="320" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<g>
+  <rect x="873" y="451" width="54" height="18" rx="9" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="900" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">官方解药</text>
+</g>
+<text x="900" y="490" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">开启 .withIdleness(Duration.ofMinutes(1))</text>
+<text x="900" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">自动跳过空闲分区 P2，WM 立即恢复至 10:04！</text>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">线上高频事故：夜间某个 Kafka 分区流量归零导致窗口整夜不触发，一行 .withIdleness() 即可根治</text>
+</svg>

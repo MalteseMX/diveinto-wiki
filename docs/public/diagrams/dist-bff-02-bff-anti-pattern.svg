@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 560" width="1140" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">BFF 健康“薄聚合”边界 vs 堕落为“大泥球”反模式对照</title>
+  <desc id="desc">牢牢守住 BFF 职责红线，从容应对面试官关于 BFF 缺点与线上治理经验的连环追问</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">边界纪律</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">BFF 健康“薄聚合”边界 vs 堕落为“大泥球”反模式对照</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">牢牢守住 BFF 职责红线，从容应对面试官关于 BFF 缺点与线上治理经验的连环追问</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left Green: Healthy BFF -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="520" height="392" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="32.9" y="98.9" width="518.2" height="42" rx="11" fill="#d1fae5"/>
+  <rect x="32.9" y="128" width="518.2" height="12.9" fill="#d1fae5"/>
+  <rect x="42" y="109" width="48" height="20" rx="5" fill="#059669"/>
+  <text x="66" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✓ 推荐</text>
+  <text x="317" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#064e3b">健康 BFF（薄而快 · 只做体验适配）</text>
+  <line x1="33" y1="140.5" x2="551" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="56" y="160" width="472" height="42" rx="7" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+    <text x="74" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 并行 Fan-out 聚合</text>
+    <text x="74" y="191" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">Promise.all / errgroup 并发拉取多服务，RTT 缩至 1 次</text><rect x="56" y="210" width="472" height="42" rx="7" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+    <text x="74" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 字段裁剪与单位格式化</text>
+    <text x="74" y="241" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">金额分→元、时间格式化、剔除手机端无用大字段</text><rect x="56" y="260" width="472" height="42" rx="7" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+    <text x="74" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 局部超时与优雅降级</text>
+    <text x="74" y="291" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">非核心旁路（推荐/广告）超时立刻返回空数组保首页</text><rect x="56" y="310" width="472" height="42" rx="7" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+    <text x="74" y="324" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 协议转换适配</text>
+    <text x="74" y="341" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">内网 gRPC / Dubbo 3 → 外网 JSON / GraphQL / SSE</text><rect x="56" y="360" width="472" height="42" rx="7" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+    <text x="74" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 端上多版本兼容</text>
+    <text x="74" y="391" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">老版本 App 仍能稳定拿到旧结构字段</text>
+
+  <line x1="292" y1="410" x2="292" y2="432" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="102" y="438" width="380" height="32" rx="16" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="292" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">唯一出口：仅通过 RPC 调用下游领域核心服务（零私有 DB）</text>
+</g>
+
+  <!-- Right Red: Big Ball of Mud Anti-Pattern -->
+  <g filter="url(#sh)">
+  <rect x="588" y="98" width="520" height="392" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="588.9" y="98.9" width="518.2" height="42" rx="11" fill="#ffe4e6"/>
+  <rect x="588.9" y="128" width="518.2" height="12.9" fill="#ffe4e6"/>
+  <rect x="598" y="109" width="48" height="20" rx="5" fill="#e11d48"/>
+  <text x="622" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✗ 严禁</text>
+  <text x="873" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#9f1239">大泥球反模式（失控警告！）</text>
+  <line x1="589" y1="140.5" x2="1107" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="612" y="160" width="472" height="50" rx="7" fill="#ffffff" stroke="#fda4af" stroke-width="1.2"/>
+    <text x="630" y="177" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">❌ 直连核心 MySQL 写 SQL</text>
+    <text x="630" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">绕过领域服务校验，破坏事务边界与权限控制</text><rect x="612" y="220" width="472" height="50" rx="7" fill="#ffffff" stroke="#fda4af" stroke-width="1.2"/>
+    <text x="630" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">❌ 硬编码核心业务规则</text>
+    <text x="630" y="256" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">促销算价 / 库存扣减散落在 BFF，引发价格不一致资损</text><rect x="612" y="280" width="472" height="50" rx="7" fill="#ffffff" stroke="#fda4af" stroke-width="1.2"/>
+    <text x="630" y="297" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">❌ 三端 BFF 复制粘贴逻辑</text>
+    <text x="630" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">Web / App / 小程序各抄一份，改规则漏一端就出事故</text><rect x="612" y="340" width="472" height="50" rx="7" fill="#ffffff" stroke="#fda4af" stroke-width="1.2"/>
+    <text x="630" y="357" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">❌ 串行 await + 无超时保护</text>
+    <text x="630" y="376" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">一个慢推荐接口拖死整个首页并发池</text>
+
+  <line x1="848" y1="400" x2="848" y2="432" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="633" y="438" width="430" height="32" rx="16" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="848" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">恶果：退化为分布式单体 + 价格不一致资损 + 双倍发版地狱！</text>
+</g>
+
+  <!-- Bottom Rule -->
+  <rect x="32" y="508" width="1076" height="34" rx="8" fill="#eef2ff" stroke="#818cf8"/>
+  <text x="570" y="525" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">架构纪律红线：判断一段代码该不该进 BFF？问一句——「换一个客户端端型，这段规则还需要保持一模一样吗？」要 → 下沉领域服务！</text>
+  
+  
+</svg>

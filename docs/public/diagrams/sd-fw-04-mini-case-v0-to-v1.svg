@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">DocShare 演进（V0 → V1）：从单机闭环到针对读瓶颈精准接入 S3、CDN 与 Redis</title>
+  <desc id="desc">好架构不是一笔画出来的——先跑通最小闭环，看到真实瓶颈后再精准上武器</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右演进对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">DocShare 演进（V0 → V1）：从单机闭环到针对读瓶颈精准接入 S3、CDN 与 Redis</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">好架构不是一笔画出来的——先跑通最小闭环，看到真实瓶颈后再精准上武器</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: V0 Single Node -->
+  <g filter="url(#sh)">
+  <rect x="44" y="116" width="392" height="368" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="44.7" y="116.7" width="390.6" height="36" rx="9" fill="#f1f5f9"/>
+  <rect x="44.7" y="140" width="390.6" height="12.7" fill="#f1f5f9"/>
+  <text x="240" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">V0 最小可用闭环（1000 DAU 起步）</text>
+  <line x1="45" y1="152.5" x2="435" y2="152.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="148" y="166" width="184" height="36" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="240" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">浏览器用户</text>
+</g>
+  <line x1="240" y1="202" x2="240" y2="240" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="108" y="241" width="264" height="46" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="240" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">单台 DocShare 应用服务器</text>
+</g>
+  <line x1="240" y1="287" x2="240" y2="326" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="108" y="327" width="264" height="46" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="240" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">单机 PostgreSQL + 本地磁盘文件</text>
+</g>
+  <rect x="70" y="404" width="340" height="62" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="82" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">首轮瓶颈出现（10万 DAU）</text>
+<text x="82" y="441" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#92400e">• 带宽打满：大文件全从应用机磁盘流过</text>
+<text x="82" y="457.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#92400e">• 热点读：爆款文档每秒 5k 次击穿 DB!</text>
+
+  <!-- Evolution Arrow -->
+  <line x1="436" y1="300" x2="492" y2="300" stroke="#047857" stroke-width="3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="438.5" y="264.5" width="51" height="19" rx="9.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="464" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#fff">精准破局</text>
+</g>
+
+  <!-- Right: V1 Bottleneck Fixed -->
+  <g filter="url(#sh)">
+  <rect x="494" y="116" width="582" height="368" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="494.7" y="116.7" width="580.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="494.7" y="140" width="580.6" height="12.7" fill="#d1fae5"/>
+  <text x="785" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">V1 针对读瓶颈精准演进（S3 + CDN + Redis + 无状态扩容）</text>
+  <line x1="495" y1="152.5" x2="1075" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="693" y="163" width="184" height="34" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="785" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">浏览器用户</text>
+</g>
+
+  <!-- Left branch: CDN + S3 -->
+  <line x1="720" y1="197" x2="632" y2="244" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="530" y="247" width="204" height="42" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="632" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#134e4a">CDN 边缘加速</text>
+</g>
+  <line x1="632" y1="289" x2="632" y2="332" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="530" y="335" width="204" height="42" rx="7" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="632" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">对象存储 S3/OSS</text>
+</g>
+  <text x="632" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#134e4a">砍掉 95% 应用带宽!</text>
+
+  <!-- Right branch: LB + Stateless Apps + Redis + PG -->
+  <line x1="850" y1="197" x2="924" y2="244" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="812" y="247" width="224" height="42" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="924" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">LB + 多台无状态 App</text>
+</g>
+  <line x1="874" y1="289" x2="834" y2="332" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <line x1="966" y1="289" x2="988" y2="332" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="753" y="335" width="138" height="42" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="822" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">Redis 热缓存</text>
+</g>
+  <g>
+  <rect x="909" y="335" width="146" height="42" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="982" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">PG 主从读写分离</text>
+</g>
+
+  <rect x="520" y="416" width="530" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="532" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">✓ V1 只多加了 S3+CDN、Redis 和从库，就稳稳抗下 100 倍读流量！永远按瓶颈逐步演进，拒绝过度设计。</text>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">大文件走 CDN+S3 直传直下，热元数据走 Redis，冷查走 PG 只读副本——三板斧干掉 95% 读压力。</text>
+</svg>

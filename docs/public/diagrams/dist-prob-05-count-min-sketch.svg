@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 580" width="1140" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Count-Min Sketch 二维矩阵：累加冲突偏高与取 min 逼近真实频次</title>
+  <desc id="desc">只用 40 KB 内存配合小顶堆，实时抓出百万 QPS 爆款 HotKey</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">频次估算</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Count-Min Sketch 二维矩阵：累加冲突偏高与取 min 逼近真实频次</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">只用 40 KB 内存配合小顶堆，实时抓出百万 QPS 爆款 HotKey</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left Matrix Panel -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="668" height="376" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="32.75" y="98.75" width="666.5" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="32.75" y="124" width="666.5" height="12.75" fill="#f1f5f9"/>
+  <text x="366" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">d = 4 行 × w = 8 列 二维计数字阵（查询热 Key: &quot;sku_888&quot;）</text>
+  <line x1="33" y1="136.5" x2="699" y2="136.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+      <text x="86" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0284c7">h1(k)</text>
+      <rect x="132" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="163" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">12</text><rect x="200" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="231" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">4</text><rect x="268" y="152" width="62" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2.4"/>
+        <text x="299" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#064e3b">125</text><rect x="336" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="367" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">0</text><rect x="404" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="435" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">8</text><rect x="472" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="503" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">33</text><rect x="540" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="571" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">5</text><rect x="608" y="152" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="639" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">19</text>
+    
+      <text x="86" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#e11d48">h2(k)</text>
+      <rect x="132" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="163" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">9</text><rect x="200" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="231" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">21</text><rect x="268" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="299" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">7</text><rect x="336" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="367" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">14</text><rect x="404" y="206" width="62" height="44" rx="6" fill="#fef3c7" stroke="#e11d48" stroke-width="2.4"/>
+        <text x="435" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0f172a">310</text><rect x="472" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="503" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">2</text><rect x="540" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="571" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">6</text><rect x="608" y="206" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="639" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">11</text>
+    
+      <text x="86" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#059669">h3(k)</text>
+      <rect x="132" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="163" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">5</text><rect x="200" y="260" width="62" height="44" rx="6" fill="#fef3c7" stroke="#059669" stroke-width="2.4"/>
+        <text x="231" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0f172a">128</text><rect x="268" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="299" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">3</text><rect x="336" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="367" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">27</text><rect x="404" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="435" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">4</text><rect x="472" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="503" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">9</text><rect x="540" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="571" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">15</text><rect x="608" y="260" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="639" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">2</text>
+    
+      <text x="86" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#d97706">h4(k)</text>
+      <rect x="132" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="163" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">18</text><rect x="200" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="231" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">6</text><rect x="268" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="299" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">11</text><rect x="336" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="367" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">8</text><rect x="404" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="435" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">3</text><rect x="472" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="503" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">22</text><rect x="540" y="314" width="62" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.4"/>
+        <text x="571" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0f172a">140</text><rect x="608" y="314" width="62" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="639" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">7</text>
+    
+
+  <!-- Annotation on row 1 collision -->
+  <g>
+  <rect x="359" y="194" width="150" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="434" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#ffffff">310 被其他 Key 撞高了!</text>
+</g>
+
+  <!-- Funnel down to min -->
+  <rect x="64" y="382" width="604" height="72" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="366" y="406" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#064e3b">取 min 汇总：min(125, 310, 128, 140)  =  125</text>
+  <text x="366" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">✓ 数学保证：只高估、绝不低估！（真实频次 ≤ 125，取最小值最逼近真值）</text>
+
+  <!-- Right Panel: Top-K Min-Heap -->
+  <g filter="url(#sh)">
+  <rect x="758" y="98" width="350" height="376" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="758.8" y="98.8" width="348.4" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="758.8" y="124" width="348.4" height="12.8" fill="#e0f2fe"/>
+  <text x="933" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Top-K 小顶堆（实时抓爆款 HotKey）</text>
+  <line x1="759" y1="136.5" x2="1107" y2="136.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Arrow Matrix -> Min-Heap (drawn AFTER both cards so pill isn't clipped) -->
+  <line x1="668" y1="416" x2="780" y2="356" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="676" y="371" width="106" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="729" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#065f46">(sku_888, 125)</text>
+</g>
+
+  <!-- Heap triangle visualization -->
+  <g>
+  <rect x="855" y="171" width="156" height="30" rx="15" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="933" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#92400e">堆顶门槛: 112</text>
+</g>
+  <line x1="904" y1="201" x2="862" y2="242" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="962" y1="201" x2="1004" y2="242" stroke="#64748b" stroke-width="1.5"/>
+  <g>
+  <rect x="794" y="242" width="124" height="28" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="856" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">sku_102: 120</text>
+</g>
+  <g>
+  <rect x="948" y="242" width="124" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="1010" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#065f46">sku_888: 125</text>
+</g>
+
+  <rect x="782" y="302" width="302" height="148" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="933" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">联动网关 HotKey 保护流程</text>
+  <text x="933" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">① 新频次 125 &gt; 堆顶 112 → 替换入堆！</text>
+<text x="933" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">② 触发广播：通知所有网关节点</text>
+<text x="933" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">③ 预热本地 Caffeine 缓存，直接扛住</text>
+<text x="933" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">   百万 QPS 爆款穿透，保护 Redis 分片！</text>
+
+  <!-- Bottom Memory Wow Strip -->
+  <rect x="32" y="494" width="1076" height="46" rx="9" fill="#0f172a"/>
+  <text x="570" y="517" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#6ee7b7">内存惊叹：w = 2000 × d = 5 × 4 字节  =  仅需 40 KB 内存，即可实时监控千万级商品流的 Top-K 热 Key！</text>
+  
+  
+</svg>

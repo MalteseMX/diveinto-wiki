@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">左右对比：from=100000&amp;size=10 内存爆炸 vs search_after + PIT 恒定 O(size) 游标翻页</title>
+  <desc id="desc">深分页 OOM 的根因是放大倍数 N_shards × (from + size)，现代 ES 统一用 PIT + search_after 替代 Scroll</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">深分页优化</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">左右对比：from=100000&amp;size=10 内存爆炸 vs search_after + PIT 恒定 O(size) 游标翻页</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">深分页 OOM 的根因是放大倍数 N_shards × (from + size)，现代 ES 统一用 PIT + search_after 替代 Scroll</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="508" height="424" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="506.4" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="128" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="290" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">❌ from = 100000, size = 10（灾难放大）</text>
+  <line x1="37" y1="140.5" x2="543" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="100" y="158" width="380" height="92" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+</g>
+<text x="290" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">Coordinating 节点内存大漏斗</text>
+<g>
+  <rect x="150" y="197" width="280" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="290" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">累计汇总：5 × 100,010 = 500,050 条!</text>
+</g>
+<text x="290" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#be123c">Sort 排序后丢弃 500,040 条 → JVM Full GC / OOM!</text>
+<line x1="98" y1="300" x2="190" y2="254" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="60" y="316" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="60" y="328" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="60" y="340" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="60" y="352" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="60" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="98" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">Shard 0</text>
+<text x="98" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">100,010条</text>
+<line x1="194" y1="300" x2="240" y2="254" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="156" y="316" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="156" y="328" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="156" y="340" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="156" y="352" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="156" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="194" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">Shard 1</text>
+<text x="194" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">100,010条</text>
+<line x1="290" y1="300" x2="290" y2="254" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="252" y="316" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="252" y="328" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="252" y="340" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="252" y="352" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="252" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="290" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">Shard 2</text>
+<text x="290" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">100,010条</text>
+<line x1="386" y1="300" x2="340" y2="254" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="348" y="316" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="348" y="328" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="348" y="340" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="348" y="352" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="348" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="386" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">Shard 3</text>
+<text x="386" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">100,010条</text>
+<line x1="482" y1="300" x2="390" y2="254" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="444" y="316" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="444" y="328" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="444" y="340" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="444" y="352" width="76" height="12" rx="2" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/>
+<rect x="444" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="482" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">Shard 4</text>
+<text x="482" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">100,010条</text>
+<rect x="58" y="434" width="464" height="74" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="70" y="451" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">复杂度爆炸：内存与网络 = 分片数 × (from + size)</text>
+<text x="70" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">ES 默认硬限 index.max_result_window = 10000 保护集群；</text>
+<text x="70" y="487.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">强行调大该参数，高并发深翻页几秒钟就会打挂协调节点！</text>
+<g filter="url(#sh)">
+  <rect x="576" y="104" width="508" height="424" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="576.8" y="104.8" width="506.4" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="576.8" y="128" width="506.4" height="12.8" fill="#d1fae5"/>
+  <text x="830" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✅ search_after + PIT（恒定 O(size) 游标）</text>
+  <line x1="577" y1="140.5" x2="1083" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="680" y="149" width="300" height="26" rx="13" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="830" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#134e4a">🔏 PIT 快照印章（Point In Time 锁定视图）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="640" y="196" width="380" height="68" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+</g>
+<text x="830" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Coordinating 轻量归并</text>
+<g>
+  <rect x="690" y="230" width="280" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="830" y="242" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">永远仅合并：5 × 10 = 50 条 → 返回 10 条</text>
+</g>
+<line x1="638" y1="304" x2="730" y2="268" stroke="#059669" stroke-width="1.7" marker-end="url(#arr-em)"/>
+<rect x="600" y="308" width="76" height="16" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+<text x="638" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">10 条</text>
+<rect x="600" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="638" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Shard 0</text>
+<text x="638" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">跳过旧记录</text>
+<line x1="734" y1="304" x2="780" y2="268" stroke="#059669" stroke-width="1.7" marker-end="url(#arr-em)"/>
+<rect x="696" y="308" width="76" height="16" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+<text x="734" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">10 条</text>
+<rect x="696" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="734" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Shard 1</text>
+<text x="734" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">跳过旧记录</text>
+<line x1="830" y1="304" x2="830" y2="268" stroke="#059669" stroke-width="1.7" marker-end="url(#arr-em)"/>
+<rect x="792" y="308" width="76" height="16" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+<text x="830" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">10 条</text>
+<rect x="792" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="830" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Shard 2</text>
+<text x="830" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">跳过旧记录</text>
+<line x1="926" y1="304" x2="880" y2="268" stroke="#059669" stroke-width="1.7" marker-end="url(#arr-em)"/>
+<rect x="888" y="308" width="76" height="16" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+<text x="926" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">10 条</text>
+<rect x="888" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="926" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Shard 3</text>
+<text x="926" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">跳过旧记录</text>
+<line x1="1022" y1="304" x2="930" y2="268" stroke="#059669" stroke-width="1.7" marker-end="url(#arr-em)"/>
+<rect x="984" y="308" width="76" height="16" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+<text x="1022" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">10 条</text>
+<rect x="984" y="368" width="76" height="48" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="1022" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Shard 4</text>
+<text x="1022" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">跳过旧记录</text>
+<g>
+  <rect x="670" y="335" width="320" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="830" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">sort &gt; [3999, 10248] 直接在 DocValues 跳过</text>
+</g>
+<rect x="598" y="434" width="464" height="74" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="610" y="451" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">恒定内存：无论翻到第 1 页还是第 100 万页，永远 50 条！</text>
+<text x="610" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">游标必须包含唯一 tie-breaker（如 [timestamp, _id] 或 _shard_doc）；</text>
+<text x="610" y="487.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">C 端取消“跳到第 999 页”，改瀑布流/下一页；全量导出用 PIT + search_after。</text>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">产品 + 技术双重治理：禁止任意跳深页 + 后端游标翻页，彻底告别深分页 Full GC 事故。</text>
+</svg>

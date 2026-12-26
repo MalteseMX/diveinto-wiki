@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 570" width="1120" height="570" role="img" aria-labelledby="t desc">
+  <title id="t">基本类型直存 vs 引用类型堆指针（左）与 var 提升 vs let/const 暂时性死区（右）</title>
+  <desc id="desc">直观建立 JS 值/引用拷贝心智，以及为什么 TDZ 宁可当场报错也比悄悄吐 undefined 安全</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="570" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="568.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="116" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="90" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">JS 内存与作用域</text>
+  <text x="162" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">基本类型直存 vs 引用类型堆指针（左）与 var 提升 vs let/const 暂时性死区（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">直观建立 JS 值/引用拷贝心智，以及为什么 TDZ 宁可当场报错也比悄悄吐 undefined 安全</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="112" width="506" height="364" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+<rect x="36.85" y="112.85" width="504.3" height="34" rx="11" fill="#e0f2fe"/>
+<rect x="36.85" y="134" width="504.3" height="12.85" fill="#e0f2fe"/>
+<text x="289" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">栈内存直存基本值 vs 引用类型堆指针</text>
+<line x1="37" y1="146.5" x2="541" y2="146.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="58" y="168" width="204" height="224" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+<rect x="58.75" y="168.75" width="202.5" height="28" rx="8" fill="#e0f2fe"/>
+<rect x="58.75" y="184" width="202.5" height="12.75" fill="#e0f2fe"/>
+<text x="160" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">栈内存 Stack</text>
+<line x1="59" y1="196.5" x2="261" y2="196.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="74" y="214" width="172" height="58" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="160" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">const count = 42</text>
+<g>
+  <rect x="116.5" y="245" width="87" height="22" rx="11" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="160" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#047857">直接存数值: 42</text>
+</g>
+<rect x="74" y="294" width="172" height="74" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="160" y="315" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">const user</text>
+<g>
+  <rect x="113" y="331" width="94" height="22" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="160" y="342" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">🔒 地址: 0x20A</text>
+</g>
+<rect x="314" y="168" width="206" height="224" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+<rect x="314.75" y="168.75" width="204.5" height="28" rx="8" fill="#e0e7ff"/>
+<rect x="314.75" y="184" width="204.5" height="12.75" fill="#e0e7ff"/>
+<text x="417" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">堆内存 Heap</text>
+<line x1="315" y1="196.5" x2="519" y2="196.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="332" y="274" width="170" height="96" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="417" y="295" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#4338ca">@ 0x20A</text>
+<text x="417" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#312e81">{ name: &quot;Alice&quot; }</text>
+<text x="417" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#4338ca">属性依然可被修改！</text>
+<line x1="246" y1="342" x2="332" y2="322" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<rect x="58" y="408" width="462" height="54" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="70" y="426" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">🔒 const 锁住的是栈里的 0x20A 这根箭头不能改指向，而不是堆里字段不可变！</text>
+<rect x="566" y="112" width="518" height="364" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+<rect x="566.85" y="112.85" width="516.3" height="34" rx="11" fill="#f1f5f9"/>
+<rect x="566.85" y="134" width="516.3" height="12.85" fill="#f1f5f9"/>
+<text x="825" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">var 变量提升 vs let / const 暂时性死区（TDZ）</text>
+<line x1="567" y1="146.5" x2="1083" y2="146.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="590" y="168" width="224" height="248" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="702" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">var（旧式 · 易埋雷）</text>
+<g>
+  <rect x="624" y="205" width="156" height="22" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="702" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#78350f">隐式提升: var a = undefined</text>
+</g>
+<text x="604" y="254" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="400" fill="#d97706">console.log(a) // undefined</text>
+<text x="604" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#92400e">  ↑ 不报错！悄悄吐出脏值</text>
+<rect x="604" y="316" width="196" height="32" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="702" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">var a = 10;</text>
+<text x="702" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">函数作用域（无块级隔离）</text>
+<rect x="836" y="168" width="224" height="248" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="948" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">let / const（现代推荐）</text>
+<rect x="850" y="206" width="196" height="98" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="948" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">⛔ TDZ 暂时性死区</text>
+<text x="948" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#be123c">console.log(b)</text>
+<text x="948" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">立即报 ReferenceError！</text>
+<rect x="850" y="316" width="196" height="32" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+<text x="948" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">const b = 10;</text>
+<rect x="850" y="358" width="196" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+<text x="948" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#047857">✓ 绿色安全可用区（块级作用域）</text>
+<rect x="590" y="428" width="470" height="36" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="602" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">小贴士：typeof null === &quot;object&quot; 是 1995 年遗留 Bug，判空永远用 === null</text>
+<rect x="36" y="492" width="1048" height="42" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="48" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#115e59">现代 JS 变量铁律：默认全部用 const，确需重新赋值才改用 let，彻底告别 var！</text>
+  <line x1="32" y1="528" x2="1088" y2="528" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">基本类型（7 种）：number / string / boolean / null / undefined / symbol / bigint；其余对象、数组、函数全在堆里</text>
+</svg>

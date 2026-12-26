@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Leader Epoch（朝代编号）对表截断：彻底终结数据丢失与副本分叉</title>
+  <desc id="desc">(Epoch, StartOffset) 小账本如何在重启与切主瞬间精准回答「哪些该留、哪些该砍」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">机制修复</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Leader Epoch（朝代编号）对表截断：彻底终结数据丢失与副本分叉</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">(Epoch, StartOffset) 小账本如何在重启与切主瞬间精准回答「哪些该留、哪些该砍」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="332" y="98" width="456" height="98" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="333" y="99" width="454" height="30" rx="10" fill="#f59e0b"/>
+  <rect x="333" y="116" width="454" height="13" fill="#f59e0b"/>
+  <text x="560" y="113" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#ffffff">leader-epoch-checkpoint 小账本（示例）</text>
+  <line x1="333" y1="128.5" x2="787" y2="128.5" stroke="#d97706" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="560" y1="128" x2="560" y2="196" stroke="#fde68a" stroke-width="1.5"/>
+<line x1="332" y1="158" x2="788" y2="158" stroke="#fde68a" stroke-width="1.2"/>
+<text x="446" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">Epoch（朝代号）</text>
+<text x="674" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">StartOffset（登基起点）</text>
+<text x="446" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#92400e">0  →  1</text>
+<text x="674" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0369a1">0  →  1（B 登基写 m2）</text>
+<rect x="32" y="218" width="514" height="318" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.6"/>
+<rect x="32.8" y="218.8" width="512.4" height="36" rx="11" fill="#dcfce7"/>
+<rect x="32.8" y="242" width="512.4" height="12.8" fill="#dcfce7"/>
+<text x="289" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#065f46">修复灾难 A：重启先问 Leader，保住 m1！</text>
+<line x1="33" y1="254.5" x2="545" y2="254.5" stroke="#86efac" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="56" y="274" width="466" height="34" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="289" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">① B 重启不急着按 HW 截断！携带 Epoch=0 发请求给 A</text>
+</g>
+<line x1="289" y1="308" x2="289" y2="332" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="56" y="334" width="466" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="289" y="352" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">OffsetsForLeaderEpochReq(epoch=0)  →  A 答：截止 offset=2</text>
+</g>
+<line x1="289" y1="370" x2="289" y2="394" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="56" y="396" width="466" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="289" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">② B 对比：自己 LEO=2 ≤ 朝代边界 2</text>
+<text x="289" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">无需截断！m1 原样保留在 B 中</text>
+<g>
+  <rect x="56" y="478" width="466" height="38" rx="8" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="289" y="497" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">✓ 即使随后 A 断电、B 升主，m1 依然完整不丢！</text>
+</g>
+<rect x="574" y="218" width="514" height="318" rx="12" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.6"/>
+<rect x="574.8" y="218.8" width="512.4" height="36" rx="11" fill="#e0f2fe"/>
+<rect x="574.8" y="242" width="512.4" height="12.8" fill="#e0f2fe"/>
+<text x="831" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#0c4a6e">修复灾难 B：查 Epoch 边界精准砍掉亡朝 m1！</text>
+<line x1="575" y1="254.5" x2="1087" y2="254.5" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="598" y="274" width="466" height="34" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="831" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">① B 登基记账 (Epoch=1, StartOffset=1)，写入新 m2</text>
+</g>
+<line x1="831" y1="308" x2="831" y2="332" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="598" y="334" width="466" height="36" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="831" y="352" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">② A 醒来问 B：Epoch=0 到哪？ → B 答：只到 offset=1！</text>
+</g>
+<line x1="831" y1="370" x2="831" y2="394" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="598" y="396" width="466" height="66" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="831" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">③ A 精准截断 offset=1 的亡朝脏 m1</text>
+<text x="831" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">重新拉取 Epoch=1 的正统消息 m2</text>
+<g>
+  <rect x="598" y="478" width="466" height="38" rx="8" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="831" y="497" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">✓ 双副本字节级完全一致：[m0, m2]！</text>
+</g>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">核心哲理：截断依据从“容易滞后的 HW”升级为“单调递增、绝不撒谎的 Leader 朝代边界”</text>
+</svg>

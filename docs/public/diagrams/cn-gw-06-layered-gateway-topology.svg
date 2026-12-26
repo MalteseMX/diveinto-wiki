@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 582" width="1120" height="582" role="img" aria-labelledby="t desc">
+  <title id="t">大厂现代生产分层网关拓扑：CDN/SLB → 边缘网关 → BFF → 东西向</title>
+  <desc id="desc">五层纵深防御，将公网安全卸载与内部业务治理彻底分层解耦</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="582" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="580.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分层网关</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">大厂现代生产分层网关拓扑：CDN/SLB → 边缘网关 → BFF → 东西向</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">五层纵深防御，将公网安全卸载与内部业务治理彻底分层解耦</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="128" width="146" height="282" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="46.7" y="128.7" width="144.6" height="44" rx="9" fill="#f1f5f9"/>
+  <rect x="46.7" y="160" width="144.6" height="12.7" fill="#f1f5f9"/>
+  <text x="119" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">① 公网用户</text>
+  <line x1="47" y1="172.5" x2="191" y2="172.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="119" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">App / Web / 小程序</text>
+<rect x="58" y="208" width="122" height="30" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="119" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">HTTPS 请求</text>
+<rect x="58" y="246" width="122" height="30" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="119" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">WebSocket / SSE</text>
+<rect x="58" y="284" width="122" height="30" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="119" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">不可信公网流量</text>
+<line x1="194" y1="268" x2="220" y2="268" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="222" y="128" width="184" height="282" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="222.7" y="128.7" width="182.6" height="44" rx="9" fill="#fef3c7"/>
+  <rect x="222.7" y="160" width="182.6" height="12.7" fill="#fef3c7"/>
+  <text x="314" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">② 边缘层</text>
+  <line x1="223" y1="172.5" x2="405" y2="172.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="314" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#92400e">CDN + 云 SLB / WAF</text>
+<rect x="234" y="208" width="160" height="30" rx="6" fill="#fff" stroke="#fde68a" stroke-width="1.1"/>
+<text x="314" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">扛 DDoS 攻击</text>
+<rect x="234" y="246" width="160" height="30" rx="6" fill="#fff" stroke="#fde68a" stroke-width="1.1"/>
+<text x="314" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">WAF 规则拦截</text>
+<rect x="234" y="284" width="160" height="30" rx="6" fill="#fff" stroke="#fde68a" stroke-width="1.1"/>
+<text x="314" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">TLS 卸载 &amp; 缓存</text>
+<line x1="408" y1="268" x2="434" y2="268" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="436" y="128" width="220" height="282" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="436.7" y="128.7" width="218.6" height="44" rx="9" fill="#ffe4e6"/>
+  <rect x="436.7" y="160" width="218.6" height="12.7" fill="#ffe4e6"/>
+  <text x="546" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">③ 统一 API 网关</text>
+  <line x1="437" y1="172.5" x2="655" y2="172.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="546" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">APISIX / Envoy Gateway</text>
+<rect x="448" y="208" width="196" height="30" rx="6" fill="#fff" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="546" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">统一 HTTPS / JWT</text>
+<rect x="448" y="246" width="196" height="30" rx="6" fill="#fff" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="546" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">全局与租户限流</text>
+<rect x="448" y="284" width="196" height="30" rx="6" fill="#fff" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="546" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">真实 IP / 灰度路由</text>
+<rect x="448" y="322" width="196" height="30" rx="6" fill="#fff" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="546" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">AI Token 限流</text>
+<rect x="448" y="360" width="196" height="30" rx="6" fill="#fff" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="546" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">访问日志 &amp; TraceID</text>
+<line x1="658" y1="268" x2="684" y2="268" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="686" y="128" width="186" height="282" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="686.7" y="128.7" width="184.6" height="44" rx="9" fill="#e0f2fe"/>
+  <rect x="686.7" y="160" width="184.6" height="12.7" fill="#e0f2fe"/>
+  <text x="779" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">④ 聚合与业务层</text>
+  <line x1="687" y1="172.5" x2="871" y2="172.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="779" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0369a1">BFF + 微服务集群</text>
+<rect x="698" y="208" width="162" height="30" rx="6" fill="#fff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="779" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">Node / Go BFF</text>
+<rect x="698" y="246" width="162" height="30" rx="6" fill="#fff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="779" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">只做数据聚合裁剪</text>
+<rect x="698" y="284" width="162" height="30" rx="6" fill="#fff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="779" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">不碰证书与 DDoS！</text>
+<rect x="698" y="322" width="162" height="30" rx="6" fill="#fff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="779" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">Spring/Go/Py 服务</text>
+<line x1="874" y1="268" x2="900" y2="268" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="902" y="128" width="172" height="282" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="902.7" y="128.7" width="170.6" height="44" rx="9" fill="#d1fae5"/>
+  <rect x="902.7" y="160" width="170.6" height="12.7" fill="#d1fae5"/>
+  <text x="988" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">⑤ 东西向治理</text>
+  <line x1="903" y1="172.5" x2="1073" y2="172.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="988" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#047857">Istio Mesh + AI 网关</text>
+<rect x="914" y="208" width="148" height="30" rx="6" fill="#fff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="988" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">Sidecar / ztunnel</text>
+<rect x="914" y="246" width="148" height="30" rx="6" fill="#fff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="988" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">自动双向 mTLS</text>
+<rect x="914" y="284" width="148" height="30" rx="6" fill="#fff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="988" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">细粒度熔断超时</text>
+<rect x="914" y="322" width="148" height="30" rx="6" fill="#fff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="988" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">LLM 专线容灾</text>
+<rect x="46" y="438" width="610" height="44" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="351" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">南北向流量（North-South）：外部不可信，重安全防攻击、限流与统一接入</text>
+<rect x="686" y="438" width="388" height="44" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="880" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">东西向流量（East-West）：内部高频低延迟，重发现与零信任</text>
+<rect x="46" y="502" width="1028" height="48" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="58" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">分层解耦哲学：绝不让一个组件背下所有锅！网关管安全流量，BFF 管业务聚合，网格管内部通信，各自独立扩容与演进。</text>
+  
+</svg>

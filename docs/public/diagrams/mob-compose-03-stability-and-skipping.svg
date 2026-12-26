@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 594" width="1120" height="594" role="img" aria-labelledby="t desc">
+  <title id="t">Compose 编译器 Stability 判定与 Strong Skipping 跳过策略</title>
+  <desc id="desc">看懂为什么普通 List 曾导致子组件白白重组，以及现代 Kotlin 2.0+ Strong Skipping 如何兜底</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="594" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="592.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">跳过策略</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Compose 编译器 Stability 判定与 Strong Skipping 跳过策略</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">看懂为什么普通 List 曾导致子组件白白重组，以及现代 Kotlin 2.0+ Strong Skipping 如何兜底</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Input -->
+  <g filter="url(#sh)">
+  <rect x="32" y="212" width="196" height="120" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="32.9" y="212.9" width="194.2" height="30" rx="11" fill="#e0e7ff"/>
+  <rect x="32.9" y="230" width="194.2" height="12.9" fill="#e0e7ff"/>
+  <text x="130" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">Compose 编译器</text>
+  <line x1="33" y1="242.5" x2="227" y2="242.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="130" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">分析 @Composable</text>
+  <text x="130" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#4338ca">函数参数类型稳定性</text>
+
+  <!-- Branch arrows -->
+  <path d="M 228 248 C 270 248, 266 172, 310 172" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="230" y="180" width="72" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">Stable</text>
+</g>
+
+  <path d="M 228 296 C 270 296, 266 356, 310 356" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="226" y="344" width="78" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="265" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">Unstable</text>
+</g>
+
+  <!-- Stable path -->
+  <g filter="url(#sh)">
+  <rect x="314" y="112" width="468" height="126" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="314.8" y="112.8" width="466.4" height="32" rx="11" fill="#d1fae5"/>
+  <rect x="314.8" y="132" width="466.4" height="12.8" fill="#d1fae5"/>
+  <text x="548" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✓ Stable 稳定类型（val 基本类型 / @Immutable / ImmutableList）</text>
+  <line x1="315" y1="144.5" x2="781" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="334" y="162" width="196" height="32" rx="16" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="432" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">结构相等对比: old.equals(new)</text>
+</g>
+  <line x1="530" y1="178" x2="562" y2="178" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="566" y="162" width="196" height="32" rx="16" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="664" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">内容相同即跳过！</text>
+</g>
+  <text x="548" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">哪怕换了全新对象实例，只要字段值 equal() 为 true，依然跳过重组</text>
+
+  <!-- Unstable path -->
+  <g filter="url(#sh)">
+  <rect x="314" y="264" width="468" height="204" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="314.8" y="264.8" width="466.4" height="32" rx="11" fill="#fef3c7"/>
+  <rect x="314.8" y="284" width="466.4" height="12.8" fill="#fef3c7"/>
+  <text x="548" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">⚠ Unstable 不稳定类型（var 字段 / 标准 List&lt;T&gt; / 第三方模块类）</text>
+  <line x1="315" y1="296.5" x2="781" y2="296.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Old behavior -->
+  <rect x="334" y="312" width="428" height="60" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+  <g>
+  <rect x="348" y="328" width="108" height="24" rx="12" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="402" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">旧版默认模式</text>
+</g>
+  <text x="468" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#881337">直接禁止跳过！每次父级重组都陪跑（卡顿风险）</text>
+
+  <!-- Strong skipping -->
+  <rect x="334" y="386" width="428" height="68" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+  <g>
+  <rect x="348" y="400" width="158" height="22" rx="11" fill="#0d9488" stroke="none" stroke-width="1"/>
+  <text x="427" y="411" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">Kotlin 2.0.20+ Strong Skipping</text>
+</g>
+  <text x="518" y="411" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#134e4a">降级改用引用相等  old === new</text>
+  <text x="348" y="438" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">只要还是同一个对象引用就能跳过；但每次重组都 new 新 List 仍会重刷！</text>
+
+  <!-- Right convergence -->
+  <path d="M 782 175 C 824 175, 824 252, 858 252" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <path d="M 782 420 C 824 420, 824 294, 858 294" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <path d="M 782 342 C 810 342, 826 320, 858 320" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+
+  <g filter="url(#sh)">
+  <rect x="862" y="196" width="226" height="174" rx="12" fill="#f8fafc" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="862.8" y="196.8" width="224.4" height="32" rx="11" fill="#e0e7ff"/>
+  <rect x="862.8" y="216" width="224.4" height="12.8" fill="#e0e7ff"/>
+  <text x="975" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">最终是否跳过重组？</text>
+  <line x1="863" y1="228.5" x2="1087" y2="228.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="882" y="244" width="186" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="975" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 跳过执行 (省 CPU)</text>
+</g>
+  <g>
+  <rect x="882" y="288" width="186" height="32" rx="16" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="975" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">✓ 同引用也跳过</text>
+</g>
+  <g>
+  <rect x="882" y="332" width="186" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="975" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✕ 触发重组重绘</text>
+</g>
+
+  <!-- Footer conclusion -->
+  <rect x="32" y="492" width="1056" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="509" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">工程最佳实践结论：</text>
+<text x="44" y="529" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">哪怕 Strong Skipping 默认开启，仍建议把 UI State 写成不可变 data class + 使用 ImmutableList（kotlinx.collections.immutable），性能最稳妥！</text>
+  
+  <line x1="32" y1="552" x2="1088" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="572" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查利器：用 Compose Compiler Metrics 报表一键检查哪些 Composable 被标成了 restartable 但不可 skippable。</text>
+</svg>

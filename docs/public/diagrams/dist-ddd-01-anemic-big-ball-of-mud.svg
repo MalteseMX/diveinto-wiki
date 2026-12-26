@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">贫血模型三层 MVC 腐化成大泥球 vs 充血领域模型边界</title>
+  <desc id="desc">一秒看懂贫血模型在业务变复杂后为何必然失守，以及 DDD 如何把业务不变量关回实体护城河</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">DDD 启蒙</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">贫血模型三层 MVC 腐化成大泥球 vs 充血领域模型边界</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一秒看懂贫血模型在业务变复杂后为何必然失守，以及 DDD 如何把业务不变量关回实体护城河</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Anemic Big Ball of Mud -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="516" height="424" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="32.8" y="98.8" width="514.4" height="40" rx="11" fill="#e2e8f0"/>
+  <rect x="32.8" y="126" width="514.4" height="12.8" fill="#e2e8f0"/>
+  <rect x="42" y="108" width="36" height="20" rx="5" fill="#64748b"/>
+  <text x="60" y="118" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">腐化</text>
+  <text x="309" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#334155">贫血 MVC 大泥球（300 表 / 5200 行上帝类）</text>
+  <line x1="33" y1="138.5" x2="547" y2="138.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- 4 callers at top -->
+  <g>
+  <rect x="51" y="155" width="102" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="102" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#9f1239">Controller</text>
+</g><g>
+  <rect x="167" y="155" width="102" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="218" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#9f1239">定时 Job</text>
+</g><g>
+  <rect x="283" y="155" width="102" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="334" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#9f1239">MQ Consumer</text>
+</g><g>
+  <rect x="399" y="155" width="102" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="450" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#9f1239">补偿脚本</text>
+</g>
+
+  <line x1="102" y1="181" x2="290" y2="222" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/><line x1="218" y1="181" x2="290" y2="222" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/><line x1="334" y1="181" x2="290" y2="222" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/><line x1="450" y1="181" x2="290" y2="222" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+
+  <!-- Fat God Service -->
+  <rect x="64" y="224" width="452" height="100" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="290" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#881337">OrderServiceImpl（5,200 行！）</text>
+  <text x="290" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">注入 23 个 Mapper · 混杂校验 / 算价 / 扣券 / 物流 / 通知</text>
+  <text x="290" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#be123c">谁也不敢删代码，只能在末尾继续堆 if-else！</text>
+
+  <line x1="160" y1="324" x2="240" y2="368" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+  <line x1="290" y1="324" x2="290" y2="368" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+  <line x1="420" y1="324" x2="340" y2="368" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+
+  <!-- Empty Shell DO -->
+  <rect x="112" y="370" width="356" height="72" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="290" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#334155">空壳 OrderDO（只有 get / set）</text>
+  <text x="290" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">被 7 个地方直接调用 setStatus() 随意涂抹！</text>
+
+  <rect x="64" y="458" width="452" height="44" rx="8" fill="#ffe4e6" stroke="#e11d48"/>
+  <text x="290" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#9f1239">✗ 改业务规则漏掉第 7 处 → 直接线上资损！</text>
+
+  <!-- Right: Rich Domain Model (DDD) -->
+  <g filter="url(#sh)">
+  <rect x="592" y="98" width="516" height="424" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="592.8" y="98.8" width="514.4" height="40" rx="11" fill="#ccfbf1"/>
+  <rect x="592.8" y="126" width="514.4" height="12.8" fill="#ccfbf1"/>
+  <rect x="602" y="108" width="36" height="20" rx="5" fill="#0d9488"/>
+  <text x="620" y="118" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">清晰</text>
+  <text x="869" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#134e4a">DDD 充血领域模型（按限界上下文自治）</text>
+  <line x1="593" y1="138.5" x2="1107" y2="138.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- 3 Context boxes -->
+  <rect x="616" y="158" width="468" height="170" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="636" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">交易上下文（Order Bounded Context）</text>
+  <rect x="644" y="196" width="412" height="114" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <text x="850" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">🔒 Order 充血聚合根（不变量护城河）</text>
+  <g>
+  <rect x="664" y="243" width="104" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="716" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#065f46">pay()</text>
+</g>
+  <g>
+  <rect x="794" y="243" width="112" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="850" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#065f46">cancel()</text>
+</g>
+  <g>
+  <rect x="928" y="243" width="112" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="984" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#065f46">addItem()</text>
+</g>
+  <text x="850" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">✓ setStatus() 彻底消失！一切状态跃迁必经领域方法校验</text>
+
+  <!-- Two sibling contexts -->
+  <rect x="616" y="348" width="224" height="94" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="728" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">履约上下文</text>
+  <text x="728" y="400" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">Shipment / Waybill</text>
+  <text x="728" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#475569">只关心发货与签收状态</text>
+
+  <rect x="860" y="348" width="224" height="94" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="972" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#78350f">营销上下文</text>
+  <text x="972" y="400" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#92400e">Coupon / Campaign</text>
+  <text x="972" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#475569">只关心规则计算与核销</text>
+
+  <rect x="616" y="458" width="468" height="44" rx="8" fill="#d1fae5" stroke="#059669"/>
+  <text x="850" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">✓ 业务规则内聚于实体，外部只能经唯一入口触发行为</text>
+
+  <!-- Center Soul Question Banner -->
+  <rect x="32" y="538" width="1076" height="40" rx="9" fill="#0f172a"/>
+  <text x="570" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fcd34d">灵魂拷问：当你写下 order.setStatus(PAID) 的那一刻，谁保证支付金额是对的、订单没被提前关闭？—— 在贫血模型里：没人！</text>
+  
+  
+</svg>

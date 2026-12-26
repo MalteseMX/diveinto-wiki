@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 618" width="1120" height="618" role="img" aria-labelledby="t desc">
+  <title id="t">全栈鉴权方案选型全景：Session vs 纯 JWT vs 双 Token+OIDC 怎么选不翻车？</title>
+  <desc id="desc">破除「JWT 一定比 Session 高级」的盲目迷信，按系统规模、踢人诉求与跨端成本精准选型</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="618" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="616.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">鉴权选型</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">全栈鉴权方案选型全景：Session vs 纯 JWT vs 双 Token+OIDC 怎么选不翻车？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除「JWT 一定比 Session 高级」的盲目迷信，按系统规模、踢人诉求与跨端成本精准选型</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  
+    <g filter="url(#sh)">
+  <rect x="32" y="102" width="338" height="338" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="32.8" y="102.8" width="336.4" height="46" rx="9" fill="#e0f2fe"/>
+  <rect x="32.8" y="136" width="336.4" height="12.8" fill="#e0f2fe"/>
+  <text x="201" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#0c4a6e">Cookie + Redis Session</text>
+  <line x1="33" y1="148.5" x2="369" y2="148.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <g>
+  <rect x="178.5" y="156" width="45" height="20" rx="10" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="201" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">方案 A</text>
+</g>
+    
+      <text x="52" y="200" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">即时踢人能力</text>
+      <polygon points="266.0,193.8 267.6,197.7 271.9,198.1 268.7,200.9 269.6,205.0 266.0,202.8 262.4,205.0 263.3,200.9 260.1,198.1 264.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="283.0,193.8 284.6,197.7 288.9,198.1 285.7,200.9 286.6,205.0 283.0,202.8 279.4,205.0 280.3,200.9 277.1,198.1 281.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="300.0,193.8 301.6,197.7 305.9,198.1 302.7,200.9 303.6,205.0 300.0,202.8 296.4,205.0 297.3,200.9 294.1,198.1 298.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="317.0,193.8 318.6,197.7 322.9,198.1 319.7,200.9 320.6,205.0 317.0,202.8 313.4,205.0 314.3,200.9 311.1,198.1 315.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="334.0,193.8 335.6,197.7 339.9,198.1 336.7,200.9 337.6,205.0 334.0,202.8 330.4,205.0 331.3,200.9 328.1,198.1 332.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/>
+    
+      <text x="52" y="226" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">网关零查库性能</text>
+      <polygon points="266.0,219.8 267.6,223.7 271.9,224.1 268.7,226.9 269.6,231.0 266.0,228.8 262.4,231.0 263.3,226.9 260.1,224.1 264.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="283.0,219.8 284.6,223.7 288.9,224.1 285.7,226.9 286.6,231.0 283.0,228.8 279.4,231.0 280.3,226.9 277.1,224.1 281.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="300.0,219.8 301.6,223.7 305.9,224.1 302.7,226.9 303.6,231.0 300.0,228.8 296.4,231.0 297.3,226.9 294.1,224.1 298.4,223.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/><polygon points="317.0,219.8 318.6,223.7 322.9,224.1 319.7,226.9 320.6,231.0 317.0,228.8 313.4,231.0 314.3,226.9 311.1,224.1 315.4,223.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/><polygon points="334.0,219.8 335.6,223.7 339.9,224.1 336.7,226.9 337.6,231.0 334.0,228.8 330.4,231.0 331.3,226.9 328.1,224.1 332.4,223.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/>
+    
+      <text x="52" y="252" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">跨端/第三方友好</text>
+      <polygon points="266.0,245.8 267.6,249.7 271.9,250.1 268.7,252.9 269.6,257.0 266.0,254.8 262.4,257.0 263.3,252.9 260.1,250.1 264.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="283.0,245.8 284.6,249.7 288.9,250.1 285.7,252.9 286.6,257.0 283.0,254.8 279.4,257.0 280.3,252.9 277.1,250.1 281.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="300.0,245.8 301.6,249.7 305.9,250.1 302.7,252.9 303.6,257.0 300.0,254.8 296.4,257.0 297.3,252.9 294.1,250.1 298.4,249.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/><polygon points="317.0,245.8 318.6,249.7 322.9,250.1 319.7,252.9 320.6,257.0 317.0,254.8 313.4,257.0 314.3,252.9 311.1,250.1 315.4,249.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/><polygon points="334.0,245.8 335.6,249.7 339.9,250.1 336.7,252.9 337.6,257.0 334.0,254.8 330.4,257.0 331.3,252.9 328.1,250.1 332.4,249.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/>
+    
+    <line x1="50" y1="274" x2="352" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="52" y="292" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">核心优势</text>
+    <text x="52" y="310" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 服务端完全掌控状态，踢人秒生效</text>
+<text x="52" y="326.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• HttpOnly Cookie 浏览器自动携带</text>
+<text x="52" y="343" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 几乎零 Token 轮换心智负担</text>
+    <text x="52" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#b45309">代价与边界</text>
+    <text x="52" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">• 每次请求都要查一次 Redis</text>
+<text x="52" y="397.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">• 原生 App / 跨域多产品接入较繁琐</text>
+    <rect x="46" y="408" width="310" height="24" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+    <text x="201" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">同域 Web / 企业中后台首选，简单最安全</text>
+    
+    <g filter="url(#sh)">
+  <rect x="391" y="102" width="338" height="338" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="391.8" y="102.8" width="336.4" height="46" rx="9" fill="#d1fae5"/>
+  <rect x="391.8" y="136" width="336.4" height="12.8" fill="#d1fae5"/>
+  <text x="560" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#064e3b">短命 JWT + Refresh 双 Token</text>
+  <line x1="392" y1="148.5" x2="728" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <g>
+  <rect x="512.5" y="156" width="95" height="20" rx="10" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">方案 B · 推荐默认</text>
+</g>
+    
+      <text x="411" y="200" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">即时踢人能力</text>
+      <polygon points="625.0,193.8 626.6,197.7 630.9,198.1 627.7,200.9 628.6,205.0 625.0,202.8 621.4,205.0 622.3,200.9 619.1,198.1 623.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="642.0,193.8 643.6,197.7 647.9,198.1 644.7,200.9 645.6,205.0 642.0,202.8 638.4,205.0 639.3,200.9 636.1,198.1 640.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="659.0,193.8 660.6,197.7 664.9,198.1 661.7,200.9 662.6,205.0 659.0,202.8 655.4,205.0 656.3,200.9 653.1,198.1 657.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="676.0,193.8 677.6,197.7 681.9,198.1 678.7,200.9 679.6,205.0 676.0,202.8 672.4,205.0 673.3,200.9 670.1,198.1 674.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="693.0,193.8 694.6,197.7 698.9,198.1 695.7,200.9 696.6,205.0 693.0,202.8 689.4,205.0 690.3,200.9 687.1,198.1 691.4,197.7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.7"/>
+    
+      <text x="411" y="226" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">网关零查库性能</text>
+      <polygon points="625.0,219.8 626.6,223.7 630.9,224.1 627.7,226.9 628.6,231.0 625.0,228.8 621.4,231.0 622.3,226.9 619.1,224.1 623.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="642.0,219.8 643.6,223.7 647.9,224.1 644.7,226.9 645.6,231.0 642.0,228.8 638.4,231.0 639.3,226.9 636.1,224.1 640.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="659.0,219.8 660.6,223.7 664.9,224.1 661.7,226.9 662.6,231.0 659.0,228.8 655.4,231.0 656.3,226.9 653.1,224.1 657.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="676.0,219.8 677.6,223.7 681.9,224.1 678.7,226.9 679.6,231.0 676.0,228.8 672.4,231.0 673.3,226.9 670.1,224.1 674.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="693.0,219.8 694.6,223.7 698.9,224.1 695.7,226.9 696.6,231.0 693.0,228.8 689.4,231.0 690.3,226.9 687.1,224.1 691.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/>
+    
+      <text x="411" y="252" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">跨端/第三方友好</text>
+      <polygon points="625.0,245.8 626.6,249.7 630.9,250.1 627.7,252.9 628.6,257.0 625.0,254.8 621.4,257.0 622.3,252.9 619.1,250.1 623.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="642.0,245.8 643.6,249.7 647.9,250.1 644.7,252.9 645.6,257.0 642.0,254.8 638.4,257.0 639.3,252.9 636.1,250.1 640.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="659.0,245.8 660.6,249.7 664.9,250.1 661.7,252.9 662.6,257.0 659.0,254.8 655.4,257.0 656.3,252.9 653.1,250.1 657.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="676.0,245.8 677.6,249.7 681.9,250.1 678.7,252.9 679.6,257.0 676.0,254.8 672.4,257.0 673.3,252.9 670.1,250.1 674.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="693.0,245.8 694.6,249.7 698.9,250.1 695.7,252.9 696.6,257.0 693.0,254.8 689.4,257.0 690.3,252.9 687.1,250.1 691.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/>
+    
+    <line x1="409" y1="274" x2="711" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="411" y="292" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">核心优势</text>
+    <text x="411" y="310" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 网关本地验签，高频接口 0 查库</text>
+<text x="411" y="326.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 天然兼容 Web / iOS / Android / 小程序</text>
+<text x="411" y="343" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 配合轮换机制兼顾无感续期与安全</text>
+    <text x="411" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#b45309">代价与边界</text>
+    <text x="411" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">• 需实现前端单飞锁刷新队列</text>
+<text x="411" y="397.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">• 极端高敏操作需短黑名单补齐</text>
+    <rect x="405" y="408" width="310" height="24" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="560" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">现代全栈 App + 微服务默认标准</text>
+    
+    <g filter="url(#sh)">
+  <rect x="750" y="102" width="338" height="338" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="750.8" y="102.8" width="336.4" height="46" rx="9" fill="#e0e7ff"/>
+  <rect x="750.8" y="136" width="336.4" height="12.8" fill="#e0e7ff"/>
+  <text x="919" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#312e81">OAuth 2.0 + OIDC（身份中心）</text>
+  <line x1="751" y1="148.5" x2="1087" y2="148.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <g>
+  <rect x="876" y="156" width="86" height="20" rx="10" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="919" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">方案 C · 平台级</text>
+</g>
+    
+      <text x="770" y="200" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">即时踢人能力</text>
+      <polygon points="984.0,193.8 985.6,197.7 989.9,198.1 986.7,200.9 987.6,205.0 984.0,202.8 980.4,205.0 981.3,200.9 978.1,198.1 982.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1001.0,193.8 1002.6,197.7 1006.9,198.1 1003.7,200.9 1004.6,205.0 1001.0,202.8 997.4,205.0 998.3,200.9 995.1,198.1 999.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1018.0,193.8 1019.6,197.7 1023.9,198.1 1020.7,200.9 1021.6,205.0 1018.0,202.8 1014.4,205.0 1015.3,200.9 1012.1,198.1 1016.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1035.0,193.8 1036.6,197.7 1040.9,198.1 1037.7,200.9 1038.6,205.0 1035.0,202.8 1031.4,205.0 1032.3,200.9 1029.1,198.1 1033.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1052.0,193.8 1053.6,197.7 1057.9,198.1 1054.7,200.9 1055.6,205.0 1052.0,202.8 1048.4,205.0 1049.3,200.9 1046.1,198.1 1050.4,197.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/>
+    
+      <text x="770" y="226" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">网关零查库性能</text>
+      <polygon points="984.0,219.8 985.6,223.7 989.9,224.1 986.7,226.9 987.6,231.0 984.0,228.8 980.4,231.0 981.3,226.9 978.1,224.1 982.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1001.0,219.8 1002.6,223.7 1006.9,224.1 1003.7,226.9 1004.6,231.0 1001.0,228.8 997.4,231.0 998.3,226.9 995.1,224.1 999.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1018.0,219.8 1019.6,223.7 1023.9,224.1 1020.7,226.9 1021.6,231.0 1018.0,228.8 1014.4,231.0 1015.3,226.9 1012.1,224.1 1016.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1035.0,219.8 1036.6,223.7 1040.9,224.1 1037.7,226.9 1038.6,231.0 1035.0,228.8 1031.4,231.0 1032.3,226.9 1029.1,224.1 1033.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1052.0,219.8 1053.6,223.7 1057.9,224.1 1054.7,226.9 1055.6,231.0 1052.0,228.8 1048.4,231.0 1049.3,226.9 1046.1,224.1 1050.4,223.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/>
+    
+      <text x="770" y="252" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">跨端/第三方友好</text>
+      <polygon points="984.0,245.8 985.6,249.7 989.9,250.1 986.7,252.9 987.6,257.0 984.0,254.8 980.4,257.0 981.3,252.9 978.1,250.1 982.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1001.0,245.8 1002.6,249.7 1006.9,250.1 1003.7,252.9 1004.6,257.0 1001.0,254.8 997.4,257.0 998.3,252.9 995.1,250.1 999.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1018.0,245.8 1019.6,249.7 1023.9,250.1 1020.7,252.9 1021.6,257.0 1018.0,254.8 1014.4,257.0 1015.3,252.9 1012.1,250.1 1016.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1035.0,245.8 1036.6,249.7 1040.9,250.1 1037.7,252.9 1038.6,257.0 1035.0,254.8 1031.4,257.0 1032.3,252.9 1029.1,250.1 1033.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/><polygon points="1052.0,245.8 1053.6,249.7 1057.9,250.1 1054.7,252.9 1055.6,257.0 1052.0,254.8 1048.4,257.0 1049.3,252.9 1046.1,250.1 1050.4,249.7" fill="#f59e0b" stroke="#d97706" stroke-width="0.7"/>
+    
+    <line x1="768" y1="274" x2="1070" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="770" y="292" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">核心优势</text>
+    <text x="770" y="310" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 统一 IdP（如 Keycloak / Authing）集中管号</text>
+<text x="770" y="326.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 标准授权码 + PKCE 流程，全行业通用</text>
+<text x="770" y="343" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">• 多个子域与第三方生态无缝单点登录</text>
+    <text x="770" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#b45309">代价与边界</text>
+    <text x="770" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">• 架构与运维复杂度最高</text>
+<text x="770" y="397.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">• 小单体项目强上容易过度设计</text>
+    <rect x="764" y="408" width="310" height="24" rx="6" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+    <text x="919" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">多子产品 / SSO / 微信·Google·Apple 登录</text>
+    
+
+  <!-- Scale axis arrow -->
+  <line x1="64" y1="468" x2="1050" y2="468" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="134.5" y="457" width="99" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="184" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">小单体 / 内部系统</text>
+</g>
+  <g>
+  <rect x="516.5" y="457" width="87" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#065f46">多端微服务产品</text>
+</g>
+  <g>
+  <rect x="875.5" y="457" width="97" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="924" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">多产品全球化生态</text>
+</g>
+  <text x="560" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">系统复杂度与跨端规模演进方向</text>
+
+  <!-- Anti-pattern crossed-out card -->
+  <rect x="110" y="508" width="900" height="52" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <line x1="128" y1="552" x2="1000" y2="516" stroke="#e11d48" stroke-width="2" stroke-opacity="0.26"/>
+  <g>
+  <circle cx="144" cy="534" r="11" fill="#e11d48"/>
+  <path d="M 139.82 529.82 L 148.18 538.18 M 148.18 529.82 L 139.82 538.18" fill="none" stroke="#ffffff" stroke-width="2.6399999999999997" stroke-linecap="round"/>
+</g>
+  <text x="168" y="526" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">常见反面方案（严禁用于生产！）：长命（30 天）纯单 JWT + 无撤销机制</text>
+  <text x="168" y="545" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#be123c">一旦 Token 泄露或用户离职/改密码，攻击者可畅行整整 30 天无法踢出——泄露即灾变！</text>
+
+  <line x1="32" y1="576" x2="1088" y2="576" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="596" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">没有绝对最好的鉴权协议，只有最匹配业务边界的权衡——但永远不要把「30 天长命无状态单 JWT」放上生产！</text>
+</svg>

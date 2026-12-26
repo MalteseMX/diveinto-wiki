@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 565" width="1120" height="565" role="img" aria-labelledby="t desc">
+  <title id="t">Deployment（牛群/无状态）vs StatefulSet（宠物/有状态）三件法宝全景对比</title>
+  <desc id="desc">StatefulSet 三件法宝：① 稳定网络标识（Headless Service） ② 稳定专属存储（volumeClaimTemplates） ③ 有序启停</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="565" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="563.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">核心对比</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Deployment（牛群/无状态）vs StatefulSet（宠物/有状态）三件法宝全景对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">StatefulSet 三件法宝：① 稳定网络标识（Headless Service） ② 稳定专属存储（volumeClaimTemplates） ③ 有序启停</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="108" width="492" height="416" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+<rect x="36.9" y="108.9" width="490.2" height="36" rx="11" fill="#e0f2fe"/>
+<rect x="36.9" y="132" width="490.2" height="12.9" fill="#e0f2fe"/>
+<text x="282" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">Deployment（无状态 · 牛群 Cattle）</text>
+<line x1="37" y1="144.5" x2="527" y2="144.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="152" y="162" width="260" height="52" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="282" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0c4a6e">普通 Service（ClusterIP）</text>
+<text x="282" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0369a1">VIP: 10.96.1.8  随机负载均衡</text>
+<line x1="282" y1="214" x2="128" y2="264" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<rect x="64" y="266" width="128" height="74" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="128" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">Pod</text>
+<text x="128" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">web-7d9f-a1</text>
+<text x="128" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">完全等价可替换</text>
+<line x1="282" y1="214" x2="282" y2="264" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<rect x="218" y="266" width="128" height="74" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="282" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">Pod</text>
+<text x="282" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">web-7d9f-c4</text>
+<text x="282" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">完全等价可替换</text>
+<line x1="282" y1="214" x2="436" y2="264" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<rect x="372" y="266" width="128" height="74" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="436" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">Pod</text>
+<text x="436" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">web-7d9f-x9</text>
+<text x="436" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">完全等价可替换</text>
+<rect x="64" y="368" width="436" height="132" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="76" y="385" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">无状态核心特征</text>
+<text x="76" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">• 名字随机后缀：死后重建名字、IP 全变</text>
+<text x="76" y="421.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">• 并发乱序启停：不需要排队等待彼此</text>
+<text x="76" y="438" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">• 无专属磁盘（或只读共享数据卷）</text>
+<text x="76" y="454.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">• 适用场景：Web API、BFF、前端静态、无状态 Worker</text>
+<rect x="560" y="108" width="524" height="416" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+<rect x="560.9" y="108.9" width="522.2" height="36" rx="11" fill="#fef3c7"/>
+<rect x="560.9" y="132" width="522.2" height="12.9" fill="#fef3c7"/>
+<text x="822" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#78350f">StatefulSet（有状态 · 宠物 Pets）</text>
+<line x1="561" y1="144.5" x2="1083" y2="144.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="672" y="162" width="300" height="52" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="822" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#78350f">Headless Service（clusterIP: None）</text>
+<text x="822" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">无 VIP，DNS 直返每个 Pod 固定域名</text>
+<line x1="822" y1="214" x2="658" y2="248" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="606" y="245" width="104" height="22" rx="11" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+  <text x="658" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#d97706">mysql-0.mysql-hl</text>
+</g>
+<rect x="586" y="274" width="144" height="66" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="658" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#78350f">mysql-0</text>
+<text x="658" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">固定序号 + 主机名</text>
+<line x1="658" y1="340" x2="658" y2="374" stroke="#d97706" stroke-width="1.8" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+<text x="666" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">🔒</text>
+<rect x="592" y="376" width="132" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="658" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">PVC 专属磁盘</text>
+<text x="658" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#92400e">data-mysql-0</text>
+<line x1="730" y1="306" x2="750" y2="306" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<line x1="822" y1="214" x2="822" y2="248" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="770" y="245" width="104" height="22" rx="11" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+  <text x="822" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#d97706">mysql-1.mysql-hl</text>
+</g>
+<rect x="750" y="274" width="144" height="66" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="822" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#064e3b">mysql-1</text>
+<text x="822" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">重调度后原名重绑</text>
+<line x1="822" y1="340" x2="822" y2="374" stroke="#d97706" stroke-width="1.8" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+<text x="830" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">🔒</text>
+<rect x="756" y="376" width="132" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="822" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">PVC 专属磁盘</text>
+<text x="822" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#92400e">data-mysql-1</text>
+<line x1="894" y1="306" x2="914" y2="306" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<line x1="822" y1="214" x2="986" y2="248" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="934" y="245" width="104" height="22" rx="11" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+  <text x="986" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#d97706">mysql-2.mysql-hl</text>
+</g>
+<rect x="914" y="274" width="144" height="66" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="986" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#78350f">mysql-2</text>
+<text x="986" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">固定序号 + 主机名</text>
+<line x1="986" y1="340" x2="986" y2="374" stroke="#d97706" stroke-width="1.8" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+<text x="994" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">🔒</text>
+<rect x="920" y="376" width="132" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="986" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">PVC 专属磁盘</text>
+<text x="986" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#92400e">data-mysql-2</text>
+<g>
+  <rect x="707.5" y="435" width="229" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="822" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4338ca">启动有序：0 → 1 → 2   ｜   缩容逆序：2 → 1 → 0</text>
+</g>
+<rect x="586" y="468" width="472" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="598" y="486" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">节点宕机重调度：IP 变了，但 mysql-1 域名与原盘 data-mysql-1 精准找回！</text>
+  <line x1="32" y1="523" x2="1088" y2="523" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="543" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">完整域名格式：&lt;pod-name&gt;.&lt;headless-svc&gt;.&lt;namespace&gt;.svc.cluster.local（如 mysql-0.mysql-hl.default.svc.cluster.local）</text>
+</svg>

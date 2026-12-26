@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">5 大 HTTP 方法：安全性（Safe）与幂等性（Idempotent）关系图</title>
+  <desc id="desc">彻底分清 GET / POST / PUT / PATCH / DELETE 各自能不能缓存、能不能被网关自动重试</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">矩阵对照图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">5 大 HTTP 方法：安全性（Safe）与幂等性（Idempotent）关系图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底分清 GET / POST / PUT / PATCH / DELETE 各自能不能缓存、能不能被网关自动重试</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="40" y="106" width="1040" height="40" rx="8" fill="#0f172a"/><text x="108" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">方法</text><text x="300.5" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">典型用途</text><text x="505.5" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">安全 (只读)?</text><text x="693" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">幂等 (重复执行状态一致)?</text><text x="940" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">默认可否自动重试?</text><rect x="40" y="156" width="1040" height="62" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.4"/><g>
+  <rect x="64" y="172" width="88" height="30" rx="7" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="108" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">GET</text>
+</g><text x="186" y="187" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="600" fill="#1e293b">查询资源（列表/详情）</text><g>
+  <rect x="451.5" y="174" width="108" height="26" rx="13" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="505.5" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 安全</text>
+</g><g>
+  <rect x="609" y="174" width="168" height="26" rx="13" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="693" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 幂等</text>
+</g><g>
+  <rect x="828" y="173" width="224" height="28" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="940" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">✓ 可缓存、可安全重试</text>
+</g><rect x="40" y="228" width="1040" height="62" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"/><g>
+  <rect x="64" y="244" width="88" height="30" rx="7" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="108" y="259" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">PUT</text>
+</g><text x="186" y="259" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="600" fill="#1e293b">全量覆盖 / 按客户端 ID 创建</text><g>
+  <rect x="451.5" y="246" width="108" height="26" rx="13" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="505.5" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">× 不安全</text>
+</g><g>
+  <rect x="609" y="246" width="168" height="26" rx="13" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="693" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 幂等</text>
+</g><g>
+  <rect x="828" y="245" width="224" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="940" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 可安全重试</text>
+</g><rect x="40" y="300" width="1040" height="62" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/><g>
+  <rect x="64" y="316" width="88" height="30" rx="7" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="108" y="331" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">DELETE</text>
+</g><text x="186" y="331" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="600" fill="#1e293b">删除指定资源</text><g>
+  <rect x="451.5" y="318" width="108" height="26" rx="13" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="505.5" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">× 不安全</text>
+</g><g>
+  <rect x="609" y="318" width="168" height="26" rx="13" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="693" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 幂等（结果一致）</text>
+</g><g>
+  <rect x="828" y="317" width="224" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="940" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 可安全重试</text>
+</g><rect x="40" y="372" width="1040" height="78" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.4"/><g>
+  <rect x="64" y="386" width="88" height="30" rx="7" fill="#6d28d9" stroke="#6d28d9" stroke-width="1"/>
+  <text x="108" y="401" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">PATCH</text>
+</g><text x="186" y="401" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="600" fill="#1e293b">局部更新字段</text><g>
+  <rect x="451.5" y="388" width="108" height="26" rx="13" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="505.5" y="401" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">× 不安全</text>
+</g><g>
+  <rect x="609" y="388" width="168" height="26" rx="13" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="693" y="401" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">⚠ 视语义而定</text>
+</g><g>
+  <rect x="828" y="387" width="224" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="940" y="401" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">⚠ 默认不盲目重试</text>
+</g><rect x="182" y="421" width="880" height="22" rx="5" fill="#ffffff" fill-opacity="0.8" stroke="#ddd6fe" stroke-width="1"/><text x="192" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#4c1d95">例：{&quot;nickname&quot;:&quot;林&quot;} 幂等；{&quot;op&quot;:&quot;add&quot;,&quot;points&quot;:10} 增量语义不幂等！</text><rect x="40" y="460" width="1040" height="78" rx="10" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.4"/><g>
+  <rect x="64" y="474" width="88" height="30" rx="7" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="108" y="489" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">POST</text>
+</g><text x="186" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="600" fill="#1e293b">创建资源 / 触发动作</text><g>
+  <rect x="451.5" y="476" width="108" height="26" rx="13" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="505.5" y="489" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">× 不安全</text>
+</g><g>
+  <rect x="609" y="476" width="168" height="26" rx="13" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="693" y="489" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">× 非幂等</text>
+</g><g>
+  <rect x="828" y="475" width="224" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="940" y="489" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">✕ 严禁默认自动重试</text>
+</g><rect x="182" y="509" width="880" height="22" rx="5" fill="#ffffff" fill-opacity="0.8" stroke="#fecdd3" stroke-width="1"/><text x="192" y="520" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#881337">网络超时重发可能导致建两单、扣两次钱！</text><rect x="40" y="500" width="1040" height="48" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="6 3"/><g>
+  <rect x="56" y="513" width="72" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="92" y="524" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">核心警示</text>
+</g><text x="140" y="524" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">所有 HTTP 网关 / 代理 / 前端 Axios 重试插件，只敢默认重试幂等方法！想让 POST 下单也能放心重试？请配 Idempotency-Key 请求头！</text>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">RESTful 规范核心：安全必幂等，幂等未必安全（PUT / DELETE 修改状态但重复调用最终状态相同）</text>
+</svg>

@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">大厂 SRE 线上 Go 服务排障标准 SOP：从告警到止血复盘的 5 步闭环</title>
+  <desc id="desc">串联 pprof + diff_base + go tool trace + Benchmark + -race CI 防线，讲出 5 年社招工程素养</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">大厂 SRE 线上 Go 服务排障标准 SOP：从告警到止血复盘的 5 步闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">串联 pprof + diff_base + go tool trace + Benchmark + -race CI 防线，讲出 5 年社招工程素养</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top progress timeline track -->
+  <line x1="80" y1="138" x2="1040" y2="138" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+  <line x1="80" y1="138" x2="260" y2="138" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/>
+  <line x1="260" y1="138" x2="460" y2="138" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  <line x1="460" y1="138" x2="660" y2="138" stroke="#6366f1" stroke-width="6" stroke-linecap="round"/>
+  <line x1="660" y1="138" x2="860" y2="138" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+  <line x1="860" y1="138" x2="1040" y2="138" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- 5 Connected Step Cards -->
+  
+  <circle cx="135" cy="138" r="16" fill="#e11d48" stroke="#ffffff" stroke-width="3"/>
+  <text x="135" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">①</text>
+  <line x1="234" y1="298" x2="247" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g filter="url(#sh)">
+  <rect x="36" y="174" width="198" height="248" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="174.8" width="196.4" height="42" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="204" width="196.4" height="12.8" fill="#ffe4e6"/>
+  <text x="135" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">先保命止血</text>
+  <line x1="37" y1="216.5" x2="233" y2="216.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="87" y="227" width="96" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="135" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">≤ 5 分钟</text>
+</g>
+  <text x="50" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 摘流 / 扩容 / 回滚</text>
+<text x="50" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 先恢复业务 SLA</text>
+<text x="50" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 绝不为抓现场让全站挂 30 分钟！</text>
+
+  <circle cx="347" cy="138" r="16" fill="#f59e0b" stroke="#ffffff" stroke-width="3"/>
+  <text x="347" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">②</text>
+  <line x1="446" y1="298" x2="459" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g filter="url(#sh)">
+  <rect x="248" y="174" width="198" height="248" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.2"/>
+  <rect x="249.1" y="175.1" width="195.8" height="42" rx="11" fill="#fef3c7"/>
+  <rect x="249.1" y="204" width="195.8" height="13.1" fill="#fef3c7"/>
+  <text x="347" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">留存现场快照</text>
+  <line x1="249" y1="216.5" x2="445" y2="216.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="299" y="227" width="96" height="22" rx="11" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
+  <text x="347" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">并行一键抓</text>
+</g>
+  <text x="262" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 内网 :6060 抓现场</text>
+<text x="262" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• goroutine + cpu(30s)</text>
+<text x="262" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• heap(t1,t2) 留 diff</text>
+<text x="262" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• schedtrace 查 P</text>
+
+  <circle cx="559" cy="138" r="16" fill="#6366f1" stroke="#ffffff" stroke-width="3"/>
+  <text x="559" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">③</text>
+  <line x1="658" y1="298" x2="671" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g filter="url(#sh)">
+  <rect x="460" y="174" width="198" height="248" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2.2"/>
+  <rect x="461.1" y="175.1" width="195.8" height="42" rx="11" fill="#e0e7ff"/>
+  <rect x="461.1" y="204" width="195.8" height="13.1" fill="#e0e7ff"/>
+  <text x="559" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">精准定位元凶</text>
+  <line x1="461" y1="216.5" x2="657" y2="216.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="511" y="227" width="96" height="22" rx="11" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
+  <text x="559" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">双工具分流</text>
+</g>
+  <text x="474" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 泄漏：diff_base inuse</text>
+<text x="474" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• CPU/GC：-cum + alloc</text>
+<text x="474" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 毛刺：go tool trace</text>
+<text x="474" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 锁等待：mutex/block</text>
+
+  <circle cx="771" cy="138" r="16" fill="#059669" stroke="#ffffff" stroke-width="3"/>
+  <text x="771" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">④</text>
+  <line x1="870" y1="298" x2="883" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <g filter="url(#sh)">
+  <rect x="672" y="174" width="198" height="248" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <rect x="673.1" y="175.1" width="195.8" height="42" rx="11" fill="#d1fae5"/>
+  <rect x="673.1" y="204" width="195.8" height="13.1" fill="#d1fae5"/>
+  <text x="771" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">量化验证修复</text>
+  <line x1="673" y1="216.5" x2="869" y2="216.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="723" y="227" width="96" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="771" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">Bench 闭环</text>
+</g>
+  <text x="686" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• go test -bench=.</text>
+<text x="686" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 加 -benchmem 看分配</text>
+<text x="686" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 用数据证改善：</text>
+<text x="686" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">  16× 加速 / -95.9%</text>
+
+  <circle cx="983" cy="138" r="16" fill="#0d9488" stroke="#ffffff" stroke-width="3"/>
+  <text x="983" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">⑤</text>
+  
+  <g filter="url(#sh)">
+  <rect x="884" y="174" width="198" height="248" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="884.8" y="174.8" width="196.4" height="42" rx="11" fill="#ccfbf1"/>
+  <rect x="884.8" y="204" width="196.4" height="12.8" fill="#ccfbf1"/>
+  <text x="983" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#134e4a">防复发加固</text>
+  <line x1="885" y1="216.5" x2="1081" y2="216.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="935" y="227" width="96" height="22" rx="11" fill="#0d9488" stroke="#0f766e" stroke-width="1"/>
+  <text x="983" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">常驻防线</text>
+</g>
+  <text x="898" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• Continuous Profiling</text>
+<text x="898" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• Pyroscope / Parca</text>
+<text x="898" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• CI 必跑 -race ./...</text>
+
+  <!-- Green highlight brackets on Step ②③ and Step ④ -->
+  <g>
+  <rect x="310" y="432" width="500" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">核心证据链：② 一键快照 + ③ 双工具精准分流 → ④ 客观 Benchmark 量化闭环</text>
+</g>
+
+  <!-- Continuous Prevention Loop Footer Track -->
+  <g filter="url(#sh)">
+  <rect x="36" y="472" width="1048" height="100" rx="12" fill="#0f172a" stroke="#0d9488" stroke-width="2"/>
+</g>
+  <g>
+  <rect x="55" y="490" width="138" height="24" rx="12" fill="#0d9488" stroke="#14b8a6" stroke-width="1"/>
+  <text x="124" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">持续预防闭环防线</text>
+</g>
+  <text x="210" y="502" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#f8fafc">不要等到凌晨三点报警才临时挂 pprof！把排查变成平时常驻的工程基础设施：</text>
+  <rect x="64" y="526" width="300" height="32" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="214" y="542" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">Continuous Profiling (Pyroscope/Parca)</text>
+  <rect x="392" y="526" width="280" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="532" y="542" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">CI 门禁必跑 go test -race ./...</text>
+  <rect x="700" y="526" width="356" height="32" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="878" y="542" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">Prometheus 告警: Goroutine / Heap / CFS Throttle</text>
+  
+  
+</svg>

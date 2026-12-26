@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="t desc">
+  <title id="t">百万~千万级性价比流水线：bit 初筛 → halfvec 原精度重排</title>
+  <desc id="desc">不买天价大内存机器，也能稳稳拿下 97% 召回率与 10ms 以内的在线延迟</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="575" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="573.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">两阶段流水线</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">百万~千万级性价比流水线：bit 初筛 → halfvec 原精度重排</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">不买天价大内存机器，也能稳稳拿下 97% 召回率与 10ms 以内的在线延迟</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  
+    <g filter="url(#sh)">
+  <rect x="36" y="128" width="224" height="256" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="36.7" y="128.7" width="222.6" height="40" rx="11" fill="#e0e7ff"/>
+  <rect x="36.7" y="156" width="222.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="46" y="138" width="32" height="20" rx="5" fill="#4338ca"/>
+  <text x="62" y="148" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">①</text>
+  <text x="165" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">用户 Query 编码</text>
+  <line x1="37" y1="168.5" x2="259" y2="168.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="52" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#312e81">text → embedding</text>
+<text x="52" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#312e81">1536 维 halfvec (3KB)</text>
+<text x="52" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#312e81">即时 binary_quantize()</text>
+<text x="52" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#312e81">压成 192B bit 串</text>
+    <g>
+  <rect x="107" y="333" width="82" height="22" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="148" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#312e81">3KB → 192B</text>
+</g>
+    <line x1="264" y1="256" x2="294" y2="256" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+  
+
+    <g filter="url(#sh)">
+  <rect x="298" y="128" width="256" height="256" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="298.7" y="128.7" width="254.6" height="40" rx="11" fill="#d1fae5"/>
+  <rect x="298.7" y="156" width="254.6" height="12.7" fill="#d1fae5"/>
+  <rect x="308" y="138" width="32" height="20" rx="5" fill="#047857"/>
+  <text x="324" y="148" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">②</text>
+  <text x="443" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">阶段 1：内存 HNSW 初筛</text>
+  <line x1="299" y1="168.5" x2="553" y2="168.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="314" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#064e3b">索引仅 ~400MB，100% 驻留 RAM</text>
+<text x="314" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#064e3b">bit(1536) 汉明距离 &lt;~&gt;</text>
+<text x="314" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#064e3b">CPU 位运算 XOR + POPCNT</text>
+<text x="314" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#064e3b">毫秒捞出候选 ID 集合</text>
+    <g>
+  <rect x="380.5" y="333" width="91" height="22" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="426" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Top-200 候选</text>
+</g>
+    <line x1="558" y1="256" x2="588" y2="256" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+  
+
+    <g filter="url(#sh)">
+  <rect x="592" y="128" width="262" height="256" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="592.7" y="128.7" width="260.6" height="40" rx="11" fill="#e0f2fe"/>
+  <rect x="592.7" y="156" width="260.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="602" y="138" width="32" height="20" rx="5" fill="#0369a1"/>
+  <text x="618" y="148" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">③</text>
+  <text x="740" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">阶段 2：原精度精准重排</text>
+  <line x1="593" y1="168.5" x2="853" y2="168.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="608" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#0c4a6e">拿 200 个 ID 回堆表 / TOAST</text>
+<text x="608" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#0c4a6e">仅读 200 × 3KB = 600KB</text>
+<text x="608" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#0c4a6e">真实余弦距离 &lt;=&gt; 精确算分</text>
+<text x="608" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#0c4a6e">修正二值化损失的边缘名次</text>
+    <g>
+  <rect x="677.5" y="333" width="91" height="22" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="723" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">精准 Re-rank</text>
+</g>
+    <line x1="858" y1="256" x2="888" y2="256" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+  
+
+    <g filter="url(#sh)">
+  <rect x="892" y="128" width="192" height="256" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="892.7" y="128.7" width="190.6" height="40" rx="11" fill="#ccfbf1"/>
+  <rect x="892.7" y="156" width="190.6" height="12.7" fill="#ccfbf1"/>
+  <rect x="902" y="138" width="32" height="20" rx="5" fill="#0f766e"/>
+  <text x="918" y="148" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">④</text>
+  <text x="1005" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">输出最终 Top-10</text>
+  <line x1="893" y1="168.5" x2="1083" y2="168.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="908" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#134e4a">交由业务混合排序</text>
+<text x="908" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#134e4a">或直接送入 LLM Prompt</text>
+<text x="908" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#134e4a">召回率稳达 96%~99%</text>
+<text x="908" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="400" fill="#134e4a">端到端耗时 &lt; 10ms</text>
+    <g>
+  <rect x="960" y="333" width="56" height="22" rx="11" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="988" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">Top-10</text>
+</g>
+    
+  
+
+  <!-- Memory comparison bar -->
+  <rect x="36" y="422" width="1048" height="118" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="58" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">内存成本实测对比（100 万条 × 1536 维，稳稳常驻 RAM）</text>
+
+  <text x="58" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">全 vector HNSW</text>
+  <rect x="200" y="472" width="680" height="20" rx="10" fill="#e11d48"/>
+  <text x="892" y="482" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">12 GB+ 内存常驻</text>
+
+  <text x="58" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">bit 初筛 + 重排</text>
+  <rect x="200" y="504" width="38" height="20" rx="10" fill="#059669"/>
+  <text x="250" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">~400 MB 索引（砍掉 95% 索引内存！总延迟依旧 &lt; 10ms！）</text>
+
+  
+</svg>

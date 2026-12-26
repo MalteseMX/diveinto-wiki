@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">服务端中转爆带宽 vs 客户端直传（Pre-signed URL / STS + 安全回调闭环）</title>
+  <desc id="desc">把沉重的字节流彻底甩出业务服务器，同时用“先 PENDING + 验签回调 / HeadObject 核验”堵死伪造漏洞</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">对象存储</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">服务端中转爆带宽 vs 客户端直传（Pre-signed URL / STS + 安全回调闭环）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把沉重的字节流彻底甩出业务服务器，同时用“先 PENDING + 验签回调 / HeadObject 核验”堵死伪造漏洞</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="280" height="416" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="46.9" y="120.9" width="278.2" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="46.9" y="144" width="278.2" height="12.9" fill="#ffe4e6"/>
+  <text x="186" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 反面教材：服务端中转</text>
+  <line x1="47" y1="156.5" x2="325" y2="156.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="120" y="182" width="132" height="32" rx="16" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="186" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">客户端 (500MB)</text>
+</g>
+<line x1="186" y1="214" x2="186" y2="266" stroke="#be123c" stroke-width="3.4" marker-end="url(#arr-ro)"/>
+<text x="244" y="240" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">入站带宽 ×1</text>
+<rect x="76" y="270" width="220" height="88" rx="10" fill="#ffe4e6" stroke="#be123c" stroke-width="2"/>
+<text x="186" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">业务后端 Pod</text>
+<text x="186" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">堆内存 &amp; 线程池被拖爆!</text>
+<line x1="186" y1="358" x2="186" y2="410" stroke="#be123c" stroke-width="3.4" marker-end="url(#arr-ro)"/>
+<text x="244" y="384" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">出站带宽 ×1</text>
+<g>
+  <rect x="110" y="412" width="152" height="32" rx="16" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="186" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">对象存储 OSS</text>
+</g>
+<g>
+  <rect x="68" y="478" width="236" height="28" rx="14" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="186" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">双倍带宽账单 + 并发一高就 OOM</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="352" y="120" width="720" height="416" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="352.9" y="120.9" width="718.2" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="352.9" y="144" width="718.2" height="12.9" fill="#d1fae5"/>
+  <text x="712" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 工业级方案：客户端直传（Pre-signed URL / STS + 防伪造安全闭环）</text>
+  <line x1="353" y1="156.5" x2="1071" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="383" y="168" width="126" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="446" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">业务前端</text>
+</g>
+<g>
+  <rect x="644" y="168" width="136" height="28" rx="14" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="712" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">业务后端 + DB</text>
+</g>
+<g>
+  <rect x="906" y="168" width="136" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="974" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">S3 / OSS / R2</text>
+</g>
+<line x1="446" y1="196" x2="446" y2="508" stroke="#bae6fd" stroke-width="1.6" stroke-dasharray="4 4"/>
+<line x1="712" y1="196" x2="712" y2="508" stroke="#c7d2fe" stroke-width="1.6" stroke-dasharray="4 4"/>
+<line x1="974" y1="196" x2="974" y2="508" stroke="#a7f3d0" stroke-width="1.6" stroke-dasharray="4 4"/>
+<line x1="446" y1="228" x2="708" y2="228" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<text x="577" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">① POST /files/presign (仅 200B 元数据)</text>
+<rect x="598" y="242" width="228" height="48" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="712" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#312e81">② 鉴权 + 查配额 + 插 DB status=PENDING</text>
+<text x="712" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#312e81">签发锁定 Key/MIME/Size/10min 过期 URL</text>
+<line x1="712" y1="304" x2="450" y2="304" stroke="#4338ca" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-in)"/>
+<text x="581" y="294" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#312e81">返回 Pre-signed PUT URL / STS</text>
+<line x1="446" y1="344" x2="970" y2="344" stroke="#047857" stroke-width="4" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="559" y="332" width="306" height="24" rx="12" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="712" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">③ 字节流直飞云端！彻底绕开业务后端 (0 带宽/内存)</text>
+</g>
+<line x1="974" y1="392" x2="716" y2="392" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<text x="845" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">④ 云端验签 Callback / Event 通知</text>
+<rect x="556" y="406" width="312" height="52" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="712" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">绝不轻信前端说“传好了”！后端 HeadObject 核实真实大小</text>
+<text x="712" y="439" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">校验文件头 Magic Bytes 防伪装脚本 + 异步杀毒</text>
+<g>
+  <rect x="572" y="473" width="280" height="26" rx="13" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="712" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">⑤ 核验通过 → DB 翻转为 status = ACTIVE</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全红线：Pre-signed URL 必须锁定 Content-Length 与 Content-Type 并设短 TTL（5~15 分钟），严防被当成免费网盘滥用</text>
+</svg>

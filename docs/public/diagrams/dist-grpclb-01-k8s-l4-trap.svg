@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">致命陷阱：K8s 默认 L4 ClusterIP 遇上 gRPC 单长连接</title>
+  <desc id="desc">为什么扩容 10 个 Pod，流量依然 100% 死锁压爆第 1 台？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构故障对照</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">致命陷阱：K8s 默认 L4 ClusterIP 遇上 gRPC 单长连接</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么扩容 10 个 Pod，流量依然 100% 死锁压爆第 1 台？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="292" y="102" width="536" height="54" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/><text x="560" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">L4 致命根因</text><text x="560" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#9f1239">只在第 0 秒 TCP SYN 握手时挑了一次 Pod-1，后续 100 万次 RPC 全在复用旧连接！</text><line x1="560" y1="158" x2="560" y2="244" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="40" y="246" width="224" height="128" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="40.9" y="246.9" width="222.2" height="36" rx="11" fill="#e0f2fe"/>
+  <rect x="40.9" y="270" width="222.2" height="12.9" fill="#e0f2fe"/>
+  <text x="152" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Caller Pod</text>
+  <line x1="41" y1="282.5" x2="263" y2="282.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g><text x="152" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">订单服务</text>
+<text x="152" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#0369a1">仅建 1 条 HTTP/2 长连接</text><g filter="url(#sh)">
+  <rect x="432" y="246" width="256" height="128" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="432.9" y="246.9" width="254.2" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="432.9" y="270" width="254.2" height="12.9" fill="#e0e7ff"/>
+  <text x="560" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">K8s ClusterIP</text>
+  <line x1="433" y1="282.5" x2="687" y2="282.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g><text x="560" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#312e81">iptables / IPVS</text>
+<text x="560" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">L4 连接级转发</text>
+<text x="560" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4338ca">（看不懂 HTTP/2 Stream！）</text><line x1="266" y1="310" x2="424" y2="310" stroke="#e11d48" stroke-width="6"/><line x1="416" y1="310" x2="432" y2="310" stroke="#e11d48" stroke-width="3" marker-end="url(#arr-ro)"/><g>
+  <rect x="275" y="258" width="146" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="348" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Stream 1, 3, 5... 50000</text>
+</g><text x="348" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">1 条 TCP 长连接管道</text><g filter="url(#sh)">
+  <rect x="800" y="170" width="280" height="74" rx="10" fill="#ffe4e6" stroke="#be123c" stroke-width="2.4"/>
+</g><text x="940" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">Pod-1（老实例）</text><text x="940" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">CPU 99% · 100% 流量 · OOMKilled!</text><path d="M 688 292 L 732 292 L 732 207 L 796 207" fill="none" stroke="#be123c" stroke-width="5" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="800" y="266" width="280" height="74" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+</g><text x="940" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#64748b">Pod-2（HPA 新扩容）</text><text x="940" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#64748b">CPU 0% · 零连接 · 彻底闲置</text><path d="M 688 320 L 732 320 L 732 303 L 794 303" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="5 4"/><line x1="755" y1="296" x2="769" y2="310" stroke="#e11d48" stroke-width="2.4"/><line x1="769" y1="296" x2="755" y2="310" stroke="#e11d48" stroke-width="2.4"/><g filter="url(#sh)">
+  <rect x="800" y="362" width="280" height="74" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+</g><text x="940" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#64748b">Pod-3（HPA 新扩容）</text><text x="940" y="411" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#64748b">CPU 0% · 零连接 · 彻底闲置</text><path d="M 688 320 L 732 320 L 732 399 L 794 399" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="5 4"/><line x1="755" y1="392" x2="769" y2="406" stroke="#e11d48" stroke-width="2.4"/><line x1="769" y1="392" x2="755" y2="406" stroke="#e11d48" stroke-width="2.4"/><g filter="url(#sh)">
+  <rect x="800" y="458" width="280" height="74" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+</g><text x="940" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#64748b">Pod-4（HPA 新扩容）</text><text x="940" y="507" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#64748b">CPU 0% · 零连接 · 彻底闲置</text><path d="M 688 320 L 732 320 L 732 495 L 794 495" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="5 4"/><line x1="755" y1="488" x2="769" y2="502" stroke="#e11d48" stroke-width="2.4"/><line x1="769" y1="488" x2="755" y2="502" stroke="#e11d48" stroke-width="2.4"/>
+  <line x1="32" y1="518" x2="1088" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">解法：切到 Headless Service + 客户端 round_robin、L7 代理（Envoy/APISIX）或 Service Mesh</text>
+</svg>

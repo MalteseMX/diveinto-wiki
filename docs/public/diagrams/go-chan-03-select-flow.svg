@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">selectgo 执行全景：洗牌防饥饿 → 按地址排序加锁防死锁 → CAS 争抢唯一赢家</title>
+  <desc id="desc">一张图串联 select 的三大高频面试考点：公平随机性、全局锁序与并发多唤醒原子去重</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">selectgo 执行全景：洗牌防饥饿 → 按地址排序加锁防死锁 → CAS 争抢唯一赢家</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一张图串联 select 的三大高频面试考点：公平随机性、全局锁序与并发多唤醒原子去重</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- 4-step pipeline on left/center + Fast Hit & Sleep Loop on right -->
+  <!-- Step 1: pollorder shuffle -->
+  <g filter="url(#sh)">
+  <rect x="46" y="112" width="626" height="90" rx="11" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/>
+  <rect x="46.85" y="112.85" width="624.3" height="28" rx="10" fill="#ede9fe"/>
+  <rect x="46.85" y="128" width="624.3" height="12.85" fill="#ede9fe"/>
+  <rect x="56" y="117" width="40" height="18" rx="5" fill="#7c3aed"/>
+  <text x="76" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">FAIR</text>
+  <text x="105" y="126" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#4c1d95">① 生成 pollorder（随机洗牌轮询顺序）</text>
+  <line x1="47" y1="140.5" x2="671" y2="140.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="68" y="152" width="74" height="34" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="105" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">case 0</text>
+  <rect x="148" y="152" width="74" height="34" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="185" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">case 1</text>
+  <rect x="228" y="152" width="74" height="34" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="265" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">case 2</text>
+  <line x1="306" y1="169" x2="368" y2="169" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="307.5" y="143.5" width="59" height="17" rx="8.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="337" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#4c1d95">fastrand</text>
+</g>
+  <rect x="372" y="152" width="74" height="34" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3"/>
+<text x="409" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">case 2</text>
+  <rect x="452" y="152" width="74" height="34" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3"/>
+<text x="489" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">case 0</text>
+  <rect x="532" y="152" width="74" height="34" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3"/>
+<text x="569" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">case 1</text>
+  <text x="616" y="169" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#4c1d95">防饥饿!</text>
+
+  <line x1="359" y1="202" x2="359" y2="228" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <!-- Step 2: lockorder by hchan address -->
+  <g filter="url(#sh)">
+  <rect x="46" y="230" width="626" height="90" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="46.85" y="230.85" width="624.3" height="28" rx="10" fill="#fef3c7"/>
+  <rect x="46.85" y="246" width="624.3" height="12.85" fill="#fef3c7"/>
+  <rect x="56" y="235" width="84" height="18" rx="5" fill="#d97706"/>
+  <text x="98" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">NO DEADLOCK</text>
+  <text x="149" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">② 生成 lockorder（按 hchan 内存地址升序统一加锁）</text>
+  <line x1="47" y1="258.5" x2="671" y2="258.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="68" y="270" width="120" height="34" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="128" y="287" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">0xc001 (chA)</text>
+  <text x="200" y="287" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#78350f">&lt;</text>
+  <rect x="212" y="270" width="120" height="34" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="272" y="287" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">0xc005 (chC)</text>
+  <text x="344" y="287" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#78350f">&lt;</text>
+  <rect x="356" y="270" width="120" height="34" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="416" y="287" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">0xc009 (chB)</text>
+  <text x="492" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="700" fill="#92400e">全局同一加锁序 → 彻底消除 AB-BA 死锁！</text>
+
+  <line x1="359" y1="320" x2="359" y2="346" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <!-- Step 3: Poll scan -->
+  <g filter="url(#sh)">
+  <rect x="46" y="348" width="626" height="86" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+  <rect x="46.85" y="348.85" width="624.3" height="28" rx="10" fill="#e0f2fe"/>
+  <rect x="46.85" y="364" width="624.3" height="12.85" fill="#e0f2fe"/>
+  <text x="359" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">③ 按 pollorder 顺序扫描所有非 nil case</text>
+  <line x1="47" y1="376.5" x2="671" y2="376.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="68" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">• 检查每个 case 对应 chan 是否已就绪（有数据 / 有空位 / 已关闭）；或存在 default 分支。</text>
+<text x="68" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">• 若全部未就绪且无 default → 携带全部锁进入步骤 ④ 挂起等待。</text>
+
+  <!-- Fast hit branch to right -->
+  <path d="M 672 391 L 732 391" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="683" y="363" width="38" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="702" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">命中!</text>
+</g>
+  <rect x="736" y="348" width="344" height="86" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="908" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✅ 快速命中分支</text>
+  <text x="908" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">立刻读写该 chan（或跑 default），</text>
+  <text x="908" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">按 lockorder 逆序全部解锁返回！</text>
+
+  <line x1="359" y1="434" x2="359" y2="458" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="402" y="437.5" width="52" height="17" rx="8.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="428" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">均未就绪</text>
+</g>
+
+  <!-- Step 4: Enqueue all + gopark + CAS selectDone -->
+  <g filter="url(#sh)">
+  <rect x="46" y="460" width="626" height="92" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="46.85" y="460.85" width="624.3" height="28" rx="10" fill="#ffe4e6"/>
+  <rect x="46.85" y="476" width="624.3" height="12.85" fill="#ffe4e6"/>
+  <text x="359" y="474" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">④ 全部挂入各 chan 队列 + gopark() 休眠</text>
+  <line x1="47" y1="488.5" x2="671" y2="488.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="68" y="504" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">• 向 3 个 chan 的 waitq 各挂 1 个 sudog（标记 isSelect = true），全部解锁后休眠。</text>
+<text x="68" y="522.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">• 被唤醒后重新加锁，清理其余 2 个 chan 队列上残留的“孤儿 sudog”并返回命中索引！</text>
+
+  <!-- Right side CAS winner card -->
+  <path d="M 672 506 L 732 506" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="676" y="477.5" width="52" height="17" rx="8.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="702" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">并发唤醒</text>
+</g>
+  <g filter="url(#sh)">
+  <rect x="736" y="460" width="344" height="92" rx="11" fill="#0f172a" stroke="#e11d48" stroke-width="1.6"/>
+</g>
+  <text x="908" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fbbf24">⚡ CAS 争抢唯一赢家</text>
+  <text x="908" y="508" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#7dd3fc">g.selectDone.CompareAndSwap(0, 1)</text>
+  <text x="908" y="532" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#cbd5e1">多个 chan 同时就绪也只允许 1 个唤醒 G！</text>
+
+  <!-- Right top summary card -->
+  <g filter="url(#sh)">
+  <rect x="736" y="112" width="344" height="208" rx="11" fill="#f8fafc" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="736.75" y="112.75" width="342.5" height="30" rx="10" fill="#e0e7ff"/>
+  <rect x="736.75" y="130" width="342.5" height="12.75" fill="#e0e7ff"/>
+  <text x="908" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">高频面试 3 连击速查卡</text>
+  <line x1="737" y1="142.5" x2="1079" y2="142.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="752" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4c1d95">1. 为什么随机？</text>
+<text x="752" y="183" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">   靠 pollorder 洗牌避免永远偏心第一个 case。</text>
+<text x="752" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">2. 为什么不会死锁？</text>
+<text x="752" y="225" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">   靠 lockorder 按 hchan 地址升序加锁。</text>
+<text x="752" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">3. 多通道同时唤醒怎么去重？</text>
+<text x="752" y="267" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">   靠 g.selectDone 原子 CAS 抢夺唯一赢家！</text>
+<text x="752" y="288" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f766e">4. 同一 chan 重复出现？</text>
+<text x="752" y="309" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">   lockorder 会自动去重，不会自锁自己！</text>
+
+  <!-- Bottom nil channel trick -->
+  <rect x="46" y="564" width="1034" height="42" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="58" y="582" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#0c4a6e">动态开关小技巧：给某分支赋 ch = nil，selectgo 会直接跳过该分支（等价于临时禁用），优雅实现“只接收未关闭的多个 channel”！</text>
+  
+  
+</svg>

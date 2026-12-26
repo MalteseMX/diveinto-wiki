@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">闭包词法环境捕获（左）与 DOM 事件冒泡委托机制（右）</title>
+  <desc id="desc">闭包靠 [[Environment]] 抓住外层变量不放；事件委托靠冒泡让父容器 1 个监听器管千个子元素</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="92" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="78" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">JS 核心机制</text>
+  <text x="138" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">闭包词法环境捕获（左）与 DOM 事件冒泡委托机制（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">闭包靠 [[Environment]] 抓住外层变量不放；事件委托靠冒泡让父容器 1 个监听器管千个子元素</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left panel: Closure Lexical Environment -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="512" height="422" rx="12" fill="#f8fafc" stroke="#c7d2fe" stroke-width="1.4"/>
+  <rect x="32.7" y="100.7" width="510.6" height="38" rx="11" fill="#e0e7ff"/>
+  <rect x="32.7" y="126" width="510.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="42" y="109" width="36" height="20" rx="5" fill="#6366f1"/>
+  <text x="60" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">左栏</text>
+  <text x="307" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#312e81">闭包：词法环境捕获与内存驻留</text>
+  <line x1="33" y1="138.5" x2="543" y2="138.5" stroke="#c7d2fe" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Call stack -->
+  <rect x="54" y="158" width="175" height="118" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="54.6" y="158.6" width="173.8" height="26" rx="8" fill="#f1f5f9"/>
+<rect x="54.6" y="172" width="173.8" height="12.6" fill="#f1f5f9"/>
+<text x="141.5" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#64748b">调用栈 (已出栈)</text>
+<line x1="55" y1="184.5" x2="228" y2="184.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="68" y="196" width="147" height="28" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="141.5" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#64748b">debounce() 执行栈帧</text>
+</g>
+  <text x="141" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">函数已返回 · 栈帧已弹出</text>
+  <line x1="72" y1="210" x2="210" y2="210" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+  <!-- Heap: Lexical Environment -->
+  <g filter="url(#sh)">
+  <rect x="274" y="156" width="246" height="124" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="274.9" y="156.9" width="244.2" height="28" rx="9" fill="#fef3c7"/>
+  <rect x="274.9" y="172" width="244.2" height="12.9" fill="#fef3c7"/>
+  <text x="397" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">堆内存 · LexicalEnvironment</text>
+  <line x1="275" y1="184.5" x2="519" y2="184.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="292" y="198" width="210" height="30" rx="15" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="397" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">timer : 42   (未被 GC 回收)</text>
+</g>
+  <text x="397" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#92400e">仍被返回函数强引用，存活于堆中</text>
+  <g>
+  <rect x="468" y="162" width="44" height="16" rx="8" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="490" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">存活</text>
+</g>
+
+  <!-- Returned function held externally -->
+  <g filter="url(#sh)">
+  <rect x="54" y="316" width="466" height="98" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="54.8" y="316.8" width="464.4" height="28" rx="9" fill="#e0f2fe"/>
+  <rect x="54.8" y="332" width="464.4" height="12.8" fill="#e0f2fe"/>
+  <text x="287" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">外部持有：input.addEventListener(&quot;input&quot;, fn)</text>
+  <line x1="55" y1="344.5" x2="519" y2="344.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="72" y="358" width="190" height="34" rx="17" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="167" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">fn = (...args) =&gt; { ... }</text>
+</g>
+  <g>
+  <rect x="286" y="358" width="216" height="34" rx="17" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="394" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#312e81">[[Environment]] 隐式引用</text>
+</g>
+
+  <!-- Arrow from [[Environment]] up to LexicalEnvironment -->
+  <line x1="397" y1="358" x2="397" y2="283" stroke="#6366f1" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="406" y="300" width="102" height="20" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="457" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">牢牢抓住引用</text>
+</g>
+
+  <!-- Warning note -->
+  <rect x="54" y="432" width="466" height="72" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="66" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">内存泄漏警示</text>
+<text x="66" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">若返回函数一直挂载在全局对象或未卸载的 DOM 上，</text>
+<text x="66" y="485.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">整个词法环境（含大数组 / DOM 引用）将无法被 GC 回收！</text>
+
+  <!-- Right panel: DOM Event Delegation -->
+  <g filter="url(#sh)">
+  <rect x="576" y="100" width="512" height="422" rx="12" fill="#f8fafc" stroke="#99f6e4" stroke-width="1.4"/>
+  <rect x="576.7" y="100.7" width="510.6" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="576.7" y="126" width="510.6" height="12.7" fill="#ccfbf1"/>
+  <rect x="586" y="109" width="36" height="20" rx="5" fill="#0d9488"/>
+  <text x="604" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">右栏</text>
+  <text x="851" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#134e4a">DOM 事件冒泡委托：1 个监听替代 N 个</text>
+  <line x1="577" y1="138.5" x2="1087" y2="138.5" stroke="#99f6e4" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- UL container -->
+  <rect x="602" y="158" width="460" height="58" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="618" y="179" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#064e3b">&lt;ul id=&quot;list&quot;&gt;</text>
+  <g>
+  <rect x="744" y="168" width="138" height="24" rx="12" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="813" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">唯一 handler (1 个)</text>
+</g>
+  <text x="618" y="200" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#047857">e.currentTarget === &lt;ul&gt; (绑定监听器的父元素)</text>
+
+  <!-- 3 LI rows -->
+  
+    <rect x="610" y="256" width="136" height="112" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="678" y="276" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">&lt;li&gt; #1</text>
+    <g>
+  <rect x="628" y="294" width="100" height="32" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="678" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#64748b">&lt;button&gt;</text>
+</g>
+    <text x="678" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">无需单独绑事件</text>
+    
+    <rect x="760" y="256" width="136" height="112" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+    <text x="828" y="276" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">&lt;li&gt; #2</text>
+    <g>
+  <rect x="778" y="294" width="100" height="32" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="828" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">&lt;button&gt;</text>
+</g>
+    <g>
+  <rect x="780" y="336" width="96" height="20" rx="10" fill="#ea580c" stroke="none" stroke-width="1"/>
+  <text x="828" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">用户点击此处</text>
+</g>
+    
+    <rect x="910" y="256" width="136" height="112" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="978" y="276" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">&lt;li&gt; #3</text>
+    <g>
+  <rect x="928" y="294" width="100" height="32" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="978" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#64748b">&lt;button&gt;</text>
+</g>
+    <text x="978" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">无需单独绑事件</text>
+    
+
+  <!-- Bubbling arrows -->
+  <line x1="828" y1="294" x2="828" y2="266" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <line x1="828" y1="256" x2="828" y2="218" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="842" y="224" width="162" height="22" rx="11" fill="#fff7ed" stroke="#fb923c" stroke-width="1"/>
+  <text x="923" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#c2410c">② 冒泡: button → li → ul</text>
+</g>
+
+  <!-- Click badge -->
+  <g>
+  <rect x="602" y="225" width="146" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="675" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">① 点击 li #2 内按钮</text>
+</g>
+
+  <!-- target vs currentTarget comparison -->
+  <rect x="602" y="386" width="460" height="118" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="618" y="406" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">高频面试辨析：event.target vs event.currentTarget</text>
+  <g>
+  <rect x="618" y="422" width="142" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="689" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">event.target</text>
+</g>
+  <text x="772" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#1e293b">实际被点击的最深层元素 (&lt;button&gt;)</text>
+  <g>
+  <rect x="618" y="454" width="142" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="689" y="466" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">event.currentTarget</text>
+</g>
+  <text x="772" y="466" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#1e293b">当前绑定监听器的容器元素 (&lt;ul&gt;)</text>
+  <text x="618" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#115e59">用 e.target.closest(&quot;button&quot;) 精准匹配目标，新增 &lt;li&gt; 自动生效！</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">防泄漏：组件卸载时移除监听器（removeEventListener / AbortController）；事件委托还可降低内存占用并自动支持动态子节点。</text>
+</svg>

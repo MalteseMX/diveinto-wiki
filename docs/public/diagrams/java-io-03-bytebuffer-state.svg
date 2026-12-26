@@ -1,0 +1,417 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" width="1120" height="670" role="img" aria-labelledby="t desc">
+  <title id="t">NIO ByteBuffer 核心三指针状态机：allocate → put → flip → get → compact → clear</title>
+  <desc id="desc">16 字节数组下标 0..15 的完整慢放——彻底告别“忘了 flip() 读出一堆 0”的初学者噩梦！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="670" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="668.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转内存图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">NIO ByteBuffer 核心三指针状态机：allocate → put → flip → get → compact → clear</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">16 字节数组下标 0..15 的完整慢放——彻底告别“忘了 flip() 读出一堆 0”的初学者噩梦！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="514" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<text x="138" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">操作步骤</text>
+<text x="520" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">底层 byte[16] 槽位（0 .. 15）</text>
+<text x="944" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">三指针状态 &amp; 语义</text>
+<rect x="46" y="136" width="174" height="54" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="133" y="155" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">① allocate(16)</text>
+<text x="133" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#64748b">分配空缓冲</text>
+<rect x="236" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="253" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">0</text>
+<rect x="272" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="289" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">1</text>
+<rect x="308" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="325" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">2</text>
+<rect x="344" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="361" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">3</text>
+<rect x="380" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="397" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">4</text>
+<rect x="416" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="433" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">5</text>
+<rect x="452" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="469" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">6</text>
+<rect x="488" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="505" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">7</text>
+<rect x="524" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="541" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">8</text>
+<rect x="560" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="577" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">9</text>
+<rect x="596" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="613" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">10</text>
+<rect x="632" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="649" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">11</text>
+<rect x="668" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="685" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">12</text>
+<rect x="704" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="721" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">13</text>
+<rect x="740" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="757" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">14</text>
+<rect x="776" y="148" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+<text x="793" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#94a3b8">15</text>
+<line x1="235" y1="138" x2="235" y2="186" stroke="#6366f1" stroke-width="2.4"/>
+<text x="235" y="134" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">P</text>
+<line x1="811" y1="138" x2="811" y2="186" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+<text x="811" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">L</text>
+<rect x="826" y="136" width="244" height="54" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="838" y="155" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">pos=0, lim=16, cap=16</text>
+<text x="838" y="175" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">全空，准备写入 [0, 16)</text>
+<rect x="46" y="210" width="174" height="54" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="133" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">② put(&quot;Hello&quot;)</text>
+<text x="133" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#0369a1">写入 5 字节</text>
+<rect x="236" y="222" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="253" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">H</text>
+
+<rect x="272" y="222" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="289" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">e</text>
+
+<rect x="308" y="222" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="325" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">l</text>
+
+<rect x="344" y="222" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="361" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">l</text>
+
+<rect x="380" y="222" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="397" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">o</text>
+
+<rect x="416" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="452" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="488" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="524" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="560" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="596" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="632" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="668" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="704" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="740" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="776" y="222" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<line x1="415" y1="212" x2="415" y2="260" stroke="#6366f1" stroke-width="2.4"/>
+<text x="415" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">P</text>
+<line x1="811" y1="212" x2="811" y2="260" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+<text x="811" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">L</text>
+<rect x="826" y="210" width="244" height="54" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="838" y="229" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">pos=5, lim=16, cap=16</text>
+<text x="838" y="249" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">已写 [0, 5)，可继续写 [5, 16)</text>
+<rect x="46" y="284" width="174" height="54" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="133" y="303" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">③ flip() ★</text>
+<text x="133" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">写切读核心!</text>
+<rect x="236" y="296" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="253" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">H</text>
+
+<rect x="272" y="296" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="289" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">e</text>
+
+<rect x="308" y="296" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="325" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">l</text>
+
+<rect x="344" y="296" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="361" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">l</text>
+
+<rect x="380" y="296" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="397" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">o</text>
+
+<rect x="416" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="452" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="488" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="524" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="560" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="596" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="632" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="668" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="704" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="740" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="776" y="296" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<line x1="235" y1="286" x2="235" y2="334" stroke="#6366f1" stroke-width="2.4"/>
+<text x="235" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">P</text>
+<line x1="415" y1="286" x2="415" y2="334" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+<text x="415" y="340" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">L</text>
+<rect x="826" y="284" width="244" height="54" rx="8" fill="#fff" stroke="#059669" stroke-width="1.3"/>
+<text x="838" y="303" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">pos=0, lim=5, cap=16</text>
+<text x="838" y="323" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">有效可读区间锁定 [0, 5)!</text>
+<rect x="46" y="358" width="174" height="54" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="133" y="377" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">④ get(3) → &quot;Hel&quot;</text>
+<text x="133" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#115e59">只读了前 3B</text>
+<rect x="236" y="370" width="34" height="32" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+<text x="253" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#64748b">H</text>
+
+<rect x="272" y="370" width="34" height="32" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+<text x="289" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#64748b">e</text>
+
+<rect x="308" y="370" width="34" height="32" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+<text x="325" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#64748b">l</text>
+
+<rect x="344" y="370" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="361" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">l</text>
+
+<rect x="380" y="370" width="34" height="32" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.7" />
+<text x="397" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">o</text>
+
+<rect x="416" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="452" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="488" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="524" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="560" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="596" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="632" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="668" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="704" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="740" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="776" y="370" width="34" height="32" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<line x1="343" y1="360" x2="343" y2="408" stroke="#6366f1" stroke-width="2.4"/>
+<text x="343" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">P</text>
+<line x1="415" y1="360" x2="415" y2="408" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+<text x="415" y="414" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">L</text>
+<rect x="826" y="358" width="244" height="54" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.3"/>
+<text x="838" y="377" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#134e4a">pos=3, lim=5, cap=16</text>
+<text x="838" y="397" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">剩余半包 &quot;lo&quot; 躺在 [3, 5)</text>
+<rect x="46" y="432" width="174" height="54" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="133" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#312e81">⑤ compact()</text>
+<text x="133" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#4338ca">半包残留前移</text>
+<rect x="236" y="444" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="253" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">l</text>
+
+<rect x="272" y="444" width="34" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1" />
+<text x="289" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">o</text>
+
+<rect x="308" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="344" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="380" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="416" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="452" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="488" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="524" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="560" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="596" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="632" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="668" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="704" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="740" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="776" y="444" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<line x1="307" y1="434" x2="307" y2="482" stroke="#6366f1" stroke-width="2.4"/>
+<text x="307" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">P</text>
+<line x1="811" y1="434" x2="811" y2="482" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+<text x="811" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">L</text>
+<rect x="826" y="432" width="244" height="54" rx="8" fill="#fff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="838" y="451" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">pos=2, lim=16, cap=16</text>
+<text x="838" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">留住 &quot;lo&quot;，续写从 [2, 16) 开始!</text>
+<rect x="46" y="506" width="174" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="133" y="525" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">⑥ clear()</text>
+<text x="133" y="545" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#92400e">逻辑清空!</text>
+<rect x="236" y="518" width="34" height="32" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="3 2"/>
+<text x="253" y="534" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#92400e">l</text>
+
+<rect x="272" y="518" width="34" height="32" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="3 2"/>
+<text x="289" y="534" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#92400e">o</text>
+
+<rect x="308" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="344" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="380" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="416" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="452" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="488" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="524" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="560" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="596" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="632" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="668" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="704" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="740" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<rect x="776" y="518" width="34" height="32" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+
+
+<line x1="235" y1="508" x2="235" y2="556" stroke="#6366f1" stroke-width="2.4"/>
+<text x="235" y="504" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">P</text>
+<line x1="811" y1="508" x2="811" y2="556" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+<text x="811" y="562" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">L</text>
+<rect x="826" y="506" width="244" height="54" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="838" y="525" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">pos=0, lim=16, cap=16</text>
+<text x="838" y="545" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">未擦除旧字节! 仅重置游标待覆盖</text>
+<g>
+  <rect x="167.5" y="575" width="165" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="250" y="586" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#312e81">P = position（当前读写游标）</text>
+</g>
+<g>
+  <rect x="456" y="575" width="128" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="520" y="586" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">L = limit（可用边界）</text>
+</g>
+<g>
+  <rect x="706.5" y="575" width="207" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="810" y="586" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">虚线格 &quot;lo&quot; = clear() 仅挪游标，未物理抹零</text>
+</g>
+  <line x1="32" y1="628" x2="1088" y2="628" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="648" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">原生 ByteBuffer 最大槽点：读写共用一个 position，漏一次 flip() 就全错且不可自动扩容 —— 这正是 Netty 发明双指针 ByteBuf 的直接原因！</text>
+</svg>

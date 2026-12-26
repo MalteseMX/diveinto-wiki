@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-labelledby="t desc">
+  <title id="t">线上事故题「黄金三步应急节奏」</title>
+  <desc id="desc">横向三阶段时间轴展示线上故障处置 SOP：先止血、再保留现场精准定位、最后彻底修复与无指责复盘。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="490" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="488.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="136" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="100" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">横向时间轴流程图</text>
+  <text x="182" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">面试必杀技：遇到任何线上事故题时的「黄金三步应急节奏」</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">彻底告别「一上来就慢慢看代码」的校招通病：先止血保命，再留现场破案，最后制度防呆</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Timeline Bar -->
+  <line x1="56" y1="126" x2="1064" y2="126" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+  <line x1="56" y1="126" x2="365" y2="126" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/>
+  <line x1="385" y1="126" x2="735" y2="126" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  <line x1="755" y1="126" x2="1064" y2="126" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Step Nodes -->
+  <circle cx="195" cy="126" r="16" fill="#e11d48" stroke="#ffffff" stroke-width="3"/>
+  <text x="195" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">1</text>
+
+  <circle cx="560" cy="126" r="16" fill="#d97706" stroke="#ffffff" stroke-width="3"/>
+  <text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">2</text>
+
+  <circle cx="925" cy="126" r="16" fill="#059669" stroke="#ffffff" stroke-width="3"/>
+  <text x="925" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">3</text>
+
+  <!-- Card 1: Bleed Stop -->
+  <g filter="url(#sh)">
+    <rect x="34" y="160" width="322" height="232" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+    <rect x="34" y="160" width="322" height="44" rx="12" fill="#e11d48"/>
+    <rect x="34" y="192" width="322" height="12" fill="#e11d48"/>
+    <text x="52" y="182" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">阶段 1 · 紧急止血恢复业务</text>
+    <rect x="272" y="171" width="70" height="22" rx="11" fill="#881337"/>
+    <text x="307" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fecdd3">≤ 5 分钟</text>
+
+    <text x="52" y="226" class="sans" font-size="11.5" font-weight="700" fill="#9f1239">第一句先问：「刚才谁发版/改配置了？」</text>
+    <line x1="52" y1="238" x2="338" y2="238" stroke="#fecdd3"/>
+    <text x="52" y="260" class="sans" font-size="11" fill="#334155">• 一键回滚最近代码/配置变更</text>
+    <text x="52" y="283" class="sans" font-size="11" fill="#334155">• 网关切流摘除异常实例 / 可用区</text>
+    <text x="52" y="306" class="sans" font-size="11" fill="#334155">• 打开 Feature Flag 有损降级开关</text>
+    <text x="52" y="329" class="sans" font-size="11" fill="#334155">• 限流熔断保护最脆弱的数据库</text>
+    <text x="52" y="352" class="sans" font-size="11" fill="#334155">• 临时应急扩容扛住突发洪峰</text>
+    <text x="52" y="376" class="sans" font-size="10.2" font-weight="700" fill="#be123c">目标：先让用户恢复下单，别边亏钱边查代码</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 358 276 L 395 276" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-s)"/>
+
+  <!-- Card 2: Preserve & Diagnose -->
+  <g filter="url(#sh)">
+    <rect x="399" y="160" width="322" height="232" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/>
+    <rect x="399" y="160" width="322" height="44" rx="12" fill="#d97706"/>
+    <rect x="399" y="192" width="322" height="12" fill="#d97706"/>
+    <text x="417" y="182" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">阶段 2 · 保留现场与精准定位</text>
+    <rect x="646" y="171" width="60" height="22" rx="11" fill="#78350f"/>
+    <text x="676" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fef3c7">先留证</text>
+
+    <text x="417" y="226" class="sans" font-size="11.5" font-weight="700" fill="#92400e">铁律：先抓证据，绝不直接重启毁现场！</text>
+    <line x1="417" y1="238" x2="703" y2="238" stroke="#fde68a"/>
+    <text x="417" y="260" class="sans" font-size="11" fill="#334155">• 监控曲线：Prometheus / Grafana 拐点</text>
+    <text x="417" y="283" class="sans" font-size="11" fill="#334155">• 链路日志：按 TraceID 串起全链路报错</text>
+    <text x="417" y="306" class="sans" font-size="11" fill="#334155">• Java：抓 jstack / jmap / GC 日志现场</text>
+    <text x="417" y="329" class="sans" font-size="11" fill="#334155">• Go：抓 pprof CPU/Heap/Goroutine 栈</text>
+    <text x="417" y="352" class="sans" font-size="11" fill="#334155">• DB：查慢查询与 SHOW PROCESSLIST</text>
+    <text x="417" y="376" class="sans" font-size="10.2" font-weight="700" fill="#b45309">目标：用客观指标与堆栈锁定唯一真根因</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 723 276 L 760 276" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-s)"/>
+
+  <!-- Card 3: Fix & Postmortem -->
+  <g filter="url(#sh)">
+    <rect x="764" y="160" width="322" height="232" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.6"/>
+    <rect x="764" y="160" width="322" height="44" rx="12" fill="#059669"/>
+    <rect x="764" y="192" width="322" height="12" fill="#059669"/>
+    <text x="782" y="182" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">阶段 3 · 彻底修复与防呆复盘</text>
+    <rect x="996" y="171" width="76" height="22" rx="11" fill="#064e3b"/>
+    <text x="1034" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#d1fae5">Postmortem</text>
+
+    <text x="782" y="226" class="sans" font-size="11.5" font-weight="700" fill="#065f46">不止修一个 Bug，要把这类事故焊死！</text>
+    <line x1="782" y1="238" x2="1068" y2="238" stroke="#a7f3d0"/>
+    <text x="782" y="260" class="sans" font-size="11" fill="#334155">• 修复根因补丁并经灰度逐步放量</text>
+    <text x="782" y="283" class="sans" font-size="11" fill="#334155">• 补齐回归单测 / 集成压测脚本</text>
+    <text x="782" y="306" class="sans" font-size="11" fill="#334155">• 补齐缺失的告警阈值与自动熔断规则</text>
+    <text x="782" y="329" class="sans" font-size="11" fill="#334155">• 开展无指责复盘（5 Whys 追制度漏洞）</text>
+    <text x="782" y="352" class="sans" font-size="11" fill="#334155">• 落地有负责人与 DDL 的防呆 Action</text>
+    <text x="782" y="376" class="sans" font-size="10.2" font-weight="700" fill="#047857">目标：同类故障永远不会再发生第二次</text>
+  </g>
+
+  <!-- Critical Warning Callout between 1 & 2 -->
+  <g filter="url(#sh)">
+    <rect x="116" y="414" width="888" height="50" rx="10" fill="#0f172a"/>
+    <rect x="130" y="427" width="76" height="24" rx="6" fill="#f59e0b"/>
+    <text x="168" y="439" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">高频提醒</text>
+    <text x="220" y="439" dominant-baseline="central" class="sans" font-size="11.5" fill="#f8fafc">如果机器已彻底假死必须重启：先摘流量 + 尽可能 dump 线程/内存快照留底，切忌无脑直接 kill -9 抹光所有线索！</text>
+  </g>
+</svg>

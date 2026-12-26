@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 556" width="1120" height="556" role="img" aria-labelledby="t desc">
+  <title id="t">str 与 bytes 的编码三明治：程序内部用 Unicode，进出边界转 UTF-8</title>
+  <desc id="desc">一眼看懂为什么 &quot;Hi你好🚀&quot; 长度是 5 却是 12 字节，以及流式读取半个汉字为何当场报错</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="556" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="554.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">编码流向图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">str 与 bytes 的编码三明治：程序内部用 Unicode，进出边界转 UTF-8</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一眼看懂为什么 &quot;Hi你好🚀&quot; 长度是 5 却是 12 字节，以及流式读取半个汉字为何当场报错</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left zone: External Input bytes -->
+  <g filter="url(#sh)">
+  <rect x="34" y="112" width="320" height="256" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="34.8" y="112.8" width="318.4" height="40" rx="11" fill="#f1f5f9"/>
+  <rect x="34.8" y="140" width="318.4" height="12.8" fill="#f1f5f9"/>
+  <text x="194" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">外部世界（字节流 bytes）</text>
+  <line x1="35" y1="152.5" x2="353" y2="152.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="194" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">磁盘文件 / HTTP / 数据库 / Kafka</text>
+  <!-- 12 byte cells in 2 rows of 6 for spacious readability -->
+  <rect x="52" y="190" width="44" height="36" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="74" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">48</text>
+  <rect x="100" y="190" width="44" height="36" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="122" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">69</text>
+  <rect x="148" y="190" width="44" height="36" rx="5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="170" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">e4</text>
+  <rect x="196" y="190" width="44" height="36" rx="5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="218" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">bd</text>
+  <rect x="244" y="190" width="44" height="36" rx="5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="266" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">a0</text>
+  <rect x="292" y="190" width="44" height="36" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="314" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#134e4a">e5</text>
+  <rect x="52" y="236" width="44" height="36" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="74" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#134e4a">a5</text>
+  <rect x="100" y="236" width="44" height="36" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="122" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#134e4a">bd</text>
+  <rect x="148" y="236" width="44" height="36" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="170" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#78350f">f0</text>
+  <rect x="196" y="236" width="44" height="36" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="218" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#78350f">9f</text>
+  <rect x="244" y="236" width="44" height="36" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="266" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#78350f">9a</text>
+  <rect x="292" y="236" width="44" height="36" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="314" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#78350f">80</text>
+  <!-- Byte breakdown chips -->
+  <g>
+  <rect x="52" y="288" width="60" height="20" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="82" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">H=1B</text>
+</g>
+  <g>
+  <rect x="116" y="288" width="58" height="20" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="145" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">i=1B</text>
+</g>
+  <g>
+  <rect x="178" y="288" width="60" height="20" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="208" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#312e81">你=3B</text>
+</g>
+  <g>
+  <rect x="242" y="288" width="60" height="20" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="272" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#134e4a">好=3B</text>
+</g>
+  <g>
+  <rect x="152" y="316" width="84" height="20" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="194" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#78350f">🚀=4B</text>
+</g>
+  <text x="194" y="350" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0f172a">len(b) == 12 字节</text>
+
+  <!-- Arrow 1: decode -->
+  <line x1="356" y1="240" x2="418" y2="240" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="333" y="203" width="108" height="22" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="387" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">.decode(&quot;utf-8&quot;)</text>
+</g>
+  <text x="387" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">字节 → 字符</text>
+
+  <!-- Center zone: Python memory str -->
+  <g filter="url(#sh)">
+  <rect x="422" y="112" width="276" height="256" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="423" y="113" width="274" height="40" rx="11" fill="#d1fae5"/>
+  <rect x="423" y="140" width="274" height="13" fill="#d1fae5"/>
+  <text x="560" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Python 内存世界（str）</text>
+  <line x1="423" y1="152.5" x2="697" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="560" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">Unicode 码点序列（统一用 str 处理业务）</text>
+  <rect x="434" y="198" width="46" height="68" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="457" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">&#39;H&#39;</text>
+    <text x="457" y="249" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.4" font-weight="400" fill="#64748b">U+0048</text>
+  <rect x="485" y="198" width="46" height="68" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="508" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">&#39;i&#39;</text>
+    <text x="508" y="249" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.4" font-weight="400" fill="#64748b">U+0069</text>
+  <rect x="536" y="198" width="46" height="68" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+    <text x="559" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">&#39;你&#39;</text>
+    <text x="559" y="249" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.4" font-weight="400" fill="#64748b">U+4F60</text>
+  <rect x="587" y="198" width="46" height="68" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="610" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">&#39;好&#39;</text>
+    <text x="610" y="249" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.4" font-weight="400" fill="#64748b">U+597D</text>
+  <rect x="638" y="198" width="46" height="68" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+    <text x="661" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">&#39;🚀&#39;</text>
+    <text x="661" y="249" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.4" font-weight="400" fill="#64748b">U+1F680</text>
+  <g>
+  <rect x="468" y="285" width="184" height="26" rx="13" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="560" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#ffffff">len(s) == 5 个字符</text>
+</g>
+  <text x="560" y="342" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">s[2] == &quot;你&quot;  ·  绝对不会切半个字</text>
+
+  <!-- Arrow 2: encode -->
+  <line x1="700" y1="240" x2="762" y2="240" stroke="#4338ca" stroke-width="2.6" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="677" y="203" width="108" height="22" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="731" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">.encode(&quot;utf-8&quot;)</text>
+</g>
+  <text x="731" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">字符 → 字节</text>
+
+  <!-- Right zone: External Output bytes -->
+  <g filter="url(#sh)">
+  <rect x="766" y="112" width="320" height="256" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="766.8" y="112.8" width="318.4" height="40" rx="11" fill="#f1f5f9"/>
+  <rect x="766.8" y="140" width="318.4" height="12.8" fill="#f1f5f9"/>
+  <text x="926" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">外部输出边界（bytes）</text>
+  <line x1="767" y1="152.5" x2="1085" y2="152.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="926" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">写回文件 / HTTP 响应 / 发 MQ / 存库</text>
+  <rect x="786" y="198" width="280" height="72" rx="8" fill="#0f172a"/>
+  <text x="926" y="222" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#93c5fd">b&#39;Hi\xe4\xbd\xa0\xe5\xa5\xbd&#39;</text>
+  <text x="926" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#fde68a">+ b&#39;\xf0\x9f\x9a\x80&#39;  (共 12 字节)</text>
+  <g>
+  <rect x="821" y="288" width="210" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="926" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">黄金铁律：Unicode 三明治</text>
+</g>
+  <text x="926" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">入口尽快 decode，内部全用 str，出口再 encode</text>
+
+  <!-- Bottom Danger Example: Chopped UTF-8 sequence -->
+  <g filter="url(#sh)">
+  <rect x="34" y="398" width="1052" height="128" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+</g>
+  <g>
+  <rect x="52" y="412" width="141" height="23" rx="11.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="122.5" y="423.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">反例警示 · 按字节腰斩事故</text>
+</g>
+  <text x="254" y="423.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">TCP 分包 / 固定长度截断把「你」字（3 字节）硬生生砍成两半：</text>
+
+  <!-- 3 bytes of 你, cut between 2nd and 3rd -->
+  <rect x="66" y="454" width="56" height="36" rx="5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="94" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">0xe4</text>
+  <rect x="128" y="454" width="56" height="36" rx="5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="156" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">0xbd</text>
+  <!-- Scissor cut line -->
+  <line x1="196" y1="444" x2="196" y2="504" stroke="#be123c" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="179" y="497.5" width="34" height="17" rx="8.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="196" y="506" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#ffffff">截断</text>
+</g>
+  <rect x="208" y="454" width="56" height="36" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="236" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#94a3b8">0xa0</text>
+
+  <line x1="274" y1="472" x2="392" y2="472" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="281" y="442.5" width="104" height="19" rx="9.5" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="333" y="452" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">.decode(&quot;utf-8&quot;)</text>
+</g>
+
+  <rect x="398" y="449" width="664" height="46" rx="8" fill="#4c0519"/>
+  <text x="420" y="472" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fecdd3">✗  UnicodeDecodeError: &#39;utf-8&#39; codec can&#39;t decode bytes in position 0-1: unexpected end of data</text>
+  
+  
+</svg>

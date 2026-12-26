@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">LocalDNS 劫持与跨网调度错乱 vs HttpDNS 直连精准解析</title>
+  <desc id="desc">绕开易被劫持的 UDP 53 精准拿 IP，以及直连 IP 发起 HTTPS 时必须手工补齐的 SNI / 证书校验 / Host</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">延迟优化</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">LocalDNS 劫持与跨网调度错乱 vs HttpDNS 直连精准解析</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">绕开易被劫持的 UDP 53 精准拿 IP，以及直连 IP 发起 HTTPS 时必须手工补齐的 SNI / 证书校验 / Host</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="464" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="486" height="368" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="46.8" y="120.8" width="484.4" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="46.8" y="144" width="484.4" height="12.8" fill="#ffe4e6"/>
+  <text x="289" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 传统 LocalDNS 翻车路径（UDP 53）</text>
+  <line x1="47" y1="156.5" x2="531" y2="156.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="74" y="170" width="116" height="28" rx="14" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="132" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">哈尔滨联通 App</text>
+</g>
+<g>
+  <rect x="236" y="170" width="128" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="300" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">运营商 LocalDNS</text>
+</g>
+<g>
+  <rect x="398" y="170" width="112" height="28" rx="14" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="454" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">根/权威 DNS</text>
+</g>
+<line x1="132" y1="198" x2="132" y2="452" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="300" y1="198" x2="300" y2="452" stroke="#fecdd3" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="454" y1="198" x2="454" y2="452" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="132" y1="230" x2="296" y2="230" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<text x="214" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">① UDP 53 查询（易劫持）</text>
+<rect x="204" y="244" width="194" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="216" y="261" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">强改 TTL / 广告劫持 / 出口误判</text>
+<text x="216" y="281" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">缓存脏记录、代理出口失真</text>
+<line x1="300" y1="316" x2="450" y2="316" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<text x="375" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#64748b">② 递归多层查询</text>
+<line x1="454" y1="344" x2="304" y2="344" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+<line x1="300" y1="374" x2="136" y2="374" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<text x="218" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#881337">③ 错返“广州电信 IP”!</text>
+<g>
+  <rect x="80" y="406" width="416" height="32" rx="16" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="288" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">跨省跨网龟速直连 · RTT 白白多出 +120ms 甚至连不上</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="556" y="120" width="516" height="368" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="556.9" y="120.9" width="514.2" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="556.9" y="144" width="514.2" height="12.9" fill="#d1fae5"/>
+  <text x="814" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 现代 HttpDNS 极速路径（HTTPS 直连 + 内存缓存）</text>
+  <line x1="557" y1="156.5" x2="1071" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="584" y="170" width="128" height="28" rx="14" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="648" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">App（内置 IP 表）</text>
+</g>
+<g>
+  <rect x="767" y="170" width="126" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="830" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">权威 HttpDNS</text>
+</g>
+<g>
+  <rect x="937" y="170" width="118" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="996" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">同城联通节点</text>
+</g>
+<line x1="648" y1="198" x2="648" y2="452" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="830" y1="198" x2="830" y2="452" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="996" y1="198" x2="996" y2="452" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="648" y1="228" x2="826" y2="228" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="737" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">① HTTPS 直连（跳过 UDP 53）</text>
+<line x1="830" y1="258" x2="652" y2="258" stroke="#047857" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+<text x="741" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#064e3b">② 精准返回 116.211.x.x（预解析 0ms）</text>
+<line x1="648" y1="294" x2="992" y2="294" stroke="#0369a1" stroke-width="2.4" marker-end="url(#arr-sk)"/>
+<text x="820" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">③ 业务直连同城 IP（必须补齐 3 个参数!）</text>
+<rect x="584" y="312" width="460" height="112" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+<rect x="585" y="313" width="458" height="26" rx="9" fill="#fef3c7"/>
+<rect x="585" y="326" width="458" height="13" fill="#fef3c7"/>
+<text x="814" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">🔍 直连 IP 发起 HTTPS 必补 3 个关键参数（否则证书校验失败）</text>
+<line x1="585" y1="338.5" x2="1043" y2="338.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<text x="602" y="356" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">1. TCP 目标地址 : 116.211.x.x:443</text>
+<text x="602" y="376" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#881337">2. TLS SNI &amp; 校验: api.example.com  (严禁关校验证书!)</text>
+<text x="602" y="396" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">3. HTTP Header  : Host: api.example.com</text>
+<g>
+  <rect x="606" y="438" width="416" height="28" rx="14" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="814" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">防劫持 + 就近同网接入 · 业务请求 0ms 等待解析</text>
+</g>
+<rect x="46" y="500" width="1026" height="50" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="58" y="517" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">Web 浏览器补充：浏览器无法随意改写原生 DNS socket，但可借助系统 DoH (DNS over HTTPS) + &lt;link rel=&quot;preconnect&quot;&gt; 提前完成建连！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全红线：使用 HttpDNS 绝不能为了省事而 trustAllCerts() 关闭 TLS 证书域名校验，否则直接门户大开招致中间人攻击</text>
+</svg>

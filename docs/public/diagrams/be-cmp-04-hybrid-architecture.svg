@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t desc">
+  <title id="t">一线大厂典型混搭实战架构：Go 守前线 + Java 镇交易 + Python 炼 AI</title>
+  <desc id="desc">真正的架构师不做非此即彼的三选一，而是按边界、生态与云成本做黄金工位分工</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="648.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一线大厂典型混搭实战架构：Go 守前线 + Java 镇交易 + Python 炼 AI</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">真正的架构师不做非此即彼的三选一，而是按边界、生态与云成本做黄金工位分工</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Layer 1: Go Edge / Gateway -->
+  <g filter="url(#sh)">
+  <rect x="38" y="104" width="940" height="104" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+</g>
+  <g>
+  <rect x="54" y="116" width="202" height="23" rx="11.5" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="155" y="127.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">第 1 层 · 边缘与网关接入层（Go 主场）</text>
+</g>
+  <text x="962" y="127.5" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">20MB 镜像 · 毫秒冷启动 · 极低内存开销</text>
+  <rect x="54" y="148" width="218" height="48" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="163" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">API 网关 / BFF 聚合</text>
+    <text x="163" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#0369a1">统一路由 · 协议转换</text>
+  <rect x="284" y="148" width="218" height="48" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="393" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">WebSocket 长连接推送</text>
+    <text x="393" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#0369a1">百万并发协程低成本</text>
+  <rect x="514" y="148" width="218" height="48" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="623" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">限流鉴权 / 秒杀削峰入口</text>
+    <text x="623" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#0369a1">快速拒绝恶意洪峰</text>
+  <rect x="744" y="148" width="218" height="48" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="853" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">K8s Operator &amp; CLI 工具</text>
+    <text x="853" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#0369a1">云原生基建生态首选</text>
+
+  <line x1="300" y1="208" x2="300" y2="236" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="720" y1="208" x2="720" y2="236" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="250" y="212.5" width="100" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="300" y="222" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">gRPC / Protobuf</text>
+</g>
+  <g>
+  <rect x="672" y="212.5" width="96" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="720" y="222" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">SSE / gRPC 转发</text>
+</g>
+
+  <!-- Layer 2: Java Core Business -->
+  <g filter="url(#sh)">
+  <rect x="38" y="238" width="940" height="104" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+  <g>
+  <rect x="54" y="250" width="235" height="23" rx="11.5" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="171.5" y="261.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">第 2 层 · 核心业务与账务交易层（Java 主场）</text>
+</g>
+  <text x="962" y="261.5" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">强静态类型 · Spring 事务生态 · 百人团队十年不烂</text>
+  <rect x="54" y="282" width="218" height="48" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="163" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">订单 / 支付核心</text>
+    <text x="163" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">强一致 · 幂等防重</text>
+  <rect x="284" y="282" width="218" height="48" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="393" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">清结算复式账本</text>
+    <text x="393" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">分布式事务严谨</text>
+  <rect x="514" y="282" width="218" height="48" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="623" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">多租户权限 &amp; 营销规则</text>
+    <text x="623" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">复杂规则引擎沉淀</text>
+  <rect x="744" y="282" width="218" height="48" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="853" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">ERP / 供应链系统</text>
+    <text x="853" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">成熟企业级中间件</text>
+
+  <line x1="300" y1="342" x2="300" y2="370" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <line x1="720" y1="342" x2="720" y2="370" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="232.5" y="346.5" width="135" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="300" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="700" fill="#78350f">Kafka / RocketMQ 异步事件</text>
+</g>
+  <g>
+  <rect x="677.5" y="346.5" width="85" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="720" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="700" fill="#78350f">gRPC 强契约调用</text>
+</g>
+
+  <!-- Layer 3: Python AI & Data -->
+  <g filter="url(#sh)">
+  <rect x="38" y="372" width="940" height="104" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+  <g>
+  <rect x="54" y="384" width="217" height="23" rx="11.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="162.5" y="395.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">第 3 层 · AI 与数据智能层（Python 主场）</text>
+</g>
+  <text x="962" y="395.5" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">AI 生态唯一解 · 极速实验迭代</text>
+  <rect x="54" y="416" width="218" height="48" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="163" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">FastAPI SSE 流式对话</text>
+    <text x="163" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">Token 级流式编排</text>
+  <rect x="284" y="416" width="218" height="48" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="393" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">RAG 向量检索调度</text>
+    <text x="393" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">召回 · 重排 · 拼装</text>
+  <rect x="514" y="416" width="218" height="48" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="623" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">Agent 工具工作流</text>
+    <text x="623" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">多步规划与回调</text>
+  <rect x="744" y="416" width="218" height="48" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="853" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">vLLM / PyTorch 推理微调</text>
+    <text x="853" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">特征工程 &amp; 离线报表</text>
+
+  <line x1="240" y1="476" x2="240" y2="500" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="508" y1="476" x2="508" y2="500" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="776" y1="476" x2="776" y2="500" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+
+  <!-- Layer 4: Shared Contract & Data Infra -->
+  <g filter="url(#sh)">
+  <rect x="38" y="502" width="940" height="78" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+</g>
+  <text x="54" y="520" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">第 4 层 · 统一契约总线与共享数据底座</text>
+  <g>
+  <rect x="54" y="538" width="145" height="28" rx="14" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="126.5" y="552" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#312e81">gRPC / Protobuf</text>
+</g>
+  <g>
+  <rect x="207" y="538" width="145" height="28" rx="14" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="279.5" y="552" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">Kafka / RocketMQ</text>
+</g>
+  <g>
+  <rect x="360" y="538" width="145" height="28" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="432.5" y="552" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">PostgreSQL + pgvector</text>
+</g>
+  <g>
+  <rect x="513" y="538" width="145" height="28" rx="14" fill="#ffffff" stroke="#0d9488" stroke-width="1"/>
+  <text x="585.5" y="552" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">MySQL</text>
+</g>
+  <g>
+  <rect x="666" y="538" width="145" height="28" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="738.5" y="552" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">Redis</text>
+</g>
+  <g>
+  <rect x="819" y="538" width="145" height="28" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="891.5" y="552" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#4c1d95">ClickHouse</text>
+</g>
+
+  <!-- Vertical Gold OpenTelemetry Trace Spine -->
+  <rect x="996" y="104" width="88" height="476" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <line x1="1040" y1="146" x2="1040" y2="544" stroke="#d97706" stroke-width="3" marker-end="url(#arr-am)"/>
+  <circle cx="1040" cy="156" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="1040" cy="290" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="1040" cy="424" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="1040" cy="540" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <text x="1020" y="342" text-anchor="middle" transform="rotate(-90 1020 342)" class="sans" font-size="11.2" font-weight="700" fill="#92400e">OpenTelemetry · 全链路 trace_id</text>
+  <text x="1062" y="342" text-anchor="middle" transform="rotate(-90 1062 342)" class="sans" font-size="9.8" fill="#b45309">跨语言强契约 · 严禁口头约定 JSON</text>
+
+  <!-- Connector ticks into gold spine -->
+  <line x1="978" y1="156" x2="1034" y2="156" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="978" y1="290" x2="1034" y2="290" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="978" y1="424" x2="1034" y2="424" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="978" y1="540" x2="1034" y2="540" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+  <!-- Bottom note -->
+  <rect x="38" y="594" width="1046" height="36" rx="9" fill="#0f172a"/>
+  <text x="561" y="612" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fde68a">黄金法则：跨语言协作靠 Protobuf + OpenTelemetry trace_id 串联，让每种语言坐在自己性价比最高的工位上！</text>
+  
+  
+</svg>

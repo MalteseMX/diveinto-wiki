@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 618" width="1120" height="618" role="img" aria-labelledby="t desc">
+  <title id="t">IPv6 过渡三件套：双栈、NAT64+DNS64 翻译与 Happy Eyeballs 250ms 竞速时序</title>
+  <desc id="desc">看懂纯 IPv6 环境怎么访问老 IPv4 服务，以及坏掉的 IPv6 路由为何不会把现代浏览器卡死 30 秒</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="618" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="616.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">IPv6 过渡</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">IPv6 过渡三件套：双栈、NAT64+DNS64 翻译与 Happy Eyeballs 250ms 竞速时序</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">看懂纯 IPv6 环境怎么访问老 IPv4 服务，以及坏掉的 IPv6 路由为何不会把现代浏览器卡死 30 秒</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left Half: NAT64 + DNS64 -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="514" height="438" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="32.75" y="98.75" width="512.5" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="32.75" y="124" width="512.5" height="12.75" fill="#e0f2fe"/>
+  <text x="289" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">左半区 · NAT64 + DNS64 无痛翻译链路</text>
+  <line x1="33" y1="136.5" x2="545" y2="136.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="52" y="162" width="146" height="74" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="125" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">IPv6-Only 客户端</text>
+  <text x="125" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">无 IPv4 地址</text>
+
+  <rect x="368" y="162" width="156" height="74" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="446" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">DNS64 服务器</text>
+  <text x="446" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#4338ca">仅查到 A: 203.0.113.5</text>
+  <text x="446" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">自动合成 64:ff9b:: 前缀</text>
+
+  <line x1="198" y1="182" x2="364" y2="182" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="221" y="161.5" width="120" height="17" rx="8.5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="281" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#312e81">① 查 api.old.com 的 AAAA?</text>
+</g>
+  <line x1="364" y1="216" x2="200" y2="216" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="214.5" y="215.5" width="133" height="17" rx="8.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="281" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="700" fill="#0c4a6e">返回 64:ff9b::cb00:7105</text>
+</g>
+
+  <!-- Translation data path -->
+  <line x1="125" y1="236" x2="125" y2="312" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="91.5" y="264.5" width="67" height="19" rx="9.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="125" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">② 发 IPv6 包</text>
+</g>
+
+  <rect x="52" y="316" width="202" height="92" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="153" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">NAT64 协议翻译网关</text>
+  <text x="153" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">剥掉 64:ff9b:: 前缀</text>
+<text x="153" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">把 IPv6 头翻译成 IPv4 头</text>
+
+  <line x1="254" y1="362" x2="356" y2="362" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="272" y="330.5" width="66" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="305" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#065f46">③ 转 IPv4 包</text>
+</g>
+
+  <rect x="360" y="320" width="164" height="84" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="442" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">老旧 IPv4 服务</text>
+  <text x="442" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">203.0.113.5:443</text>
+  <text x="442" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">无需改造，直接复用</text>
+
+  <rect x="52" y="432" width="472" height="84" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="64" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">双栈（Dual-Stack）vs NAT64 互补定位</text>
+<text x="64" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">• 双栈：主机同时拥有 IPv4 + IPv6 两张地址，现代公网服务器首选过渡姿态</text>
+<text x="64" y="485.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">• NAT64+DNS64：手机蜂窝网 / 纯 IPv6 云 VPC 节省宝贵公网 IPv4 的杀手锏</text>
+<text x="64" y="502" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">• 约定前缀 64:ff9b::/96 末尾 32 bit 正好藏着 203.0.113.5 (cb00:7105)</text>
+
+  <!-- Right Half: Happy Eyeballs 250ms Race -->
+  <g filter="url(#sh)">
+  <rect x="574" y="98" width="514" height="438" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.5"/>
+  <rect x="574.75" y="98.75" width="512.5" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="574.75" y="124" width="512.5" height="12.75" fill="#d1fae5"/>
+  <text x="831" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">右半区 · Happy Eyeballs (RFC 8305) 250ms 竞速</text>
+  <line x1="575" y1="136.5" x2="1087" y2="136.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <g>
+  <rect x="606" y="150" width="108" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="660" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">浏览器/App</text>
+</g>
+  <g>
+  <rect x="780" y="150" width="112" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="836" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">IPv6 坏链路</text>
+</g>
+  <g>
+  <rect x="950" y="150" width="108" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="1004" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#065f46">IPv4 链路</text>
+</g>
+  <line x1="660" y1="176" x2="660" y2="478" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+  <line x1="836" y1="176" x2="836" y2="478" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="1004" y1="176" x2="1004" y2="478" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+
+  <!-- t=0ms IPv6 SYN -->
+  <g>
+  <rect x="588.5" y="195" width="43" height="18" rx="9" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="610" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#fff">t=0ms</text>
+</g>
+  <line x1="660" y1="204" x2="832" y2="230" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="716.5" y="205.5" width="59" height="17" rx="8.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="746" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#9f1239">IPv6 SYN</text>
+</g>
+  <g>
+  <circle cx="836" cy="234" r="10" fill="#e11d48"/>
+  <path d="M 832.2 230.2 L 839.8 237.8 M 839.8 230.2 L 832.2 237.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+  <text x="854" y="234" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">撞坏光猫黑洞丢包!</text>
+
+  <!-- 250ms countdown bracket -->
+  <rect x="646" y="210" width="14" height="128" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <g>
+  <rect x="662.5" y="264" width="143" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="734" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">倒计时 250ms（不傻等 30s!）</text>
+</g>
+
+  <!-- t=250ms IPv4 SYN -->
+  <g>
+  <rect x="583" y="333" width="54" height="18" rx="9" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="610" y="342" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#fff">t=250ms</text>
+</g>
+  <line x1="660" y1="342" x2="1000" y2="368" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="776.5" y="344.5" width="107" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="830" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#065f46">并发抢跑：IPv4 SYN</text>
+</g>
+
+  <!-- t=280ms SYN+ACK + Flag -->
+  <g>
+  <rect x="583" y="397" width="54" height="18" rx="9" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="610" y="406" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#fff">t=280ms</text>
+</g>
+  <line x1="1004" y1="382" x2="664" y2="408" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="781" y="386" width="98" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="830" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">IPv4 SYN+ACK 胜出!</text>
+</g>
+  <g>
+  <line x1="1024" y1="386" x2="1024" y2="366" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 1024 366 L 1040 372 L 1024 378 Z" fill="#059669" stroke="#064e3b" stroke-width="1"/>
+</g>
+
+  <rect x="594" y="432" width="474" height="84" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="606" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">为什么现代用户几乎感觉不到 IPv6 偶发故障？</text>
+<text x="606" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">• 浏览器 250ms 没等到 IPv6 响应立刻拉起 IPv4 并行竞速（谁先通走谁！）</text>
+<text x="606" y="485.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">• 一旦 IPv4 胜出，立即渲染页面并悄悄丢弃仍在超时的 IPv6 尝试</text>
+<text x="606" y="502" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">• 副作用：运维若只靠浏览器肉眼测站，极易误以为 IPv6 链路健康！</text>
+
+  <!-- Bottom engineering conclusion -->
+  <rect x="32" y="548" width="1056" height="44" rx="9" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="559" width="58" height="22" rx="11" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="77" y="570" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">工程警示</text>
+</g>
+  <text x="138" y="570" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#f8fafc">灰度开启 IPv6 切忌只用笔记本开浏览器测试（Happy Eyeballs 会帮你掩盖故障）！必须用 curl -6 -v 强制验证纯 IPv6 链路。</text>
+
+  <line x1="32" y1="576" x2="1088" y2="576" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="596" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">灰度铁律：双栈环境下浏览器会用 Happy Eyeballs 悄悄替你掩盖 IPv6 黑洞；上线验收必须强制执行 curl -6 -v！</text>
+</svg>

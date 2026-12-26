@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">异地多活单元化核心分区全景：RZone（业务闭环）、GZone（全局强一致）、CZone（配置广播）</title>
+  <desc id="desc">把 85~90% 业务流量锁死在本地单元内 1~2ms 闭环，把跨城强一致压到 &lt;5%，才是真正异地多活</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双城多单元分层拓扑图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">异地多活单元化核心分区全景：RZone（业务闭环）、GZone（全局强一致）、CZone（配置广播）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 85~90% 业务流量锁死在本地单元内 1~2ms 闭环，把跨城强一致压到 &lt;5%，才是真正异地多活</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top Router -->
+  <g>
+  <rect x="250" y="110" width="620" height="32" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">接入层 Cell Router（按 hash(user_id) % 100 精准路由：00~49 → 北京 · 50~99 → 上海）</text>
+</g>
+  <line x1="360" y1="142" x2="296" y2="174" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="760" y1="142" x2="824" y2="174" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- RZone Beijing Cell-01 -->
+  <g filter="url(#sh)">
+  <rect x="46" y="176" width="492" height="178" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="46.7" y="176.7" width="490.6" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="46.7" y="196" width="490.6" height="12.7" fill="#e0f2fe"/>
+  <text x="292" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">RZone · 北京 Cell-01（闭环 00~49 号用户 · 占流量 85~90%）</text>
+  <line x1="47" y1="208.5" x2="537" y2="208.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="76" y="220" width="220" height="44" rx="7" fill="#fff" stroke="#0284c7"/>
+  <text x="186" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">Cell-01 主服务 + Redis + MQ</text>
+<text x="186" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">单元内 1~2ms 闭环下单!</text>
+  <g>
+  <rect x="318" y="220" width="196" height="44" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="416" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#64748b">Cell-02-Backup (上海热备)</text>
+</g>
+  <text x="292" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#0c4a6e">绝大多数读写绝不跨城！单机房故障仅影响本单元 50% 用户。</text>
+
+  <!-- RZone Shanghai Cell-02 -->
+  <g filter="url(#sh)">
+  <rect x="582" y="176" width="492" height="178" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="582.7" y="176.7" width="490.6" height="32" rx="9" fill="#ccfbf1"/>
+  <rect x="582.7" y="196" width="490.6" height="12.7" fill="#ccfbf1"/>
+  <text x="828" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#134e4a">RZone · 上海 Cell-02（闭环 50~99 号用户 · 占流量 85~90%）</text>
+  <line x1="583" y1="208.5" x2="1073" y2="208.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="606" y="220" width="196" height="44" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="704" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#64748b">Cell-01-Backup (北京热备)</text>
+</g>
+  <rect x="822" y="220" width="222" height="44" rx="7" fill="#fff" stroke="#0d9488"/>
+  <text x="933" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#134e4a">Cell-02 主服务 + Redis + MQ</text>
+<text x="933" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">单元内 1~2ms 闭环下单!</text>
+  <text x="828" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#134e4a">京沪双向异步复制热备 · 平时两城资源 100% 在线承载流量！</text>
+
+  <!-- Bidirectional async replication arrow -->
+  <line x1="538" y1="242" x2="582" y2="242" stroke="#d97706" stroke-width="2" stroke-dasharray="4 2" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+
+  <!-- Bottom: GZone & CZone -->
+  <g filter="url(#sh)">
+  <rect x="46" y="376" width="504" height="112" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="46.7" y="376.7" width="502.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="46.7" y="394" width="502.6" height="12.7" fill="#ffe4e6"/>
+  <text x="298" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">GZone · 全局强一致区（严格瘦身 &lt; 5% 流量!）</text>
+  <line x1="47" y1="406.5" x2="549" y2="406.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="64" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#881337">• 仅放极少量不可拆分且必须全局唯一的数据（如账号名唯一性、商户总配置）</text>
+<text x="64" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#881337">• 严禁把订单/库存/会话等高频业务放进 GZone，否则全站被跨城 RTT 拖死！</text>
+
+  <g filter="url(#sh)">
+  <rect x="570" y="376" width="504" height="112" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="570.7" y="376.7" width="502.6" height="30" rx="9" fill="#e0e7ff"/>
+  <rect x="570.7" y="394" width="502.6" height="12.7" fill="#e0e7ff"/>
+  <text x="822" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">CZone · 配置广播区（只读多城副本）</text>
+  <line x1="571" y1="406.5" x2="1073" y2="406.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="588" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#312e81">• 存放无用户私态的公共商品类目、费率规则、系统开关、城市字典</text>
+<text x="588" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#312e81">• 后台单点修改 → 异步广播同步至所有 Cell 本地只读缓存，零跨城查询！</text>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">单元化铁律：绝不允许业务代码在 RZone 里随便跨城查 GZone 或对方 Cell，路由层必须提前按分片键精确落位！</text>
+</svg>

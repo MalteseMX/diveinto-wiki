@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" role="img" aria-labelledby="t desc">
+  <title id="t">现代全栈工程师必刻进脑子的延迟量级跨度（差出近 10 亿倍）</title>
+  <desc id="desc">为什么能放内存就别扫盘？为什么跨洋串行发 10 次 RPC 一定会慢到怀疑人生？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="564" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="562.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="159" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="111.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">对数量级横向阶梯对比图</text>
+  <text x="205" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">现代全栈工程师必刻进脑子的延迟量级跨度（差出近 10 亿倍）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么能放内存就别扫盘？为什么跨洋串行发 10 次 RPC 一定会慢到怀疑人生？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="426" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <text x="256" y="118" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">对数刻度耗时对比（越往下越慢 · 首尾相差近 10 亿倍！）</text>
+  
+    <text x="242" y="154" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">L1 CPU 缓存读取</text>
+    <rect x="256" y="142" width="24" height="24" rx="6" fill="#047857"/>
+    <text x="290" y="154" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">~1 ns  (极速寄存器/缓存级)</text>
+    
+
+    <text x="242" y="195" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">RAM 内存随机读</text>
+    <rect x="256" y="183" width="96" height="24" rx="6" fill="#047857"/>
+    <text x="362" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">~100 ns  (本地热数据 / L1 缓存)</text>
+    
+
+    <text x="242" y="236" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">NVMe SSD 4KB 随机读</text>
+    <rect x="256" y="224" width="176" height="24" rx="6" fill="#0369a1"/>
+    <text x="442" y="236" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">~0.1 ms  (本地盘 B+ 树页命中)</text>
+    
+
+    <text x="242" y="277" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">同机房 Redis / MySQL 点查</text>
+    <rect x="256" y="265" width="256" height="24" rx="6" fill="#0369a1"/>
+    <text x="522" y="277" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">0.5 ~ 1 ms  (内网 RTT + 索引点查)</text>
+    
+
+    <text x="242" y="318" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">同城跨 AZ 双机房同步</text>
+    <rect x="256" y="306" width="316" height="24" rx="6" fill="#0f766e"/>
+    <text x="582" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">1 ~ 2 ms  (可做强同步同城双活!)</text>
+    
+
+    <text x="242" y="359" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">机械硬盘 HDD 随机寻道</text>
+    <rect x="256" y="347" width="396" height="24" rx="6" fill="#d97706"/>
+    <text x="662" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">~10 ms  (比内存慢 100,000 倍!)</text>
+    
+
+    <text x="242" y="400" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">跨城（京沪）光纤 RTT</text>
+    <rect x="256" y="388" width="476" height="24" rx="6" fill="#d97706"/>
+    <text x="742" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">~35 ms  (光速物理极限，宜异步!)</text>
+    
+
+    <text x="242" y="441" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">跨洋（中美/中欧）RTT</text>
+    <rect x="256" y="429" width="560" height="24" rx="6" fill="#be123c"/>
+    <text x="826" y="441" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">~180 ms  (串行 5 次 RPC = 900ms!)</text>
+    
+
+  <!-- Callout box bottom-right comparing Redis vs Cross-Ocean -->
+  <rect x="560" y="466" width="516" height="48" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="572" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">⚡ 同机房 Redis (0.5ms) vs 跨洋 RTT (180ms) 相差 360 倍！一次页面串行跨洋调 5 次光等网络就 900ms！</text>
+  <rect x="44" y="466" width="496" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">💡 工程铁律：顺手把热点放进内存/Redis，收益远胜绞尽脑汁微调十行业务代码！</text>
+  
+  <line x1="32" y1="522" x2="1088" y2="522" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="542" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">背熟这 3 个锚点：内存 100ns · 同城内网 1ms · 跨洋 180ms——所有架构优化本质都是在消灭跨层等待。</text>
+</svg>

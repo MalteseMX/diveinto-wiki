@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Kafka 发送消息的零拷贝（sendfile + DMA Scatter-Gather）魔法</title>
+  <desc id="desc">砍掉所有无意义的 CPU 内存拷贝与用户态/内核态切换，同时看清 TLS/格式转换时的退化边界</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">零拷贝</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Kafka 发送消息的零拷贝（sendfile + DMA Scatter-Gather）魔法</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">砍掉所有无意义的 CPU 内存拷贝与用户态/内核态切换，同时看清 TLS/格式转换时的退化边界</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="100" width="1056" height="114" rx="11" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+<rect x="32.75" y="100.75" width="1054.5" height="30" rx="10" fill="#ffe4e6"/>
+<rect x="32.75" y="118" width="1054.5" height="12.75" fill="#ffe4e6"/>
+<text x="560" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#9f1239">对照：传统 read() + write() 路径（4 次数据拷贝 + 4 次上下文切换）</text>
+<line x1="33" y1="130.5" x2="1087" y2="130.5" stroke="#fda4af" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="56" y="148" width="136" height="46" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+<text x="124" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">磁盘</text>
+<rect x="256" y="148" width="136" height="46" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="324" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">PageCache</text>
+<rect x="476" y="148" width="136" height="46" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="544" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">JVM 用户态堆</text>
+<rect x="706" y="148" width="136" height="46" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="774" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">Socket Buffer</text>
+<rect x="926" y="148" width="136" height="46" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+<text x="994" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">网卡队列</text>
+<line x1="192" y1="171" x2="254" y2="171" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<text x="223" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#475569">① DMA</text>
+<line x1="392" y1="171" x2="474" y2="171" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<text x="433" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#e11d48">② CPU 拷贝</text>
+<line x1="612" y1="171" x2="704" y2="171" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<text x="658" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#e11d48">③ CPU 拷贝</text>
+<line x1="842" y1="171" x2="924" y2="171" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<text x="883" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#475569">④ DMA</text>
+<rect x="32" y="232" width="778" height="306" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.6"/>
+<rect x="32.8" y="232.8" width="776.4" height="34" rx="11" fill="#dcfce7"/>
+<rect x="32.8" y="254" width="776.4" height="12.8" fill="#dcfce7"/>
+<text x="421" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#065f46">Kafka 零拷贝：FileChannel.transferTo() + sendfile + SG-DMA</text>
+<line x1="33" y1="266.5" x2="809" y2="266.5" stroke="#86efac" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="52" y="282" width="738" height="62" rx="8" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="66" y="305" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">用户态</text>
+<text x="66" y="321" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">JVM</text>
+<g>
+  <rect x="230" y="299" width="304" height="28" rx="14" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="382" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">✓ 数据全程零进出 JVM 堆！（仅触发系统调用）</text>
+</g>
+<rect x="52" y="356" width="738" height="82" rx="8" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.1"/>
+<text x="66" y="397" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0e7490">内核态</text>
+<rect x="154" y="374" width="186" height="48" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="247" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">PageCache</text>
+<text x="247" y="409" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">命中热缓存直接跳过②</text>
+<rect x="482" y="374" width="196" height="48" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="580" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Socket Buffer</text>
+<text x="580" y="409" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">只存地址+长度描述符</text>
+<rect x="52" y="450" width="738" height="72" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.1"/>
+<text x="66" y="486" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#92400e">硬件层</text>
+<rect x="154" y="464" width="186" height="44" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="247" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">物理磁盘 (.log)</text>
+<rect x="482" y="464" width="196" height="44" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="580" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">网卡发送队列 (NIC)</text>
+<g>
+  <circle cx="170" cy="313" r="10" fill="#4f46e5"/>
+  <text x="170" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<line x1="182" y1="313" x2="246" y2="372" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-in)"/>
+<line x1="247" y1="462" x2="247" y2="424" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="215" cy="443" r="9.5" fill="#059669"/>
+  <text x="215" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="294" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#047857">DMA 读入</text>
+<line x1="340" y1="398" x2="480" y2="398" stroke="#059669" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="410" cy="381" r="9.5" fill="#059669"/>
+  <text x="410" y="381" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="410" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">仅复制描述符(几十B)</text>
+<text x="410" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#059669">0 次 CPU 拷贝！</text>
+<path d="M 340 412 C 420 436, 466 472, 480 482" fill="none" stroke="#0284c7" stroke-width="2.8" marker-end="url(#arr-sk)"/>
+<g>
+  <circle cx="438" cy="468" r="9.5" fill="#0284c7"/>
+  <text x="438" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">4</text>
+</g>
+<text x="412" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0369a1">SG-DMA 直抓发网卡！</text>
+<rect x="828" y="232" width="260" height="306" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="6 3"/>
+<text x="840" y="249" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">什么时候零拷贝会失效？</text>
+<text x="840" y="269" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">① 开启 TLS / SSL 加密</text>
+<text x="840" y="285.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">Broker 必须在用户态把明文</text>
+<text x="840" y="302" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">加密成密文再写网卡，被迫</text>
+<text x="840" y="318.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">退化回常规拷贝路径！</text>
+<text x="840" y="335" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e"></text>
+<text x="840" y="351.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">② 消息格式实时降级转换</text>
+<text x="840" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">旧版 Consumer 拉取新版格式</text>
+<text x="840" y="384.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">时（Down-conversion），CPU</text>
+<text x="840" y="401" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">必须解包重编码。</text>
+<text x="840" y="417.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e"></text>
+<text x="840" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">③ 生产权衡：</text>
+<text x="840" y="450.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">内网可信 VPC 可明文跑零拷贝；</text>
+<text x="840" y="467" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">跨公网/合规场景必须开 TLS，</text>
+<text x="840" y="483.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">靠多核与硬件 AES-NI 扛吞吐。</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话总结：sendfile + SG-DMA 让数据全程不进 JVM 堆，CPU 只搬运几十字节的地址描述符</text>
+</svg>

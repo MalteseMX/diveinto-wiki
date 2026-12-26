@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">从 git push 到 K8s 准入放行：CI/CD 与供应链安全全链路</title>
+  <desc id="desc">CI 负责造镜像、验漏洞、盖防伪钢印；Harbor 负责不可变托管；ArgoCD + 准入控制器负责按钢印放行上线</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">CI/CD 闭环</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">从 git push 到 K8s 准入放行：CI/CD 与供应链安全全链路</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">CI 负责造镜像、验漏洞、盖防伪钢印；Harbor 负责不可变托管；ArgoCD + 准入控制器负责按钢印放行上线</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Zone 1: CI Factory -->
+  <g filter="url(#sh)">
+  <rect x="38" y="114" width="462" height="356" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="38.9" y="114.9" width="460.2" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="38.9" y="136" width="460.2" height="12.9" fill="#d1fae5"/>
+  <text x="269" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">① CI 无菌工厂（GitHub Actions / GitLab CI）</text>
+  <line x1="39" y1="148.5" x2="499" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  
+    <rect x="56" y="162" width="426" height="38" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <circle cx="76" cy="181" r="11" fill="#047857"/>
+    <text x="76" y="181" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">1</text>
+    <text x="98" y="181" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">Lint &amp; Static Check</text>
+    <text x="468" y="181" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" fill="#64748b">代码规范 / 静态安全扫描</text>
+  
+    <rect x="56" y="210" width="426" height="38" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <circle cx="76" cy="229" r="11" fill="#047857"/>
+    <text x="76" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">2</text>
+    <text x="98" y="229" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">Unit Test</text>
+    <text x="468" y="229" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" fill="#64748b">单元测试 + 覆盖率门禁</text>
+  
+    <rect x="56" y="258" width="426" height="38" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <circle cx="76" cy="277" r="11" fill="#047857"/>
+    <text x="76" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">3</text>
+    <text x="98" y="277" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">Integration Test</text>
+    <text x="468" y="277" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" fill="#64748b">Testcontainers 真实 PG/Redis</text>
+  
+    <rect x="56" y="306" width="426" height="38" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <circle cx="76" cy="325" r="11" fill="#0369a1"/>
+    <text x="76" y="325" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">4</text>
+    <text x="98" y="325" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">Buildx 多架构构建</text>
+    <text x="468" y="325" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" fill="#64748b">amd64 + arm64 · 远端缓存</text>
+  
+    <rect x="56" y="354" width="426" height="38" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <circle cx="76" cy="373" r="11" fill="#d97706"/>
+    <text x="76" y="373" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">5</text>
+    <text x="98" y="373" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">Trivy CVE + SBOM</text>
+    <text x="468" y="373" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" fill="#64748b">扫镜像漏洞 · 生成依赖清单</text>
+  
+    <rect x="56" y="408" width="426" height="38" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+    <circle cx="76" cy="427" r="11" fill="#4338ca"/>
+    <text x="76" y="427" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">6</text>
+    <text x="98" y="427" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">Cosign 签名 + SLSA</text>
+    <text x="468" y="427" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" fill="#64748b">无密钥盖钢印 · 附构建溯源</text>
+  
+
+  <!-- Red circuit breaker between step 5 and 6 -->
+  <line x1="56" y1="399" x2="482" y2="399" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4"/>
+  <g>
+  <rect x="118" y="389.5" width="302" height="19" rx="9.5" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="269" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">⛔ 未豁免 CRITICAL 漏洞 → 直接熔断！</text>
+</g>
+
+  <!-- Arrow CI -> Harbor -->
+  <line x1="500" y1="290" x2="534" y2="290" stroke="#6366f1" stroke-width="2.4" marker-end="url(#arr-in)"/>
+
+  <!-- Zone 2: Registry & Notarization -->
+  <g filter="url(#sh)">
+  <rect x="538" y="114" width="234" height="356" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="538.9" y="114.9" width="232.2" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="538.9" y="136" width="232.2" height="12.9" fill="#e0e7ff"/>
+  <text x="655" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">② 仓库与防伪公证层</text>
+  <line x1="539" y1="148.5" x2="771" y2="148.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="556" y="168" width="198" height="132" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="655" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">Harbor 私有仓库</text>
+  <g>
+  <rect x="572" y="207" width="166" height="22" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="655" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">image: sha-9f3a2b1</text>
+</g>
+  <text x="655" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• OCI 镜像层（严禁 latest）</text>
+<text x="655" y="267" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• .sig 签名 + SBOM 附件</text>
+<text x="655" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• SLSA Provenance 溯源</text>
+
+  <rect x="556" y="318" width="198" height="74" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="655" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#4c1d95">Sigstore 公证</text>
+  <text x="655" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#6d28d9">Fulcio 短命证书 + Rekor 账本</text>
+
+  <rect x="556" y="406" width="198" height="48" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="655" y="423" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">gitops-manifests</text>
+  <text x="655" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#92400e">PR 提交精准 @sha256:9f3a...</text>
+
+  <!-- Arrow Zone 2 -> Zone 3 (orthogonal route to ArgoCD) -->
+  <path d="M 754 430 L 790 430 L 790 204 L 826 204" fill="none" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-am)"/>
+
+  <!-- Zone 3: CD & Admission -->
+  <g filter="url(#sh)">
+  <rect x="810" y="114" width="272" height="356" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="810.9" y="114.9" width="270.2" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="810.9" y="136" width="270.2" height="12.9" fill="#e0f2fe"/>
+  <text x="946" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">③ CD 与运行准入层</text>
+  <line x1="811" y1="148.5" x2="1081" y2="148.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="828" y="168" width="236" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="946" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">ArgoCD GitOps 同步</text>
+  <text x="946" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">拉取 Git 最新清单 → 同步至 K8s</text>
+
+  <line x1="946" y1="240" x2="946" y2="266" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <rect x="828" y="270" width="236" height="98" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="946" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">准入控制器验钢印</text>
+  <text x="946" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#92400e">Kyverno / Policy Controller</text>
+  <text x="946" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">“有我们 CI 盖的防伪钢印吗？”</text>
+  <text x="946" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#be123c">无签名/被篡改 → 当场 403 阻断！</text>
+
+  <line x1="946" y1="368" x2="946" y2="396" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <rect x="828" y="400" width="236" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="946" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">✅ 放行创建生产 Pod</text>
+
+  <!-- Bottom note -->
+  <rect x="38" y="488" width="1044" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="560" y="510" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">全程免静态密钥：CI 通过 OIDC 短效联邦凭证推送镜像与触发流程；Git 是唯一部署真相源，Digest 彻底锁死运行字节！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">黄金边界：CI 永远不直接拿着高权限 kubeconfig 去 kubectl apply 生产集群，而是只改 Gitops 仓库里的镜像 Digest。</text>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 565" width="1120" height="565" role="img" aria-labelledby="t desc">
+  <title id="t">隐形延迟杀手：CPU limits 如何制造 77.5ms 的冻结毛刺（对比不设 CPU limits）</title>
+  <desc id="desc">为什么平均 CPU 使用率很低，接口 P99 延迟却周期性飙高？多半是多线程瞬间耗光 CFS 配额被冻结</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="565" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="563.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">延迟真相</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">隐形延迟杀手：CPU limits 如何制造 77.5ms 的冻结毛刺（对比不设 CPU limits）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么平均 CPU 使用率很低，接口 P99 延迟却周期性飙高？多半是多线程瞬间耗光 CFS 配额被冻结</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="240" y1="112" x2="240" y2="412" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="240" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0ms</text>
+<line x1="410" y1="112" x2="410" y2="412" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="410" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">50ms</text>
+<line x1="580" y1="112" x2="580" y2="412" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="580" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">100ms</text>
+<line x1="750" y1="112" x2="750" y2="412" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="750" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">150ms</text>
+<line x1="920" y1="112" x2="920" y2="412" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="920" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">200ms</text>
+<g>
+  <rect x="341.5" y="111" width="137" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="410" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">第 1 个 CFS 周期（100ms）</text>
+</g>
+<g>
+  <rect x="681.5" y="111" width="137" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="750" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">第 2 个 CFS 周期（100ms）</text>
+</g>
+<rect x="36" y="146" width="1048" height="122" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+<text x="52" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">设了 limits.cpu: 500m</text>
+<text x="52" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#9f1239">每 100ms 仅 50ms 配额</text>
+<text x="52" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#be123c">（4 线程并发很快烧光！）</text>
+<rect x="240" y="182" width="680" height="42" rx="7" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="257" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#94a3b8">空闲</text>
+<rect x="274" y="182" width="42.5" height="42" fill="#0284c7" rx="2"/>
+<text x="295.25" y="203" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#ffffff">12.5</text>
+<rect x="316.5" y="182" width="263.5" height="42" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="448.25" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">⛔ CFS 强制冻结 77.5ms！</text>
+<text x="448.25" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#be123c">即便宿主机 CPU Idle = 80%！</text>
+<rect x="580" y="182" width="42.5" height="42" fill="#0284c7" rx="2"/>
+<text x="601.25" y="203" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#ffffff">12.5</text>
+<rect x="938" y="170" width="128" height="66" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="1002" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">总耗时</text>
+<text x="1002" y="215" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#881337">102.5 ms</text>
+<text x="448.25" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#881337">请求到达 t=10ms → 耗尽配额 → 等下个周期 t=100ms 才继续 → 严重 P99 毛刺！</text>
+<rect x="36" y="288" width="1048" height="122" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="52" y="326" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">只设 requests.cpu: 500m</text>
+<text x="52" y="347" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">不设 limits.cpu！</text>
+<text x="52" y="366" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">（保底权重，空闲核可突发）</text>
+<rect x="240" y="324" width="680" height="42" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+<rect x="274" y="324" width="85" height="42" fill="#059669" rx="4"/>
+<text x="316.5" y="345" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#ffffff">25ms 完成</text>
+<text x="614" y="345" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">直接借用宿主机空闲核顺畅跑完（满载时仍按 requests 权重保底）</text>
+<rect x="938" y="312" width="128" height="66" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="1002" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">总耗时</text>
+<text x="1002" y="357" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#064e3b">25.0 ms</text>
+<text x="448.25" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">✓ 丝滑完成！延迟缩短 4 倍，消除人为 CFS 冻结抖动</text>
+<rect x="36" y="428" width="1048" height="86" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="445" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚖ 代价与工程权衡（什么时候还是要管住 CPU？）</text>
+<text x="48" y="465" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 不设 CPU limits 时，务必保留 memory requests == limits 保稳定，防止 OOM 互相连累；</text>
+<text x="48" y="481.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 多租户或易死循环任务仍需防止“高噪声邻居”：可用 Linux 新内核支持的 CPU Burst 配额，或按监控指标</text>
+<text x="48" y="498" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">  container_cpu_cfs_throttled_periods_total 定位并适度放宽 limits！</text>
+  <line x1="32" y1="523" x2="1088" y2="523" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="543" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">监控抓手：PromQL 查 rate(container_cpu_cfs_throttled_periods_total[5m]) / rate(container_cpu_cfs_periods_total[5m])</text>
+</svg>

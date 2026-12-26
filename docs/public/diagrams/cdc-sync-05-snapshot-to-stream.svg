@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">无锁初始全量快照怎么和增量日志无缝衔接？DBLog 双水位线去重窗口推演</title>
+  <desc id="desc">向业务信标表插入 open / close 两条水位标记，在内存窗口里用实时新事件自动覆盖过时的快照旧行</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">DBLog 水位线</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">无锁初始全量快照怎么和增量日志无缝衔接？DBLog 双水位线去重窗口推演</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">向业务信标表插入 open / close 两条水位标记，在内存窗口里用实时新事件自动覆盖过时的快照旧行</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="104" width="1056" height="126" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="32.7" y="104.7" width="1054.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="32.7" y="126" width="1054.6" height="12.7" fill="#e0e7ff"/>
+  <text x="44" y="121" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">上轴：实时 Binlog / WAL 增量流（业务正常写入，全程不锁表！）</text>
+  <line x1="33" y1="138.5" x2="1087" y2="138.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="68" y1="184" x2="1048" y2="184" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<text x="1048" y="204" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">时间 →</text>
+<g>
+  <rect x="217.5" y="152" width="101" height="24" rx="12" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="268" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">① open 低水位信号</text>
+</g>
+<g>
+  <rect x="788" y="152" width="104" height="24" rx="12" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="840" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">③ close 高水位信号</text>
+</g>
+<rect x="268" y="138" width="572" height="92" fill="#e0f2fe" fill-opacity="0.28"/>
+<g>
+  <rect x="448.5" y="170" width="215" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="556" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">② 实时 UPDATE id=1050 (price=88)</text>
+</g>
+<text x="556" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">偏偏在快照读取期间发生了并发修改！</text>
+<line x1="268" y1="196" x2="268" y2="424" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<line x1="840" y1="196" x2="840" y2="424" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5 4"/>
+<g filter="url(#sh)">
+  <rect x="294" y="254" width="520" height="118" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 3"/>
+</g>
+<g>
+  <rect x="422" y="242" width="264" height="24" rx="12" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="554" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">Debezium 内存去重缓冲窗口（Chunk [1001..2000]）</text>
+</g>
+<rect x="316" y="282" width="230" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<g>
+  <circle cx="338" cy="304" r="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <path d="M 333.95 304 L 336.92 307.24 L 342.5 300.85" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="356" y="304" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">实时 id=1050 (price=88)</text>
+<text x="330" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#047857">保留放行！最新真实终态</text>
+<rect x="562" y="282" width="230" height="74" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <circle cx="584" cy="304" r="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="579.05" y1="299.05" x2="588.95" y2="308.95" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+  <line x1="588.95" y1="299.05" x2="579.05" y2="308.95" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="602" y="304" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">快照 id=1050 (price=99)</text>
+<text x="576" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#be123c">打叉丢弃！防止旧值覆写新值</text>
+<path d="M 426 198 L 426 280" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="84" y="272" width="162" height="66" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="165" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">未碰撞行直接放行</text>
+<text x="165" y="316" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">id=1051 (price=50) ✓</text>
+<g filter="url(#sh)">
+  <rect x="32" y="392" width="1056" height="102" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="32.7" y="392.7" width="1054.6" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="32.7" y="414" width="1054.6" height="12.7" fill="#ccfbf1"/>
+  <text x="44" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#134e4a">下轴：分块快照 Chunk 读取器（每次 1000 行 SELECT，零全局锁）</text>
+  <line x1="33" y1="426.5" x2="1087" y2="426.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="268" y="438" width="572" height="40" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+<text x="346" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">SELECT ... [1001..2000]</text>
+<g>
+  <rect x="465.5" y="446" width="121" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="526" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">旧快照 id=1050 (99)</text>
+</g>
+<g>
+  <rect x="665" y="446" width="86" height="24" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="708" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">id=1051 (50)</text>
+</g>
+<path d="M 526 446 L 676 354" fill="none" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<path d="M 708 446 L 870 446" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="905" y="445" width="122" height="26" rx="13" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="966" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">close 后整批吐向下游 →</text>
+</g>
+<rect x="32" y="508" width="668" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="366" y="526" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">DBLog 收益：零全局锁表 + 精确不丢不旧覆盖 + 支持按 Chunk 断点续传！</text>
+<rect x="716" y="508" width="372" height="36" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="902" y="526" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">旧方案 FTWRL 全局读锁 → 直接卡死线上写入</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Debezium Incremental Snapshot（基于 DBLog 论文）已成为现代超大表零停机全量 + 增量衔接的标准答案</text>
+</svg>

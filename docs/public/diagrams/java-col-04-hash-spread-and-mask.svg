@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">HashMap 哈希计算两步走：高位扰动 XOR 与 (n - 1) 按位与定位</title>
+  <desc id="desc">数组长度恒为 2 的幂时，(n - 1) 二进制低位全是 1 → 用一次 CPU 按位与 (&amp;) 替代昂贵的取模 (%) 除法！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">二进制位运算解剖图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">HashMap 哈希计算两步走：高位扰动 XOR 与 (n - 1) 按位与定位</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">数组长度恒为 2 的幂时，(n - 1) 二进制低位全是 1 → 用一次 CPU 按位与 (&amp;) 替代昂贵的取模 (%) 除法！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g>
+  <rect x="213" y="110" width="290" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="358" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">高 16 位（bits 31..16）</text>
+</g>
+<g>
+  <rect x="525" y="110" width="290" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="670" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">低 16 位（bits 15..0）</text>
+</g>
+<text x="44" y="169" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">① h = key.hashCode()</text>
+<text x="44" y="186" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">高 16 位丰富 · 低 4 位全同</text>
+<rect x="212" y="158" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="245" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">1010</text>
+<rect x="286" y="158" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="319" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">0110</text>
+<rect x="360" y="158" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="393" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">1101</text>
+<rect x="434" y="158" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="467" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">0011</text>
+<rect x="530" y="158" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="563" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">0000</text>
+<rect x="604" y="158" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="637" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">0000</text>
+<rect x="678" y="158" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="711" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">0000</text>
+<rect x="752" y="158" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="785" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">1010</text>
+<text x="44" y="249" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">② h &gt;&gt;&gt; 16 (无符号右移)</text>
+<text x="44" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">高 16 位滑入低位 · 高位补 0</text>
+<rect x="212" y="238" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="245" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="286" y="238" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="319" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="360" y="238" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="393" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="434" y="238" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="467" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="530" y="238" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="563" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">1010</text>
+<rect x="604" y="238" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="637" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">0110</text>
+<rect x="678" y="238" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="711" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">1101</text>
+<rect x="752" y="238" width="66" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="785" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">0011</text>
+<text x="44" y="329" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">③ hash = h ^ (h &gt;&gt;&gt; 16)</text>
+<text x="44" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">高低特征 XOR 混合进低位!</text>
+<rect x="212" y="318" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="245" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">1010</text>
+<rect x="286" y="318" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="319" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">0110</text>
+<rect x="360" y="318" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="393" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">1101</text>
+<rect x="434" y="318" width="66" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><text x="467" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">0011</text>
+<rect x="530" y="318" width="66" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.3"/><text x="563" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#312e81">1010</text>
+<rect x="604" y="318" width="66" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.3"/><text x="637" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#312e81">0110</text>
+<rect x="678" y="318" width="66" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.3"/><text x="711" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#312e81">1101</text>
+<rect x="752" y="318" width="66" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/><text x="785" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">1001</text>
+<text x="44" y="409" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">④ n - 1  (n = 16)</text>
+<text x="44" y="426" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">前 28 位清零 · 低 4 位全 1!</text>
+<rect x="212" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="245" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="286" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="319" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="360" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="393" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="434" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="467" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="530" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="563" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="604" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="637" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="678" y="398" width="66" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/><text x="711" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#94a3b8">0000</text>
+<rect x="752" y="398" width="66" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/><text x="785" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">1111</text>
+<path d="M 358 194 L 664 236" fill="none" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="477" y="204" width="74" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="514" y="215" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">&gt;&gt;&gt; 16 右移</text>
+</g>
+<g>
+  <rect x="470.5" y="284" width="87" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="514" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">⊕ 按位异或 (XOR)</text>
+</g>
+<g>
+  <rect x="457.5" y="364" width="113" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="514" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">&amp; 按位与 (AND 代替 %)</text>
+</g>
+<line x1="785" y1="434" x2="785" y2="458" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="622" y="460" width="326" height="36" rx="18" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="785" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">桶下标 = 1001 &amp; 1111 = 1001 (十进制 9)</text>
+</g>
+<rect x="840" y="158" width="232" height="276" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="852" y="175" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">为何 perturbation 很关键？</text>
+<text x="852" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">假设 Key A 与 Key B 高 16 位完全不同，但低 4</text>
+<text x="852" y="211.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">位都是 1010：</text>
+<text x="852" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e"></text>
+<text x="852" y="244.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✗ 不做扰动：</text>
+<text x="852" y="261" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  两者都落入桶 [10]，必撞！</text>
+<text x="852" y="277.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e"></text>
+<text x="852" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">✓ 做了 h ^ (h &gt;&gt;&gt; 16)：</text>
+<text x="852" y="310.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  高 16 位特征参与运算，</text>
+<text x="852" y="327" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  分别落入不同桶（如 9 vs 3），</text>
+<text x="852" y="343.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  哈希分布更均匀！</text>
+<text x="852" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e"></text>
+<text x="852" y="376.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">• 只花 1 条移位 + 1 条异或</text>
+<text x="852" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  指令，成本几乎为零。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">为什么非要做 h ^ (h &gt;&gt;&gt; 16)？因为当 table 较小时（如 n=16），只有低 4 位参与寻址，高 16 位差异如果不混下来就会白白碰撞！</text>
+</svg>

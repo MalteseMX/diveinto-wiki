@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">Raft 三态转换图与「任期 Term + 随机超时」选举推演</title>
+  <desc id="desc">三个节点如何靠随机闹钟与一任一票规则避免死循环并选出唯一 Leader</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态机与时序</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Raft 三态转换图与「任期 Term + 随机超时」选举推演</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">三个节点如何靠随机闹钟与一任一票规则避免死循环并选出唯一 Leader</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="100" width="1052" height="178" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="34.75" y="100.75" width="1050.5" height="30" rx="11" fill="#e2e8f0"/>
+  <rect x="34.75" y="118" width="1050.5" height="12.75" fill="#e2e8f0"/>
+  <text x="46" y="115" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0f172a">上半区：Raft 节点三态转换图</text>
+  <line x1="35" y1="130.5" x2="1085" y2="130.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g><g filter="url(#sh)">
+  <rect x="110" y="158" width="168" height="68" rx="34" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+</g><text x="194" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#0c4a6e">Follower</text><text x="194" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">跟随者（默认启动）</text><g filter="url(#sh)">
+  <rect x="476" y="158" width="168" height="68" rx="34" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+</g><text x="560" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#78350f">Candidate</text><text x="560" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">候选人（拉票中）</text><g filter="url(#sh)">
+  <rect x="842" y="158" width="168" height="68" rx="34" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+</g><text x="926" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#064e3b">Leader</text><text x="926" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">领导者（发心跳+收写）</text><line x1="280" y1="180" x2="474" y2="180" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/><text x="377" y="167" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">超时未收心跳，term+1 自投 1 票</text><line x1="646" y1="180" x2="840" y2="180" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/><text x="743" y="167" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">获多数派票 (Quorum)</text><path d="M 526 226 C 500 264, 620 264, 594 226" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-am)"/><text x="560" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#92400e">平票超时 → term+1 重选</text><path d="M 926 228 L 926 250 L 194 250 L 194 228" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/><g>
+  <rect x="644" y="241" width="196" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="742" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">发现更高 term 或新 Leader 心跳</text>
+</g><g filter="url(#sh)">
+  <rect x="34" y="294" width="1052" height="244" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="34.75" y="294.75" width="1050.5" height="30" rx="11" fill="#e2e8f0"/>
+  <rect x="34.75" y="312" width="1050.5" height="12.75" fill="#e2e8f0"/>
+  <text x="46" y="309" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0f172a">下半区：Term 5 → Term 6 随机选举超时防平票时序推演（0ms ~ 350ms）</text>
+  <line x1="35" y1="324.5" x2="1085" y2="324.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g><line x1="180" y1="342" x2="1038" y2="342" stroke="#64748b" stroke-width="1.6"/><line x1="180" y1="336" x2="180" y2="348" stroke="#64748b" stroke-width="1.8"/><text x="180" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="600" fill="#475569">0ms</text><line x1="425" y1="336" x2="425" y2="348" stroke="#64748b" stroke-width="1.8"/><text x="425" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="600" fill="#475569">100ms</text><line x1="577" y1="336" x2="577" y2="348" stroke="#047857" stroke-width="1.8"/><text x="577" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">162ms</text><line x1="788" y1="336" x2="788" y2="348" stroke="#64748b" stroke-width="1.8"/><text x="788" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="600" fill="#475569">248ms</text><line x1="878" y1="336" x2="878" y2="348" stroke="#64748b" stroke-width="1.8"/><text x="878" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="600" fill="#475569">285ms</text><line x1="1038" y1="336" x2="1038" y2="348" stroke="#64748b" stroke-width="1.8"/><text x="1038" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="600" fill="#475569">350ms</text><g>
+  <rect x="54" y="365" width="96" height="26" rx="13" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="102" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#fff">Node A</text>
+</g><line x1="180" y1="378" x2="1038" y2="378" stroke="#a7f3d0" stroke-width="3"/><g>
+  <rect x="54" y="425" width="96" height="26" rx="13" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="102" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#fff">Node B</text>
+</g><line x1="180" y1="438" x2="1038" y2="438" stroke="#bae6fd" stroke-width="3"/><g>
+  <rect x="54" y="485" width="96" height="26" rx="13" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="102" y="498" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#fff">Node C</text>
+</g><line x1="180" y1="498" x2="1038" y2="498" stroke="#c7d2fe" stroke-width="3"/><rect x="180" y="366" width="397" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="378.5" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">随机闹钟 162ms（最短先醒！）</text><rect x="180" y="426" width="608" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/><text x="484" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">随机闹钟 248ms（被心跳重置）</text><rect x="180" y="486" width="698" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/><text x="529" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">随机闹钟 285ms（被心跳重置）</text><g>
+  <rect x="569" y="366" width="120" height="24" rx="12" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="629" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">Candidate (T=6)</text>
+</g><line x1="589" y1="390" x2="607" y2="425" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/><line x1="613" y1="425" x2="631" y2="390" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/><g>
+  <rect x="617" y="405" width="132" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="683" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">B 同意票 (2/3 多数派!)</text>
+</g><g>
+  <rect x="771" y="365" width="170" height="26" rx="13" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="856" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fff">★ Leader (Term=6)</text>
+</g><line x1="829" y1="391" x2="829" y2="424" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/><line x1="886" y1="391" x2="886" y2="484" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/><g>
+  <rect x="834" y="453" width="162" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="915" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">AppendEntries 心跳压住 C</text>
+</g><rect x="34" y="550" width="1052" height="48" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="46" y="568" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.9" font-weight="400" fill="#9f1239">安全性铁律：一任一票（Each term, at most 1 vote）+ 多数派交集（任意两个 Quorum 至少共享 1 个节点）→ 同一 Term 内绝不可能选出两个 Leader！</text>
+  
+</svg>

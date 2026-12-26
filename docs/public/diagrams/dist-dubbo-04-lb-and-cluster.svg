@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Dubbo 集群容错 6 大策略与“Failover 重复扣款”警示</title>
+  <desc id="desc">一图牢记 6 大策略差异，杜绝默认重试造成重复扣款与 3 倍流量雪崩</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">六宫格决策图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Dubbo 集群容错 6 大策略与“Failover 重复扣款”警示</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一图牢记 6 大策略差异，杜绝默认重试造成重复扣款与 3 倍流量雪崩</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="102" width="336" height="198" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="2.4"/>
+  <rect x="35.2" y="103.2" width="333.6" height="40" rx="10" fill="#be123c"/>
+  <rect x="35.2" y="130" width="333.6" height="13.2" fill="#be123c"/>
+  <text x="46" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#fff">Failover（默认·危险！）</text>
+  <line x1="35" y1="142.5" x2="369" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="306" y="112" width="56" height="20" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="334" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">仅幂等读</text>
+</g><rect x="50" y="158" width="304" height="124" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/><text x="62" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• Consumer → 调 P1 (扣款 100 元)</text>
+<text x="62" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• DB 已成功，但回包网络超时！</text>
+<text x="62" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#be123c">• 自动换 P2 重发 → 又扣 100 元！</text>
+<text x="62" y="255" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#be123c">• retries=2 最多执行 3 次 = 流量放大 3×</text><g filter="url(#sh)">
+  <rect x="392" y="102" width="336" height="198" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="392.75" y="102.75" width="334.5" height="40" rx="10" fill="#d1fae5"/>
+  <rect x="392.75" y="130" width="334.5" height="12.75" fill="#d1fae5"/>
+  <text x="404" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Failfast 快速失败</text>
+  <line x1="393" y1="142.5" x2="727" y2="142.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="639" y="112" width="81" height="20" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="679.5" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">下单/支付必选</text>
+</g><rect x="408" y="158" width="304" height="124" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/><text x="420" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• Consumer → 调 P1 报错</text>
+<text x="420" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 不重试，立刻向上抛出异常</text>
+<text x="420" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 把重试决策权交回业务层</text>
+<text x="420" y="255" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 写操作 / 非幂等接口黄金默认</text><g filter="url(#sh)">
+  <rect x="750" y="102" width="336" height="198" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="750.75" y="102.75" width="334.5" height="40" rx="10" fill="#f1f5f9"/>
+  <rect x="750.75" y="130" width="334.5" height="12.75" fill="#f1f5f9"/>
+  <text x="762" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">Failsafe 失败安全</text>
+  <line x1="751" y1="142.5" x2="1085" y2="142.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="1022" y="112" width="56" height="20" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="1050" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">审计日志</text>
+</g><rect x="766" y="158" width="304" height="124" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/><text x="778" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• Consumer → 调 P1 报错</text>
+<text x="778" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 异常被吞掉（log.error 记录）</text>
+<text x="778" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 直接向调用方返回成功</text>
+<text x="778" y="255" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 适合写审计日志、非关键埋点</text><g filter="url(#sh)">
+  <rect x="34" y="318" width="336" height="198" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="34.75" y="318.75" width="334.5" height="40" rx="10" fill="#e0f2fe"/>
+  <rect x="34.75" y="346" width="334.5" height="12.75" fill="#e0f2fe"/>
+  <text x="46" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Failback 失败自动恢复</text>
+  <line x1="35" y1="358.5" x2="369" y2="358.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="286" y="328" width="76" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="324" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">异步消息通知</text>
+</g><rect x="50" y="374" width="304" height="124" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/><text x="62" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• Consumer → 调 P1 报错</text>
+<text x="62" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 放入内存延迟队列，定时重试</text>
+<text x="62" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 例：5 秒后自动异步重发请求</text>
+<text x="62" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 注意：进程重启会丢失内存任务</text><g filter="url(#sh)">
+  <rect x="392" y="318" width="336" height="198" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="392.75" y="318.75" width="334.5" height="40" rx="10" fill="#fef3c7"/>
+  <rect x="392.75" y="346" width="334.5" height="12.75" fill="#fef3c7"/>
+  <text x="404" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">Forking 并行调用</text>
+  <line x1="393" y1="358.5" x2="727" y2="358.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="644" y="328" width="76" height="20" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="682" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">并行读低延迟</text>
+</g><rect x="408" y="374" width="304" height="124" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/><text x="420" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 同时向 P1、P2 并发射出请求</text>
+<text x="420" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 只要 P2 先回来，立刻采用结果</text>
+<text x="420" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 典型“用多倍算力换尾延迟 P99”</text>
+<text x="420" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 严禁用于非幂等写操作！</text><g filter="url(#sh)">
+  <rect x="750" y="318" width="336" height="198" rx="11" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="750.75" y="318.75" width="334.5" height="40" rx="10" fill="#ede9fe"/>
+  <rect x="750.75" y="346" width="334.5" height="12.75" fill="#ede9fe"/>
+  <text x="762" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">Broadcast 广播调用</text>
+  <line x1="751" y1="358.5" x2="1085" y2="358.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="1002" y="328" width="76" height="20" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="1040" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#4c1d95">刷全集群缓存</text>
+</g><rect x="766" y="374" width="304" height="124" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.2"/><text x="778" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 扇形箭头打满 P1 / P2 / P3 全部节点</text>
+<text x="778" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 任意一台报错即判定本次调用失败</text>
+<text x="778" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 适合：通知所有实例刷新本地缓存</text>
+<text x="778" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 节点过多时注意调用扇出耗时</text><rect x="34" y="534" width="1052" height="42" rx="9" fill="#0f172a"/><text x="560" y="555" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#fbbf24">保命铁律：非幂等写接口必须显式写死 cluster=&quot;failfast&quot; 或 retries=0！绝不能把默认 Failover + retries=2 留在下单/扣款上！</text>
+  
+</svg>

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">敲下 docker run 后的五层接力架构：从 CLI 到 Linux 内核系统调用</title>
+  <desc id="desc">理清 dockerd、containerd、containerd-shim 与 runc 各自的不可替代职责</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">运行时栈</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">敲下 docker run 后的五层接力架构：从 CLI 到 Linux 内核系统调用</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">理清 dockerd、containerd、containerd-shim 与 runc 各自的不可替代职责</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="462" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<rect x="52" y="112" width="720" height="58" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<g>
+  <rect x="66" y="129" width="34" height="24" rx="6" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+  <text x="83" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">①</text>
+</g>
+<text x="114" y="132" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#1e293b">docker CLI</text>
+<text x="266" y="132" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#64748b">客户端命令行</text>
+<text x="114" y="153" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">把 docker run 转成 REST API 请求发向 /var/run/docker.sock</text>
+<g>
+  <rect x="691" y="131.5" width="54" height="19" rx="9.5" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="718" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">用完即退</text>
+</g>
+<line x1="412" y1="171" x2="412" y2="185" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<rect x="52" y="186" width="720" height="58" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <rect x="66" y="203" width="34" height="24" rx="6" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="83" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">②</text>
+</g>
+<text x="114" y="206" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#0c4a6e">dockerd</text>
+<text x="266" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#0369a1">Docker Engine 守护进程</text>
+<text x="114" y="227" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">负责 BuildKit 构建、网络编排、Volume、CLI API、日志驱动等全套管家服务</text>
+<g>
+  <rect x="700.5" y="205.5" width="35" height="19" rx="9.5" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="718" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">常驻</text>
+</g>
+<line x1="412" y1="245" x2="412" y2="259" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<rect x="52" y="260" width="720" height="58" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+<g>
+  <rect x="66" y="277" width="34" height="24" rx="6" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
+  <text x="83" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">③</text>
+</g>
+<text x="114" y="280" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#312e81">containerd</text>
+<text x="266" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#4338ca">行业标准高级运行时</text>
+<text x="114" y="301" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">通过 gRPC 接收请求，管理镜像拉取解压、OverlayFS 快照与容器生命周期</text>
+<g>
+  <rect x="700.5" y="279.5" width="35" height="19" rx="9.5" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="718" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">常驻</text>
+</g>
+<line x1="412" y1="319" x2="412" y2="333" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="52" y="334" width="720" height="58" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<g>
+  <rect x="66" y="351" width="34" height="24" rx="6" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="83" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">④</text>
+</g>
+<text x="114" y="354" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#064e3b">containerd-shim</text>
+<text x="266" y="354" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#047857">垫片进程（每容器 1 个）</text>
+<text x="114" y="375" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">接管 STDIN/STDOUT/EXIT 状态！dockerd/containerd 崩溃升级时容器纹丝不动</text>
+<g>
+  <rect x="686.5" y="353.5" width="63" height="19" rx="9.5" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="718" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">随容器常驻</text>
+</g>
+<line x1="412" y1="393" x2="412" y2="407" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="52" y="408" width="720" height="58" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<g>
+  <rect x="66" y="425" width="34" height="24" rx="6" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
+  <text x="83" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">⑤</text>
+</g>
+<text x="114" y="428" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">runc</text>
+<text x="266" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#92400e">OCI 低级容器运行时</text>
+<text x="114" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">创建 Namespace、配置 Cgroups、pivot_root 切根并拉起业务进程后立刻退出</text>
+<g>
+  <rect x="686.5" y="427.5" width="63" height="19" rx="9.5" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="718" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">临时工即退</text>
+</g>
+<line x1="412" y1="467" x2="412" y2="481" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="52" y="482" width="720" height="58" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<g>
+  <rect x="66" y="499" width="34" height="24" rx="6" fill="#0d9488" stroke="#0f766e" stroke-width="1"/>
+  <text x="83" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">⑥</text>
+</g>
+<text x="114" y="502" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#134e4a">Linux Kernel</text>
+<text x="266" y="502" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#115e59">操作系统内核</text>
+<text x="114" y="523" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">clone() + cgroups v2 + OverlayFS + veth/netfilter 真正落地隔离与限流</text>
+<g>
+  <rect x="691" y="501.5" width="54" height="19" rx="9.5" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="718" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#134e4a">底层底座</text>
+</g>
+<rect x="822" y="112" width="252" height="132" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="948" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">Kubernetes 剧透</text>
+<text x="840" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#6d28d9">kubelet 后来通过 CRI 接口直接连到 ③</text>
+<text x="840" y="186" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#6d28d9">containerd！</text>
+<text x="840" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#6d28d9">彻底跳过 ① docker CLI 和 ② dockerd（弃用</text>
+<text x="840" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#6d28d9">Dockershim）。</text>
+<path d="M 948 244 L 948 289 L 778 289" fill="none" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-vi)"/>
+<rect x="822" y="318" width="252" height="128" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="834" y="335" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">为何必须有 ④ shim？</text>
+<text x="834" y="355" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">runc 拉起进程后就退出。</text>
+<text x="834" y="371.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">若没有 shim 接管父进程职责，重启</text>
+<text x="834" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">dockerd/containerd 会导致所有运行中容器被</text>
+<text x="834" y="404.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">误杀或失去日志句柄！</text>
+<rect x="822" y="466" width="252" height="74" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="834" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">OCI 开放容器标准</text>
+<text x="834" y="503" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">让 runc / crun / Kata 可热插拔替换。</text>
+  
+</svg>

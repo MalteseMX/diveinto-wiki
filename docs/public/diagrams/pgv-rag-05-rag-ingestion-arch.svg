@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 595" width="1120" height="595" role="img" aria-labelledby="t desc">
+  <title id="t">基于 PostgreSQL + pgvector 的企业级 RAG 双链路全景</title>
+  <desc id="desc">文档删改与向量同步单事务原子生效，同时守住“绝不在事务内发外部 HTTP 请求”的铁律</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="595" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="593.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">全链路拓扑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">基于 PostgreSQL + pgvector 的企业级 RAG 双链路全景</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">文档删改与向量同步单事务原子生效，同时守住“绝不在事务内发外部 HTTP 请求”的铁律</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Upper lane: Ingestion -->
+  <rect x="30" y="108" width="1060" height="128" rx="12" fill="#f8fafc" stroke="#a7f3d0" stroke-width="1.3"/>
+  <g>
+  <rect x="46" y="120" width="190" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="141" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">上路：文档异步摄入链路 (Ingestion)</text>
+</g>
+  
+    <rect x="48" y="156" width="156" height="62" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="126" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">用户上传 / 修改文档</text>
+    <text x="126" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">Web / API</text>
+  
+  <line x1="206" y1="187" x2="230" y2="187" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  
+    <rect x="234" y="156" width="148" height="62" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="308" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">对象存储</text>
+    <text x="308" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">S3 / OSS</text>
+  
+  <line x1="384" y1="187" x2="408" y2="187" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  
+    <rect x="412" y="156" width="148" height="62" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="486" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">消息 / 任务队列</text>
+    <text x="486" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">MQ / Temporal</text>
+  
+  <line x1="562" y1="187" x2="586" y2="187" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  
+    <rect x="590" y="156" width="250" height="62" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="715" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">Worker 解析 + 分块 (Chunking)</text>
+    <text x="715" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#6d28d9">Batch 调 Embedding API (事务外!)</text>
+  
+  <line x1="842" y1="187" x2="866" y2="187" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  
+    <rect x="870" y="156" width="204" height="62" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="972" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">单事务原子写入 PG</text>
+    <text x="972" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">删旧 chunks + 插新向量/词</text>
+  
+
+  <!-- Arrow down from single txn to PG base -->
+  <line x1="972" y1="220" x2="972" y2="266" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+
+  <!-- Center core: PostgreSQL -->
+  <rect x="30" y="270" width="1060" height="84" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+  <g>
+  <rect x="52" y="294" width="130" height="28" rx="14" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="117" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">PostgreSQL 统一底座</text>
+</g>
+  
+    <rect x="262" y="286" width="160" height="52" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="342" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">业务表 + 权限 ACL</text>
+    <text x="342" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">RLS 行级隔离</text>
+  
+  
+    <rect x="438" y="286" width="160" height="52" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="518" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">chunks 原文表</text>
+    <text x="518" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">外键级联删除</text>
+  
+  
+    <rect x="614" y="286" width="174" height="52" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="701" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">halfvec (HNSW)</text>
+    <text x="701" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">语义向量索引</text>
+  
+  
+    <rect x="804" y="286" width="174" height="52" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="891" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">tsvector / BM25</text>
+    <text x="891" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">关键词 GIN 索引</text>
+  
+  <g>
+  <rect x="1012.5" y="301" width="47" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="1036" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">ACID ✓</text>
+</g>
+
+  <!-- Lower lane: Online Query -->
+  <rect x="30" y="388" width="1060" height="128" rx="12" fill="#f8fafc" stroke="#bae6fd" stroke-width="1.3"/>
+  <g>
+  <rect x="46" y="400" width="236" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="164" y="411" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">下路：在线混合问答链路 (Query / Streaming)</text>
+</g>
+  
+    <rect x="48" y="436" width="134" height="62" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="115" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">用户提问</text>
+    <text x="115" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">HTTP / SSE</text>
+  
+  <line x1="184" y1="467" x2="208" y2="467" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  
+    <rect x="212" y="436" width="204" height="62" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="314" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">调 Embedding API</text>
+    <text x="314" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#6d28d9">开 DB 事务之前完成!</text>
+  
+  <line x1="418" y1="467" x2="442" y2="467" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  
+    <rect x="446" y="436" width="224" height="62" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="558" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">PG 一条 SQL 混合检索</text>
+    <text x="558" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">Hybrid + ACL 过滤 + RRF</text>
+  
+  <line x1="672" y1="467" x2="696" y2="467" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  
+    <rect x="700" y="436" width="178" height="62" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="789" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">可选 Reranker 精排</text>
+    <text x="789" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">已归还 DB 连接!</text>
+  
+  <line x1="880" y1="467" x2="904" y2="467" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  
+    <rect x="908" y="436" width="166" height="62" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="991" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">LLM 流式返回</text>
+    <text x="991" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">SSE 推送前端</text>
+  
+
+  <!-- Bidirectional arrows to PG -->
+  <line x1="558" y1="434" x2="558" y2="358" stroke="#0369a1" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+
+  <!-- Anti-pattern alert -->
+  <rect x="30" y="528" width="1060" height="44" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">✗ 头号雪崩反模式：严禁在 BEGIN...COMMIT 数据库事务里调用外部 Embedding / Rerank / LLM HTTP API（慢 3~10s 直接占死 PgBouncer 连接池）！</text>
+
+  
+</svg>

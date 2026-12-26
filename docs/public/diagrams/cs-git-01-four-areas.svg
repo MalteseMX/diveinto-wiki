@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 632" width="1120" height="632" role="img" aria-labelledby="t desc">
+  <title id="t">Git 四区流转全景图：一条命令到底把你的改动搬到了哪个抽屉？</title>
+  <desc id="desc">不需要死背 30 条 Git 命令——只要记住 4 个抽屉的位置，所有前进、比对、拉取与反悔命令都能秒推理</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="632" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="630.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">四栏流转与撤回图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Git 四区流转全景图：一条命令到底把你的改动搬到了哪个抽屉？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">不需要死背 30 条 Git 命令——只要记住 4 个抽屉的位置，所有前进、比对、拉取与反悔命令都能秒推理</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="492" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top forward flow arrows -->
+  <g>
+  <rect x="401" y="108" width="318" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#065f46">🟢 正向前进流：本地改码 → 提交快照 → 推送共享</text>
+</g>
+
+  <line x1="264" y1="184" x2="314" y2="184" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="253" y="152" width="72" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="289" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">git add</text>
+</g>
+
+  <line x1="534" y1="184" x2="584" y2="184" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="515" y="152" width="88" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="559" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">git commit</text>
+</g>
+
+  <line x1="804" y1="184" x2="854" y2="184" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="790" y="152" width="78" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="829" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">git push</text>
+</g>
+
+  <!-- 4 vertical columns -->
+  
+    <g filter="url(#sh)">
+      <rect x="48" y="206" width="214" height="154" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+      <rect x="48" y="206" width="214" height="38" rx="11" fill="#0284c7"/>
+      <rect x="48" y="232" width="214" height="12" fill="#0284c7"/>
+      <text x="155" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#fff">工作区</text>
+      <text x="155" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">Workspace（硬盘文件）</text>
+      <line x1="66" y1="282" x2="244" y2="282" stroke="#0284c7" stroke-opacity="0.3" stroke-width="1"/>
+      <text x="155" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">你编辑器里正在修改的</text>
+<text x="155" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">真实代码文件</text>
+    </g>
+  
+    <g filter="url(#sh)">
+      <rect x="318" y="206" width="214" height="154" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+      <rect x="318" y="206" width="214" height="38" rx="11" fill="#f59e0b"/>
+      <rect x="318" y="232" width="214" height="12" fill="#f59e0b"/>
+      <text x="425" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#fff">暂存区</text>
+      <text x="425" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">Index / Stage (.git/index)</text>
+      <line x1="336" y1="282" x2="514" y2="282" stroke="#f59e0b" stroke-opacity="0.3" stroke-width="1"/>
+      <text x="425" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">准备打包进下一笔 Commit</text>
+<text x="425" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">的「购物车」清单</text>
+    </g>
+  
+    <g filter="url(#sh)">
+      <rect x="588" y="206" width="214" height="154" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+      <rect x="588" y="206" width="214" height="38" rx="11" fill="#059669"/>
+      <rect x="588" y="232" width="214" height="12" fill="#059669"/>
+      <text x="695" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#fff">本地仓库</text>
+      <text x="695" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">Local Repo (.git/objects)</text>
+      <line x1="606" y1="282" x2="784" y2="282" stroke="#059669" stroke-opacity="0.3" stroke-width="1"/>
+      <text x="695" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">已落盘的不可变历史快照</text>
+<text x="695" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">（Commit DAG 链）</text>
+    </g>
+  
+    <g filter="url(#sh)">
+      <rect x="858" y="206" width="214" height="154" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+      <rect x="858" y="206" width="214" height="38" rx="11" fill="#6366f1"/>
+      <rect x="858" y="232" width="214" height="12" fill="#6366f1"/>
+      <text x="965" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#fff">远程仓库</text>
+      <text x="965" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#312e81">Remote (origin / GitHub)</text>
+      <line x1="876" y1="282" x2="1054" y2="282" stroke="#6366f1" stroke-opacity="0.3" stroke-width="1"/>
+      <text x="965" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#4338ca">团队共享的远端代码托管</text>
+<text x="965" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#4338ca">与 CI/CD 触发源</text>
+    </g>
+  
+
+  <!-- Boundary Diff & Switch Bubbles -->
+  <g>
+  <rect x="251" y="274" width="76" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="289" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">git diff</text>
+</g>
+  <g>
+  <rect x="506" y="274" width="106" height="20" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1"/>
+  <text x="559" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#78350f">diff --staged</text>
+</g>
+  <g>
+  <rect x="622" y="334" width="146" height="20" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="695" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">checkout -b / switch</text>
+</g>
+
+  <!-- Reverse / Pull & Undo lanes below columns -->
+  <line x1="48" y1="382" x2="1072" y2="382" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <g>
+  <rect x="410" y="371" width="300" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#92400e">🟠 反向拉取与后悔药路线（每条撤回的落点一眼看清）</text>
+</g>
+
+  <!-- git fetch: remote -> local -->
+  <path d="M 965 362 L 965 416 L 700 416 L 700 364" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="734" y="405" width="196" height="22" rx="11" fill="#eef2ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="832" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">git fetch（只拉不合，安全!）</text>
+</g>
+
+  <!-- git pull: remote -> workspace -->
+  <path d="M 1015 362 L 1015 454 L 155 454 L 155 364" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="584" y="443" width="224" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="696" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#4c1d95">git pull (≈ fetch + merge)</text>
+</g>
+
+  <!-- git restore <file> (discard workspace) -->
+  <path d="M 380 362 L 380 416 L 195 416 L 195 364" fill="none" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="215" y="405.5" width="148" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="289" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#9f1239">restore &lt;file&gt; (丢改动)</text>
+</g>
+
+  <!-- git restore (staged) -->
+  <path d="M 638 362 L 638 416 L 462 416 L 462 364" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="478" y="405.5" width="148" height="21" rx="10.5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="552" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#92400e">restore --staged</text>
+</g>
+
+  <!-- git reset 3 dashed landing bars -->
+  <path d="M 695 486 L 695 496 L 695 496" fill="none" stroke="#475569" stroke-width="1"/>
+  <rect x="48" y="486" width="1024" height="90" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="68" y="508" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">git reset 三挡回退落点（从本地仓库往左退到哪个抽屉？）：</text>
+  <line x1="694" y1="536" x2="594" y2="536" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="592" y="525" width="104" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="644" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">--soft 停本地</text>
+</g>
+  <line x1="694" y1="558" x2="392" y2="558" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="402" y="547.5" width="132" height="21" rx="10.5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="468" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#92400e">--mixed 退到暂存区</text>
+</g>
+  <line x1="314" y1="536" x2="118" y2="536" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="129" y="525" width="174" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="216" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#fff">--hard 清空工作区(高危!)</text>
+</g>
+
+  <line x1="32" y1="590" x2="1088" y2="590" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="610" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">新手救命锦囊：git status 会直接告诉你当前处于哪个抽屉，并提示下一步恢复命令；别盲目敲 git reset --hard。</text>
+</svg>

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">WITH RECURSIVE 递归查 6 行部门树的迭代展开与防死循环机制</title>
+  <desc id="desc">锚点成员捞出根节点，递归成员每轮拿上一轮产出 JOIN 子节点，直到产出 0 行自动收工</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">树形展开图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">WITH RECURSIVE 递归查 6 行部门树的迭代展开与防死循环机制</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">锚点成员捞出根节点，递归成员每轮拿上一轮产出 JOIN 子节点，直到产出 0 行自动收工</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="102" width="400" height="454" rx="10" fill="#fff" stroke="#bae6fd" stroke-width="1.5"/>
+  <rect x="40.75" y="102.75" width="398.5" height="34" rx="9" fill="#f0f9ff"/>
+  <rect x="40.75" y="124" width="398.5" height="12.75" fill="#f0f9ff"/>
+  <text x="240" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">原始 4 层部门树（departments 6 行）</text>
+  <line x1="41" y1="136.5" x2="439" y2="136.5" stroke="#bae6fd" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="173" y="164" width="134" height="36" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="240" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">1 集团总部</text>
+<path d="M 200 200 L 146 248" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<path d="M 280 200 L 334 248" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="82" y="250" width="128" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="146" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">2 技术中心</text>
+<rect x="270" y="250" width="128" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="334" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">3 产品中心</text>
+<path d="M 120 286 L 106 336" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<path d="M 172 286 L 238 336" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="50" y="338" width="124" height="36" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+<text x="112" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">4 后端研发部</text>
+<rect x="190" y="338" width="124" height="36" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+<text x="252" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">5 前端研发部</text>
+<line x1="112" y1="374" x2="112" y2="424" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="70" y="426" width="156" height="36" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+<text x="148" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">6 支付架构组</text>
+<text x="240" y="506" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">Level 1 → Level 2 → Level 3 → Level 4</text>
+<text x="240" y="528" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">SQL 表里只存 (id, name, parent_id)</text>
+<g filter="url(#sh)">
+  <rect x="466" y="102" width="614" height="454" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="466.75" y="102.75" width="612.5" height="34" rx="9" fill="#ecfdf5"/>
+  <rect x="466.75" y="124" width="612.5" height="12.75" fill="#ecfdf5"/>
+  <text x="773" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">WITH RECURSIVE 逐轮迭代工作表</text>
+  <line x1="467" y1="136.5" x2="1079" y2="136.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="486" y="148" width="574" height="46" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="500" y="163" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">Round 0 (锚点成员)</text>
+<text x="500" y="181" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">id=1 集团总部 | level=1 | path=&#39;集团总部&#39;</text>
+<line x1="773" y1="194" x2="773" y2="208" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="486" y="210" width="574" height="46" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="500" y="225" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">Round 1 (递归 JOIN)</text>
+<text x="500" y="243" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">id=2 技术中心 (level=2) ｜ id=3 产品中心 (level=2)</text>
+<line x1="773" y1="256" x2="773" y2="270" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="486" y="272" width="574" height="46" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="500" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">Round 2 (递归 JOIN)</text>
+<text x="500" y="305" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">id=4 后端研发部 (level=3) ｜ id=5 前端研发部 (level=3)</text>
+<line x1="773" y1="318" x2="773" y2="332" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="486" y="334" width="574" height="46" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="500" y="349" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">Round 3 (递归 JOIN)</text>
+<text x="500" y="367" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">id=6 支付架构组 | level=4 | path=&#39;集团总部 &gt; 技术 &gt; 后端 &gt; 支付&#39;</text>
+<line x1="773" y1="380" x2="773" y2="394" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="486" y="396" width="574" height="46" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="500" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">Round 4 (终止条件)</text>
+<text x="500" y="429" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">找不到 parent_id = 6 的子节点 → 产出 0 行，递归自动停止！</text>
+<rect x="486" y="462" width="574" height="80" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="498" y="479" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 万一脏数据把总部 parent_id 错设成 6 形成死循环环路怎么办？</text>
+<text x="498" y="499" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">① 用 UNION 自动去重（仅当不含递增 level/path 列时能止环）</text>
+<text x="498" y="515.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">② 路径查重：WHERE FIND_IN_SET(d.id, cte.id_path) = 0</text>
+<text x="498" y="532" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">③ 数据库兜底限制：cte_max_recursion_depth（MySQL 默认 1000）</text>
+  
+</svg>

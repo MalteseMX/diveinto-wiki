@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">关系库递归 CTE vs Neo4j 图数据库：一张决策树教你不再过度设计</title>
+  <desc id="desc">能用现有数据库解决的绝不盲目引入新组件；真正上线 Neo4j 时，永远只把它当作可重建的派生读视图</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构选型</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">关系库递归 CTE vs Neo4j 图数据库：一张决策树教你不再过度设计</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">能用现有数据库解决的绝不盲目引入新组件；真正上线 Neo4j 时，永远只把它当作可重建的派生读视图</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="104" width="616" height="424" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="36.75" y="104.75" width="614.5" height="34" rx="11" fill="#f1f5f9"/>
+<rect x="36.75" y="126" width="614.5" height="12.75" fill="#f1f5f9"/>
+<text x="344" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#1e293b">选型决策树：什么时候用关系库 CTE，什么时候真该上 Neo4j？</text>
+<line x1="37" y1="138.5" x2="651" y2="138.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="229" y="149" width="230" height="30" rx="15" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="344" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">需求：存在图 / 层级遍历查询</text>
+</g>
+<line x1="344" y1="179" x2="344" y2="204" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<polygon points="240,206 436,246 240,286 44,246" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="240" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">数据 &lt; 百万行且主要是</text>
+<text x="240" y="253" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">固定浅层树（菜单/部门）？</text>
+<line x1="436" y1="246" x2="472" y2="246" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="452" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">是</text>
+<g filter="url(#sh)">
+  <rect x="476" y="214" width="160" height="64" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+</g>
+<text x="556" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">PG / MySQL 递归 CTE</text>
+<text x="556" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">✓ 零额外运维成本！</text>
+<line x1="240" y1="286" x2="240" y2="320" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<text x="258" y="302" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#64748b">否</text>
+<polygon points="240,322 436,368 240,414 44,368" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+<text x="240" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">是否需 3~6+ 跳动态路径、</text>
+<text x="240" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">环路检测、风控或 GraphRAG？</text>
+<line x1="436" y1="368" x2="472" y2="368" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+<text x="452" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#64748b">否</text>
+<rect x="476" y="336" width="160" height="64" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="556" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">优化关系库物化路径</text>
+<text x="556" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">冗余 path / 闭包表</text>
+<line x1="240" y1="414" x2="240" y2="444" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<text x="258" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0369a1">是</text>
+<g filter="url(#sh)">
+  <rect x="106" y="448" width="268" height="64" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+</g>
+<text x="240" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">✅ Neo4j 图数据库</text>
+<text x="240" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">O(1) 免索引邻接 · 毫秒级多跳遍历</text>
+<rect x="400" y="452" width="236" height="56" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="518" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">若超百亿边横向扩容：</text>
+<text x="518" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">考虑 NebulaGraph 分布式图引擎</text>
+<line x1="374" y1="480" x2="398" y2="480" stroke="#4f46e5" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-in)"/>
+<rect x="676" y="104" width="408" height="424" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="676.8" y="104.8" width="406.4" height="34" rx="11" fill="#ccfbf1"/>
+<rect x="676.8" y="126" width="406.4" height="12.8" fill="#ccfbf1"/>
+<text x="880" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#134e4a">生产黄金拓扑：主库 + CDC + 图库协同</text>
+<line x1="677" y1="138.5" x2="1083" y2="138.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="716" y="162" width="328" height="78" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+</g>
+<text x="880" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#064e3b">PostgreSQL / MySQL</text>
+<text x="880" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">唯一事务主库（Source of Truth）</text>
+<line x1="880" y1="240" x2="880" y2="278" stroke="#d97706" stroke-width="2.6" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="716" y="282" width="328" height="66" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+</g>
+<text x="880" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">CDC（Canal / Debezium）+ Kafka</text>
+<text x="880" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">单向异步流 · 业务代码不双写！</text>
+<line x1="880" y1="348" x2="880" y2="386" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="716" y="390" width="328" height="78" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+</g>
+<text x="880" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#0c4a6e">Neo4j（派生查询视图）</text>
+<text x="880" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">专责实时多跳风控 / 推荐 / GraphRAG</text>
+<g>
+  <rect x="708" y="482" width="344" height="28" rx="14" fill="#0f766e" stroke="#115e59" stroke-width="1"/>
+  <text x="880" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">💡 即使图库损坏，也能随时从关系主库完整重建！</text>
+</g>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">资深架构师心法：核心账本守在 PG/MySQL 里，用 CDC 异步喂给 ES / ClickHouse / Neo4j 各显神通。</text>
+</svg>

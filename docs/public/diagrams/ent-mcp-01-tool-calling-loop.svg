@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 556" width="1120" height="556" role="img" aria-labelledby="t desc">
+  <title id="t">Tool Calling / Function Calling 多轮“思考-申请-执行-回填”循环时序图</title>
+  <desc id="desc">大模型本身永远不能直接连数据库——它只负责输出 JSON 调用申请，真正的鉴权与执行全在你的宿主后端！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="556" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="554.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">循环交互时序图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Tool Calling / Function Calling 多轮“思考-申请-执行-回填”循环时序图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">大模型本身永远不能直接连数据库——它只负责输出 JSON 调用申请，真正的鉴权与执行全在你的宿主后端！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="414" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- 3 swimlanes + right DB -->
+  <g>
+  <rect x="74" y="111" width="132" height="30" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="140" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">用户</text>
+</g>
+  <g>
+  <rect x="318" y="111" width="224" height="30" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="430" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">你的宿主后端 (Agent Loop)</text>
+</g>
+  <g>
+  <rect x="656" y="111" width="196" height="30" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="754" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#4c1d95">大模型 API (纯推理机)</text>
+</g>
+  <g>
+  <rect x="918" y="111" width="152" height="30" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="994" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#134e4a">真实 DB / API</text>
+</g>
+
+  <line x1="140" y1="141" x2="140" y2="448" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="430" y1="141" x2="430" y2="448" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="754" y1="141" x2="754" y2="448" stroke="#ddd6fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="994" y1="141" x2="994" y2="448" stroke="#99f6e4" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <line x1="140" y1="174" x2="428" y2="174" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="203.5" y="164.5" width="161" height="19" rx="9.5" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="284" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#1e293b">① “查 ORD-9082 物流 + 取消明天续费”</text>
+</g>
+
+  <line x1="430" y1="212" x2="752" y2="212" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="517" y="202.5" width="148" height="19" rx="9.5" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="591" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#312e81">② 问题 + JSON Schema 工具说明书</text>
+</g>
+
+  <line x1="754" y1="252" x2="432" y2="252" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="466.5" y="242.5" width="249" height="19" rx="9.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="591" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.1" font-weight="700" fill="#4c1d95">③ tool_calls: [get_order, cancel_renew] (并行!)</text>
+</g>
+
+  <!-- Security Gate box on Host -->
+  <rect x="292" y="274" width="276" height="80" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="430" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#78350f">④ 宿主安全闸门（绝不信模型传的 user_id!）</text>
+<text x="430" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#1e293b">• get_order(只读): 验归属权 → 查真实 DB</text>
+<text x="430" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#881337">• cancel_renew(高危写): 弹人工确认 + 幂等键!</text>
+  <line x1="568" y1="314" x2="992" y2="314" stroke="#0f766e" stroke-width="1.8" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="732" y="305" width="96" height="18" rx="9" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="780" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#134e4a">真实执行并裁剪 JSON</text>
+</g>
+
+  <line x1="430" y1="384" x2="752" y2="384" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="516.5" y="374.5" width="149" height="19" rx="9.5" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="591" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#312e81">⑤ 回填 role:&quot;tool&quot; 结果 + 完整历史</text>
+</g>
+
+  <line x1="754" y1="422" x2="142" y2="422" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="330.5" y="412" width="235" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="448" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">⑥ 最终友好答复：“正在配送中预计明天到，已关闭续费”</text>
+</g>
+
+  <rect x="42" y="454" width="1036" height="48" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="54" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">两条保命死律：① 必须设 max_steps = 8~10 防模型死循环烧穿钱包；② 工具返回的大 JSON 必须先裁剪截断，防一条 10 万字日志撑爆上下文！</text>
+  
+  <line x1="32" y1="514" x2="1088" y2="514" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全黄金律：鉴权上下文（user_id / tenant_id）永远由后端从 JWT 注入，严禁信任模型填出来的参数。</text>
+</svg>

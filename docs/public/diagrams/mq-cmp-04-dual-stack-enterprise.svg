@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">一线大厂真实生产架构：RocketMQ 核心交易栈 + Kafka 实时数仓栈「双栈并存与故障隔离」</title>
+  <desc id="desc">永远不要让业务代码同时双写两套 MQ——用 CDC 监听 Binlog 在事务域与分析域之间架起单向安全桥梁</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">大厂双栈架构</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一线大厂真实生产架构：RocketMQ 核心交易栈 + Kafka 实时数仓栈「双栈并存与故障隔离」</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">永远不要让业务代码同时双写两套 MQ——用 CDC 监听 Binlog 在事务域与分析域之间架起单向安全桥梁</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="560" y1="98" x2="560" y2="540" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="8 5"/>
+<g>
+  <rect x="513" y="101" width="94" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="560" y="112" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">独立故障域防火墙</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="32" y="136" width="496" height="356" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="32.9" y="136.9" width="494.2" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="32.9" y="162" width="494.2" height="12.9" fill="#fef3c7"/>
+  <text x="280" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">左域：核心交易域（稳字当头 · 资金与订单）</text>
+  <line x1="33" y1="174.5" x2="527" y2="174.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="56" y="196" width="196" height="66" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="154" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">订单 / 支付 / 库存</text>
+<text x="154" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">核心交易微服务</text>
+<rect x="300" y="196" width="204" height="66" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.7"/>
+<text x="402" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">MySQL 核心库</text>
+<text x="402" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#115e59">唯一交易真相源 (Binlog)</text>
+<line x1="252" y1="229" x2="298" y2="229" stroke="#0f766e" stroke-width="2" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+<line x1="154" y1="262" x2="154" y2="302" stroke="#d97706" stroke-width="2" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+<rect x="56" y="304" width="448" height="78" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1.4"/>
+<text x="280" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#ffffff">RocketMQ 5.0 集群（主备强同步）</text>
+<text x="280" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#fef3c7">SYNC_MASTER · TimerWheel 关单 · Half 事务 · %DLQ% 告警</text>
+<line x1="106" y1="382" x2="106" y2="416" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="56" y="418" width="100" height="48" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="106" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">积分</text>
+<line x1="222" y1="382" x2="222" y2="416" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="172" y="418" width="100" height="48" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="222" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">通知</text>
+<line x1="338" y1="382" x2="338" y2="416" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="288" y="418" width="100" height="48" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="338" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">关单</text>
+<line x1="454" y1="382" x2="454" y2="416" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="404" y="418" width="100" height="48" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="454" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">对账</text>
+<g filter="url(#sh)">
+  <rect x="592" y="136" width="496" height="356" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="592.9" y="136.9" width="494.2" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="592.9" y="162" width="494.2" height="12.9" fill="#e0f2fe"/>
+  <text x="840" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">右域：数据流与日志域（吞吐与成本为王）</text>
+  <line x1="593" y1="174.5" x2="1087" y2="174.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="616" y="196" width="448" height="58" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="840" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">App / Web 埋点 + 网关 / 服务日志采集</text>
+<text x="840" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">洪峰波动大，允许批量压缩异步写入</text>
+<line x1="840" y1="254" x2="840" y2="302" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="616" y="304" width="448" height="78" rx="10" fill="#0369a1" stroke="#0369a1" stroke-width="1.4"/>
+<text x="840" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#ffffff">Kafka KRaft 集群（高吞吐流管道）</text>
+<text x="840" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#e0f2fe">LZ4 / Zstd 高压缩 · 7 天可重放 · 零拷贝 sendfile</text>
+<line x1="736" y1="382" x2="736" y2="416" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="616" y="418" width="216" height="48" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="724" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">Flink 实时计算引擎</text>
+<line x1="832" y1="442" x2="856" y2="442" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="858" y="418" width="206" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="961" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">ClickHouse / ES / 数据湖</text>
+<path d="M 504 229 L 538 229 L 538 343 L 614 343" fill="none" stroke="#047857" stroke-width="3" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="476.5" y="262" width="167" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="560" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#ffffff">CDC 单向桥梁（Canal / Debezium）</text>
+</g>
+<g>
+  <rect x="512.5" y="291" width="95" height="18" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">✓ 零业务双写侵入！</text>
+</g>
+<rect x="32" y="506" width="1056" height="40" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<text x="560" y="526" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">故障隔离红线：即使右域埋点洪峰把 Kafka 磁盘打爆，左域交易下单和支付 0 影响！（单向 Binlog 绝不反向传导）</text>
+  
+</svg>

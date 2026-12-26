@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 616" width="1120" height="616" role="img" aria-labelledby="t desc">
+  <title id="t">Flyway / Liquibase / Alembic / golang-migrate 底层三重防护：历史账本、校验和与分布式迁移锁</title>
+  <desc id="desc">看懂 10 个 Kubernetes Pod 同时滚更启动时，迁移工具如何确保 DDL 只执行一次且历史脚本绝不被篡改</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="616" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="614.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="98" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="81" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Schema 迁移</text>
+  <text x="144" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Flyway / Liquibase / Alembic / golang-migrate 底层三重防护：历史账本、校验和与分布式迁移锁</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">看懂 10 个 Kubernetes Pod 同时滚更启动时，迁移工具如何确保 DDL 只执行一次且历史脚本绝不被篡改</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: 3 Pods starting concurrently -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="220" height="422" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="32.7" y="100.7" width="218.6" height="34" rx="9" fill="#e2e8f0"/>
+  <rect x="32.7" y="122" width="218.6" height="12.7" fill="#e2e8f0"/>
+  <text x="142" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">K8s 滚更 · 并发启动</text>
+  <line x1="33" y1="134.5" x2="251" y2="134.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="52" y="164" width="180" height="82" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+    <text x="142" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#064e3b">Pod A</text>
+    <text x="142" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">抢锁成功 → 执行迁移</text>
+  
+    <rect x="52" y="278" width="180" height="82" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+    <text x="142" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">Pod B</text>
+    <text x="142" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">撞锁等待 → 查账本跳过</text>
+  
+    <rect x="52" y="392" width="180" height="82" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+    <text x="142" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">Pod C</text>
+    <text x="142" y="447" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">撞锁等待 → 查账本跳过</text>
+  
+
+  <!-- Center: Distributed Advisory Lock -->
+  <g filter="url(#sh)">
+  <rect x="294" y="146" width="222" height="332" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="294.9" y="146.9" width="220.2" height="36" rx="9" fill="#0f766e"/>
+  <rect x="294.9" y="170" width="220.2" height="12.9" fill="#0f766e"/>
+  <text x="405" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">① 分布式迁移锁</text>
+  <line x1="295" y1="182.5" x2="515" y2="182.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="324" y="196" width="162" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="405" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">LOCKED by Pod A</text>
+</g>
+  <text x="405" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">PostgreSQL：Advisory Lock</text>
+<text x="405" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">MySQL：GET_LOCK / 锁表</text>
+<text x="405" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">确保全局只有 1 个执行者</text>
+  <rect x="316" y="308" width="178" height="106" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.3" stroke-dasharray="4 2"/>
+  <text x="405" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">Pod B / C：WAITING</text>
+  <text x="405" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">等 Pod A 释放锁后再查表</text>
+<text x="405" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">发现 V4 已在账本里</text>
+<text x="405" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">→ 直接跳过，0 重复执行!</text>
+
+  <line x1="232" y1="204" x2="292" y2="208" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <line x1="232" y1="318" x2="314" y2="344" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <line x1="232" y1="432" x2="314" y2="382" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+
+  <!-- Right Top: Checksum Verifier -->
+  <line x1="516" y1="214" x2="562" y2="214" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+  <rect x="566" y="100" width="522" height="196" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="566.75" y="100.75" width="520.5" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="566.75" y="122" width="520.5" height="12.75" fill="#ffe4e6"/>
+  <text x="827" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">② Checksum 校验和防篡改警报器</text>
+  <line x1="567" y1="134.5" x2="1087" y2="134.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="584" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f172a">对已上线的 V1 ~ V3 脚本逐一重算 CRC32 Checksum：</text>
+  <rect x="584" y="170" width="234" height="58" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+  <g>
+  <circle cx="604" cy="199" r="8.5" fill="#059669"/>
+  <path d="M 600.175 199.17 L 602.98 202.06 L 608.08 196.28" fill="none" stroke="#ffffff" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  <text x="620" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">V1, V2, V3 指纹全匹配</text>
+<text x="620" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">放行执行新脚本 V4__add_idx.sql</text>
+  <rect x="832" y="170" width="238" height="58" rx="7" fill="#e11d48"/>
+  <g>
+  <circle cx="852" cy="199" r="8.5" fill="#9f1239"/>
+  <path d="M 848.77 195.77 L 855.23 202.23 M 855.23 195.77 L 848.77 202.23" fill="none" stroke="#ffffff" stroke-width="2.04" stroke-linecap="round"/>
+</g>
+  <text x="868" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">有人偷改 V2 一个空格！</text>
+<text x="868" y="206" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#ffe4e6">Checksum mismatch! 拒启</text>
+  <text x="827" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#9f1239">彻底防止开发 / 测试 / 生产数据库表结构在不知不觉中分叉漂移！</text>
+
+  <!-- Right Bottom: History Ledger Table -->
+  <line x1="827" y1="296" x2="827" y2="318" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+  <rect x="566" y="320" width="522" height="202" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="566.75" y="320.75" width="520.5" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="566.75" y="342" width="520.5" height="12.75" fill="#e0f2fe"/>
+  <text x="827" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">③ flyway_schema_history 历史账本表（记录真实真相）</text>
+  <line x1="567" y1="354.5" x2="1087" y2="354.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="582" y="366" width="490" height="24" rx="4" fill="#0f172a"/>
+  <text x="618" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#f8fafc">version</text><text x="722" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#f8fafc">script</text><text x="852" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#f8fafc">checksum</text><text x="948" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#f8fafc">time</text><text x="1028" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#f8fafc">success</text>
+  
+    <rect x="582" y="392" width="490" height="26" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
+    <text x="618" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#334155">V1</text>
+    <text x="722" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#334155">V1__init_users.sql</text>
+    <text x="852" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" fill="#64748b">-102938471</text>
+    <text x="948" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#475569">18ms</text>
+    <text x="1028" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#059669">1 (✓)</text>
+  
+    <rect x="582" y="420" width="490" height="26" rx="3" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+    <text x="618" y="433" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#334155">V2</text>
+    <text x="722" y="433" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#334155">V2__add_orders.sql</text>
+    <text x="852" y="433" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" fill="#64748b">847291044</text>
+    <text x="948" y="433" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#475569">31ms</text>
+    <text x="1028" y="433" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#059669">1 (✓)</text>
+  
+    <rect x="582" y="448" width="490" height="26" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>
+    <text x="618" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#334155">V3</text>
+    <text x="722" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#334155">V3__add_pay_idx.sql</text>
+    <text x="852" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" fill="#64748b">552910382</text>
+    <text x="948" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#475569">64ms</text>
+    <text x="1028" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#059669">1 (✓)</text>
+  
+    <rect x="582" y="476" width="490" height="26" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="618" y="489" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">V4</text>
+    <text x="722" y="489" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#334155">V4__add_idx.sql</text>
+    <text x="852" y="489" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" fill="#64748b">991827364</text>
+    <text x="948" y="489" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" fill="#475569">42ms</text>
+    <text x="1028" y="489" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#047857">1 (新增!)</text>
+  
+
+  <!-- Bottom Red Card -->
+  <rect x="32" y="538" width="1056" height="36" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+  <g>
+  <rect x="48" y="545" width="55" height="22" rx="11" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+  <text x="75.5" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">绝对红线</text>
+</g>
+  <text x="136" y="556" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">V1~V3 合入主干上线后，永远只能新增 V4 修复，严禁原地篡改旧脚本！（flyway repair 仅限极少数人工救急）</text>
+
+  <line x1="32" y1="574" x2="1088" y2="574" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">绝对铁律：V1~V3 一旦合入主干上线，永远只能新增 V4 修复，严禁原地修改旧 SQL（哪怕多加一个空格）！</text>
+</svg>

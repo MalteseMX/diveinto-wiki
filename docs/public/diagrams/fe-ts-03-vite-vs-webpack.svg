@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">传统打包器（Webpack）vs 现代按需构建器（Vite）开发启动对比</title>
+  <desc id="desc">核心区别：Webpack 开发期「先全量打包再启动」，Vite 借助浏览器原生 ESM「秒级启动、按需编译」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">工程化演进</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">传统打包器（Webpack）vs 现代按需构建器（Vite）开发启动对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">核心区别：Webpack 开发期「先全量打包再启动」，Vite 借助浏览器原生 ESM「秒级启动、按需编译」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Webpack -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="512" height="382" rx="12" fill="#fff8f8" stroke="#fecdd3" stroke-width="1.4"/>
+  <rect x="32.7" y="100.7" width="510.6" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="32.7" y="126" width="510.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="42" y="109" width="36" height="20" rx="5" fill="#e11d48"/>
+  <text x="60" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">传统</text>
+  <text x="307" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#881337">Webpack (Bundler 全量打包模式)</text>
+  <line x1="33" y1="138.5" x2="543" y2="138.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <g>
+  <rect x="56" y="162" width="108" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="110" y="179" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">入口 main.ts</text>
+</g>
+  <line x1="164" y1="179" x2="196" y2="179" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+
+  <rect x="200" y="154" width="180" height="152" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<rect x="200.7" y="154.7" width="178.6" height="24" rx="8" fill="#ffe4e6"/>
+<rect x="200.7" y="166" width="178.6" height="12.7" fill="#ffe4e6"/>
+<text x="290" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">全量扫描依赖图</text>
+<line x1="201" y1="178.5" x2="379" y2="178.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="214" y="188" width="72" height="24" rx="12" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1"/>
+  <text x="250" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">Mod A</text>
+</g>
+  <g>
+  <rect x="294" y="188" width="72" height="24" rx="12" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1"/>
+  <text x="330" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">Mod B</text>
+</g>
+  <g>
+  <rect x="214" y="220" width="72" height="24" rx="12" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1"/>
+  <text x="250" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">Mod C</text>
+</g>
+  <g>
+  <rect x="294" y="220" width="72" height="24" rx="12" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1"/>
+  <text x="330" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">后台页</text>
+</g>
+  <g>
+  <rect x="214" y="252" width="152" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="290" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">node_modules (全量)</text>
+</g>
+  <text x="290" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">不管用不用得到，先全编完</text>
+
+  <line x1="380" y1="230" x2="412" y2="230" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <rect x="416" y="180" width="108" height="100" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="470" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">巨大</text>
+  <text x="470" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">bundle.js</text>
+  <text x="470" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">数 MB</text>
+
+  <!-- Timer badge -->
+  <g>
+  <rect x="118" y="332" width="340" height="36" rx="18" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="288" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">Server Ready · 大项目耗时 15 ~ 60s</text>
+</g>
+  <line x1="288" y1="368" x2="288" y2="396" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <rect x="64" y="400" width="448" height="58" rx="9" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+  <text x="288" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">浏览器才收到完整 bundle.js 并开始渲染</text>
+  <text x="288" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">每次改 1 行代码 → 重新触发局部打包，项目越大越慢</text>
+
+  <!-- Right: Vite -->
+  <g filter="url(#sh)">
+  <rect x="576" y="100" width="512" height="382" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <rect x="576.7" y="100.7" width="510.6" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="576.7" y="126" width="510.6" height="12.7" fill="#ccfbf1"/>
+  <rect x="586" y="109" width="36" height="20" rx="5" fill="#059669"/>
+  <text x="604" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">现代</text>
+  <text x="851" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#134e4a">Vite (Native ESM 按需编译模式)</text>
+  <line x1="577" y1="138.5" x2="1087" y2="138.5" stroke="#99f6e4" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="598" y="154" width="230" height="74" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="713" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">预构建 Pre-bundling (esbuild)</text>
+  <text x="713" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">Go 编写 · 将 node_modules 转 ESM</text>
+  <text x="713" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">毫秒 ~ 秒级完成，且本地缓存复用</text>
+
+  <line x1="828" y1="191" x2="856" y2="191" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="860" y="168" width="206" height="46" rx="23" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="963" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">Server Ready  &lt; 500ms</text>
+</g>
+
+  <!-- Browser request -->
+  <rect x="598" y="256" width="186" height="122" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<rect x="598.7" y="256.7" width="184.6" height="26" rx="8" fill="#e0f2fe"/>
+<rect x="598.7" y="270" width="184.6" height="12.7" fill="#e0f2fe"/>
+<text x="691" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">浏览器 (原生 ESM)</text>
+<line x1="599" y1="282.5" x2="783" y2="282.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="612" y="294" width="158" height="24" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="691" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">import /src/main.ts</text>
+</g>
+  <g>
+  <rect x="612" y="326" width="158" height="24" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="691" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">import /src/App.vue</text>
+</g>
+  <text x="691" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">仅请求当前首页模块</text>
+
+  <line x1="784" y1="317" x2="826" y2="317" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <rect x="830" y="256" width="236" height="122" rx="9" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+<rect x="830.7" y="256.7" width="234.6" height="26" rx="8" fill="#ccfbf1"/>
+<rect x="830.7" y="270" width="234.6" height="12.7" fill="#ccfbf1"/>
+<text x="948" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">按需实时编译</text>
+<line x1="831" y1="282.5" x2="1065" y2="282.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="846" y="294" width="94" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="893" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">✓ Home.vue</text>
+</g>
+  <g>
+  <rect x="952" y="294" width="98" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="1001" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">✓ Card.vue</text>
+</g>
+  <g>
+  <rect x="846" y="328" width="204" height="28" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="948" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#64748b">未访问的后台管理页 → 不编译!</text>
+</g>
+  <text x="948" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">改 1 行仅热更新当前模块 (HMR)</text>
+
+  <!-- Right bottom summary -->
+  <rect x="598" y="400" width="468" height="58" rx="9" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="832" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">启动速度与项目总规模几乎脱钩</text>
+  <text x="832" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">把「构建」拆成：冷启动极速就绪 + 运行时按路由懒编译</text>
+
+  <!-- Bottom note -->
+  <rect x="32" y="496" width="1056" height="54" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="513" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">生产环境权衡：为什么 Vite 打包上线时不用 Native ESM？</text>
+<text x="44" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">生产构建（vite build）Vite 仍使用 Rollup / Rolldown 进行打包、Tree-Shaking 与代码压缩，避免浏览器在线上对零碎模块发起上千个 HTTP 请求。</text>
+  
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话心法：开发期追求秒级启动与毫秒级 HMR（Native ESM）；生产期追求少请求与高压缩（Rollup/Rolldown）。</text>
+</svg>

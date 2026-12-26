@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">混沌工程四步科学闭环实验与“爆炸半径”控制图</title>
+  <desc id="desc">混沌工程不是线上乱搞搞破坏——没有稳态指标、爆炸半径隔离和自动 Abort 熔断，绝不许注入任何故障</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">循环闭环流程图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">混沌工程四步科学闭环实验与“爆炸半径”控制图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">混沌工程不是线上乱搞搞破坏——没有稳态指标、爆炸半径隔离和自动 Abort 熔断，绝不许注入任何故障</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="396" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Blast Radius Ladder -->
+  <g filter="url(#sh)">
+  <rect x="44" y="122" width="256" height="356" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="44.7" y="122.7" width="254.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="44.7" y="144" width="254.6" height="12.7" fill="#e0e7ff"/>
+  <text x="172" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">爆炸半径递进阶梯</text>
+  <line x1="45" y1="156.5" x2="299" y2="156.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="64" y="174" width="216" height="58" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="172" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">4. 完整单可用区 AZ</text>
+<text x="172" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#9f1239">GameDay 隔离演练</text>
+  
+
+    <rect x="64" y="248" width="216" height="58" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+    <text x="172" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">3. 单个非核心微服务</text>
+<text x="172" y="287" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#92400e">观察熔断/降级链路</text>
+  
+
+    <rect x="64" y="322" width="216" height="58" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+    <text x="172" y="343" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">2. 生产单 Pod (0.5%)</text>
+<text x="172" y="361" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#0369a1">极小真实流量验证</text>
+  
+
+    <rect x="64" y="396" width="216" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+    <text x="172" y="417" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">1. 本地 / Staging</text>
+<text x="172" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">零风险首次跑通脚本</text>
+  
+  <line x1="56" y1="425" x2="56" y2="196" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+
+  <!-- Center: 4-step clockwise loop -->
+  <g filter="url(#sh)">
+  <rect x="348" y="132" width="292" height="146" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="348.7" y="132.7" width="290.6" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="348.7" y="152" width="290.6" height="12.7" fill="#d1fae5"/>
+  <text x="494" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">① 定义稳态假说 (Steady State)</text>
+  <line x1="349" y1="164.5" x2="639" y2="164.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="364" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 必须写可量化黄金业务指标!</text>
+<text x="364" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 下单成功率 ≥ 99.5%</text>
+<text x="364" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 支付接口 P99 &lt; 300ms</text>
+<text x="364" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">✕ 严禁写“服务大概健康”</text>
+
+  <line x1="640" y1="205" x2="684" y2="205" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <g filter="url(#sh)">
+  <rect x="686" y="132" width="292" height="146" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="686.7" y="132.7" width="290.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="686.7" y="152" width="290.6" height="12.7" fill="#fef3c7"/>
+  <text x="832" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">② 注入真实故障 (Chaos Mesh)</text>
+  <line x1="687" y1="164.5" x2="977" y2="164.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="702" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 优先注入“灰色慢故障”:</text>
+<text x="702" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">  200ms ± 50ms 网络延迟</text>
+<text x="702" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 5% 丢包 / Pod 强杀 / CPU 打满</text>
+<text x="702" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• DNS 解析抖动 / 依赖超时</text>
+
+  <line x1="832" y1="278" x2="832" y2="328" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <g filter="url(#sh)">
+  <rect x="686" y="330" width="292" height="146" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="686.7" y="330.7" width="290.6" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="686.7" y="350" width="290.6" height="12.7" fill="#e0f2fe"/>
+  <text x="832" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">③ 对比实验组 vs 对照组</text>
+  <line x1="687" y1="362.5" x2="977" y2="362.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="702" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 盯 Prometheus / OTel 指标</text>
+<text x="702" y="402" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 超时重试是否放大成风暴?</text>
+<text x="702" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 熔断降级开关是否如期触发?</text>
+<text x="702" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 稳态指标是否守住红线?</text>
+
+  <line x1="686" y1="403" x2="642" y2="403" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <g filter="url(#sh)">
+  <rect x="348" y="330" width="292" height="146" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="348.7" y="330.7" width="290.6" height="32" rx="9" fill="#e0e7ff"/>
+  <rect x="348.7" y="350" width="290.6" height="12.7" fill="#e0e7ff"/>
+  <text x="494" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">④ 自动中止 &amp; 复盘加固</text>
+  <line x1="349" y1="362.5" x2="639" y2="362.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="364" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 暴露短板（缺超时/降级 NPE）</text>
+<text x="364" y="402" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 立刻建工单修补加固</text>
+<text x="364" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 修好后再跑一次混沌回归</text>
+<text x="364" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">• 沉淀为常态化韧性测试</text>
+
+  <line x1="494" y1="330" x2="494" y2="280" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  <!-- Red Auto-Abort Panic Button top-right -->
+  <rect x="994" y="132" width="84" height="146" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+  <circle cx="1036" cy="176" r="22" fill="#be123c"/>
+  <text x="1036" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">STOP</text>
+  <text x="1036" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#881337">自动急停</text>
+<text x="1036" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#881337">5xx &gt; 2%</text>
+<text x="1036" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#881337">持续 15s</text>
+<text x="1036" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#881337">瞬时撤回!</text>
+  <line x1="994" y1="205" x2="978" y2="205" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全红线：自动中止规则必须直连 Chaos Mesh 控制器，绝不等人眼发现崩盘后再手动敲命令删 YAML！</text>
+</svg>

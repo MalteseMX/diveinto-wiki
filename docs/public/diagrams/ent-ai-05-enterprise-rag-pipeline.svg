@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">企业级 RAG 生产全链路与五大高频踩坑修复点</title>
+  <desc id="desc">为什么“PDF 硬切 + 单纯向量 Top3”一定胡说八道？看懂版面解析、父子切块、ACL 硬过滤与 Rerank 各自补哪块短板</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双行流水线架构图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">企业级 RAG 生产全链路与五大高频踩坑修复点</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么“PDF 硬切 + 单纯向量 Top3”一定胡说八道？看懂版面解析、父子切块、ACL 硬过滤与 Rerank 各自补哪块短板</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="434" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top row: Offline Ingestion -->
+  <rect x="42" y="108" width="1036" height="142" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+  <g>
+  <rect x="56" y="118" width="124" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="118" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">离线入库管道 Ingestion</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="60" y="148" width="222" height="86" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="60.7" y="148.7" width="220.6" height="28" rx="9" fill="#e0f2fe"/>
+  <rect x="60.7" y="164" width="220.6" height="12.7" fill="#e0f2fe"/>
+  <text x="171" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">① 版面感知解析</text>
+  <line x1="61" y1="176.5" x2="281" y2="176.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="72" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">OCR / Layout 识别双栏顺序</text>
+<text x="72" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">跨页表格还原 Markdown 表头</text>
+<text x="72" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">拒绝纯文本粗暴提取!</text>
+
+  <line x1="282" y1="191" x2="312" y2="191" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <g filter="url(#sh)">
+  <rect x="314" y="148" width="274" height="86" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="314.7" y="148.7" width="272.6" height="28" rx="9" fill="#ccfbf1"/>
+  <rect x="314.7" y="164" width="272.6" height="12.7" fill="#ccfbf1"/>
+  <text x="451" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">② 智能切块 + Parent-Child</text>
+  <line x1="315" y1="176.5" x2="587" y2="176.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="326" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">语义边界切块 + 10~15% Overlap</text>
+<text x="326" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">Child 200字精准匹配向量，命中后</text>
+<text x="326" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">喂回完整 Parent 1200字 + 标题面包屑!</text>
+
+  <line x1="588" y1="191" x2="618" y2="191" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <g filter="url(#sh)">
+  <rect x="620" y="148" width="230" height="86" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="620.7" y="148.7" width="228.6" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="620.7" y="164" width="228.6" height="12.7" fill="#ffe4e6"/>
+  <text x="735" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">③ 元数据与 ACL 注入</text>
+  <line x1="621" y1="176.5" x2="849" y2="176.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="632" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">绑定 doc_id / version / page_num</text>
+<text x="632" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">强绑 dept_id &amp; allowed_roles</text>
+<text x="632" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">支撑硬权限隔离与 PDF 溯源高亮</text>
+
+  <line x1="850" y1="191" x2="880" y2="191" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <g filter="url(#sh)">
+  <rect x="882" y="148" width="180" height="86" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="882.7" y="148.7" width="178.6" height="28" rx="9" fill="#e0e7ff"/>
+  <rect x="882.7" y="164" width="178.6" height="12.7" fill="#e0e7ff"/>
+  <text x="972" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">④ Embedding + 入库</text>
+  <line x1="883" y1="176.5" x2="1061" y2="176.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="894" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">同步写向量索引</text>
+<text x="894" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">BM25 倒排全文索引</text>
+<text x="894" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">父文档原文 KV 表</text>
+
+  <!-- Middle Shared Hybrid Index Store -->
+  <rect x="260" y="268" width="600" height="58" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text x="560" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">混合索引存储层 Hybrid Index Store</text>
+  <g>
+  <rect x="315" y="299.5" width="82" height="17" rx="8.5" fill="#fff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="356" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">向量索引 (HNSW)</text>
+</g>
+  <g>
+  <rect x="453.5" y="299.5" width="77" height="17" rx="8.5" fill="#fff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="492" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">BM25 全文倒排</text>
+</g>
+  <g>
+  <rect x="588.5" y="299.5" width="87" height="17" rx="8.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="632" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">ACL 元数据硬过滤</text>
+</g>
+  <g>
+  <rect x="736.5" y="299.5" width="75" height="17" rx="8.5" fill="#fff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="774" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">Parent 原文库</text>
+</g>
+  <line x1="972" y1="234" x2="860" y2="294" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-in)"/>
+
+  <!-- Bottom row: Online Query Pipeline -->
+  <rect x="42" y="346" width="1036" height="170" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+  <g>
+  <rect x="56" y="356" width="136" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="124" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">在线检索与生成管道 Query</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="60" y="386" width="230" height="112" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="60.7" y="386.7" width="228.6" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="60.7" y="402" width="228.6" height="12.7" fill="#ffe4e6"/>
+  <text x="175" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">① Query 改写 + 🛡 ACL</text>
+  <line x1="61" y1="414.5" x2="289" y2="414.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="72" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">指代消解：“它多少钱?”→完整句</text>
+<text x="72" y="445.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">强制附加 allowed_roles 硬过滤</text>
+<text x="72" y="461" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">✕ 严禁全库召回再让 Prompt</text>
+<text x="72" y="476.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">  假装没看见敏感数据!</text>
+
+  <line x1="290" y1="442" x2="318" y2="442" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <g filter="url(#sh)">
+  <rect x="320" y="386" width="244" height="112" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="320.7" y="386.7" width="242.6" height="28" rx="9" fill="#e0f2fe"/>
+  <rect x="320.7" y="402" width="242.6" height="12.7" fill="#e0f2fe"/>
+  <text x="442" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">② Hybrid Search + RRF</text>
+  <line x1="321" y1="414.5" x2="563" y2="414.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="332" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">向量检索（懂同义语义）</text>
+<text x="332" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">+ BM25（精准命中单号/报错码）</text>
+<text x="332" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">RRF 倒数排名融合粗召回</text>
+<text x="332" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">输出候选 Top 50</text>
+  <line x1="442" y1="326" x2="442" y2="384" stroke="#4338ca" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-in)"/>
+
+  <line x1="564" y1="442" x2="592" y2="442" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <g filter="url(#sh)">
+  <rect x="594" y="386" width="222" height="112" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="594.7" y="386.7" width="220.6" height="28" rx="9" fill="#fef3c7"/>
+  <rect x="594.7" y="402" width="220.6" height="12.7" fill="#fef3c7"/>
+  <text x="705" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">③ Cross-Encoder 重排</text>
+  <line x1="595" y1="414.5" x2="815" y2="414.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="606" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">对「问题 + 片段」联合交叉打分</text>
+<text x="606" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">精排浓缩出质量最高的 Top 5</text>
+<text x="606" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">性价比最高的精度核武器!</text>
+<text x="606" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">回取完整 Parent 原文</text>
+
+  <line x1="816" y1="442" x2="844" y2="442" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <g filter="url(#sh)">
+  <rect x="846" y="386" width="216" height="112" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="846.7" y="386.7" width="214.6" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="846.7" y="402" width="214.6" height="12.7" fill="#d1fae5"/>
+  <text x="954" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">④ 引用溯源 + 评估闭环</text>
+  <line x1="847" y1="414.5" x2="1061" y2="414.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="858" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">句尾强绑 [1][2] 点击跳 PDF</text>
+<text x="858" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">离线黄金集测 Recall@K 忠实度</text>
+<text x="858" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">线上点踩 Bad Case 持续回流</text>
+<text x="858" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">可验证 · 可回溯 · 可迭代</text>
+  
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">两大铁律：权限 ACL 必须在检索层硬拦截；混合检索粗召回 Top 50 后再用 Cross-Encoder Rerank 精排 Top 5。</text>
+</svg>

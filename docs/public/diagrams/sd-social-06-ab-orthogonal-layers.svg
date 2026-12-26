@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 552" width="1120" height="552" role="img" aria-labelledby="t desc">
+  <title id="t">AB Testing 正交分层流量复用架构：互斥层 vs 正交层让 50 组实验同时跑满 100% 流量</title>
+  <desc id="desc">hash(user_id + layer_salt) % 1000 如何在数学上消除实验之间的相互重叠污染</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="552" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="550.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">多层矩阵分流图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">AB Testing 正交分层流量复用架构：互斥层 vs 正交层让 50 组实验同时跑满 100% 流量</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">hash(user_id + layer_salt) % 1000 如何在数学上消除实验之间的相互重叠污染</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="410" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- User ray on left -->
+  <rect x="44" y="218" width="106" height="126" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="97" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#4c1d95">同一用户</text>
+<text x="97" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#6d28d9">uid = 9527</text>
+<text x="97" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#6d28d9">正交独立射线</text>
+<text x="97" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#6d28d9">4 层互不干扰!</text>
+
+  <!-- 4 Orthogonal Layers (0..999 buckets) -->
+  
+    <rect x="178" y="138" width="898" height="66" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="194" y="154" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">Layer 1 · UI 样式层   hash(&quot;9527:salt=&quot;ui_v1&quot;&quot;) % 1000 = 182</text>
+    <!-- 0..499 vs 500..999 mutually exclusive sub-bars -->
+    <rect x="194" y="166" width="426" height="28" rx="5" fill="#fff" stroke="#0284c7"/>
+    <text x="407" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#0c4a6e">互斥实验 A: btn_color (0~499)</text>
+    <rect x="630" y="166" width="428" height="28" rx="5" fill="#fff" stroke="#0284c7"/>
+    <text x="844" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#0c4a6e">互斥实验 B: nav_layout (500~999)</text>
+    <!-- Hit pin -->
+    <circle cx="256" cy="180" r="7" fill="#be123c" stroke="#fff" stroke-width="2"/>
+    <line x1="150" y1="281" x2="178" y2="171" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-vi)"/>
+  
+
+    <rect x="178" y="222" width="898" height="66" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="194" y="238" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">Layer 2 · 推荐排序层   hash(&quot;9527:salt=&quot;rec_v3&quot;&quot;) % 1000 = 741</text>
+    <!-- 0..499 vs 500..999 mutually exclusive sub-bars -->
+    <rect x="194" y="250" width="426" height="28" rx="5" fill="#fff" stroke="#6366f1"/>
+    <text x="407" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#312e81">互斥实验 A: ctr_model (0~499)</text>
+    <rect x="630" y="250" width="428" height="28" rx="5" fill="#fff" stroke="#6366f1"/>
+    <text x="844" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#312e81">互斥实验 B: diversity (500~999)</text>
+    <!-- Hit pin -->
+    <circle cx="738" cy="264" r="7" fill="#be123c" stroke="#fff" stroke-width="2"/>
+    <line x1="150" y1="281" x2="178" y2="255" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-vi)"/>
+  
+
+    <rect x="178" y="306" width="898" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="194" y="322" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#134e4a">Layer 3 · 定价促销层   hash(&quot;9527:salt=&quot;price_v2&quot;&quot;) % 1000 = 412</text>
+    <!-- 0..499 vs 500..999 mutually exclusive sub-bars -->
+    <rect x="194" y="334" width="426" height="28" rx="5" fill="#fff" stroke="#0d9488"/>
+    <text x="407" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#134e4a">互斥实验 A: vip_price (0~499)</text>
+    <rect x="630" y="334" width="428" height="28" rx="5" fill="#fff" stroke="#0d9488"/>
+    <text x="844" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#134e4a">互斥实验 B: coupon_ui (500~999)</text>
+    <!-- Hit pin -->
+    <circle cx="468" cy="348" r="7" fill="#be123c" stroke="#fff" stroke-width="2"/>
+    <line x1="150" y1="281" x2="178" y2="339" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-vi)"/>
+  
+
+    <rect x="178" y="390" width="898" height="66" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="194" y="406" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">Layer 4 · 推送文案层   hash(&quot;9527:salt=&quot;push_v4&quot;&quot;) % 1000 = 905</text>
+    <!-- 0..499 vs 500..999 mutually exclusive sub-bars -->
+    <rect x="194" y="418" width="426" height="28" rx="5" fill="#fff" stroke="#059669"/>
+    <text x="407" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#064e3b">互斥实验 A: copy_a (0~499)</text>
+    <rect x="630" y="418" width="428" height="28" rx="5" fill="#fff" stroke="#059669"/>
+    <text x="844" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#064e3b">互斥实验 B: copy_b (500~999)</text>
+    <!-- Hit pin -->
+    <circle cx="904" cy="432" r="7" fill="#be123c" stroke="#fff" stroke-width="2"/>
+    <line x1="150" y1="281" x2="178" y2="423" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-vi)"/>
+  
+
+  <g>
+  <rect x="329.5" y="466" width="461" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="560" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">核心魔法：同层「互斥」防功能冲突，跨层加不同 salt「正交」重新洗牌，让 50 组实验同时跑满 100% 流量！</text>
+</g>
+  
+  <line x1="32" y1="510" x2="1088" y2="510" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="530" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话分清：改同一块功能（如两个按钮色）放同一层「互斥」；无关领域（UI 与推荐）加不同 salt 分层「正交」。</text>
+</svg>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="t desc">
+  <title id="t">JSON vs JSONB 存储格式与 TOAST 超大字段切片机制</title>
+  <desc id="desc">为什么 99% 场景该选 JSONB，以及为什么绝不能往 50KB 的大 JSONB 里频繁改一个小数字</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="575" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="573.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">格式与 TOAST</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">JSON vs JSONB 存储格式与 TOAST 超大字段切片机制</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么 99% 场景该选 JSONB，以及为什么绝不能往 50KB 的大 JSONB 里频繁改一个小数字</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: JSON -->
+  <g filter="url(#sh)">
+  <rect x="34" y="112" width="326" height="318" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="34.7" y="112.7" width="324.6" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="34.7" y="138" width="324.6" height="12.7" fill="#f1f5f9"/>
+  <rect x="44" y="121" width="33" height="20" rx="5" fill="#475569"/>
+  <text x="60.5" y="131" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">TXT</text>
+  <text x="214.5" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">JSON（原样纯文本）</text>
+  <line x1="35" y1="150.5" x2="359" y2="150.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="52" y="168" width="290" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="197" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">{&quot;b&quot;: 1, &quot;a&quot;: 2, &quot;b&quot;: 3}</text>
+  <text x="52" y="256" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#1e293b">• 原样保留空格、键顺序、重复键</text>
+<text x="52" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#1e293b">• 写入极快（仅做语法校验）</text>
+<text x="52" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">✗ 每次查询都要现场重新解析字符串!</text>
+<text x="52" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">✗ 不支持直接建 GIN 索引</text>
+<text x="52" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#1e293b">• 仅适合审计日志等“原样存档”场景</text>
+
+  <!-- Middle: JSONB -->
+  <g filter="url(#sh)">
+  <rect x="382" y="112" width="348" height="318" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="382.7" y="112.7" width="346.6" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="382.7" y="138" width="346.6" height="12.7" fill="#d1fae5"/>
+  <rect x="392" y="121" width="33" height="20" rx="5" fill="#047857"/>
+  <text x="408.5" y="131" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">BIN</text>
+  <text x="573.5" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">JSONB（Binary 二进制键值树）</text>
+  <line x1="383" y1="150.5" x2="729" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="400" y="168" width="312" height="62" rx="8" fill="#ecfdf5" stroke="#059669"/>
+  <text x="556" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">{ &quot;a&quot;: 2, &quot;b&quot;: 3 }</text>
+  <text x="556" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">去空格 · 按键排序二分 · 重复键保留最后</text>
+  <text x="400" y="256" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">✓ 线上 99% 场景首选 JSONB!</text>
+<text x="400" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#064e3b">✓ 读与过滤极快，支持 @&gt; 包含查询</text>
+<text x="400" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">✓ 原生支持 GIN 倒排索引</text>
+<text x="400" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#1e293b">• 代价：写入解析稍慢</text>
+<text x="400" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#1e293b">• 会丢掉键原始顺序与重复键</text>
+
+  <!-- Right: TOAST -->
+  <g filter="url(#sh)">
+  <rect x="752" y="112" width="334" height="318" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="752.7" y="112.7" width="332.6" height="38" rx="11" fill="#fef3c7"/>
+  <rect x="752.7" y="138" width="332.6" height="12.7" fill="#fef3c7"/>
+  <rect x="762" y="121" width="33" height="20" rx="5" fill="#d97706"/>
+  <text x="778.5" y="131" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">OUT</text>
+  <text x="936.5" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">TOAST 超大字段切片存储</text>
+  <line x1="753" y1="150.5" x2="1085" y2="150.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="772" y="168" width="294" height="58" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="919" y="189" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">单行 &gt; ~2KB (TOAST_TUPLE_THRESHOLD)</text>
+  <text x="919" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">主表堆页只留 18 字节指针</text>
+  <line x1="919" y1="228" x2="919" y2="262" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <rect x="772" y="266" width="294" height="140" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="919" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#312e81">隐藏旁路表：pg_toast_&lt;oid&gt;</text>
+  
+    <rect x="792" y="312" width="78" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+    <text x="831" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">chunk #0</text>
+  
+    <rect x="880" y="312" width="78" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+    <text x="919" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">chunk #1</text>
+  
+    <rect x="968" y="312" width="78" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+    <text x="1007" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">chunk #2</text>
+  
+  <text x="919" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">LZ4 / pglz 自动压缩 + 切片外存</text>
+
+  <!-- Write amplification red alert -->
+  <rect x="34" y="452" width="1052" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="46" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 高频线上事故：大 JSONB 写放大陷阱！</text>
+<text x="46" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#9f1239">往一个 50KB 的 JSONB 字段里只改一个数字 {&quot;views&quot;: 100 → 101}，PG 会重写整个 50KB 的新 JSONB 切片进 TOAST 表 + 记满 WAL + 触发严重膨胀！</text>
+<text x="46" y="505.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#9f1239">防坑铁律：频繁更新的热字段 / 计数器必须拆成独立关系列，JSONB 只放“相对静态的动态扩展属性”！</text>
+
+  
+</svg>

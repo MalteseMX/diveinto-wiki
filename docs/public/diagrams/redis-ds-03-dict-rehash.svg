@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Redis dict 渐进式 Rehash：如何把千万 Key 搬家的停顿摊平到每一次请求里</title>
+  <desc id="desc">双哈希表过渡期内「增只进新表、查删先老后新、游标步进迁移」，再结合定时任务兜底推进</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Redis dict 渐进式 Rehash：如何把千万 Key 搬家的停顿摊平到每一次请求里</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">双哈希表过渡期内「增只进新表、查删先老后新、游标步进迁移」，再结合定时任务兜底推进</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="116" width="330" height="316" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="42.8" y="116.8" width="328.4" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="42.8" y="142" width="328.4" height="12.8" fill="#e0f2fe"/>
+  <text x="207" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">阶段① 准备扩容 (load_factor ≥ 1)</text>
+  <line x1="43" y1="154.5" x2="371" y2="154.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="142" y="168" width="130" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="207" y="179" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">rehashidx = 0</text>
+</g>
+<text x="116" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">ht[0] (4 桶满)</text>
+<rect x="70" y="228" width="92" height="30" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="116" y="243" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">[0] k0→v</text>
+<rect x="70" y="266" width="92" height="30" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="116" y="281" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">[1] k1→v</text>
+<rect x="70" y="304" width="92" height="30" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="116" y="319" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">[2] k2→v</text>
+<rect x="70" y="342" width="92" height="30" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="116" y="357" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">[3] k3→v</text>
+<line x1="166" y1="298" x2="230" y2="298" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<text x="198" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">新分配</text>
+<text x="290" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#64748b">ht[1] (8 空桶)</text>
+<rect x="238" y="228" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[0] 空</text>
+<rect x="238" y="247" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="255" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[1] 空</text>
+<rect x="238" y="266" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[2] 空</text>
+<rect x="238" y="285" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[3] 空</text>
+<rect x="238" y="304" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[4] 空</text>
+<rect x="238" y="323" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="331" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[5] 空</text>
+<rect x="238" y="342" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="350" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[6] 空</text>
+<rect x="238" y="361" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="290" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[7] 空</text>
+<text x="207" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">不一次性搬迁！仅申请 2× 容量新表</text>
+<line x1="372" y1="274" x2="394" y2="274" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+<g filter="url(#sh)">
+  <rect x="394" y="116" width="330" height="316" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="394.9" y="116.9" width="328.2" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="394.9" y="142" width="328.2" height="12.9" fill="#fef3c7"/>
+  <text x="559" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">阶段② 分期搬迁中（零阻塞过渡期）</text>
+  <line x1="395" y1="154.5" x2="723" y2="154.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="494" y="168" width="130" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="559" y="179" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">rehashidx = 2</text>
+</g>
+<text x="468" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#64748b">ht[0] (旧表)</text>
+<rect x="422" y="228" width="92" height="30" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="468" y="243" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">[0] 已迁空</text>
+<line x1="514" y1="243" x2="588" y2="236" stroke="#047857" stroke-width="1.4" marker-end="url(#arr-em)"/>
+<rect x="422" y="266" width="92" height="30" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="468" y="281" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">[1] 已迁空</text>
+<line x1="514" y1="281" x2="588" y2="272" stroke="#047857" stroke-width="1.4" marker-end="url(#arr-em)"/>
+<rect x="422" y="304" width="92" height="30" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="468" y="319" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">[2] k2→v</text>
+<rect x="422" y="342" width="92" height="30" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="468" y="357" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">[3] k3→v</text>
+<text x="642" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">ht[1] (新表)</text>
+<rect x="590" y="228" width="104" height="16" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="642" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#064e3b">[0] 已迁入</text>
+<rect x="590" y="247" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="642" y="255" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[1] 空</text>
+<rect x="590" y="266" width="104" height="16" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="642" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#064e3b">[2] 已迁入</text>
+<rect x="590" y="285" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="642" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[3] 空</text>
+<rect x="590" y="304" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="642" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[4] 空</text>
+<rect x="590" y="323" width="104" height="16" rx="3" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="642" y="331" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#064e3b">[5] 已迁入</text>
+<rect x="590" y="342" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="642" y="350" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[6] 空</text>
+<rect x="590" y="361" width="104" height="16" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="642" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[7] 空</text>
+<g>
+  <rect x="410" y="388" width="148" height="28" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="484" y="402" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">GET/DEL: 先 0 后 1</text>
+</g>
+<g>
+  <rect x="564" y="388" width="144" height="28" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="636" y="402" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">SET 新增: 只进 ht[1]</text>
+</g>
+<line x1="724" y1="274" x2="746" y2="274" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="746" y="116" width="330" height="316" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="746.8" y="116.8" width="328.4" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="746.8" y="142" width="328.4" height="12.8" fill="#d1fae5"/>
+  <text x="911" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">阶段③ 切换完成（零停顿收尾）</text>
+  <line x1="747" y1="154.5" x2="1075" y2="154.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="846" y="168" width="130" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="911" y="179" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">rehashidx = -1</text>
+</g>
+<text x="911" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">ht[0] = ht[1]（指针直接交换）</text>
+<rect x="802" y="228" width="218" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="911" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#064e3b">[0] 正常承接全量读写</text>
+<rect x="802" y="252" width="218" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="911" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#064e3b">[1] 正常承接全量读写</text>
+<rect x="802" y="276" width="218" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="911" y="286" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#064e3b">[2] 正常承接全量读写</text>
+<rect x="802" y="300" width="218" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="911" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#064e3b">[3] 正常承接全量读写</text>
+<rect x="802" y="324" width="218" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="911" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#064e3b">[4] 正常承接全量读写</text>
+<rect x="802" y="348" width="218" height="20" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="911" y="358" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#064e3b">[5] 正常承接全量读写</text>
+<text x="911" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#64748b">释放旧 ht[0] 内存，ht[1] 置空待下次扩容</text>
+<rect x="42" y="454" width="1036" height="74" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="54" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚡ 生产特例：为什么后台 BGSAVE / BGREWRITEAOF 期间不轻易触发扩容？</text>
+<text x="54" y="491" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">通常负载因子 load_factor ≥ 1 即启动扩容；但若后台正在 fork() 子进程执行持久化，扩容阈值会临时抬高至 load_factor ≥ 5！</text>
+<text x="54" y="507.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">原因：避免扩容频繁修改大量内存页，从而触发内核写时复制（COW）导致物理内存瞬间翻倍甚至 OOM！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话精髓：化整为零、分期付款 —— 每次顺手迁一个桶，把秒级 STW 抖动摊平为微秒级</text>
+</svg>

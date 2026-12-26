@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Go 1.27.5 实测 Slice 扩容倍率曲线：0→4 栈初始优化、256 阈值与平滑过渡</title>
+  <desc id="desc">用实测容量跃迁记住现代 Go 扩容公式与 size class 对齐，彻底告别“小于 1024 翻倍”过时答案</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Go 1.27.5 实测 Slice 扩容倍率曲线：0→4 栈初始优化、256 阈值与平滑过渡</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用实测容量跃迁记住现代 Go 扩容公式与 size class 对齐，彻底告别“小于 1024 翻倍”过时答案</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: Capacity transition staircase bars -->
+  <g filter="url(#sh)">
+  <rect x="38" y="106" width="660" height="416" rx="12" fill="#f8fafc" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="38.8" y="106.8" width="658.4" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="38.8" y="130" width="658.4" height="12.8" fill="#e0e7ff"/>
+  <text x="368" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">Go 1.27.5 实测 []int 容量跃迁阶梯（oldCap → newCap）</text>
+  <line x1="39" y1="142.5" x2="697" y2="142.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+  <text x="184" y="165" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">0 → 4</text>
+  <rect x="196" y="152" width="118" height="26" rx="5" fill="#7c3aed"/>
+  <text x="204" y="165" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">4.00×</text>
+  <text x="324" y="165" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">栈缓冲优化 (32B)</text>
+
+  <text x="184" y="209" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">4 → 8</text>
+  <rect x="196" y="196" width="158" height="26" rx="5" fill="#059669"/>
+  <text x="204" y="209" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">2.00×</text>
+  <text x="364" y="209" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">oldCap &lt; 256 翻倍</text>
+
+  <text x="184" y="253" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">8 → 16 → ... → 256</text>
+  <rect x="196" y="240" width="218" height="26" rx="5" fill="#059669"/>
+  <text x="204" y="253" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">2.00×</text>
+  <text x="424" y="253" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">稳定 2× 倍增</text>
+
+  <text x="184" y="297" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">256 → 512</text>
+  <rect x="196" y="284" width="256" height="26" rx="5" fill="#10b981"/>
+  <text x="204" y="297" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">2.00×</text>
+  <text x="462" y="297" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">阈值临界点 (256)</text>
+
+  <text x="184" y="341" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">512 → 848</text>
+  <rect x="196" y="328" width="294" height="26" rx="5" fill="#d97706"/>
+  <text x="204" y="341" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">1.66×</text>
+  <text x="500" y="341" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">平滑 + roundupsize</text>
+
+  <text x="184" y="385" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">848 → 1280</text>
+  <rect x="196" y="372" width="326" height="26" rx="5" fill="#ea580c"/>
+  <text x="204" y="385" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">1.51×</text>
+  <text x="532" y="385" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">继续衰减</text>
+
+  <text x="184" y="429" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">1280 → 1792</text>
+  <rect x="196" y="416" width="354" height="26" rx="5" fill="#f97316"/>
+  <text x="204" y="429" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">1.40×</text>
+  <text x="560" y="429" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">内存对齐</text>
+
+  <text x="184" y="473" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">1792 → 2560</text>
+  <rect x="196" y="460" width="382" height="26" rx="5" fill="#f59e0b"/>
+  <text x="204" y="473" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">1.43×</text>
+  <text x="588" y="473" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">渐近 ~1.25×</text>
+
+  <!-- Formula highlight strip -->
+  <rect x="54" y="502" width="628" height="1" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="73" y="488" width="590" height="24" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="368" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">核心平滑公式：newcap += (newcap + 768) &gt;&gt; 2  →  roundupsize 对齐 size class</text>
+</g>
+
+  <!-- RIGHT: Old vs Modern comparison table -->
+  <g filter="url(#sh)">
+  <rect x="720" y="106" width="362" height="416" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="720.8" y="106.8" width="360.4" height="36" rx="11" fill="#ccfbf1"/>
+  <rect x="720.8" y="130" width="360.4" height="12.8" fill="#ccfbf1"/>
+  <text x="901" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#134e4a">规则演进：旧版 vs 现代 Go</text>
+  <line x1="721" y1="142.5" x2="1081" y2="142.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Table headers -->
+  <rect x="736" y="156" width="110" height="30" rx="5" fill="#f1f5f9"/>
+  <rect x="850" y="156" width="104" height="30" rx="5" fill="#fee2e2"/>
+  <rect x="958" y="156" width="108" height="30" rx="5" fill="#d1fae5"/>
+  <text x="791" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">维度</text>
+  <text x="902" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">Go &lt; 1.18</text>
+  <text x="1012" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#065f46">Go 1.18~1.27</text>
+
+  <rect x="736" y="194" width="330" height="32" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="791" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">翻倍阈值</text>
+  <text x="902" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#be123c">1024</text>
+  <text x="1012" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">256</text>
+<rect x="736" y="230" width="330" height="32" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="791" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">超阈值策略</text>
+  <text x="902" y="246" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#be123c">硬跳 1.25×</text>
+  <text x="1012" y="246" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">平滑 1.25~2×</text>
+<rect x="736" y="266" width="330" height="32" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="791" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">0→首扩容</text>
+  <text x="902" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#be123c">1</text>
+  <text x="1012" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">32B 栈初始</text>
+<rect x="736" y="302" width="330" height="32" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="791" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">[]int 初始</text>
+  <text x="902" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#be123c">cap = 1</text>
+  <text x="1012" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">cap = 4</text>
+<rect x="736" y="338" width="330" height="32" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="791" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">[]byte 初始</text>
+  <text x="902" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#be123c">cap = 8</text>
+  <text x="1012" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">cap = 32</text>
+<rect x="736" y="374" width="330" height="32" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="791" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">最终对齐</text>
+  <text x="902" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#be123c">roundupsize</text>
+  <text x="1012" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">roundupsize</text>
+
+  <rect x="736" y="422" width="330" height="84" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="748" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#4c1d95">为何 1024 → 256？</text>
+<text x="748" y="459" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#6d28d9">旧版 1024 直接从 2× 断崖掉到 1.25×，在阈值附近容易造成大幅抖动；</text>
+<text x="748" y="475.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#6d28d9">现代公式让增长率从 2.0× 平滑收敛到 1.25×，同时兼顾分配次数与内存</text>
+<text x="748" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#6d28d9">浪费！</text>
+
+  <!-- Bottom golden advice -->
+  <rect x="38" y="538" width="1044" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="50" y="556" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#065f46">黄金工程建议：已知大致元素数量时，永远用 make([]T, 0, hint) 一次预分配到位！把 O(log N) 次内存申请 + 整段拷贝彻底压缩成 1 次！</text>
+  
+  
+</svg>

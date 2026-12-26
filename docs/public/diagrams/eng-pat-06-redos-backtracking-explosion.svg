@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 550" width="1120" height="550" role="img" aria-labelledby="t desc">
+  <title id="t">NFA 正则引擎在 (a+)+$ 匹配时的指数级回溯爆炸</title>
+  <desc id="desc">展示恶意输入 30 个 a 加叹号在回溯型 NFA 引擎中的二叉树分支爆炸及右侧 2^n 耗时曲线，并对比线性时间 RE2 引擎。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="550" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="548.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="90" height="24" rx="12" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="77" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#be123c">状态流转图</text>
+  <text x="136" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ReDoS 回溯灾难：(a+)+$ 匹配 30 个 'a' + '!' 时的 2^n 爆炸树</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">仅仅 30 个字符就能产生 10 亿次回溯路径，把单线程 Node.js 或 Java 接口线程 CPU 瞬间焊死在 100%</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Top Input String Strip -->
+  <rect x="32" y="100" width="668" height="46" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="123" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#334155">恶意输入：</text>
+  <rect x="128" y="109" width="490" height="28" rx="6" fill="#e2e8f0"/>
+  <text x="373" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0f172a">a a a a a a a ... (共 30 个 'a') ... a a a</text>
+  <rect x="626" y="109" width="56" height="28" rx="6" fill="#e11d48"/>
+  <text x="654" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">! ×</text>
+
+  <!-- Tree Area Left -->
+  <rect x="32" y="160" width="668" height="310" rx="12" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="52" y="182" class="sans" font-size="11" font-weight="700" fill="#9f1239">NFA 回溯搜索树：每次撞上结尾 '!' 失败，就把切分方式拆开重试</text>
+
+  <!-- Edges Root -> Level 2 -->
+  <line x1="366" y1="230" x2="160" y2="274" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="366" y1="230" x2="366" y2="274" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="366" y1="230" x2="572" y2="274" stroke="#e11d48" stroke-width="1.6"/>
+
+  <!-- Edges Level 2 -> Level 3 -->
+  <line x1="160" y1="312" x2="91" y2="356" stroke="#fb7185" stroke-width="1.3"/>
+  <line x1="160" y1="312" x2="201" y2="356" stroke="#fb7185" stroke-width="1.3"/>
+  <line x1="366" y1="312" x2="311" y2="356" stroke="#fb7185" stroke-width="1.3"/>
+  <line x1="366" y1="312" x2="419" y2="356" stroke="#fb7185" stroke-width="1.3"/>
+  <line x1="572" y1="312" x2="525" y2="356" stroke="#fb7185" stroke-width="1.3"/>
+  <line x1="572" y1="312" x2="634" y2="356" stroke="#fb7185" stroke-width="1.3"/>
+
+  <!-- Root -->
+  <g filter="url(#sh)">
+    <rect x="276" y="196" width="180" height="36" rx="8" fill="#0f172a"/>
+    <text x="366" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">((30)) → 撞 '!' ×</text>
+  </g>
+
+  <!-- Level 2 -->
+  <rect x="86" y="274" width="148" height="38" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="160" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" fill="#881337">((29)(1)) → ×</text>
+
+  <rect x="292" y="274" width="148" height="38" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="366" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" fill="#881337">((28)(2)) → ×</text>
+
+  <rect x="498" y="274" width="148" height="38" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="572" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" fill="#881337">((28)(1)(1)) → ×</text>
+
+  <!-- Level 3 -->
+  <rect x="44" y="356" width="94" height="32" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="91" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" fill="#9f1239">(27)(2)(1)</text>
+  <rect x="148" y="356" width="106" height="32" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="201" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" fill="#9f1239">(27)(1)(1)(1)</text>
+  <rect x="264" y="356" width="94" height="32" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="311" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" fill="#9f1239">(26)(3)(1)</text>
+  <rect x="372" y="356" width="94" height="32" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="419" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" fill="#9f1239">(26)(2)(2)</text>
+  <rect x="478" y="356" width="94" height="32" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="525" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" fill="#9f1239">(25)(4)(1)</text>
+  <rect x="582" y="356" width="104" height="32" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+  <text x="634" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" fill="#9f1239">(1)(1)...(1)</text>
+
+  <!-- Ellipsis exponential explosion badge -->
+  <text x="366" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#be123c">⋮   ⋮   ⋮   每一层分支数翻倍 ≈ O(2ⁿ)   ⋮   ⋮   ⋮</text>
+  <rect x="116" y="428" width="500" height="28" rx="7" fill="#e11d48"/>
+  <text x="366" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">总计穷举所有「整数分拆方案」：2^(30-1) ≈ 5.36亿~10.7亿次路径探测！</text>
+
+  <!-- Right Panel: Growth Curve Table -->
+  <rect x="720" y="100" width="368" height="370" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="720" y="100" width="368" height="40" rx="12" fill="#0f172a"/>
+  <rect x="720" y="128" width="368" height="12" fill="#0f172a"/>
+  <text x="904" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">输入长度 n 与回溯爆炸对照</text>
+
+  <!-- Table Rows -->
+  <rect x="738" y="160" width="332" height="58" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="756" y="182" class="mono" font-size="13" font-weight="700" fill="#0f172a">n = 20</text>
+  <text x="756" y="203" class="sans" font-size="10.5" fill="#475569">约 100 万次尝试</text>
+  <rect x="942" y="175" width="112" height="26" rx="13" fill="#ecfdf5"/>
+  <text x="998" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#059669">毫秒级（麻痹）</text>
+
+  <rect x="738" y="228" width="332" height="58" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="756" y="250" class="mono" font-size="13" font-weight="700" fill="#92400e">n = 25</text>
+  <text x="756" y="271" class="sans" font-size="10.5" fill="#78350f">约 3,300 万次尝试</text>
+  <rect x="942" y="243" width="112" height="26" rx="13" fill="#fef3c7"/>
+  <text x="998" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#b45309">数百 ms（抖动）</text>
+
+  <rect x="738" y="296" width="332" height="58" rx="8" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="756" y="318" class="mono" font-size="13" font-weight="700" fill="#9f1239">n = 30</text>
+  <text x="756" y="339" class="sans" font-size="10.5" fill="#be123c">约 10.7 亿次尝试</text>
+  <rect x="942" y="311" width="112" height="26" rx="13" fill="#fecdd3"/>
+  <text x="998" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#9f1239">数秒~十数秒卡死</text>
+
+  <rect x="738" y="364" width="332" height="58" rx="8" fill="#9f1239"/>
+  <text x="756" y="386" class="mono" font-size="13" font-weight="700" fill="#ffffff">n = 40</text>
+  <text x="756" y="407" class="sans" font-size="10.5" fill="#fecdd3">约 1 万亿次尝试</text>
+  <rect x="942" y="379" width="112" height="26" rx="13" fill="#ffffff"/>
+  <text x="998" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">CPU 直接死亡！</text>
+
+  <text x="904" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" fill="#64748b">危害：开发机测试短串完全无感，</text>
+  <text x="904" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" fill="#64748b">上线后一个恶意请求打趴整个服务</text>
+
+  <!-- Bottom Rescue Banner -->
+  <rect x="32" y="488" width="1056" height="42" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="46" y="497" width="84" height="24" rx="6" fill="#059669"/>
+  <text x="88" y="509" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">救命解法</text>
+  <text x="146" y="509" dominant-baseline="central" class="sans" font-size="11.5" fill="#064e3b">换用线性时间 <tspan class="mono" font-weight="700">RE2</tspan> 引擎（Go 标准库 <tspan class="mono" font-weight="700">regexp</tspan> 默认内置！）：同样 10 万个 'a' 加 '!' 也能在 <tspan class="mono" font-weight="700">O(n)</tspan> 毫秒内直接判否！</text>
+</svg>

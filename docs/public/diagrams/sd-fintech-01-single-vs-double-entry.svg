@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">单式原地覆盖余额 vs 复式记账不可变分录（以 100 元咖啡交易抽佣 5 元为例）</title>
+  <desc id="desc">为什么金融级账本绝不允许直接 UPDATE balance？因为只有借贷恒等 + 只追加分录才能防篡改可溯源</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比与账务流转图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">单式原地覆盖余额 vs 复式记账不可变分录（以 100 元咖啡交易抽佣 5 元为例）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么金融级账本绝不允许直接 UPDATE balance？因为只有借贷恒等 + 只追加分录才能防篡改可溯源</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Dangerous Single Entry -->
+  <g filter="url(#sh)">
+  <rect x="44" y="114" width="416" height="374" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="114.7" width="414.6" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="138" width="414.6" height="12.7" fill="#ffe4e6"/>
+  <text x="252" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">✕ 危险单式记账：原地 UPDATE 覆写余额</text>
+  <line x1="45" y1="150.5" x2="459" y2="150.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="74" y="176" width="356" height="92" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="252" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">user_wallet</text>
+<text x="252" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#be123c">UPDATE user_wallet SET balance = 400 WHERE uid=1;</text>
+<text x="252" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">balance:  500  ──覆盖──→  400  (原记录彻底消失!)</text>
+  <line x1="252" y1="268" x2="252" y2="314" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <rect x="74" y="316" width="356" height="148" rx="8" fill="#fff" stroke="#be123c" stroke-dasharray="5 3"/>
+  <text x="252" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">? 问号黑洞（无法自证清白）</text>
+<text x="252" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">• 钱扣去哪了？什么时候扣的？</text>
+<text x="252" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">• 被黑客改了一行 SQL 完全无感知!</text>
+<text x="252" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">• 无法对账、无法回溯、审计直接不通过!</text>
+
+  <!-- Right: Double Entry Bookkeeping -->
+  <g filter="url(#sh)">
+  <rect x="486" y="114" width="590" height="374" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="486.7" y="114.7" width="588.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="486.7" y="138" width="588.6" height="12.7" fill="#d1fae5"/>
+  <text x="781" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 金融级复式记账：只追加不可变分录（100元咖啡抽佣5元）</text>
+  <line x1="487" y1="150.5" x2="1075" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="510" y="168" width="542" height="44" rx="8" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="781" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#312e81">ledger_transactions:  tx_id = T2026001  |  biz_order = ORD9988  |  created_at = ...</text>
+
+  <line x1="781" y1="212" x2="781" y2="236" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <!-- 3 Immutable Entries Table -->
+  <rect x="510" y="238" width="542" height="148" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <text x="781" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">ledger_entries（只追加 Append-Only · 严禁 UPDATE / DELETE！）</text>
+  
+    <rect x="526" y="280" width="510" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd"/>
+    <text x="540" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#0c4a6e">用户托管账户 (User_Wallet)</text>
+    <text x="806" y="294" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0369a1">借 Debit: -100.00</text>
+    <text x="966" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">资金流出方</text>
+  
+
+    <rect x="526" y="314" width="510" height="28" rx="5" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="540" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">商家待结算户 (Merchant_Payable)</text>
+    <text x="806" y="328" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#047857">贷 Credit: +95.00</text>
+    <text x="966" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">实得货款</text>
+  
+
+    <rect x="526" y="348" width="510" height="28" rx="5" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="540" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#78350f">平台抽佣收入户 (Platform_Fee)</text>
+    <text x="806" y="362" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#d97706">贷 Credit:  +5.00</text>
+    <text x="966" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">平台佣金</text>
+  
+
+  <!-- Balance scale check -->
+  <rect x="510" y="402" width="542" height="62" rx="9" fill="#047857"/>
+  <text x="781" y="424" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">⚖ 恒等铁律校验：∑ Debit (100.00)  ==  ∑ Credit (95.00 + 5.00)  ✓</text>
+<text x="781" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#d1fae5">一分钱不可能凭空诞生或蒸发！错账只能用「红字冲正新分录」修正，保留完整历史链！</text>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记复式记账：每一笔钱有来路必有去向，借方合计永远严格等于贷方合计（差 0.01 元就拒绝提交事务！）。</text>
+</svg>

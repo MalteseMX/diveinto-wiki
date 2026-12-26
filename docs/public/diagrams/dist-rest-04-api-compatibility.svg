@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">API 演进向后兼容红绿灯：哪些改动会炸掉线上老客户端？</title>
+  <desc id="desc">建立兼容性肌肉记忆，杜绝上线一个字段改动就让老版 App 闪退的线上事故</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">红绿对比矩阵</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">API 演进向后兼容红绿灯：哪些改动会炸掉线上老客户端？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">建立兼容性肌肉记忆，杜绝上线一个字段改动就让老版 App 闪退的线上事故</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="102" width="512" height="330" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="34.8" y="102.8" width="510.4" height="46" rx="11" fill="#047857"/>
+  <rect x="34.8" y="136" width="510.4" height="12.8" fill="#047857"/>
+  <text x="290" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">✓ 非破坏性变更（向后兼容，可原地升级）</text>
+  <line x1="35" y1="148.5" x2="545" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g><rect x="52" y="166" width="476" height="54" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/><g>
+  <rect x="64" y="181" width="24" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="76" y="193" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">①</text>
+</g><text x="100" y="185" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">新增可选请求参数 / 字段</text><text x="100" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#475569">必须带有合理默认值，老客户端不传也能正常运行</text><rect x="52" y="230" width="476" height="54" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/><g>
+  <rect x="64" y="245" width="24" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="76" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">②</text>
+</g><text x="100" y="249" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">响应体里新增字段</text><text x="100" y="268" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#475569">前提：客户端反序列化必须忽略未知字段 (Unknown Fields)</text><rect x="52" y="294" width="476" height="54" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/><g>
+  <rect x="64" y="309" width="24" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="76" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">③</text>
+</g><text x="100" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">新增全新的端点 URL</text><text x="100" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#475569">不影响任何已有路由与旧版调用方</text><rect x="52" y="358" width="476" height="54" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/><g>
+  <rect x="64" y="373" width="24" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="76" y="385" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">④</text>
+</g><text x="100" y="377" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">放宽参数校验上限</text><text x="100" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#475569">例如 max_items 从 50 放宽到 200，老请求仍合法</text><g filter="url(#sh)">
+  <rect x="574" y="102" width="512" height="330" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="574.8" y="102.8" width="510.4" height="46" rx="11" fill="#be123c"/>
+  <rect x="574.8" y="136" width="510.4" height="12.8" fill="#be123c"/>
+  <text x="830" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">× 破坏性变更（必须升大版本 /v2/）</text>
+  <line x1="575" y1="148.5" x2="1085" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g><rect x="592" y="160" width="476" height="44" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/><g>
+  <rect x="604" y="170" width="24" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="616" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">①</text>
+</g><text x="638" y="175" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">删除或重命名现有字段</text><text x="638" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#475569">老版 App 读不到字段直接 NPE / 页面空白</text><rect x="592" y="212" width="476" height="44" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/><g>
+  <rect x="604" y="222" width="24" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="616" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">②</text>
+</g><text x="638" y="227" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">改变字段类型</text><text x="638" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#475569">如 id: 123 → &quot;123&quot;，强类型端反序列化直接崩溃！</text><rect x="592" y="264" width="476" height="44" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/><g>
+  <rect x="604" y="274" width="24" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="616" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">③</text>
+</g><text x="638" y="279" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">修改字段含义或单位</text><text x="638" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#475569">如 price 从“元”改“分”——财务级灾难！</text><rect x="592" y="316" width="476" height="44" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/><g>
+  <rect x="604" y="326" width="24" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="616" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">④</text>
+</g><text x="638" y="331" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">新增必填请求字段</text><text x="638" y="348" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#475569">老客户端不传此字段 → 瞬间全量报 400 错误</text><rect x="592" y="368" width="476" height="44" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/><g>
+  <rect x="604" y="378" width="24" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="616" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">⑤</text>
+</g><text x="638" y="383" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">缩紧合法值范围 / 改状态码</text><text x="638" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#475569">如原本返回 200 突然改成 204 或删掉枚举值</text><g filter="url(#sh)">
+  <rect x="34" y="452" width="1052" height="98" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+</g><text x="54" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0f172a">标准废弃下线时间轴（Deprecation Workflow）</text><rect x="54" y="488" width="210" height="48" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/><text x="159" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">① 发布 /v2/</text><text x="159" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#0369a1">保留 /v1/ 兼容老端</text><line x1="268" y1="512" x2="300" y2="512" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/><rect x="304" y="488" width="280" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/><text x="444" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">② 返回废弃响应头</text><text x="444" y="523" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.9" font-weight="400" fill="#92400e">Deprecation: true · Sunset: 2027-06-30</text><line x1="588" y1="512" x2="620" y2="512" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/><rect x="624" y="488" width="224" height="48" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/><text x="736" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">③ 监控流量跌破 0.1%</text><text x="736" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#4338ca">邮件/弹窗通知剩余调用方迁移</text><line x1="852" y1="512" x2="884" y2="512" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/><rect x="888" y="488" width="178" height="48" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/><text x="977" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">④ 正式下线 /v1/</text><text x="977" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">返回 410 Gone 或下线路由</text>
+  
+</svg>

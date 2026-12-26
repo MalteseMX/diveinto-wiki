@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">左右对比：为何改主分片数会让历史文档“人间蒸发”？</title>
+  <desc id="desc">路由公式 shard = hash(_routing) % number_of_primary_shards —— 改分母会让所有旧文档找不到家</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分片路由</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">左右对比：为何改主分片数会让历史文档“人间蒸发”？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">路由公式 shard = hash(_routing) % number_of_primary_shards —— 改分母会让所有旧文档找不到家</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="508" height="374" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="506.4" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="36.8" y="130" width="506.4" height="12.8" fill="#d1fae5"/>
+  <text x="290" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#064e3b">✅ 建索引时：P = 3（正常路由）</text>
+  <line x1="37" y1="142.5" x2="543" y2="142.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="184" y="158" width="212" height="52" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="290" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">文档 order_9527</text>
+<text x="290" y="195" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="400" fill="#0369a1">Murmur3Hash(&quot;9527&quot;) = 11</text>
+<line x1="290" y1="210" x2="290" y2="236" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="196" y="237" width="188" height="28" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="290" y="251" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">11 % 3 = 2  →  写入/读取 P2</text>
+</g>
+<path d="M 290 265 L 290 282 L 424 282 L 424 306" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="64" y="310" width="128" height="72" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<text x="128" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#1e293b">P0 (Primary)</text>
+<text x="128" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#64748b">其他订单...</text>
+<g filter="url(#sh)">
+  <rect x="226" y="310" width="128" height="72" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<text x="290" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#1e293b">P1 (Primary)</text>
+<text x="290" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#64748b">其他订单...</text>
+<g filter="url(#sh)">
+  <rect x="388" y="310" width="132" height="72" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+</g>
+<text x="454" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">P2 (Primary)</text>
+<g>
+  <rect x="401" y="345" width="106" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="454" y="357" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✓ order_9527</text>
+</g>
+<line x1="128" y1="382" x2="128" y2="404" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-slate)"/>
+<line x1="290" y1="382" x2="290" y2="404" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-slate)"/>
+<line x1="454" y1="382" x2="454" y2="404" stroke="#059669" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="80" y="406" width="96" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="128" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#64748b">R0 (跨节点)</text>
+</g>
+<g>
+  <rect x="242" y="406" width="96" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="290" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#64748b">R1 (跨节点)</text>
+</g>
+<g>
+  <rect x="402" y="406" width="104" height="24" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="454" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#134e4a">R2 (含副本)</text>
+</g>
+<text x="290" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="600" fill="#064e3b">💡 副本分片 R0/R1/R2 跨节点存放，随时可动态增减（不影响取模！）</text>
+<g filter="url(#sh)">
+  <rect x="576" y="104" width="508" height="374" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="576.8" y="104.8" width="506.4" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="576.8" y="130" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="830" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#881337">❌ 强行改成 P = 5（路由彻底错乱）</text>
+  <line x1="577" y1="142.5" x2="1083" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="724" y="158" width="212" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+<text x="830" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">查询 order_9527</text>
+<text x="830" y="195" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="400" fill="#9f1239">Murmur3Hash(&quot;9527&quot;) = 11</text>
+<line x1="830" y1="210" x2="830" y2="236" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="736" y="237" width="188" height="28" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="830" y="251" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">11 % 5 = 1  →  误查 P1!</text>
+</g>
+<path d="M 830 265 L 830 282 L 732 282 L 732 306" fill="none" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="598" y="310" width="84" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="640" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#1e293b">P0</text>
+<text x="640" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">...</text>
+<rect x="692" y="310" width="84" height="86" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+<text x="734" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#881337">P1</text>
+<text x="734" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">✗ 空！</text>
+<text x="734" y="371" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#be123c">404</text>
+<rect x="786" y="310" width="84" height="86" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="828" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#78350f">P2</text>
+<text x="828" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">真数据在此</text>
+<text x="828" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="600" fill="#92400e">order_9527</text>
+<rect x="880" y="310" width="84" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="922" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#1e293b">P3</text>
+<text x="922" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">...</text>
+<rect x="974" y="310" width="84" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="1016" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#1e293b">P4</text>
+<text x="1016" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">...</text>
+<g>
+  <rect x="714" y="410" width="232" height="24" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="830" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">真文档孤零零躺在 P2 里喊冤 😢</text>
+</g>
+<line x1="828" y1="410" x2="828" y2="398" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+<text x="830" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#881337">⚠️ 历史文档的 hash % P 全错位，因此主分片数创建后不可直接修改</text>
+<rect x="36" y="492" width="1048" height="52" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="56" y="518" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">正规扩容路径：</text>
+<g>
+  <rect x="166" y="505" width="170" height="26" rx="13" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="251" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">① Alias 别名平滑切换</text>
+</g>
+<line x1="344" y1="518" x2="372" y2="518" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="380" y="505" width="186" height="26" rx="13" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="473" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">② _reindex 全量重建新索引</text>
+</g>
+<line x1="574" y1="518" x2="602" y2="518" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="610" y="505" width="204" height="26" rx="13" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="712" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">③ _split 按整数倍拆分主分片</text>
+</g>
+<text x="832" y="518" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#0369a1">（如 3 → 6 / 9，旧索引无感下线）</text>
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">口诀：主分片数 P 建索引时就定死（规划好容量或用 ILM Rollover），副本数 R 可随时热变更。</text>
+</svg>

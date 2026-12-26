@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">纯靠 HW 截断引发的两大经典灾难：数据丢失（左）与副本分叉（右）</title>
+  <desc id="desc">「Follower HW 滞后一拍 + 无条件按 HW 截断」如何捅出永久丢失与平行宇宙</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">故障复盘</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">纯靠 HW 截断引发的两大经典灾难：数据丢失（左）与副本分叉（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">「Follower HW 滞后一拍 + 无条件按 HW 截断」如何捅出永久丢失与平行宇宙</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="100" width="514" height="416" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+<rect x="32.8" y="100.8" width="512.4" height="38" rx="11" fill="#ffe4e6"/>
+<rect x="32.8" y="126" width="512.4" height="12.8" fill="#ffe4e6"/>
+<text x="289" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#9f1239">灾难 A：数据丢失（m1 被双方先后剪断）</text>
+<line x1="33" y1="138.5" x2="545" y2="138.5" stroke="#fda4af" stroke-opacity="0.35" stroke-width="1"/>
+<text x="56" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">初始状态：A(Leader) LEO=2, HW=2 ｜ B(Follower) LEO=2, HW=1(滞后)</text>
+<rect x="52" y="182" width="474" height="78" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.3"/>
+<g>
+  <circle cx="76" cy="221" r="11" fill="#e11d48"/>
+  <text x="76" y="221" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="98" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">B 进程重启 → 无条件按自己的 HW=1 截断！</text>
+<text x="98" y="224" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#475569">B 的日志：[m0] [m1] → 剪断 m1！退回 LEO=1</text>
+<g>
+  <rect x="422" y="207" width="88" height="24" rx="12" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="466" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">✂ 剪断 m1</text>
+</g>
+<rect x="52" y="274" width="474" height="78" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.3"/>
+<g>
+  <circle cx="76" cy="313" r="11" fill="#e11d48"/>
+  <text x="76" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="98" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">A 突然断电，B 恰好在 ISR 中升任新 Leader</text>
+<text x="98" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#475569">此时新 Leader B 只有 [m0]，m1 已经不在 B 里</text>
+<rect x="52" y="366" width="474" height="78" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<g>
+  <circle cx="76" cy="405" r="11" fill="#9f1239"/>
+  <text x="76" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="98" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">A 恢复沦为小弟 → 强制对齐新 Leader B</text>
+<text x="98" y="408" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">A 也把自己的 m1 剪断！对齐成 [m0]</text>
+<g>
+  <rect x="52" y="462" width="474" height="36" rx="8" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="289" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">结果：已 acks=all 提交成功的 m1 永久丢失！</text>
+</g>
+<rect x="574" y="100" width="514" height="416" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/>
+<rect x="574.8" y="100.8" width="512.4" height="38" rx="11" fill="#fef3c7"/>
+<rect x="574.8" y="126" width="512.4" height="12.8" fill="#fef3c7"/>
+<text x="831" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#78350f">灾难 B：副本分叉（同一个 offset 存不同消息）</text>
+<line x1="575" y1="138.5" x2="1087" y2="138.5" stroke="#fcd34d" stroke-opacity="0.35" stroke-width="1"/>
+<text x="598" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">初始状态：A 与 B 都有 [m0, m1]，但双方 HW 都仍停在 1</text>
+<rect x="594" y="182" width="474" height="78" rx="9" fill="#ffffff" stroke="#fcd34d" stroke-width="1.3"/>
+<g>
+  <circle cx="618" cy="221" r="11" fill="#d97706"/>
+  <text x="618" y="221" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="640" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#92400e">A 与 B 双双断电重启</text>
+<text x="640" y="224" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#475569">双方的 offset=1 处暂时都是未提交的旧消息 m1</text>
+<rect x="594" y="274" width="474" height="78" rx="9" fill="#ffffff" stroke="#fcd34d" stroke-width="1.3"/>
+<g>
+  <circle cx="618" cy="313" r="11" fill="#d97706"/>
+  <text x="618" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="640" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#92400e">B 先醒当新 Leader，写入新消息 m2 到 offset=1！</text>
+<text x="640" y="316" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#0369a1">B 覆盖成：[m0, m2]   (HW 升至 2)</text>
+<rect x="594" y="366" width="474" height="78" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+<g>
+  <circle cx="618" cy="405" r="11" fill="#b45309"/>
+  <text x="618" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="640" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">A 醒来看到 HW=1 &lt; 2，误以为旧 m1 安全未截断！</text>
+<text x="640" y="408" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#9f1239">A 接着往后拉 m3 → [m0, m1, m3] vs B [m0, m2, m3]</text>
+<g>
+  <rect x="594" y="462" width="474" height="36" rx="8" fill="#b45309" stroke="#b45309" stroke-width="1"/>
+  <text x="831" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">结果：B 的 offset=1 是 m2，A 是 m1！永久分叉！</text>
+</g>
+<rect x="32" y="528" width="1056" height="42" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="44" y="546" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">共同病根：纯靠滞后且易变的 HW 决定截断位置，没有“这条消息属于哪一任 Leader”的朝代账本！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">共同病根：截断决策只看滞后且易变的 HW，缺乏“这段日志是哪一任 Leader 写的”朝代编号（Leader Epoch）</text>
+</svg>

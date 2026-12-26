@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t desc">
+  <title id="t">三大回收算法对比 + 经典分代堆（Eden:S0:S1 = 8:1:1）晋升路径</title>
+  <desc id="desc">年轻代死得多用复制算法（用 10% 空闲换极致速度与零碎片），老年代活得多用标记-清除 / 标记-整理</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="648.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分栏算法与布局对比图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">三大回收算法对比 + 经典分代堆（Eden:S0:S1 = 8:1:1）晋升路径</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">年轻代死得多用复制算法（用 10% 空闲换极致速度与零碎片），老年代活得多用标记-清除 / 标记-整理</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<text x="36" y="108" text-anchor="start" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">上篇：三大基础回收算法对比</text>
+<g filter="url(#sh)">
+  <rect x="36" y="128" width="334" height="204" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="36.75" y="128.75" width="332.5" height="34" rx="11" fill="#fffbeb"/>
+  <rect x="36.75" y="150" width="332.5" height="12.75" fill="#fffbeb"/>
+  <text x="203" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">① 标记-清除 (Mark-Sweep)</text>
+  <line x1="37" y1="162.5" x2="369" y2="162.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="52" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">回收前：标出存活（绿）与垃圾（灰）</text>
+<rect x="52" y="194" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="73" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<rect x="98" y="194" width="34" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="115" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="136" y="194" width="46" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="159" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<rect x="186" y="194" width="42" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="207" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="232" y="194" width="38" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="251" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<rect x="274" y="194" width="40" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="294" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="318" y="194" width="36" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="336" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<line x1="203" y1="226" x2="203" y2="244" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="52" y="248" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="73" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<rect x="98" y="248" width="34" height="28" rx="4" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 2"/><text x="115" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">碎</text>
+<rect x="136" y="248" width="46" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="159" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<rect x="186" y="248" width="42" height="28" rx="4" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 2"/><text x="207" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">碎</text>
+<rect x="232" y="248" width="38" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="251" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<rect x="274" y="248" width="40" height="28" rx="4" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 2"/><text x="294" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">碎</text>
+<rect x="318" y="248" width="36" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="336" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">活</text>
+<g>
+  <rect x="100" y="288" width="206" height="22" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="203" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">快但不搬家 → 满地空洞碎片，大对象放不下</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="393" y="128" width="334" height="204" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="393.75" y="128.75" width="332.5" height="34" rx="11" fill="#f0f9ff"/>
+  <rect x="393.75" y="150" width="332.5" height="12.75" fill="#f0f9ff"/>
+  <text x="560" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">② 标记-复制 (Mark-Copy)</text>
+  <line x1="394" y1="162.5" x2="726" y2="162.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="472" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">From 区 (50%)</text>
+<text x="646" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">To 空闲区 (50%)</text>
+<rect x="409" y="192" width="128" height="82" rx="7" fill="#f8fafc" stroke="#0284c7" stroke-width="1.3"/>
+<rect x="417" y="200" width="34" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="434" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">A</text>
+<rect x="455" y="200" width="34" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="472" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="493" y="200" width="36" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="511" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="417" y="236" width="46" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="440" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="467" y="236" width="36" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="485" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">B</text>
+<path d="M 538 232 L 580 232" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<text x="559" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0369a1">复制</text>
+<rect x="583" y="192" width="128" height="82" rx="7" fill="#f0fdf4" stroke="#059669" stroke-width="1.3"/>
+<rect x="591" y="200" width="34" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="608" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">A</text>
+<rect x="629" y="200" width="36" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="647" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">B</text>
+<text x="647" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">整洁连续 · 零碎片</text>
+<g>
+  <rect x="473.5" y="288" width="173" height="22" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">适合存活率低，但浪费 50% 空间！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="750" y="128" width="334" height="204" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="750.75" y="128.75" width="332.5" height="34" rx="11" fill="#eef2ff"/>
+  <rect x="750.75" y="150" width="332.5" height="12.75" fill="#eef2ff"/>
+  <text x="917" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">③ 标记-整理 (Mark-Compact)</text>
+  <line x1="751" y1="162.5" x2="1083" y2="162.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="766" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">回收前：存活对象散落堆中</text>
+<rect x="766" y="194" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="787" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">A</text>
+<rect x="812" y="194" width="44" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="834" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="860" y="194" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="881" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">B</text>
+<rect x="906" y="194" width="52" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="932" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<rect x="962" y="194" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="983" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">C</text>
+<rect x="1008" y="194" width="60" height="28" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="1038" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#64748b">死</text>
+<line x1="917" y1="226" x2="917" y2="244" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<text x="966" y="235" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">向左紧凑挤压</text>
+<rect x="766" y="248" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="787" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">A</text>
+<rect x="812" y="248" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="833" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">B</text>
+<rect x="858" y="248" width="42" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="879" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">C</text>
+<rect x="904" y="248" width="164" height="28" rx="4" fill="#f8fafc" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="4 3"/><text x="986" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#4338ca">一整块连续可用空间</text>
+<g>
+  <rect x="829" y="288" width="176" height="22" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="917" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">零浪费零碎片 · 但移动更新引用较慢</text>
+</g>
+<text x="36" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">下篇：经典分代堆布局（Eden : S0 : S1 = 8 : 1 : 1）与晋升老年代的 3 条通道</text>
+<path d="M 254 414 Q 396 376 538 414" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="237" y="375.5" width="318" height="21" rx="10.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="396" y="386" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">Minor GC：把 Eden + S0 存活对象复制到空闲 S1（只浪费 10%！）</text>
+</g>
+<rect x="44" y="408" width="540" height="104" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="314" y="500" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">年轻代 Young Generation（复制算法 · 98% 对象朝生夕死）</text>
+<rect x="52" y="416" width="408" height="72" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="256" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#064e3b">Eden 区（80%）</text>
+<text x="256" y="464" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">绝大多数新对象诞生于此（经线程私有 TLAB 指针碰撞极速分配）</text>
+<rect x="466" y="416" width="52" height="72" rx="7" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3"/>
+<text x="492" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">S0</text>
+<text x="492" y="455" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">10%</text>
+<text x="492" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0c4a6e">From</text>
+<rect x="524" y="416" width="52" height="72" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="550" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0369a1">S1</text>
+<text x="550" y="455" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">10%</text>
+<text x="550" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">To(空)</text>
+<line x1="586" y1="452" x2="642" y2="452" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-am)"/>
+<text x="614" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">晋升</text>
+<text x="614" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">3 通道</text>
+<rect x="646" y="408" width="430" height="104" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="861" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#78350f">老年代 Old Generation</text>
+<text x="861" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">长期存活对象 / 超大对象 · 存活率高 → 用标记-清除或标记-整理</text>
+<text x="861" y="500" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#78350f">Minor GC 后 S0 与 S1 角色互换，永远留一块空闲</text>
+<rect x="44" y="530" width="244" height="66" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+<text x="56" y="548" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">通道 ① 年龄达标</text>
+<text x="56" y="567" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">Survivor 中熬过 GC 达到 age &gt;=</text>
+<text x="56" y="580.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">15（-XX:MaxTenuringThreshold，对象头 4 bit 上</text>
+<text x="56" y="594" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">限 15）</text>
+<rect x="302" y="530" width="244" height="66" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+<text x="314" y="548" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">通道 ② 动态年龄判定</text>
+<text x="314" y="567" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">Survivor 中年龄 1..k 的对象总大小 &gt; Survivor 一</text>
+<text x="314" y="580.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">半，则 &gt;= k 提前整体晋升</text>
+<rect x="560" y="530" width="244" height="66" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+<text x="572" y="548" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">通道 ③ 大对象直达 / 担保</text>
+<text x="572" y="567" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">超大数组直接分配老年代，或 Minor GC 时 S1 装不</text>
+<text x="572" y="580.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">下触发老年代分配担保</text>
+<rect x="820" y="530" width="256" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="832" y="547" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">现代演进：逻辑分代</text>
+<text x="832" y="567" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">G1 与 JDK 25 分代 ZGC 不再物理切死 Eden/Old，但依</text>
+<text x="832" y="583.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">然沿用这一分代思想！</text>
+  <line x1="32" y1="608" x2="1088" y2="608" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="628" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">弱分代假说：绝大多数对象朝生夕死，所以把「短命」和「长命」分开管，性价比暴涨十倍</text>
+</svg>

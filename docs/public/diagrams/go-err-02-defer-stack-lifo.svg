@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">defer 注册期参数立刻求值 + 函数返回前 LIFO 逆序弹栈执行</title>
+  <desc id="desc">彻底看懂同一段代码里，为何传参的 defer 打印 10，而闭包 defer 却打印 99，且第 3 个最先跑</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">defer 注册期参数立刻求值 + 函数返回前 LIFO 逆序弹栈执行</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底看懂同一段代码里，为何传参的 defer 打印 10，而闭包 defer 却打印 99，且第 3 个最先跑</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left Panel: Registration / Push -->
+  <g filter="url(#sh)">
+  <rect x="40" y="106" width="430" height="400" rx="12" fill="#f8fafc" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="40.8" y="106.8" width="428.4" height="38" rx="11" fill="#e0e7ff"/>
+  <rect x="40.8" y="132" width="428.4" height="12.8" fill="#e0e7ff"/>
+  <text x="255" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">① 函数体执行期：注册 defer（逐条压栈）</text>
+  <line x1="41" y1="144.5" x2="469" y2="144.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Code snippet mini box -->
+  <rect x="58" y="158" width="394" height="78" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="72" y="175" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">x := 10</text>
+<text x="72" y="190.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">defer fmt.Printf(&quot;值:%d&quot;, x)   // #1 立刻求值</text>
+<text x="72" y="206" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">defer func(){ Printf(&amp;x) }()   // #2 捕获地址</text>
+<text x="72" y="221.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">defer fmt.Println(&quot;第3个&quot;)     // #3 最后压栈</text>
+
+  <!-- Vertical LIFO stack container -->
+  <text x="255" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">当前函数 Defer 栈（LIFO：后进先出）</text>
+  <!-- Open-top U container -->
+  <path d="M 68 268 L 68 486 L 442 486 L 442 268" fill="#eef2ff" fill-opacity="0.45" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Slot #3 (Top) -->
+  <rect x="82" y="280" width="346" height="58" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <g>
+  <rect x="87" y="298" width="50" height="22" rx="11" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="112" y="309" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">#3 栈顶</text>
+</g>
+  <text x="146" y="299" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">fmt.Println(&quot;第3个&quot;)</text>
+  <text x="146" y="320" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">最后注册 → return 前第一个弹出执行</text>
+
+  <!-- Slot #2 (Middle) -->
+  <rect x="82" y="348" width="346" height="58" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <g>
+  <rect x="87" y="366" width="50" height="22" rx="11" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="112" y="377" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">#2 栈中</text>
+</g>
+  <text x="146" y="367" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">func() { Printf(&amp;x) }</text>
+  <text x="146" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#92400e">闭包攥着 x 的内存指针（0xc001），未冻值！</text>
+
+  <!-- Slot #1 (Bottom) -->
+  <rect x="82" y="416" width="346" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <g>
+  <rect x="87" y="434" width="50" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="112" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">#1 栈底</text>
+</g>
+  <text x="146" y="435" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">fmt.Printf(&quot;值:%d&quot;, 10)</text>
+  <text x="146" y="456" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">注册瞬间 x=10 已拷贝求值冻结，不再变化！</text>
+
+  <!-- Center column: State mutation x = 99 -->
+  <g filter="url(#sh)">
+  <rect x="492" y="204" width="136" height="184" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+  <text x="560" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">随后执行</text>
+  <g>
+  <rect x="512" y="240" width="96" height="28" rx="14" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="560" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#fff">x = 99</text>
+</g>
+  <rect x="508" y="300" width="104" height="58" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="560" y="290" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">addr: 0xc001</text>
+<text x="560" y="324.36" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#881337">10 → 99</text>
+<text x="560" y="342.92" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">内存格被改写</text>
+  <text x="560" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">栈帧局部变量</text>
+
+  <!-- Pointer from closure #2 to x memory cell -->
+  <path d="M 428 377 L 472 377 L 472 321 L 505 321" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="454.5" y="339.5" width="35" height="17" rx="8.5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="472" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#92400e">引用</text>
+</g>
+
+  <!-- Blocked arrow towards slot #1 -->
+  <path d="M 508 338 L 484 338 L 484 445 L 434 445" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <g>
+  <circle cx="458" cy="445" r="9" fill="#e11d48"/>
+  <path d="M 454.94 441.94 L 461.06 448.06 M 461.06 441.94 L 454.94 448.06" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+  <g>
+  <rect x="450.5" y="416" width="43" height="16" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="472" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#475569">动不了</text>
+</g>
+
+  <!-- Right Panel: Pop & Execute -->
+  <g filter="url(#sh)">
+  <rect x="650" y="106" width="430" height="400" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="650.8" y="106.8" width="428.4" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="650.8" y="132" width="428.4" height="12.8" fill="#ccfbf1"/>
+  <text x="865" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#134e4a">② return 前退栈期：逆序弹栈执行（LIFO）</text>
+  <line x1="651" y1="144.5" x2="1079" y2="144.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Pop arrows from left stack -> right execution cards -->
+  <path d="M 428 292 C 530 165, 595 165, 666 198" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="527.5" y="163" width="65" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">第 1 个弹出</text>
+</g>
+
+  <!-- Execution Step 1 -->
+  <g filter="url(#sh)">
+  <rect x="672" y="168" width="386" height="86" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+  <g>
+  <rect x="679" y="181" width="54" height="22" rx="11" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="706" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">Step 1</text>
+</g>
+  <text x="744" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">弹出槽顶 #3（最先执行）</text>
+  <rect x="688" y="212" width="354" height="30" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="702" y="227" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#7dd3fc">输出 →  [注册第3个] 最先执行</text>
+
+  <line x1="865" y1="254" x2="865" y2="280" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Execution Step 2 -->
+  <g filter="url(#sh)">
+  <rect x="672" y="282" width="386" height="86" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+</g>
+  <g>
+  <rect x="679" y="295" width="54" height="22" rx="11" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="706" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">Step 2</text>
+</g>
+  <text x="744" y="306" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">弹出槽中 #2（解引用 0xc001）</text>
+  <rect x="688" y="326" width="354" height="30" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="702" y="341" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#fde68a">输出 →  [闭包引用] 执行时 x = 99</text>
+
+  <line x1="865" y1="368" x2="865" y2="394" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Execution Step 3 -->
+  <g filter="url(#sh)">
+  <rect x="672" y="396" width="386" height="86" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+</g>
+  <g>
+  <rect x="679" y="409" width="54" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="706" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">Step 3</text>
+</g>
+  <text x="744" y="420" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">弹出槽底 #1（使用已冻结快照）</text>
+  <rect x="688" y="440" width="354" height="30" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="702" y="455" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#6ee7b7">输出 →  [值捕获] 此时 x = 10</text>
+
+  <!-- Pop link for #2 and #1 -->
+  <path d="M 628 312 L 664 312" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+  <path d="M 428 456 C 540 482, 600 482, 666 446" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="533" y="462.5" width="54" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">最后弹出</text>
+</g>
+
+  <!-- Bottom practical tip banner -->
+  <rect x="40" y="522" width="1040" height="58" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="52" y="539" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">实战神技巧：巧妙利用「注册瞬间立刻求值」统计函数耗时！</text>
+<text x="52" y="559" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#115e59">写 defer logCost(time.Now()) 时，time.Now() 在进入函数那一刻就已经算好冻结为 startTime 压栈；函数返回前才执行 logCost(startTime) 打印 time.Since(startTime)——既优雅又零多余变量。</text>
+  
+  
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">32 位事务 ID 回绕时钟圆盘（0 ~ 42.9 亿循环空间）</title>
+  <desc id="desc">为什么 PG 宁可紧急停写，也绝不允许老数据跨过 21.4 亿半圆红线“穿越到未来”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">回绕时钟</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">32 位事务 ID 回绕时钟圆盘（0 ~ 42.9 亿循环空间）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么 PG 宁可紧急停写，也绝不允许老数据跨过 21.4 亿半圆红线“穿越到未来”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Circular XID clock dial -->
+  <circle cx="330" cy="322" r="188" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <!-- Left semicircle (Past) -->
+  <path d="M 330 156 A 166 166 0 0 0 330 488 Z" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <!-- Right semicircle (Future) -->
+  <path d="M 330 156 A 166 166 0 0 1 330 488 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <!-- Center divider diameter -->
+  <line x1="330" y1="146" x2="330" y2="498" stroke="#4338ca" stroke-width="2.2" stroke-dasharray="6 4"/>
+
+  <!-- Semicircle labels -->
+  <text x="228" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#064e3b">过去 (Past)</text>
+  <text x="228" y="316" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#047857">≈ 21.4 亿个 XID</text>
+  <text x="228" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">已发生 · 可见 ✓</text>
+
+  <text x="432" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#1e293b">未来 (Future)</text>
+  <text x="432" y="316" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">≈ 21.4 亿个 XID</text>
+  <text x="432" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">未发生 · 不可见 ✗</text>
+
+  <!-- Current XID marker at 12 o'clock -->
+  <circle cx="330" cy="156" r="9" fill="#4338ca" stroke="#ffffff" stroke-width="2"/>
+  <g>
+  <rect x="233.5" y="117" width="193" height="22" rx="11" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="330" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">12 点：Current XID（顺时针推进 ↻）</text>
+</g>
+
+  <!-- Old row marker at 6 o'clock slightly left -->
+  <circle cx="300" cy="485" r="9" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+  <path d="M 312 486 Q 332 506 358 486" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="192.5" y="509" width="255" height="22" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="320" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">突破 21.4 亿：3年前老行从过去滑入未来 → 瞬间蒸发!</text>
+</g>
+
+  <!-- Center FROZEN golden badge -->
+  <circle cx="330" cy="322" r="36" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text x="330" y="316" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#92400e">FROZEN</text>
+  <text x="330" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">永久在过去</text>
+
+  <!-- Right side: Explanation & Safety Valves -->
+  <g filter="url(#sh)">
+  <rect x="562" y="118" width="520" height="124" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="562.7" y="118.7" width="518.6" height="34" rx="11" fill="#fef3c7"/>
+  <rect x="562.7" y="140" width="518.6" height="12.7" fill="#fef3c7"/>
+  <rect x="572" y="125" width="40" height="20" rx="5" fill="#d97706"/>
+  <text x="592" y="135" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">200M</text>
+  <text x="843" y="135" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#78350f">安全阀门 ①：2 亿处黄灯（强制唤醒冻结）</text>
+  <line x1="563" y1="152.5" x2="1081" y2="152.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="580" y="170" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">autovacuum_freeze_max_age = 200,000,000</text>
+<text x="580" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">强行唤醒 autovacuum (to prevent wraparound)，哪怕表平时已关 autovacuum 也会强制启动给</text>
+<text x="580" y="214" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">老行盖 FROZEN 章！</text>
+
+  <g filter="url(#sh)">
+  <rect x="562" y="260" width="520" height="132" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="562.7" y="260.7" width="518.6" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="562.7" y="282" width="518.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="572" y="267" width="40" height="20" rx="5" fill="#be123c"/>
+  <text x="592" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">STOP</text>
+  <text x="843" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#881337">安全阀门 ②：距回绕剩 300 万处红灯（强制停写！）</text>
+  <line x1="563" y1="294.5" x2="1081" y2="294.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="580" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">xidStopLimit：拒绝一切新写事务，避免数据静默丢失！</text>
+<text x="580" y="334" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#be123c">ERROR: database is not accepting commands to</text>
+<text x="580" y="356" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#be123c">       avoid wraparound data loss</text>
+
+  <g filter="url(#sh)">
+  <rect x="562" y="410" width="520" height="112" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="562.7" y="410.7" width="518.6" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="562.7" y="432" width="518.6" height="12.7" fill="#d1fae5"/>
+  <rect x="572" y="417" width="33" height="20" rx="5" fill="#047857"/>
+  <text x="588.5" y="427" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">FIX</text>
+  <text x="839.5" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">终极护盾：VACUUM FREEZE 盖章永久冻结</text>
+  <line x1="563" y1="444.5" x2="1081" y2="444.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="580" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">只要给老行打上 FROZEN 标记，Current XID 哪怕顺时针转 100 圈，它也永远处于“过去”，绝不回绕</text>
+<text x="580" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">消失！</text>
+
+  
+</svg>

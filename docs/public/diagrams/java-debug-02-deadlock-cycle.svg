@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 602" width="1120" height="602" role="img" aria-labelledby="t desc">
+  <title id="t">死锁成环可视化：对照 jstack 锁地址 57b0 / 57c0 一秒抓现行</title>
+  <desc id="desc">把 jstack 里抽象的 locked 与 waiting to lock 翻译成双向图，只要存在闭环就是铁证如山的死锁</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="602" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="600.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">交叉持锁成环图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">死锁成环可视化：对照 jstack 锁地址 57b0 / 57c0 一秒抓现行</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 jstack 里抽象的 locked 与 waiting to lock 翻译成双向图，只要存在闭环就是铁证如山的死锁</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Subtle background canvas -->
+  <rect x="34" y="100" width="1052" height="334" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Legend top-left -->
+  <g>
+  <rect x="52" y="114" width="184" height="24" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="144" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">━━  已持有 (- locked)</text>
+</g>
+  <g>
+  <rect x="246" y="114" width="210" height="24" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="351" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">╌╌  苦苦等待 (- waiting to lock)</text>
+</g>
+
+  <!-- Center deadlock ring indicator -->
+  <circle cx="560" cy="268" r="56" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <path d="M 526 232 A 48 48 0 0 1 594 232" fill="none" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <path d="M 594 304 A 48 48 0 0 1 526 304" fill="none" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <text x="560" y="259" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#be123c">DEADLOCK</text>
+  <text x="560" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">交叉持锁成环</text>
+
+  <!-- Arrows behind pills -->
+  <!-- Green solid: Left Thread -> Top Lock (locked 57b0) -->
+  <path d="M 254 208 Q 318 156 416 154" fill="none" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <!-- Red dashed: Right Thread -> Top Lock (waiting to lock 57b0) -->
+  <path d="M 866 208 Q 802 156 704 154" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arr-ro)"/>
+  <!-- Red dashed: Left Thread -> Bottom Lock (waiting to lock 57c0) -->
+  <path d="M 254 328 Q 318 380 416 382" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arr-ro)"/>
+  <!-- Green solid: Right Thread -> Bottom Lock (locked 57c0) -->
+  <path d="M 866 328 Q 802 380 704 382" fill="none" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+
+  <!-- Edge Pills (prevent line cutting text) -->
+  <g>
+  <rect x="268" y="151" width="108" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="322" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">- locked &lt;57b0&gt;</text>
+</g>
+  <g>
+  <rect x="719" y="151" width="158" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="798" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">- waiting to lock &lt;57b0&gt;</text>
+</g>
+  <g>
+  <rect x="243" y="363" width="158" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="322" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">- waiting to lock &lt;57c0&gt;</text>
+</g>
+  <g>
+  <rect x="744" y="363" width="108" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="798" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">- locked &lt;57c0&gt;</text>
+</g>
+
+  <!-- Top Lock Node -->
+  <g filter="url(#sh)">
+  <rect x="420" y="122" width="280" height="64" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+</g>
+  <g>
+  <rect x="512" y="129.5" width="96" height="17" rx="8.5" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="560" y="138" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">MONITOR LOCK #1</text>
+</g>
+  <text x="560" y="158" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#312e81">ORDER_LOCK &lt;57b0&gt;</text>
+  <text x="560" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">订单锁对象地址 (jstack 节选)</text>
+
+  <!-- Bottom Lock Node -->
+  <g filter="url(#sh)">
+  <rect x="420" y="350" width="280" height="64" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+</g>
+  <g>
+  <rect x="512" y="357.5" width="96" height="17" rx="8.5" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="560" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">MONITOR LOCK #2</text>
+</g>
+  <text x="560" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#0c4a6e">INVENTORY_LOCK &lt;57c0&gt;</text>
+  <text x="560" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">库存锁对象地址 (jstack 节选)</text>
+
+  <!-- Left Thread Circle -->
+  <g filter="url(#sh)">
+    <circle cx="192" cy="268" r="88" fill="#ffffff" stroke="#0d9488" stroke-width="3"/>
+    <circle cx="192" cy="268" r="78" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  </g>
+  <g>
+  <rect x="164" y="219" width="56" height="18" rx="9" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="192" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#ffffff">BLOCKED</text>
+</g>
+  <text x="192" y="255" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#134e4a">worker-order-lock</text>
+  <text x="192" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#115e59">DeadlockLab.java:28</text>
+  <text x="192" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">先锁 ORDER 再求 INV</text>
+
+  <!-- Right Thread Circle -->
+  <g filter="url(#sh)">
+    <circle cx="928" cy="268" r="88" fill="#ffffff" stroke="#7c3aed" stroke-width="3"/>
+    <circle cx="928" cy="268" r="78" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1"/>
+  </g>
+  <g>
+  <rect x="900" y="219" width="56" height="18" rx="9" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="928" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#ffffff">BLOCKED</text>
+</g>
+  <text x="928" y="255" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#4c1d95">worker-inventory-lock</text>
+  <text x="928" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#6d28d9">DeadlockLab.java:38</text>
+  <text x="928" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">先锁 INV 再求 ORDER</text>
+
+  <!-- Bottom 3 break-cycle strategies -->
+  <text x="38" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">破环三招（打破「循环等待」与「不可剥夺」必要条件）</text>
+
+  <g filter="url(#sh)">
+  <rect x="34" y="472" width="336" height="78" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+</g>
+  <g>
+  <rect x="48" y="485" width="54" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="75" y="495" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#ffffff">① 最推荐</text>
+</g>
+  <text x="118" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">全局统一加锁顺序</text>
+  <text x="48" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">先按锁资源 ID 从小到大排好序再依次加锁，</text>
+<text x="48" y="534.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">如所有线程统一先锁 ORDER 再锁 INVENTORY</text>
+
+  <g filter="url(#sh)">
+  <rect x="392" y="472" width="336" height="78" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+</g>
+  <g>
+  <rect x="406" y="485" width="64" height="20" rx="10" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="438" y="495" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#ffffff">② 超时退让</text>
+</g>
+  <text x="492" y="495" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">ReentrantLock.tryLock(t)</text>
+  <text x="406" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">等待超时自动放弃并释放已持锁，</text>
+<text x="406" y="534.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">配合退避重试，避免永久死等拖垮线程池</text>
+
+  <g filter="url(#sh)">
+  <rect x="750" y="472" width="336" height="78" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+</g>
+  <g>
+  <rect x="764" y="485" width="74" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="801" y="495" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#ffffff">③ 解耦降粒度</text>
+</g>
+  <text x="862" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">缩小锁粒度 · 禁嵌套持锁</text>
+  <text x="764" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">仅锁关键状态变更行，严禁持锁调 RPC/DB；</text>
+<text x="764" y="534.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">必要时改用无锁 CAS 或消息队列串行化</text>
+  
+  <line x1="32" y1="560" x2="1088" y2="560" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="580" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">读栈诀窍：搜索 Found one Java-level deadlock，对照每条线程的 locked 与 waiting to lock 十六进制地址首尾相连即可确认</text>
+</svg>

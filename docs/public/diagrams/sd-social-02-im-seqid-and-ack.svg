@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">IM 消息全链路三重 ACK 不丢不重与「离线重连按 seqID 补洞」时序图</title>
+  <desc id="desc">微信级 IM 到底靠哪三段确认 + 客户端唯一 ID + 递增 seqID 做到弱网断线也绝对不丢不重</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">请求时序图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">IM 消息全链路三重 ACK 不丢不重与「离线重连按 seqID 补洞」时序图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">微信级 IM 到底靠哪三段确认 + 客户端唯一 ID + 递增 seqID 做到弱网断线也绝对不丢不重</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="386" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  
+    <g>
+  <rect x="58" y="112" width="148" height="28" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="132" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">发送方 小明</text>
+</g>
+    <line x1="132" y1="140" x2="132" y2="446" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/>
+  
+
+    <g>
+  <rect x="346" y="112" width="148" height="28" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="420" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">IM 服务端</text>
+</g>
+    <line x1="420" y1="140" x2="420" y2="446" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+  
+
+    <g>
+  <rect x="626" y="112" width="148" height="28" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="700" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#134e4a">消息存储库</text>
+</g>
+    <line x1="700" y1="140" x2="700" y2="446" stroke="#99f6e4" stroke-width="1.5" stroke-dasharray="4 3"/>
+  
+
+    <g>
+  <rect x="896" y="112" width="148" height="28" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="970" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">接收方 小红</text>
+</g>
+    <line x1="970" y1="140" x2="970" y2="446" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/>
+  
+
+  <line x1="132" y1="174" x2="418" y2="174" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="189" y="164.5" width="172" height="19" rx="9.5" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="275" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#0c4a6e">① client_msg_id:&quot;c_881&quot; (弱网重发防重!)</text>
+</g>
+
+  <line x1="420" y1="214" x2="698" y2="214" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="475" y="204.5" width="168" height="19" rx="9.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="559" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#134e4a">② 幂等查重 → 分配连续 seqID=101 → 落盘</text>
+</g>
+
+  <line x1="420" y1="254" x2="134" y2="254" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="189" y="244.5" width="172" height="19" rx="9.5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="275" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#312e81">③ server_ack (小菊花停转，已安全存盘!)</text>
+</g>
+
+  <line x1="420" y1="298" x2="968" y2="298" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="632.5" y="288.5" width="123" height="19" rx="9.5" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="694" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#064e3b">④ 下行推送 (带 seqID = 101)</text>
+</g>
+
+  <line x1="970" y1="338" x2="422" y2="338" stroke="#047857" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="623" y="328.5" width="142" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="694" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#064e3b">⑤ 写本地 SQLite 后回 client_ack</text>
+</g>
+
+  <!-- Offline gap sync box -->
+  <rect x="64" y="368" width="992" height="72" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="560" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">⑥ 离线重连「按 seqID 精准补洞」（再也不怕弱网漏消息！）</text>
+<text x="560" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">小红本地最大 seqID = 98，突然收到 101 → 发现缺了 99、100 两个洞 → 主动发起 pull(conv_id, from=99, to=100) 补齐！</text>
+  
+  <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记闭环：client_msg_id 防重复发两条，三重 ACK 保链路不丢，连续递增 seqID 保接收端能自查补洞。</text>
+</svg>

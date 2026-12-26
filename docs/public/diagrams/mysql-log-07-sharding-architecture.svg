@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">水平分库分表全景架构：路由拓扑、分片键“基因法”与 4 大跨分片魔咒解法</title>
+  <desc id="desc">单表超过 2000 万~5000 万且写压力触顶后的终极架构演进，同时看清分片必须付出的 4 个代价</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分库分表</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">水平分库分表全景架构：路由拓扑、分片键“基因法”与 4 大跨分片魔咒解法</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">单表超过 2000 万~5000 万且写压力触顶后的终极架构演进，同时看清分片必须付出的 4 个代价</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="186" y="98" width="748" height="52" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+</g>
+<text x="560" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">业务微服务 · 分片路由层（ShardingSphere-JDBC / Proxy 中间件）</text>
+<text x="560" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">按分片键 % 16 精确路由至唯一物理库表 · 初建 2ⁿ = 4 库 × 4 表，未来成倍扩 32 片免全量洗牌！</text>
+<line x1="310" y1="150" x2="158" y2="184" stroke="#4338ca" stroke-width="1.7" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="186" width="246" height="104" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="36.7" y="186.7" width="244.6" height="28" rx="9" fill="#ccfbf1"/>
+  <rect x="36.7" y="202" width="244.6" height="12.7" fill="#ccfbf1"/>
+  <text x="159" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">物理库 DB_0</text>
+  <line x1="37" y1="214.5" x2="281" y2="214.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="48" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="102" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_0</text>
+<rect x="162" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="216" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_1</text>
+<rect x="48" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="102" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_2</text>
+<rect x="162" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="216" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_3</text>
+<line x1="476" y1="150" x2="425" y2="184" stroke="#4338ca" stroke-width="1.7" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="303" y="186" width="246" height="104" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="303.7" y="186.7" width="244.6" height="28" rx="9" fill="#ccfbf1"/>
+  <rect x="303.7" y="202" width="244.6" height="12.7" fill="#ccfbf1"/>
+  <text x="426" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">物理库 DB_1</text>
+  <line x1="304" y1="214.5" x2="548" y2="214.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="315" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="369" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_4</text>
+<rect x="429" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="483" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_5</text>
+<rect x="315" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="369" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_6</text>
+<rect x="429" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="483" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_7</text>
+<line x1="642" y1="150" x2="692" y2="184" stroke="#4338ca" stroke-width="1.7" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="570" y="186" width="246" height="104" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="570.7" y="186.7" width="244.6" height="28" rx="9" fill="#ccfbf1"/>
+  <rect x="570.7" y="202" width="244.6" height="12.7" fill="#ccfbf1"/>
+  <text x="693" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">物理库 DB_2</text>
+  <line x1="571" y1="214.5" x2="815" y2="214.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="582" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="636" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_8</text>
+<rect x="696" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="750" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_9</text>
+<rect x="582" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="636" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_10</text>
+<rect x="696" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="750" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_11</text>
+<line x1="808" y1="150" x2="959" y2="184" stroke="#4338ca" stroke-width="1.7" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="837" y="186" width="246" height="104" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="837.7" y="186.7" width="244.6" height="28" rx="9" fill="#ccfbf1"/>
+  <rect x="837.7" y="202" width="244.6" height="12.7" fill="#ccfbf1"/>
+  <text x="960" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">物理库 DB_3</text>
+  <line x1="838" y1="214.5" x2="1082" y2="214.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="849" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="903" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_12</text>
+<rect x="963" y="224" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="1017" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_13</text>
+<rect x="849" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="903" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_14</text>
+<rect x="963" y="254" width="108" height="24" rx="5" fill="#fff" stroke="#99f6e4" stroke-width="1"/>
+<text x="1017" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">orders_15</text>
+<g filter="url(#sh)">
+  <rect x="36" y="306" width="1048" height="98" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="54" y="318" width="368" height="21" rx="10.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="238" y="328.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">★ 基因法绝招：同时支持按 user_id 和 order_id 精确路由（零广播扫全库！）</text>
+</g>
+<rect x="54" y="348" width="278" height="42" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="146" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">user_id 二进制 ...0110</text>
+<rect x="262" y="355" width="60" height="28" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="292" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">1011</text>
+<line x1="332" y1="369" x2="394" y2="369" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<text x="363" y="355" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">嵌入末4位</text>
+<rect x="398" y="348" width="360" height="42" rx="7" fill="#fff" stroke="#059669" stroke-width="1.3"/>
+<text x="536" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">雪花 order_id：[时间戳|机房|序列]</text>
+<rect x="688" y="355" width="60" height="28" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="718" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">1011</text>
+<line x1="758" y1="369" x2="810" y2="369" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="814" y="348" width="252" height="42" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="940" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">两 ID % 16 均等于 11!</text>
+<text x="940" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#047857">精确落同一张表 orders_11 ✓</text>
+<g filter="url(#sh)">
+  <rect x="36" y="422" width="247" height="122" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+<text x="50" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">1. 跨分片 JOIN</text>
+<text x="50" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 严禁跨库 JOIN！</text>
+<text x="50" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 冗余字段 / 应用层组装，</text>
+<text x="50" y="512" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 或 CDC 同步 ES / ClickHouse 宽表。</text>
+<g filter="url(#sh)">
+  <rect x="303" y="422" width="247" height="122" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+</g>
+<text x="317" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">2. 跨分片 ORDER+LIMIT</text>
+<text x="317" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 每片取 offset+limit 归并会爆炸！</text>
+<text x="317" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 改用 ES 检索返主键列表，</text>
+<text x="317" y="512" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 再回查分片或走游标翻页。</text>
+<g filter="url(#sh)">
+  <rect x="570" y="422" width="247" height="122" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="584" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">3. 全局唯一 ID</text>
+<text x="584" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 各库自增 ID 必定撞车！</text>
+<text x="584" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 改用雪花算法 (Snowflake)</text>
+<text x="584" y="512" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 或号段模式 (Leaf)。</text>
+<g filter="url(#sh)">
+  <rect x="837" y="422" width="247" height="122" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+</g>
+<text x="851" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">4. 分布式事务</text>
+<text x="851" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 单库 ACID 失效！</text>
+<text x="851" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 同用户尽量落同库保本地事务；</text>
+<text x="851" y="512" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 跨库用本地消息表 / MQ / Saga。</text>
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">二次扩容技巧：初建按 2ⁿ（如 4×4=16 片），翻倍扩 32 片时每片只需一对一精准拆出一半数据，免全量洗牌！</text>
+</svg>

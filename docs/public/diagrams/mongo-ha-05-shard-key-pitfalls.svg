@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">选片键两大灭顶灾难：单调递增热点写爆 vs 低基数 Jumbo Chunk 永久撑爆</title>
+  <desc id="desc">“末尾区间永远装最新数据”与“相同片键文档不可拆分”是 MongoDB 分片集群最致命的两条铁律</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">片键避坑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">选片键两大灭顶灾难：单调递增热点写爆 vs 低基数 Jumbo Chunk 永久撑爆</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">“末尾区间永远装最新数据”与“相同片键文档不可拆分”是 MongoDB 分片集群最致命的两条铁律</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="508" height="386" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="506.4" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="128" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="290" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">💥 灾难一：单调递增片键（ObjectId / 时间戳）</text>
+  <line x1="37" y1="140.5" x2="543" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="347" y="156" width="170" height="24" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="432" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">⬇ 100% 写入流量瀑布</text>
+</g>
+<line x1="432" y1="180" x2="432" y2="246" stroke="#e11d48" stroke-width="5" marker-end="url(#arr-ro)"/>
+<rect x="74" y="382" width="78" height="18" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="113" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#64748b">QPS = 0</text>
+<text x="113" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#64748b">Shard 1</text>
+<text x="113" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">历史区间·摸鱼</text>
+<rect x="186" y="382" width="78" height="18" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="225" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#64748b">QPS = 0</text>
+<text x="225" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#64748b">Shard 2</text>
+<text x="225" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">历史区间·摸鱼</text>
+<rect x="298" y="382" width="78" height="18" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="337" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#64748b">QPS = 0</text>
+<text x="337" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#64748b">Shard 3</text>
+<text x="337" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">历史区间·摸鱼</text>
+<rect x="410" y="252" width="78" height="148" rx="6" fill="#e11d48" stroke="#881337" stroke-width="1.5"/>
+<g>
+  <rect x="400" y="278" width="92" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="446" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">QPS 100% 🔥</text>
+</g>
+<text x="449" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">Shard 4</text>
+<text x="449" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#be123c">[最新, MaxKey]</text>
+<line x1="58" y1="400" x2="520" y2="400" stroke="#475569" stroke-width="1.6"/>
+<text x="290" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">加再多机器也没用——永远只有最右边的 Shard 4 被打爆！</text>
+<g filter="url(#sh)">
+  <rect x="576" y="104" width="508" height="386" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="576.8" y="104.8" width="506.4" height="36" rx="11" fill="#fef3c7"/>
+  <rect x="576.8" y="128" width="506.4" height="12.8" fill="#fef3c7"/>
+  <text x="830" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">💥 灾难二：低基数片键（status / gender）</text>
+  <line x1="577" y1="140.5" x2="1083" y2="140.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="604" y="244" width="112" height="58" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="660" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">status:&quot;NEW&quot;</text>
+<text x="660" y="286" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#1e293b">12 MB</text>
+<ellipse cx="894" cy="264" rx="154" ry="96" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.6"/>
+<text x="894" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#881337">Chunk [status: &quot;PAID&quot;]</text>
+<text x="894" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#be123c">80 GB！（远超 128MB）</text>
+<g>
+  <rect x="789" y="273" width="210" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="894" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">🚫 相同片键值不可拆分！</text>
+</g>
+<g>
+  <rect x="773" y="303" width="242" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="894" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">🏷 贴标 Jumbo Chunk → 拒不迁移!</text>
+</g>
+<text x="604" y="394" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">Shard 2 磁盘空间：</text>
+<rect x="740" y="382" width="316" height="22" rx="11" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+<rect x="740" y="382" width="310" height="22" rx="11" fill="#e11d48"/>
+<text x="898" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">99% 磁盘炸盘告警！Balancer 无能为力</text>
+<text x="830" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">低基数导致海量文档挤死在同一个不可拆分 Chunk 里，彻底丧失横向扩展能力！</text>
+<rect x="36" y="506" width="1048" height="48" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="560" y="530" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">🏆 完美片键三原则：① 高基数（值够散）  +  ② 高写入分布（不单调递增）  +  ③ 高查询命中（业务主路径必带）</text>
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">MongoDB 5.0+ 虽然支持 reshardCollection 在线重分片，但成本极高——建集合第一天就选对片键才是王道！</text>
+</svg>

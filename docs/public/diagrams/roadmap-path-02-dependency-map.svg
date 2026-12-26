@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t desc">
+  <title id="t">全站 12 大板块的因果依赖与学习主干线</title>
+  <desc id="desc">自底向上 5 层展示 12 大板块的依赖关系及关键技术因果线，右侧贯通算法与手撕代码专栏。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-sky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="648.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="112" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="88" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">分层拓扑依赖图</text>
+  <text x="158" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">全站 12 大板块的因果依赖与学习主干线</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">全栈知识不是 100 门孤立科目，而是一座严丝合缝、逐层向上生长的技术大楼</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Layer 5 (Top): Commercial & System Design -->
+  <rect x="32" y="102" width="888" height="86" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+  <text x="50" y="128" class="sans" font-size="11" font-weight="700" fill="#065f46">第 5 层</text>
+  <text x="50" y="148" class="sans" font-size="12" font-weight="700" fill="#047857">商业落地</text>
+  <text x="50" y="165" class="sans" font-size="12" font-weight="700" fill="#047857">架构终局</text>
+
+  <g filter="url(#sh)">
+    <rect x="128" y="114" width="380" height="62" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.4"/>
+    <text x="144" y="136" class="sans" font-size="12.5" font-weight="700" fill="#065f46">09 · 大企业全栈落地基建与 AI 原生（12 篇）</text>
+    <text x="144" y="158" class="sans" font-size="10.5" fill="#475569">选服务器 / 免备案 / 延迟 / Push / 支付 / 灰度 / MCP · Evals</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="524" y="114" width="382" height="62" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.4"/>
+    <text x="540" y="136" class="sans" font-size="12.5" font-weight="700" fill="#065f46">10 · 大厂杀手级场景与系统设计（9 篇）</text>
+    <text x="540" y="158" class="sans" font-size="10.5" fill="#475569">GDPR 碎纸机 / 异地多活 / 多租户 / 迁库 / 秒杀 / 对账 / WebRTC</text>
+  </g>
+
+  <!-- Layer 4: Distributed & Cloud-Native -->
+  <rect x="32" y="204" width="888" height="86" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="50" y="230" class="sans" font-size="11" font-weight="700" fill="#3730a3">第 4 层</text>
+  <text x="50" y="250" class="sans" font-size="12" font-weight="700" fill="#4338ca">规模化与</text>
+  <text x="50" y="267" class="sans" font-size="12" font-weight="700" fill="#4338ca">基础设施</text>
+
+  <g filter="url(#sh)">
+    <rect x="128" y="216" width="380" height="62" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="144" y="238" class="sans" font-size="12.5" font-weight="700" fill="#312e81">06 · RPC、架构模式与分布式微服务（13 篇）</text>
+    <text x="144" y="260" class="sans" font-size="10.5" fill="#475569">REST / gRPC / Dubbo3 / etcd / Temporal / DDD / XXL-JOB</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="524" y="216" width="382" height="62" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="540" y="238" class="sans" font-size="12.5" font-weight="700" fill="#312e81">07 · Docker、K8s 与云原生平台（15 篇）</text>
+    <text x="540" y="260" class="sans" font-size="10.5" fill="#475569">Docker / K8s / Envoy / APISIX / Istio / GitOps / OTel / CI</text>
+  </g>
+
+  <!-- Layer 3: Data & Messaging -->
+  <rect x="32" y="306" width="888" height="86" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
+  <text x="50" y="332" class="sans" font-size="11" font-weight="700" fill="#92400e">第 3 层</text>
+  <text x="50" y="352" class="sans" font-size="12" font-weight="700" fill="#b45309">多元存储</text>
+  <text x="50" y="369" class="sans" font-size="12" font-weight="700" fill="#b45309">与消息流</text>
+
+  <g filter="url(#sh)">
+    <rect x="128" y="318" width="248" height="62" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="142" y="340" class="sans" font-size="12" font-weight="700" fill="#78350f">03 · 关系/向量/NewSQL（15）</text>
+    <text x="142" y="362" class="sans" font-size="10.3" fill="#475569">MySQL / PG / pgvector / LSM / TiDB</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="390" y="318" width="268" height="62" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="404" y="340" class="sans" font-size="12" font-weight="700" fill="#78350f">04 · NoSQL/搜索/OLAP/链（19）</text>
+    <text x="404" y="362" class="sans" font-size="10.3" fill="#475569">Redis / Mongo / ES / CH / Neo4j / CDC</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="672" y="318" width="234" height="62" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="686" y="340" class="sans" font-size="12" font-weight="700" fill="#78350f">05 · 消息与序列化（9）</text>
+    <text x="686" y="362" class="sans" font-size="10.3" fill="#475569">Kafka / RocketMQ / Rabbit / NATS</text>
+  </g>
+
+  <!-- Layer 2: Execution Engines -->
+  <rect x="32" y="408" width="888" height="86" rx="12" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+  <text x="50" y="434" class="sans" font-size="11" font-weight="700" fill="#075985">第 2 层</text>
+  <text x="50" y="454" class="sans" font-size="12" font-weight="700" fill="#0369a1">执行引擎</text>
+  <text x="50" y="471" class="sans" font-size="12" font-weight="700" fill="#0369a1">与交互端</text>
+
+  <g filter="url(#sh)">
+    <rect x="128" y="420" width="420" height="62" rx="10" fill="#ffffff" stroke="#0ea5e9" stroke-width="1.4"/>
+    <text x="144" y="442" class="sans" font-size="12.5" font-weight="700" fill="#0c4a6e">02 · 现代后端语言三剑客（29 篇 · 含 labs/ 实跑）</text>
+    <text x="144" y="464" class="sans" font-size="10.5" fill="#475569">Java (JDK 25) / Go (1.27) / Python (3.15) · Spring Security · ORM</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="564" y="420" width="342" height="62" rx="10" fill="#ffffff" stroke="#0ea5e9" stroke-width="1.4"/>
+    <text x="580" y="442" class="sans" font-size="12.5" font-weight="700" fill="#0c4a6e">08 · 现代前端与移动端（12 篇 · 校招精简）</text>
+    <text x="580" y="464" class="sans" font-size="10.5" fill="#475569">HTML5/CSS / ES6+ / Vue 3 / React / Next.js / Compose</text>
+  </g>
+
+  <!-- Layer 1 (Bottom): Bedrock -->
+  <rect x="32" y="510" width="888" height="86" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+  <text x="50" y="536" class="sans" font-size="11" font-weight="700" fill="#134e4a">第 1 层</text>
+  <text x="50" y="556" class="sans" font-size="12" font-weight="700" fill="#0f766e">底层地基</text>
+  <text x="50" y="573" class="sans" font-size="12" font-weight="700" fill="#0f766e">必学内功</text>
+
+  <g filter="url(#sh)">
+    <rect x="128" y="522" width="300" height="62" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="144" y="544" class="sans" font-size="12.5" font-weight="700" fill="#134e4a">00 · 总纲与工程内功（4 篇）</text>
+    <text x="144" y="566" class="sans" font-size="10.5" fill="#475569">路线图 / 选型地图 / 表达法 / 设计模式测试</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="444" y="522" width="462" height="62" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="460" y="544" class="sans" font-size="12.5" font-weight="700" fill="#134e4a">01 · 计算机内功基石（12 篇）</text>
+    <text x="460" y="566" class="sans" font-size="10.5" fill="#475569">组成/编码/IP/Linux/Git · 协程 · 零拷贝 · epoll · TCP/HTTP3 · 密码学</text>
+  </g>
+
+  <!-- Right Vertical Pillar: Section 11 Algorithms -->
+  <g filter="url(#sh)">
+    <rect x="942" y="102" width="146" height="494" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.6"/>
+    <rect x="942" y="102" width="146" height="46" rx="12" fill="#ede9fe"/>
+    <rect x="942" y="136" width="146" height="12" fill="#ede9fe"/>
+    <text x="1015" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#5b21b6">贯穿全程专栏</text>
+    <text x="1015" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="600" fill="#6d28d9">11 · 算法与手撕</text>
+
+    <rect x="956" y="168" width="118" height="90" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+    <text x="1015" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">00 前传入门</text>
+    <text x="1015" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">Big-O 复杂度</text>
+    <text x="1015" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">8 大数据结构</text>
+    <text x="1015" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#64748b">内存格子直觉</text>
+
+    <rect x="956" y="280" width="118" height="106" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+    <text x="1015" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">01 全景题单</text>
+    <text x="1015" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">14 大类 57 小类</text>
+    <text x="1015" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#6d28d9">428 道精选</text>
+    <text x="1015" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#64748b">强破题触发信号</text>
+
+    <rect x="956" y="408" width="118" height="92" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+    <text x="1015" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">02 模板速查</text>
+    <text x="1015" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">Java 白板规范</text>
+    <text x="1015" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">滑窗 / 二分 / DP</text>
+    <text x="1015" y="487" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#64748b">LRU / Trie / 图论</text>
+
+    <text x="1015" y="544" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#6d28d9">每日 2 题滚动</text>
+    <text x="1015" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#64748b">与工程主干并行</text>
+  </g>
+
+  <!-- Key Causal Dashed Lines (bottom to top, routed through gaps cleanly) -->
+  <!-- epoll -> Redis / Nginx -->
+  <path d="M 556 522 L 556 400 L 522 400 L 522 383" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-sky)"/>
+  <!-- Zero-copy -> Kafka -->
+  <path d="M 912 522 L 912 400 L 790 400 L 790 383" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+  <!-- Binlog -> CDC / Zero-downtime migration -->
+  <path d="M 382 318 L 382 298 L 516 298 L 516 196 L 660 196 L 660 179" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-teal)"/>
+  <!-- Envelope encryption -> GDPR crypto-shredding -->
+  <path d="M 916 544 C 930 544, 930 148, 909 148" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+
+  <!-- Bottom Causal Legend Bar -->
+  <rect x="32" y="608" width="1056" height="28" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="56" y1="622" x2="88" y2="622" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="96" y="622" dominant-baseline="central" class="sans" font-size="10.5" fill="#334155">epoll → 撑起 Redis / Nginx / Netty</text>
+
+  <line x1="308" y1="622" x2="340" y2="622" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="348" y="622" dominant-baseline="central" class="sans" font-size="10.5" fill="#334155">零拷贝 → 撑起 Kafka 百万吞吐</text>
+
+  <line x1="548" y1="622" x2="580" y2="622" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="588" y="622" dominant-baseline="central" class="sans" font-size="10.5" fill="#334155">Binlog → 撑起 CDC 与零停机迁库</text>
+
+  <line x1="806" y1="622" x2="838" y2="622" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="846" y="622" dominant-baseline="central" class="sans" font-size="10.5" fill="#334155">信封加密 → 撑起 GDPR 加密碎纸机</text>
+</svg>

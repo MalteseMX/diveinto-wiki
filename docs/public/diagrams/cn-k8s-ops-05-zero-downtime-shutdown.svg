@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 558" width="1120" height="558" role="img" aria-labelledby="t desc">
+  <title id="t">零停机发版终极时序竞态：异步摘流慢于 SIGTERM 导致 502 及 preStop 完美解法</title>
+  <desc id="desc">摘流规则同步（EndpointSlice → kube-proxy/Ingress）与发 SIGTERM 是两条并行的异步轨道，必须用 preStop 错峰</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="558" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="556.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">零停机发版</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">零停机发版终极时序竞态：异步摘流慢于 SIGTERM 导致 502 及 preStop 完美解法</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">摘流规则同步（EndpointSlice → kube-proxy/Ingress）与发 SIGTERM 是两条并行的异步轨道，必须用 preStop 错峰</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="248" y1="112" x2="248" y2="418" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="248" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#64748b">t=0s</text>
+<line x1="380.5" y1="112" x2="380.5" y2="418" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="380.5" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#64748b">t=2.5s</text>
+<line x1="513" y1="112" x2="513" y2="418" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="513" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#64748b">t=5s</text>
+<line x1="778" y1="112" x2="778" y2="418" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="778" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#64748b">t=10s</text>
+<line x1="990" y1="112" x2="990" y2="418" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="990" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#64748b">t=14s</text>
+<line x1="1043" y1="112" x2="1043" y2="418" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="1043" y="102" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#64748b">t=15s</text>
+<rect x="36" y="122" width="1048" height="136" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<text x="52" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">✗ 没有 preStop</text>
+<text x="52" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">必冒 502 闪断！</text>
+<text x="52" y="214" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">t=0s: Pod 标记</text>
+<text x="52" y="230" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">Terminating</text>
+<text x="240" y="156" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">摘流线</text>
+<rect x="248" y="142" width="132.5" height="26" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="314.25" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#78350f">异步摘流中…</text>
+<rect x="380.5" y="142" width="662.5" height="26" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="711.75" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#064e3b">t=2.5s 后全网才停止向老 Pod 派发新流量</text>
+<text x="240" y="204" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">容器线</text>
+<rect x="248" y="190" width="14" height="26" rx="4" fill="#e11d48"/>
+<text x="267.25" y="203" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">SIGTERM 关端口</text>
+<rect x="261.25" y="220" width="119.25" height="26" rx="5" fill="#e11d48"/>
+<text x="320.875" y="233" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">⚡ 502 空窗期！</text>
+<text x="391.1" y="233" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">← t=0.1~2.5s 新请求仍打向已关闭端口，连续报 502 Bad Gateway！</text>
+<rect x="36" y="278" width="1048" height="140" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+<text x="52" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 加 preStop: sleep 10</text>
+<text x="52" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">真正 0 报错退场！</text>
+<text x="52" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">优雅停机错峰</text>
+<text x="240" y="312" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">摘流线</text>
+<rect x="248" y="298" width="132.5" height="26" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="314.25" y="311" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#78350f">异步摘流中…</text>
+<rect x="380.5" y="298" width="662.5" height="26" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+<text x="711.75" y="311" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#064e3b">t=2.5s 摘流早已完成，剩余 7.5s 安全缓冲</text>
+<text x="240" y="358" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">容器线</text>
+<rect x="248" y="344" width="530" height="26" rx="5" fill="#0284c7"/>
+<text x="513" y="357" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">preStop: sleep 10（阻塞 SIGTERM，继续健康接完在途新请求！）</text>
+<rect x="778" y="344" width="212" height="26" rx="5" fill="#059669"/>
+<text x="884" y="357" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">SIGTERM 优雅排空</text>
+<g>
+  <rect x="991.5" y="346" width="50" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="1016.5" y="357" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">Exit 0</text>
+</g>
+<text x="645.5" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.7" font-weight="700" fill="#064e3b">公式：terminationGracePeriodSeconds (30s) ≥ preStop (10s) + 应用排空最大耗时 (15s) + 余量 (5s)</text>
+<rect x="36" y="436" width="1048" height="72" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="453" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">💡 distroless 无 Shell 镜像进阶贴士</text>
+<text x="48" y="473" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#4338ca">• K8s 1.29+ 原生支持 lifecycle.preStop.sleep: { seconds: 10 }（GA 1.34，不需要容器里安装 sh/sleep 二进制！）；</text>
+<text x="48" y="489.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#4338ca">• 或在应用代码收到 SIGTERM 后自行先延迟 5~10s 再关闭端口监听（同时让 /readyz 立即返回 503 加速摘流）。</text>
+  <line x1="32" y1="516" x2="1088" y2="516" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产标配：preStop sleep 10s + terminationGracePeriodSeconds 30s + 应用监听 SIGTERM 优雅排空</text>
+</svg>

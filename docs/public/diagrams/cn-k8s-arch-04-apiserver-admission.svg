@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">kube-apiserver 安检三道关：认证 → 鉴权 → 准入控制</title>
+  <desc id="desc">一条请求必须穿过 AuthN、RBAC AuthZ、Mutating 与 Validating 四道闸机，才能最终持久化写入 etcd</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">安检三道关</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">kube-apiserver 安检三道关：认证 → 鉴权 → 准入控制</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一条请求必须穿过 AuthN、RBAC AuthZ、Mutating 与 Validating 四道闸机，才能最终持久化写入 etcd</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Start -->
+  <rect x="38" y="218" width="128" height="94" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="102" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">HTTP 请求</text>
+  <text x="102" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">kubectl / SDK</text>
+  <text x="102" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">Pod SA JWT</text>
+
+  <line x1="166" y1="265" x2="192" y2="265" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- 4 Security Gates -->
+  
+    <g filter="url(#sh)">
+  <rect x="196" y="158" width="168" height="214" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="196.9" y="158.9" width="166.2" height="48" rx="9" fill="#e0f2fe"/>
+  <rect x="196.9" y="194" width="166.2" height="12.9" fill="#e0f2fe"/>
+  <line x1="197" y1="206.5" x2="363" y2="206.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <circle cx="218" cy="182" r="11" fill="#0369a1"/>
+    <text x="218" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">①</text>
+    <text x="236" y="175" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">Authentication</text>
+    <text x="236" y="193" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0369a1">认证：你是谁？</text>
+
+    <text x="280" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">TLS 证书 / Bearer</text>
+<text x="280" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">OIDC / SA JWT</text>
+
+    <!-- Reject / Action arrow down -->
+    <line x1="280" y1="372" x2="280" y2="406" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <rect x="208" y="410" width="144" height="32" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="280" y="426" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">401 Unauthorized</text>
+
+    <line x1="364" y1="265" x2="386" y2="265" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="386" y="158" width="168" height="214" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="386.9" y="158.9" width="166.2" height="48" rx="9" fill="#e0e7ff"/>
+  <rect x="386.9" y="194" width="166.2" height="12.9" fill="#e0e7ff"/>
+  <line x1="387" y1="206.5" x2="553" y2="206.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <circle cx="408" cy="182" r="11" fill="#4338ca"/>
+    <text x="408" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">②</text>
+    <text x="426" y="175" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">Authorization</text>
+    <text x="426" y="193" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#4338ca">鉴权：你能干嘛？</text>
+
+    <text x="470" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">主流 RBAC 规则</text>
+<text x="470" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">Role + Binding</text>
+
+    <!-- Reject / Action arrow down -->
+    <line x1="470" y1="372" x2="470" y2="406" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <rect x="398" y="410" width="144" height="32" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="470" y="426" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">403 Forbidden</text>
+
+    <line x1="554" y1="265" x2="576" y2="265" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="576" y="158" width="184" height="214" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="576.9" y="158.9" width="182.2" height="48" rx="9" fill="#fef3c7"/>
+  <rect x="576.9" y="194" width="182.2" height="12.9" fill="#fef3c7"/>
+  <line x1="577" y1="206.5" x2="759" y2="206.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <circle cx="598" cy="182" r="11" fill="#d97706"/>
+    <text x="598" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">③</text>
+    <text x="616" y="175" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">Mutating</text>
+    <text x="616" y="193" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#92400e">变更准入：悄悄改！</text>
+
+    <text x="668" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">Istio 注入 Envoy</text>
+<text x="668" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">自动填默认 LimitRange</text>
+
+    <!-- Reject / Action arrow down -->
+    <line x1="668" y1="372" x2="668" y2="406" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-am)"/>
+    <rect x="588" y="410" width="160" height="32" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+    <text x="668" y="426" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">可修改对象内容</text>
+
+    <line x1="760" y1="265" x2="782" y2="265" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="782" y="158" width="176" height="214" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="782.9" y="158.9" width="174.2" height="48" rx="9" fill="#ede9fe"/>
+  <rect x="782.9" y="194" width="174.2" height="12.9" fill="#ede9fe"/>
+  <line x1="783" y1="206.5" x2="957" y2="206.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <circle cx="804" cy="182" r="11" fill="#6d28d9"/>
+    <text x="804" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">④</text>
+    <text x="822" y="175" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#4c1d95">Validating</text>
+    <text x="822" y="193" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#6d28d9">校验准入：只审不改</text>
+
+    <text x="870" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">Kyverno / Gatekeeper</text>
+<text x="870" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">CEL Policy（禁 latest）</text>
+
+    <!-- Reject / Action arrow down -->
+    <line x1="870" y1="372" x2="870" y2="406" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <rect x="794" y="410" width="152" height="32" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="870" y="426" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">403 / 422 拒绝</text>
+
+    
+  
+
+  <!-- Schema validation pill between 3 and 4 -->
+  <g>
+  <rect x="710" y="121" width="122" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="771" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">Schema 格式验证</text>
+</g>
+
+  <!-- End: etcd -->
+  <line x1="958" y1="265" x2="984" y2="265" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <rect x="988" y="218" width="96" height="94" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="1036" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.8" font-weight="700" fill="#064e3b">etcd</text>
+  <text x="1036" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">持久化落盘</text>
+
+  <!-- Bottom comparison note -->
+  <rect x="38" y="468" width="1046" height="60" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="560" y="489" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">核心区别：Mutating（变更准入）串行执行且可改写 YAML；Validating（校验准入）只审不改、并行执行更快！</text>
+  <text x="560" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">只有四道安检门全部通过，对象才会写入 etcd 并通过 Watch 触发后续异步控制器（Deployment / Scheduler / kubelet）。</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">现代趋势：越来越多的简单校验策略正从外部 Webhook 迁移至原生内置的 CEL ValidatingAdmissionPolicy（零网络抖动）。</text>
+</svg>

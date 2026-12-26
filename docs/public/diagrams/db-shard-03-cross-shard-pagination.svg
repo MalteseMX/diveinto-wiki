@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">跨分片 LIMIT 100000, 20 内存爆炸 vs 三大生产正解</title>
+  <desc id="desc">分库分表后的深分页是“分片数 × 偏移量”乘法放大灾难，必须从交互或读模型根治</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">跨分片 LIMIT 100000, 20 内存爆炸 vs 三大生产正解</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分库分表后的深分页是“分片数 × 偏移量”乘法放大灾难，必须从交互或读模型根治</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="112" width="498" height="398" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="42.7" y="112.7" width="496.6" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="42.7" y="136" width="496.6" height="12.7" fill="#ffe4e6"/>
+  <text x="291" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 天真跨分片深分页：LIMIT 100000, 20</text>
+  <line x1="43" y1="148.5" x2="539" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="65" y="177" width="162" height="34" rx="17" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="146" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Shard 0~1: 各吐 100,020</text>
+</g><g>
+  <rect x="65" y="231" width="162" height="34" rx="17" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="146" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Shard 2~3: 各吐 100,020</text>
+</g><g>
+  <rect x="65" y="285" width="162" height="34" rx="17" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="146" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Shard 4~5: 各吐 100,020</text>
+</g><g>
+  <rect x="65" y="339" width="162" height="34" rx="17" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="146" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Shard 6~7: 各吐 100,020</text>
+</g>
+  <line x1="227" y1="194" x2="316" y2="274" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/><line x1="227" y1="248" x2="316" y2="274" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/><line x1="227" y1="302" x2="316" y2="274" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/><line x1="227" y1="356" x2="316" y2="274" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+  <rect x="316" y="204" width="200" height="142" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2.2"/>
+  <text x="416" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">代理/应用内存</text>
+  <text x="416" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#9f1239">8 × 100,020 =</text>
+  <text x="416" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#881337">800,160 行归并!</text>
+  <text x="416" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">扔掉 99.99% 只返 20</text>
+  <rect x="66" y="404" width="450" height="80" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="78" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">事故后果</text>
+<text x="78" y="441" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">一次深翻页请求直接吃掉数 GB 内存并触发 Full GC，</text>
+<text x="78" y="457.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">高并发下整个 Sharding 代理层瞬间 OOM 雪崩！</text>
+
+  <g filter="url(#sh)">
+  <rect x="576" y="112" width="502" height="398" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="576.7" y="112.7" width="500.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="576.7" y="136" width="500.6" height="12.7" fill="#d1fae5"/>
+  <text x="827" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 生产三大正解（按业务交互选型）</text>
+  <line x1="577" y1="148.5" x2="1077" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="604" y="168" width="446" height="96" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="624" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">方案 A：产品禁跳页 + 游标翻页 ★</text>
+  <text x="624" y="220" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#047857">WHERE created_at &lt; last_cursor LIMIT 20</text>
+  <text x="624" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">8 分片仅返 8 × 20 = 160 行（省内存 5000×!）</text>
+
+  <rect x="604" y="280" width="446" height="96" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="624" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">方案 B：二次查询法（小幅跳页妥协）</text>
+  <text x="624" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">第 1 轮只拉轻量主键/排序键定边界</text>
+  <text x="624" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">第 2 轮按 [min, max] 精准回查真实完整行</text>
+
+  <rect x="604" y="392" width="446" height="96" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="624" y="416" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#312e81">方案 C：CDC → ES / ClickHouse 读投影 ★</text>
+  <text x="624" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4338ca">后台多条件组合/排序/任意翻页绝不打 MySQL 分片</text>
+  <text x="624" y="468" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">配合 ES search_after 实现亿级丝滑翻页</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">平滑迁移六步法：建新分片 → 上线双写 → 存量按游标回填（防旧覆盖新）→ 对账 0 diff → 灰度切读 → 下线老库。</text>
+</svg>

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 585" width="1120" height="585" role="img" aria-labelledby="t desc">
+  <title id="t">IVFFlat 工作原理：Voronoi 桶切割与边界漏召回痛点</title>
+  <desc id="desc">把向量空间按质心切成 lists 个桶；查询时只翻 probes 个最近桶，边界点容易“擦肩而过”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="585" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="583.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">聚类分桶</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">IVFFlat 工作原理：Voronoi 桶切割与边界漏召回痛点</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把向量空间按质心切成 lists 个桶；查询时只翻 probes 个最近桶，边界点容易“擦肩而过”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Voronoi clustering space -->
+  <rect x="40" y="110" width="668" height="430" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- Highlighted Voronoi cells for probes=3 -->
+  <polygon points="240,110 470,110 410,275 215,245" fill="#d1fae5" fill-opacity="0.55" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <polygon points="40,110 240,110 215,245 40,285" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <polygon points="470,110 708,110 708,290 545,305 410,275" fill="#d1fae5" fill-opacity="0.45" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <polygon points="40,285 215,245 270,390 165,540 40,540" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <polygon points="215,245 410,275 430,405 270,390" fill="#fef3c7" fill-opacity="0.65" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="410,275 545,305 560,445 430,405" fill="#e0f2fe" fill-opacity="0.65" stroke="#0284c7" stroke-width="2"/>
+  <polygon points="545,305 708,290 708,540 560,445" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <polygon points="165,540 270,390 430,405 460,540" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <polygon points="430,405 560,445 708,540 460,540" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
+
+  <!-- Cell labels -->
+  <text x="118" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#64748b">List 2</text>
+  <text x="332" y="142" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">List 1</text>
+  <text x="585" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">List 5</text>
+  <text x="112" y="375" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">List 6</text>
+  <g>
+  <rect x="257" y="267" width="98" height="22" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="306" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">List 3 (最近质心)</text>
+</g>
+  <text x="492" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">List 4 (相邻桶)</text>
+  <text x="645" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">List 7</text>
+  <text x="315" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">List 8</text>
+
+  <!-- Centroids (stars) -->
+  <polygon points="140.0,186.0 142.4,191.7 148.6,192.2 143.9,196.3 145.3,202.3 140.0,199.1 134.7,202.3 136.1,196.3 131.4,192.2 137.6,191.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="335.0,186.0 337.4,191.7 343.6,192.2 338.9,196.3 340.3,202.3 335.0,199.1 329.7,202.3 331.1,196.3 326.4,192.2 332.6,191.7" fill="#047857" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="565.0,191.0 567.4,196.7 573.6,197.2 568.9,201.3 570.3,207.3 565.0,204.1 559.7,207.3 561.1,201.3 556.4,197.2 562.6,196.7" fill="#047857" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="138.0,396.0 140.4,401.7 146.6,402.2 141.9,406.3 143.3,412.3 138.0,409.1 132.7,412.3 134.1,406.3 129.4,402.2 135.6,401.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="306.0,319.5 308.8,326.2 316.0,326.8 310.5,331.5 312.2,338.5 306.0,334.7 299.8,338.5 301.5,331.5 296.0,326.8 303.2,326.2" fill="#d97706" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="492.0,354.5 494.8,361.2 502.0,361.8 496.5,366.5 498.2,373.5 492.0,369.7 485.8,373.5 487.5,366.5 482.0,361.8 489.2,361.2" fill="#0369a1" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="635.0,426.0 637.4,431.7 643.6,432.2 638.9,436.3 640.3,442.3 635.0,439.1 629.7,442.3 631.1,436.3 626.4,432.2 632.6,431.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="315.0,461.0 317.4,466.7 323.6,467.2 318.9,471.3 320.3,477.3 315.0,474.1 309.7,477.3 311.1,471.3 306.4,467.2 312.6,466.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+
+  <!-- Scatter docs (green dots) -->
+  <circle cx="100" cy="220" r="4.2" fill="#059669" opacity="0.82"/><circle cx="165" cy="165" r="4.2" fill="#059669" opacity="0.82"/><circle cx="180" cy="228" r="4.2" fill="#059669" opacity="0.82"/><circle cx="285" cy="165" r="4.2" fill="#059669" opacity="0.82"/><circle cx="380" cy="175" r="4.2" fill="#059669" opacity="0.82"/><circle cx="360" cy="235" r="4.2" fill="#059669" opacity="0.82"/><circle cx="490" cy="170" r="4.2" fill="#059669" opacity="0.82"/><circle cx="615" cy="175" r="4.2" fill="#059669" opacity="0.82"/><circle cx="595" cy="250" r="4.2" fill="#059669" opacity="0.82"/><circle cx="510" cy="235" r="4.2" fill="#059669" opacity="0.82"/><circle cx="260" cy="335" r="4.2" fill="#059669" opacity="0.82"/><circle cx="340" cy="295" r="4.2" fill="#059669" opacity="0.82"/><circle cx="270" cy="360" r="4.2" fill="#059669" opacity="0.82"/><circle cx="360" cy="365" r="4.2" fill="#059669" opacity="0.82"/><circle cx="465" cy="310" r="4.2" fill="#059669" opacity="0.82"/><circle cx="520" cy="330" r="4.2" fill="#059669" opacity="0.82"/><circle cx="468" cy="392" r="4.2" fill="#059669" opacity="0.82"/><circle cx="532" cy="395" r="4.2" fill="#059669" opacity="0.82"/><circle cx="95" cy="340" r="4.2" fill="#059669" opacity="0.82"/><circle cx="170" cy="340" r="4.2" fill="#059669" opacity="0.82"/><circle cx="110" cy="460" r="4.2" fill="#059669" opacity="0.82"/><circle cx="230" cy="455" r="4.2" fill="#059669" opacity="0.82"/><circle cx="365" cy="445" r="4.2" fill="#059669" opacity="0.82"/><circle cx="395" cy="500" r="4.2" fill="#059669" opacity="0.82"/><circle cx="595" cy="355" r="4.2" fill="#059669" opacity="0.82"/><circle cx="665" cy="480" r="4.2" fill="#059669" opacity="0.82"/><circle cx="610" cy="490" r="4.2" fill="#059669" opacity="0.82"/>
+
+  <!-- Query point Q right on border between List 3 and List 4 -->
+  <circle cx="406" cy="340" r="10" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+  <text x="406" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">Q</text>
+
+  <!-- True NN #1 just across border in List 4 -->
+  <circle cx="432" cy="342" r="8" fill="#0369a1" stroke="#ffffff" stroke-width="2"/>
+  <text x="432" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">★</text>
+  <line x1="406" y1="340" x2="432" y2="342" stroke="#be123c" stroke-width="2" stroke-dasharray="2 2"/>
+  <g>
+  <rect x="402.5" y="411" width="179" height="22" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="492" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">真最近邻 #1（被边界切在 List 4!）</text>
+</g>
+  <line x1="472" y1="408" x2="436" y2="353" stroke="#0369a1" stroke-width="1.5" marker-end="url(#arr-sk)"/>
+
+  <!-- Distance dashed lines from Q to List 3 centroid -->
+  <line x1="316" y1="331" x2="395" y2="339" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+  <!-- Right explanation column -->
+  <g filter="url(#sh)">
+  <rect x="730" y="110" width="350" height="126" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="730.7" y="110.7" width="348.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="730.7" y="130" width="348.6" height="12.7" fill="#fef3c7"/>
+  <rect x="740" y="116" width="40" height="20" rx="5" fill="#be123c"/>
+  <text x="760" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">MISS</text>
+  <text x="926" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">情况 A：probes = 1（只扫最近 1 桶）</text>
+  <line x1="731" y1="142.5" x2="1079" y2="142.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="746" y="158" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">1. Q 测到 List 3 质心最近</text>
+<text x="746" y="176" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">2. 只扫描 List 3 桶内的向量</text>
+<text x="746" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">3. 边界对面紧挨着 Q 的真 #1 被漏掉！</text>
+<text x="746" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">→ 召回率严重下跌（边缘查询灾难）</text>
+
+  <g filter="url(#sh)">
+  <rect x="730" y="252" width="350" height="126" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="730.7" y="252.7" width="348.6" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="730.7" y="272" width="348.6" height="12.7" fill="#d1fae5"/>
+  <rect x="740" y="258" width="33" height="20" rx="5" fill="#047857"/>
+  <text x="756.5" y="268" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">HIT</text>
+  <text x="922.5" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">情况 B：probes = 3（多扫相邻 3 桶）</text>
+  <line x1="731" y1="284.5" x2="1079" y2="284.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="746" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">1. 同时圈出 List 3 / List 4 / List 1</text>
+<text x="746" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">2. 成功捞回边界对面的蓝星真 #1！</text>
+<text x="746" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">3. 代价：扫描数据量变为 3 倍</text>
+<text x="746" y="354" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">→ 经验起点：lists≈√N，probes≈√lists</text>
+
+  <rect x="730" y="394" width="350" height="146" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="742" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">血红警示：严禁空表建 IVFFlat！</text>
+<text x="742" y="431" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">CREATE INDEX USING ivfflat 会在建索引瞬间执行 K-Means 聚类。</text>
+<text x="742" y="447.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">如果此时表里没数据，根本聚不出真实分布中心！后续插入的向量全</text>
+<text x="742" y="464" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">部乱塞一气，召回率直接跌废。</text>
+<text x="742" y="480.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">铁律：先灌入足够代表性数据，再建 IVFFlat 索引；数据分布大幅漂</text>
+<text x="742" y="497" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">移后需 REINDEX！</text>
+
+  
+</svg>

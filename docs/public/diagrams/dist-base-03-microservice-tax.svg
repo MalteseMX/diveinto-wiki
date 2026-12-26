@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">从单体到微服务的代价账单：免费午餐如何变成四重高昂税收</title>
+  <desc id="desc">破除“拆分无成本”的幻想，面试时能理性权衡拆与不拆的工程边界</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">成本账单</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">从单体到微服务的代价账单：免费午餐如何变成四重高昂税收</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除“拆分无成本”的幻想，面试时能理性权衡拆与不拆的工程边界</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="40" y="101" width="468" height="34" rx="9" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
+  <text x="274" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#065f46">✓ 单体架构里免费白送的红利</text>
+</g>
+<g>
+  <rect x="612" y="101" width="468" height="34" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="846" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#9f1239">⚠ 拆成微服务后必交的四重税收</text>
+</g>
+<rect x="40" y="152" width="468" height="74" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4"/>
+<text x="64" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 内存函数调用 ~100 纳秒</text>
+<text x="64" y="202" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">不会丢包、不会超时、不会网络抖动</text>
+<line x1="508" y1="189" x2="612" y2="189" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<g>
+  <rect x="520" y="177" width="80" height="24" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="560" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">调用耗时</text>
+</g>
+<rect x="612" y="152" width="468" height="74" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+<text x="636" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 跨机网络调用 1~20 ms（慢一万倍！）</text>
+<text x="636" y="202" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">随时丢包、半成功、重试引发重复</text>
+<rect x="40" y="244" width="468" height="74" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4"/>
+<text x="64" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 单库 BEGIN / COMMIT 本地事务</text>
+<text x="64" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">强一致 ACID，0 额外心智负担</text>
+<line x1="508" y1="281" x2="612" y2="281" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<g>
+  <rect x="520" y="269" width="80" height="24" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="560" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">数据一致</text>
+</g>
+<rect x="612" y="244" width="468" height="74" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+<text x="636" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 跨库无本地事务，被迫上分布式事务</text>
+<text x="636" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">引入 Saga / 事务消息 / 定时对账兜底</text>
+<rect x="40" y="336" width="468" height="74" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4"/>
+<text x="64" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 本地 IDE 一键启动单进程</text>
+<text x="64" y="386" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">打个断点从头跟到尾一查到底</text>
+<line x1="508" y1="373" x2="612" y2="373" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<g>
+  <rect x="520" y="361" width="80" height="24" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="560" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">排查调试</text>
+</g>
+<rect x="612" y="336" width="468" height="74" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+<text x="636" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 起 8 个服务联调都费劲，问题跨机器</text>
+<text x="636" y="386" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">依赖 Tracing、集中日志与契约 Mock</text>
+<rect x="40" y="428" width="468" height="74" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4"/>
+<text x="64" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 1 条 CI/CD 流水线、1 套监控</text>
+<text x="64" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">改 1 个版本原子生效，省内存</text>
+<line x1="508" y1="465" x2="612" y2="465" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<g>
+  <rect x="520" y="453" width="80" height="24" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="560" y="465" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">运维发布</text>
+</g>
+<rect x="612" y="428" width="468" height="74" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+<text x="636" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ N 条流水线、K8s 容器编排与网格</text>
+<text x="636" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">版本兼容矩阵 + 多倍空载内存消耗</text>
+<g>
+  <rect x="40" y="516" width="1040" height="36" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="560" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">工业界共识：只有当你原本被「大泥球协作与单点故障」收的痛更重时，付微服务这笔税才划算！</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">工业界共识：只有当你原本被“大泥球协作与单点故障”收的痛更重时，付微服务这笔税才划算！</text>
+</svg>

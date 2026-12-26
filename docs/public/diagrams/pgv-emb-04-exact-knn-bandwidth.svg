@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">100 万 × 1536 维 Exact KNN 暴力扫：卡死系统的是内存带宽墙</title>
+  <desc id="desc">用小学乘法亲手算出精确扫描的硬件上限：算力过剩，数据搬运才是真正元凶</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">物理天花板</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">100 万 × 1536 维 Exact KNN 暴力扫：卡死系统的是内存带宽墙</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用小学乘法亲手算出精确扫描的硬件上限：算力过剩，数据搬运才是真正元凶</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Data volume -->
+  <g filter="url(#sh)">
+  <rect x="36" y="128" width="238" height="326" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="36.7" y="128.7" width="236.6" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="36.7" y="152" width="236.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="46" y="136" width="40" height="20" rx="5" fill="#4338ca"/>
+  <text x="66" y="146" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">DATA</text>
+  <text x="176" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">单次暴力扫描数据体量</text>
+  <line x1="37" y1="164.5" x2="273" y2="164.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="64" y="186" width="182" height="140" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="155" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#312e81">1,000,000 行</text>
+<text x="155" y="239" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#4338ca">× 1,536 维 (float32)</text>
+<text x="155" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#4338ca">× 4 字节 / 维</text>
+<text x="155" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="16" font-weight="700" fill="#881337">≈ 6.14 GB / 次</text>
+  <text x="155" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">每次用户提问，都要把</text>
+  <text x="155" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">这整块 6.14 GB 从头读一遍</text>
+  <g>
+  <rect x="90.5" y="405" width="129" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="155" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#64748b">且不含索引 / TOAST 膨胀</text>
+</g>
+
+  <line x1="278" y1="177" x2="314" y2="177" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+  <line x1="278" y1="291" x2="314" y2="291" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <line x1="278" y1="405" x2="314" y2="405" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  
+  <g filter="url(#sh)">
+  <rect x="320" y="128" width="468" height="98" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="320.7" y="128.7" width="466.6" height="30" rx="9" fill="#fef3c7"/>
+  <rect x="320.7" y="146" width="466.6" height="12.7" fill="#fef3c7"/>
+  <rect x="330" y="133" width="33" height="20" rx="5" fill="#d97706"/>
+  <text x="346.5" y="143" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">RAM</text>
+  <text x="571.5" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">全在内存（DDR 单路有效带宽 ≈ 50 GB/s）</text>
+  <line x1="321" y1="158.5" x2="787" y2="158.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="338" y="170" width="162" height="14" rx="7" fill="#f1f5f9"/>
+  <rect x="338" y="170" width="162" height="14" rx="7" fill="#f59e0b"/>
+  <text x="514" y="177" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">6.14 GB ÷ 50 GB/s ≈ 123 ms / 次</text>
+  <text x="338" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">加上 PG 逐行解包 / TOAST 开销，实测往往 300ms ~ 1.5s</text>
+
+  <line x1="792" y1="177" x2="822" y2="177" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <rect x="828" y="140" width="252" height="74" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="954" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#881337">50 QPS 需 307 GB/s</text>
+  <text x="954" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">当场击穿普通云机内存带宽！</text>
+  
+
+  <g filter="url(#sh)">
+  <rect x="320" y="242" width="468" height="98" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="320.7" y="242.7" width="466.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="320.7" y="260" width="466.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="330" y="247" width="40" height="20" rx="5" fill="#be123c"/>
+  <text x="350" y="257" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">NVMe</text>
+  <text x="575" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">内存放不下（读 NVMe SSD ≈ 3 GB/s）</text>
+  <line x1="321" y1="272.5" x2="787" y2="272.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="338" y="284" width="162" height="14" rx="7" fill="#f1f5f9"/>
+  <rect x="338" y="284" width="72" height="14" rx="7" fill="#e11d48"/>
+  <text x="514" y="291" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">6.14 GB ÷ 3 GB/s ≈ 2.05 秒 / 次</text>
+  <text x="338" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">每次查询全量刷盘，PageCache 抖动放大尾延迟</text>
+
+  <line x1="792" y1="291" x2="822" y2="291" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <rect x="828" y="254" width="252" height="74" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="954" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#881337">单次超时转圈</text>
+  <text x="954" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">2 秒+ 无法支撑在线交互</text>
+  
+
+  <g filter="url(#sh)">
+  <rect x="320" y="356" width="468" height="98" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="320.7" y="356.7" width="466.6" height="30" rx="9" fill="#f1f5f9"/>
+  <rect x="320.7" y="374" width="466.6" height="12.7" fill="#f1f5f9"/>
+  <rect x="330" y="361" width="33" height="20" rx="5" fill="#475569"/>
+  <text x="346.5" y="371" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">EBS</text>
+  <text x="571.5" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">普通云盘（ESSD/EBS 几百 MB/s）</text>
+  <line x1="321" y1="386.5" x2="787" y2="386.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="338" y="398" width="162" height="14" rx="7" fill="#f1f5f9"/>
+  <rect x="338" y="398" width="26" height="14" rx="7" fill="#94a3b8"/>
+  <text x="514" y="405" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">6.14 GB ÷ 0.3 GB/s ≈ 15 ~ 30 秒 / 次</text>
+  <text x="338" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#64748b">磁盘 IO 队列瞬间打满，影响同库其他 OLTP 业务</text>
+
+  <line x1="792" y1="405" x2="822" y2="405" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <rect x="828" y="368" width="252" height="74" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="954" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#881337">数据库直接假死</text>
+  <text x="954" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">生产环境绝对不可用</text>
+  
+
+  <rect x="36" y="472" width="1044" height="64" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">核心洞察：SIMD（AVX-512 / NEON）再快也变不出内存带宽！</text>
+<text x="48" y="509" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#92400e">现代 CPU 一条 SIMD 指令能并行算 16 个 float 乘法，算力早已过剩——但再快的 CPU 也要干等数据从内存通道搬进来。</text>
+<text x="48" y="525.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#92400e">向量暴力扫（Exact KNN）是典型的 Memory-Bandwidth Bound（内存带宽受限型）瓶颈，必须靠 ANN 索引跳过 99% 的无关行！</text>
+
+  
+</svg>

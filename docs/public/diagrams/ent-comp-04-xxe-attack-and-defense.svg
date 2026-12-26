@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 556" width="1120" height="556" role="img" aria-labelledby="t desc">
+  <title id="t">XXE 外部实体注入攻击链路 vs 禁用 DTD 彻底根治对比图</title>
+  <desc id="desc">几行伪造 XML 或 SVG 就能偷走服务器文件与云元数据；解析器关掉 DTD 即可一劳永逸根治</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="556" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="554.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右攻击防御图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">XXE 外部实体注入攻击链路 vs 禁用 DTD 彻底根治对比图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">几行伪造 XML 或 SVG 就能偷走服务器文件与云元数据；解析器关掉 DTD 即可一劳永逸根治</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="414" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top: Attack Success Chain -->
+  <rect x="44" y="112" width="1032" height="170" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="124" width="320" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="218" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">✕ 攻击链路：默认开启 DTD 的 XML 解析器直接替黑客偷文件 / 扫内网</text>
+</g>
+
+  <rect x="58" y="160" width="320" height="104" rx="8" fill="#0f172a"/>
+  <text x="70" y="180" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#fda4af">&lt;!DOCTYPE foo [</text>
+<text x="70" y="200" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#fda4af">  &lt;!ENTITY xxe SYSTEM</text>
+<text x="70" y="220" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#fde047">    &quot;file:///etc/passwd&quot;&gt;]&gt;</text>
+<text x="70" y="240" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#e2e8f0">&lt;user&gt;&lt;name&gt;&amp;xxe;&lt;/name&gt;&lt;/user&gt;</text>
+
+  <line x1="378" y1="212" x2="418" y2="212" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <rect x="420" y="162" width="286" height="100" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="563" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">默认 XML 解析器顺从执行 DTD</text>
+<text x="563" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">读取本机 /etc/passwd 或请求</text>
+<text x="563" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#be123c">169.254.169.254 云元数据!</text>
+<text x="563" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#64748b">偷走 IAM 临时密钥 / 内网探测</text>
+
+  <line x1="706" y1="212" x2="746" y2="212" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <rect x="748" y="162" width="310" height="100" rx="10" fill="#fff" stroke="#be123c" stroke-width="1.4"/>
+  <text x="903" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">敏感内容被回显或外带 (OOB XXE)</text>
+<text x="903" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">直接塞进 &lt;name&gt; 正文返回</text>
+<text x="903" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">或无回显时通过外发 DNS / HTTP</text>
+<text x="903" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">把机密文件悄悄传回黑客服务器！</text>
+
+  <!-- Bottom: Defense -->
+  <rect x="44" y="302" width="1032" height="114" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="314" width="294" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="205" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">✓ 彻底根治：在解析器显式禁用 DTD 与外部实体（一劳永逸！）</text>
+</g>
+
+  <g>
+  <rect x="63" y="349" width="266" height="38" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="196" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">同样的恶意 XML / SVG 载荷</text>
+</g>
+  <line x1="329" y1="368" x2="374" y2="368" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="376" y="346" width="388" height="44" rx="8" fill="#0f172a"/>
+  <text x="570" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#86efac">disallow-doctype-decl = true  (defusedxml)</text>
+  <line x1="764" y1="368" x2="810" y2="368" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="812" y="348" width="248" height="40" rx="7" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="936" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">🛡 词法解析首毫秒抛异常拒绝!</text>
+</g>
+
+  <!-- Hidden XXE surfaces note -->
+  <rect x="44" y="432" width="1032" height="66" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">⚠ 别以为接口全是 JSON 就免疫 XXE！以下隐形入口全是重灾区：</text>
+<text x="56" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">微信公众号老回调 XML、企业 SOAP、用户上传的 SVG 矢量图、DOCX / XLSX / PPTX（解压里面全是 XML！）、PDF 表单与 RSS 订阅源！</text>
+  
+  <line x1="32" y1="514" x2="1088" y2="514" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Java 关 disallow-doctype-decl；Python 换 defusedxml；前端/后端上传 SVG 务必白名单清洗或转栅格 PNG。</text>
+</svg>

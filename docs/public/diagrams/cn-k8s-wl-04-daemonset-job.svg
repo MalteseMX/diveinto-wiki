@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 565" width="1120" height="565" role="img" aria-labelledby="t desc">
+  <title id="t">DaemonSet（每节点必驻 1 副本）与 Job / CronJob（干完即退）拓扑对比</title>
+  <desc id="desc">补齐 K8s 四大核心工作负载的最后两块拼图：节点级基建守护 vs 一次性/定时批处理</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="565" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="563.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">工作负载</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">DaemonSet（每节点必驻 1 副本）与 Job / CronJob（干完即退）拓扑对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">补齐 K8s 四大核心工作负载的最后两块拼图：节点级基建守护 vs 一次性/定时批处理</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="228.5" y="101" width="663" height="22" rx="11" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="560" y="112" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">四选一速查：无状态常驻 → Deployment ｜ 有状态存储/选主 → StatefulSet ｜ 每机必装 → DaemonSet ｜ 跑完退出 → Job / CronJob</text>
+</g>
+<rect x="36" y="142" width="506" height="372" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="36.8" y="142.8" width="504.4" height="34" rx="11" fill="#d1fae5"/>
+<rect x="36.8" y="164" width="504.4" height="12.8" fill="#d1fae5"/>
+<text x="289" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">DaemonSet：每台节点必驻 1 个副本（自动补位）</text>
+<line x1="37" y1="176.5" x2="541" y2="176.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="60" y="194" width="214" height="108" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="72" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">Node 1</text>
+<g>
+  <rect x="72" y="228" width="188" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="166" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">🛡 fluent-bit / node_exporter</text>
+</g>
+<g>
+  <rect x="72" y="262" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="116" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<g>
+  <rect x="172" y="262" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="216" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<rect x="300" y="194" width="214" height="108" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="312" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">Node 2</text>
+<g>
+  <rect x="312" y="228" width="188" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="406" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">🛡 fluent-bit / node_exporter</text>
+</g>
+<g>
+  <rect x="312" y="262" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="356" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<g>
+  <rect x="412" y="262" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="456" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<rect x="60" y="320" width="214" height="108" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="72" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">Node 3</text>
+<g>
+  <rect x="72" y="354" width="188" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="166" y="367" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">🛡 fluent-bit / node_exporter</text>
+</g>
+<g>
+  <rect x="72" y="388" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="116" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<g>
+  <rect x="172" y="388" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="216" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<rect x="300" y="320" width="214" height="108" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="312" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">Node 4（新扩容）</text>
+<g>
+  <rect x="312" y="354" width="188" height="26" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="406" y="367" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">🛡 fluent-bit / node_exporter</text>
+</g>
+<g>
+  <rect x="312" y="388" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="356" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<g>
+  <rect x="412" y="388" width="88" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="456" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">业务 Pod</text>
+</g>
+<line x1="274" y1="374" x2="300" y2="374" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="60" y="452" width="454" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="72" y="470" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">新节点一加入 → 控制器自动补上第 4 个副本（1 节点 = 1 副本，无需设 replicas）</text>
+<rect x="566" y="142" width="518" height="372" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+<rect x="566.8" y="142.8" width="516.4" height="34" rx="11" fill="#e0e7ff"/>
+<rect x="566.8" y="164" width="516.4" height="12.8" fill="#e0e7ff"/>
+<text x="825" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">Job / CronJob：定时触发、干完即退、退出码 0</text>
+<line x1="567" y1="176.5" x2="1083" y2="176.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="590" y="204" width="136" height="94" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="658" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">⏰ CronJob</text>
+<g>
+  <rect x="620.5" y="245" width="75" height="22" rx="11" fill="#e0e7ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="658" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#4338ca">0 2 * * *</text>
+</g>
+<text x="658" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">每天凌晨 2 点</text>
+<line x1="726" y1="250" x2="762" y2="226" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<rect x="764" y="196" width="122" height="60" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="825" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">Job #1 (昨天)</text>
+<text x="825" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">管理重试次数</text>
+<line x1="886" y1="226" x2="916" y2="226" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="918" y="196" width="142" height="60" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="989" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">临时 Pod</text>
+<text x="989" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#047857">Completed (Exit 0)</text>
+<line x1="726" y1="250" x2="762" y2="312" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<rect x="764" y="282" width="122" height="60" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="825" y="303" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">Job #2 (今天)</text>
+<text x="825" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">管理重试次数</text>
+<line x1="886" y1="312" x2="916" y2="312" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<rect x="918" y="282" width="142" height="60" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="989" y="303" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">临时 Pod</text>
+<text x="989" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0369a1">Running → Exit 0</text>
+<rect x="590" y="368" width="470" height="42" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="608" y="389" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">生命周期：</text>
+<g>
+  <rect x="682" y="378" width="58" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="711" y="389" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">Pending</text>
+</g>
+<line x1="750" y1="389" x2="774" y2="389" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="776" y="378" width="58" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="805" y="389" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">Running</text>
+</g>
+<line x1="846" y1="389" x2="870" y2="389" stroke="#047857" stroke-width="1.4" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="872" y="378" width="124" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="934" y="389" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">Completed (Exit 0)</text>
+</g>
+<rect x="590" y="424" width="470" height="74" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="602" y="441" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚠ 生产必配两个防爆参数</text>
+<text x="602" y="461" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• concurrencyPolicy: Forbid — 上一次没跑完禁止新任务重叠并发</text>
+<text x="602" y="477.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• ttlSecondsAfterFinished: 86400 — 跑完自动垃圾回收，防 Pod 堆积</text>
+  <line x1="32" y1="523" x2="1088" y2="523" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="543" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">常见 DaemonSet：日志 Fluent Bit / 监控 Node Exporter / CNI 网络插件；常见 Job：数据迁移 / 对账报表 / 定时备份</text>
+</svg>

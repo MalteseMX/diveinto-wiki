@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">三大投递语义对比：网络闪断 / ACK 丢失瞬间会发生什么？</title>
+  <desc id="desc">分布式网络永远存在丢包与重试，不存在免费的“刚好一次”——要么接受极少量丢，要么接受重复并做幂等</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">投递语义</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">三大投递语义对比：网络闪断 / ACK 丢失瞬间会发生什么？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分布式网络永远存在丢包与重试，不存在免费的“刚好一次”——要么接受极少量丢，要么接受重复并做幂等</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="108" width="1056" height="126" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<g>
+  <rect x="50" y="124" width="85" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="92.5" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">At-Most-Once</text>
+</g>
+<text x="186" y="135" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">至多一次（可能丢，绝不重）</text>
+<g>
+  <rect x="70" y="172" width="96" height="28" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="118" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">发出消息</text>
+</g>
+<line x1="166" y1="186" x2="206" y2="186" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="208" y="172" width="248" height="28" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="332" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">不等确认 / 收到先提交进度</text>
+</g>
+<line x1="456" y1="186" x2="496" y2="186" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="498" y="172" width="212" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="604" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">⚡ 干一半崩溃 → 永久丢!</text>
+</g>
+<text x="420" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">适用：非关键监控日志、点击打点（允许少量丢失）</text>
+<rect x="842" y="126" width="226" height="90" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="955" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">0 次或 1 次</text>
+<text x="955" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">极快 · 但会静默丢消息</text>
+
+<rect x="32" y="250" width="1056" height="148" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<g>
+  <rect x="50" y="266" width="88" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="94" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">At-Least-Once</text>
+</g>
+<text x="186" y="277" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">至少一次（绝不丢，可能重 · 推荐!）</text>
+<g>
+  <rect x="70" y="304" width="96" height="28" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="118" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">发出消息</text>
+</g>
+<line x1="166" y1="318" x2="206" y2="318" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="208" y="304" width="248" height="28" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="332" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">等 Broker 落盘确认（超时重试）</text>
+</g>
+<line x1="456" y1="318" x2="496" y2="318" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="498" y="304" width="256" height="28" rx="14" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
+  <text x="626" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">干完再提交 Offset（未提交就重投）</text>
+</g>
+<rect x="130" y="352" width="600" height="32" rx="16" fill="#047857"/>
+<text x="430" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">🛡 + 消费端幂等去重 = 业务视角恰好一次！（生产 95% 业务的标准答案！）</text>
+<rect x="842" y="268" width="226" height="112" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="955" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">1 次或 N 次</text>
+<text x="955" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">不丢 · 配合幂等稳如泰山</text>
+
+<rect x="32" y="414" width="1056" height="114" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <rect x="50" y="430" width="80" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="90" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">Exactly-Once</text>
+</g>
+<text x="186" y="441" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">恰好一次（MQ 内部封闭事务）</text>
+<g>
+  <rect x="79" y="462" width="146" height="28" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="152" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">Producer 幂等号</text>
+</g>
+<line x1="225" y1="476" x2="262" y2="476" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="264" y="462" width="220" height="28" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="374" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">Broker 两阶段事务提交</text>
+</g>
+<line x1="484" y1="476" x2="520" y2="476" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="523" y="462" width="290" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="668" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">Read-Process-Write 同事务</text>
+</g>
+<text x="420" y="508" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">局限：仅限封闭系统内（如 Kafka Streams / Flink → Kafka），吞吐与复杂度代价高</text>
+<rect x="842" y="432" width="226" height="78" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="955" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">精确 1 次</text>
+<text x="955" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">仅限封闭流 · 代价较高</text>
+
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">经典面试金句：分布式里无法靠 MQ 单方面消灭重复，最经济可靠的方案永远是「At-Least-Once + 业务幂等（唯一键/状态机/版本号）」</text>
+</svg>

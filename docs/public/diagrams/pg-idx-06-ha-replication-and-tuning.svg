@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 585" width="1120" height="585" role="img" aria-labelledby="t desc">
+  <title id="t">PostgreSQL 生产高可用全链路：PgBouncer + 物理/逻辑双复制</title>
+  <desc id="desc">一次性打通连接池、Patroni+etcd 自动切主、synchronous_commit 权衡与零停机升级 CDC</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="585" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="583.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">生产拓扑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">PostgreSQL 生产高可用全链路：PgBouncer + 物理/逻辑双复制</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一次性打通连接池、Patroni+etcd 自动切主、synchronous_commit 权衡与零停机升级 CDC</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: App -> PgBouncer -->
+  <rect x="30" y="218" width="146" height="106" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="103" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">应用层 Pod</text>
+  <text x="103" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4338ca">K8s 多副本</text>
+  <text x="103" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">读写分离路由</text>
+
+  <line x1="178" y1="271" x2="208" y2="271" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <rect x="212" y="218" width="148" height="106" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="286" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#134e4a">PgBouncer</text>
+  <text x="286" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">Transaction 模式</text>
+  <text x="286" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">5000 → 50 连接</text>
+
+  <line x1="362" y1="271" x2="394" y2="271" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- Center: PG Primary + tuning card -->
+  <g filter="url(#sh)">
+  <rect x="398" y="158" width="264" height="320" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="398.7" y="158.7" width="262.6" height="40" rx="11" fill="#e0f2fe"/>
+  <rect x="398.7" y="186" width="262.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="408" y="168" width="32" height="20" rx="5" fill="#0369a1"/>
+  <text x="424" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">RW</text>
+  <text x="547" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#0c4a6e">PG Primary 主库</text>
+  <line x1="399" y1="198.5" x2="661" y2="198.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="448" y="211" width="164" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="530" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">synchronous_commit 权衡旋钮</text>
+</g>
+  <text x="414" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• off：最快，宕机可丢几百毫秒</text>
+<text x="414" y="267" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• local：单机落盘即可返回</text>
+<text x="414" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• on (默认)：同步备接收并落盘</text>
+<text x="414" y="305" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">• remote_apply：备库重放完可查!</text>
+
+  <rect x="414" y="332" width="232" height="130" rx="9" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.3"/>
+  <text x="530" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">16C / 64GB 推荐参数卡</text>
+  <text x="428" y="376" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#312e81">shared_buffers = 16GB</text>
+<text x="428" y="394" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#312e81">effective_cache_size = 48GB</text>
+<text x="428" y="412" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#312e81">work_mem = 32MB</text>
+<text x="428" y="430" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#312e81">random_page_cost = 1.1</text>
+<text x="428" y="448" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#312e81">max_connections = 300</text>
+
+  <!-- Right Upper: Physical streaming replication + Patroni + etcd -->
+  <path d="M 664 236 C 694 236 694 196 720 196" fill="none" stroke="#0369a1" stroke-width="2.4" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="667.5" y="149" width="45" height="18" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="690" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">WAL 流</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="724" y="112" width="364" height="186" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="724.7" y="112.7" width="362.6" height="34" rx="11" fill="#e0f2fe"/>
+  <rect x="724.7" y="134" width="362.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="734" y="119" width="32" height="20" rx="5" fill="#0369a1"/>
+  <text x="750" y="129" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">HA</text>
+  <text x="923" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">物理流复制（字节级一模一样 · 含 DDL）</text>
+  <line x1="725" y1="146.5" x2="1087" y2="146.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="742" y="160" width="154" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7"/>
+  <text x="819" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">Standby 备库</text>
+  <text x="819" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">只读分流 / 热备</text>
+
+  <rect x="914" y="160" width="156" height="62" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="992" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">Patroni + etcd</text>
+  <text x="992" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">抢租约锁防脑裂!</text>
+
+  <text x="742" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">主库失联 → 备库在 etcd 争抢租约分布式锁</text>
+<text x="742" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">→ 胜出备库 Promote 自动晋升新主（防 Split-Brain）</text>
+
+  <!-- Right Lower: Logical replication -->
+  <path d="M 664 316 C 694 316 694 402 720 402" fill="none" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="663" y="431" width="54" height="18" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="690" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">logical</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="724" y="318" width="364" height="204" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="724.7" y="318.7" width="362.6" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="724.7" y="340" width="362.6" height="12.7" fill="#d1fae5"/>
+  <rect x="734" y="325" width="33" height="20" rx="5" fill="#047857"/>
+  <text x="750.5" y="335" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">CDC</text>
+  <text x="923.5" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">逻辑复制（行级 Pub/Sub · 默认不同步 DDL）</text>
+  <line x1="725" y1="352.5" x2="1087" y2="352.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="742" y="366" width="328" height="42" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="906" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">PG 新大版本集群 (14 → 17)</text>
+    <text x="906" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">零停机跨大版本平滑升级</text>
+  
+    <rect x="742" y="416" width="328" height="42" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="906" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">Debezium / Kafka CDC 管道</text>
+    <text x="906" y="447" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">异步同步至 ES / ClickHouse / Redis</text>
+  
+  <text x="906" y="490" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">⚠ 原生逻辑复制默认不同步 DDL（改表结构需人工双边执行）</text>
+
+  <!-- Footer -->
+  <rect x="30" y="534" width="1058" height="30" rx="8" fill="#f1f5f9"/>
+  <text x="560" y="549" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">物理复制保高可用与灾备（HA） ｜ 逻辑复制做零停机大版本升级与实时数据同步（CDC）</text>
+
+  
+</svg>

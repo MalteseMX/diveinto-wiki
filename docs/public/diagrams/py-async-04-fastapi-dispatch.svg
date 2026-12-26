@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">FastAPI / Starlette 请求分发真相：async def 主循环 vs def 线程池 vs 重任务队列</title>
+  <desc id="desc">彻底消灭“FastAPI 写 async def 反而变慢”和“def 路由莫名排队”的生产迷茫</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">FastAPI / Starlette 请求分发真相：async def 主循环 vs def 线程池 vs 重任务队列</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底消灭“FastAPI 写 async def 反而变慢”和“def 路由莫名排队”的生产迷茫</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="204" width="196" height="162" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+</g>
+<text x="138" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#312e81">HTTP 请求涌入</text>
+<g>
+  <rect x="79" y="270" width="118" height="24" rx="12" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="138" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">Uvicorn + uvloop</text>
+</g>
+<text x="138" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">Starlette 路由分发</text>
+<text x="138" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">按函数签名自动分流</text>
+<path d="M 236 250 L 274 250 L 274 166 L 306 166" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<path d="M 236 285 L 306 285" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<path d="M 236 320 L 274 320 L 274 424 L 306 424" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<g filter="url(#sh)">
+  <rect x="308" y="106" width="238" height="118" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+</g>
+<text x="324" y="130" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">@app.get(&quot;/async-ok&quot;)</text>
+<g>
+  <rect x="324" y="148" width="88" height="22" rx="11" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="368" y="159" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">async def</text>
+</g>
+<text x="324" y="186" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">直接进入唯一 Event Loop 主线程</text>
+<text x="324" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">搭配 asyncpg / httpx 非阻塞驱动</text>
+<line x1="546" y1="165" x2="584" y2="165" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="586" y="106" width="494" height="118" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.4"/>
+<g>
+  <rect x="602" y="120" width="126" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="665" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">✓ 绿灯：万级并发</text>
+</g>
+<rect x="602" y="147" width="462" height="68" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="614" y="165" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">❌ 反面陷阱：若误在 async def 里写 requests.get() / time.sleep()</text>
+<text x="614" y="181.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">堵死主循环，连其他接口和 /healthz 一起 3.606s 串行雪崩！</text>
+<g filter="url(#sh)">
+  <rect x="308" y="242" width="238" height="118" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+</g>
+<text x="324" y="266" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">@app.get(&quot;/sync-legacy&quot;)</text>
+<g>
+  <rect x="324" y="284" width="54" height="22" rx="11" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="351" y="295" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">def</text>
+</g>
+<text x="324" y="322" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#92400e">经 anyio.to_thread.run_sync</text>
+<text x="324" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">丢进后台线程池隔离执行</text>
+<line x1="546" y1="301" x2="584" y2="301" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="586" y="242" width="494" height="118" rx="10" fill="#fff" stroke="#fde68a" stroke-width="1.4"/>
+<g>
+  <rect x="602" y="256" width="186" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="695" y="267" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">⚠ 橙灯：AnyIO 默认 40 线程封顶</text>
+</g>
+<text x="602" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• 隔离了主循环，但同步 SDK 并发超过 40 就会排队等线程！</text>
+<text x="602" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• 实测模拟（4 线程跑 12 个 0.3s 请求）：分 3 波排队 = 0.902s</text>
+<text x="602" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• 同步代码里反向调异步极易死锁 → 全链路统一异步或彻底隔离</text>
+<g filter="url(#sh)">
+  <rect x="308" y="378" width="238" height="114" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+</g>
+<text x="324" y="402" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">POST /parse-pdf</text>
+<g>
+  <rect x="324" y="420" width="94" height="22" rx="11" fill="#0d9488" stroke="#0d9488" stroke-width="1"/>
+  <text x="371" y="431" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">202 Accepted</text>
+</g>
+<text x="324" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">重 CPU 任务立刻返回 task_id</text>
+<text x="324" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">前端轮询 / SSE 订阅结果</text>
+<line x1="546" y1="435" x2="584" y2="435" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<rect x="586" y="378" width="494" height="114" rx="10" fill="#fff" stroke="#99f6e4" stroke-width="1.4"/>
+<g>
+  <rect x="602" y="392" width="150" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="677" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#134e4a">✓ 异步任务解耦队列</text>
+</g>
+<text x="602" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">投递 Redis / RabbitMQ  →  独立多进程 / GPU Worker 集群消化</text>
+<text x="602" y="460" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">Web 网关永远保持毫秒级轻盈响应，彻底不怕长耗时重计算拖垮全站</text>
+<rect x="40" y="510" width="1040" height="48" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="52" y="528" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">黄金法则：纯非阻塞 I/O 用 async def；老同步 SDK 用 def（心里有数 40 线程上限）；超过 2 秒的重 CPU 计算直接丢进 MQ + 独立 Worker。</text>
+  
+</svg>

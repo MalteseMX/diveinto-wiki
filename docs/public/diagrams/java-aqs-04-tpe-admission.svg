@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">线程池 execute() 任务接纳四步流水线（先队列、再扩容！）</title>
+  <desc id="desc">破除「超过核心线程数就立刻开新线程」的经典误区 —— JDK 默认设计是先塞满队列，实在塞不下才招临时工</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">决策流程图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">线程池 execute() 任务接纳四步流水线（先队列、再扩容！）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除「超过核心线程数就立刻开新线程」的经典误区 —— JDK 默认设计是先塞满队列，实在塞不下才招临时工</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="176" width="106" height="52" rx="26" fill="#0f172a" stroke="#0f172a" stroke-width="1.4"/>
+</g>
+<text x="89" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#ffffff">execute()</text>
+<text x="89" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#cbd5e1">提交新任务</text>
+<line x1="142" y1="202" x2="172" y2="202" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="240.5" y="118.5" width="43" height="19" rx="9.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="262" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">关口 ①</text>
+</g>
+<g filter="url(#sh)">
+  <polygon points="262,150 348,202 262,254 176,202" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+<text x="262" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">workers &lt; core?</text>
+<text x="262" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">核心线程未满？</text>
+<line x1="262" y1="254" x2="262" y2="300" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="237.5" y="265" width="49" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="262" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">是 (YES)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="174" y="304" width="176" height="80" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+</g>
+<text x="262" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">创建核心线程</text>
+<text x="262" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">立刻执行当前新任务</text>
+<text x="262" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">（默认永不回收空闲线程）</text>
+<line x1="348" y1="202" x2="398" y2="202" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="360" y="175" width="26" height="18" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="373" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#1e293b">否</text>
+</g>
+<g>
+  <rect x="449" y="118.5" width="78" height="19" rx="9.5" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="488" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">关口 ② 先队列!</text>
+</g>
+<g filter="url(#sh)">
+  <polygon points="488,150 574,202 488,254 402,202" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+</g>
+<text x="488" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">queue.offer()</text>
+<text x="488" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">等待队列能塞下？</text>
+<line x1="488" y1="254" x2="488" y2="300" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="462" y="265" width="52" height="18" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="488" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">是 (入队)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="396" y="304" width="184" height="80" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+<text x="488" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">任务入队排队</text>
+<text x="488" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">二次校验 RUNNING 状态</text>
+<text x="488" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">防并发 shutdown() 遗漏!</text>
+<line x1="574" y1="202" x2="626" y2="202" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="576.5" y="175" width="47" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="600" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">队列满!</text>
+</g>
+<g>
+  <rect x="677" y="118.5" width="78" height="19" rx="9.5" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="716" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">关口 ③ 再扩容!</text>
+</g>
+<g filter="url(#sh)">
+  <polygon points="716,150 802,202 716,254 630,202" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+<text x="716" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">workers &lt; max?</text>
+<text x="716" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">最大线程未满？</text>
+<line x1="716" y1="254" x2="716" y2="300" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="690" y="265" width="52" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="716" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">是 (扩容)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="622" y="304" width="188" height="80" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+</g>
+<text x="716" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">创建非核心临时工</text>
+<text x="716" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">立刻执行「刚进来的新任务」</text>
+<text x="716" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">（注意：不是去跑队头旧任务!）</text>
+<line x1="802" y1="202" x2="856" y2="202" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="810" y="175" width="38" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="829" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">全满!</text>
+</g>
+<g>
+  <rect x="926" y="118.5" width="84" height="19" rx="9.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="968" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">关口 ④ 拒绝兜底</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="860" y="160" width="220" height="224" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+  <rect x="860.9" y="160.9" width="218.2" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="860.9" y="182" width="218.2" height="12.9" fill="#ffe4e6"/>
+  <text x="970" y="177" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">RejectedExecutionHandler</text>
+  <line x1="861" y1="194.5" x2="1079" y2="194.5" stroke="#be123c" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="876" y="202" width="188" height="36" rx="7" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="970" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">AbortPolicy (默认)</text>
+<text x="970" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">直接抛异常保护系统</text>
+<rect x="876" y="246" width="188" height="36" rx="7" fill="#fef3c7" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="970" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">CallerRunsPolicy</text>
+<text x="970" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">提交者线程自己兜底执行</text>
+<rect x="876" y="290" width="188" height="36" rx="7" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="970" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">DiscardPolicy</text>
+<text x="970" y="317" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">静默丢弃（易丢业务!）</text>
+<rect x="876" y="334" width="188" height="36" rx="7" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="970" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">DiscardOldestPolicy</text>
+<text x="970" y="361" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">踢掉队头最老任务重试</text>
+<path d="M 488 384 L 488 418" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="422" width="774" height="96" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="45.5" y="411.5" width="145" height="21" rx="10.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="118" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">高频线上事故：无界队列陷阱</text>
+</g>
+<text x="56" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">如果错用了默认 Integer.MAX_VALUE 无界队列（例如 Executors.newFixedThreadPool / newSingleThreadExecutor）：</text>
+<text x="56" y="474" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">→ 关口 ② queue.offer(task) 永远返回 true！导致关口 ③（maximumPoolSize 扩容）和关口 ④（拒绝策略）形同虚设！</text>
+<text x="56" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">→ 流量洪峰来袭时，百万任务堆积在堆内存里，直接把服务打到 OutOfMemoryError (OOM)！</text>
+<rect x="828" y="422" width="256" height="96" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="840" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">拓展：Tomcat 为什么要反着来？</text>
+<text x="840" y="459" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">Web/IO 场景希望先扩容线程提高响应速度，所以</text>
+<text x="840" y="475.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">Tomcat 魔改了 TaskQueue：先拉满 maxThreads，</text>
+<text x="840" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#115e59">最后才真正入队！</text>
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产铁律：禁用 Executors 快捷工厂，手写 new ThreadPoolExecutor() 并指定有界队列容量与有意义的线程名前缀</text>
+</svg>

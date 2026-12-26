@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 550" width="1120" height="550" role="img" aria-labelledby="t desc">
+  <title id="t">防跨租户数据泄露 4 道纵深闸门：从 JWT 验签一路守到 PostgreSQL RLS 引擎底座</title>
+  <desc id="desc">哪怕业务研发真的写漏了 WHERE tenant_id，数据库内核的 Row-Level Security 依然死死守住最后防线</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="550" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="548.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">自上而下多层防御图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">防跨租户数据泄露 4 道纵深闸门：从 JWT 验签一路守到 PostgreSQL RLS 引擎底座</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">哪怕业务研发真的写漏了 WHERE tenant_id，数据库内核的 Row-Level Security 依然死死守住最后防线</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="408" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- 4 Horizontal Gates Left -->
+  
+    <rect x="44" y="120" width="664" height="68" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+    <g>
+  <rect x="58" y="140" width="100" height="28" rx="6" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="108" y="154" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">闸门 1</text>
+</g>
+    <text x="174" y="144" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">网关 / 认证层</text>
+<text x="174" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">从已验签 JWT 提取 tenant_id（严禁信 URL/Header 明文传参!）</text>
+  
+
+    <rect x="44" y="204" width="664" height="68" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+    <g>
+  <rect x="58" y="224" width="100" height="28" rx="6" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="108" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">闸门 2</text>
+</g>
+    <text x="174" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">ORM 全局拦截器</text>
+<text x="174" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">自动追加 AND tenant_id = ctx.tenantId，禁止随意写无保护裸 SQL</text>
+  
+
+    <rect x="44" y="288" width="664" height="68" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+    <g>
+  <rect x="58" y="308" width="100" height="28" rx="6" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="108" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">闸门 3</text>
+</g>
+    <text x="174" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">事务级上下文绑定</text>
+<text x="174" y="332" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#1e293b">SET LOCAL app.current_tenant_id = &#39;t_1024&#39;（必须 LOCAL 防连接池串租户!）</text>
+  
+
+    <rect x="44" y="372" width="664" height="68" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+    <g>
+  <rect x="58" y="392" width="100" height="28" rx="6" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="108" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">闸门 4</text>
+</g>
+    <text x="174" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">PostgreSQL RLS 内核</text>
+<text x="174" y="416" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#1e293b">USING (tenant_id = current_setting(&#39;app.current_tenant_id&#39;)) 物理锁死行级可见性!</text>
+  
+
+  <!-- Right: Red Attack/Bug Path intercepted at Gate 4 -->
+  <rect x="734" y="120" width="342" height="320" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="6 3"/>
+  <g>
+  <rect x="835" y="135" width="140" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="905" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">⚠ 研发手误 / 绕过拦截器场景</text>
+</g>
+  <rect x="756" y="178" width="298" height="48" rx="7" fill="#0f172a"/>
+  <text x="905" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fda4af">SELECT * FROM invoices;</text>
+  <text x="905" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#881337">(忘了写 WHERE tenant_id = ?)</text>
+  <line x1="905" y1="256" x2="905" y2="372" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+  <line x1="905" y1="396" x2="710" y2="396" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="758" y="379" width="294" height="42" rx="7" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="905" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">🛡 被 PG RLS 内核死死拦截！仅返回 t_1024 行</text>
+</g>
+
+  <rect x="44" y="454" width="1032" height="44" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">连接池致命坑：必须用 SET LOCAL（仅当前事务有效，COMMIT/ROLLBACK 自动清空）！如果误用 SET SESSION，连接归还 pool 后下个租户直接看到上个租户的数据！</text>
+  
+  <line x1="32" y1="508" x2="1088" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：表所有者与 SUPERUSER 默认绕过 RLS，应用账号必须是非特权角色并开启 FORCE ROW LEVEL SECURITY。</text>
+</svg>

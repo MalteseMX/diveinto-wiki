@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 550" width="1120" height="550" role="img" aria-labelledby="t desc">
+  <title id="t">反面教材：全球共用一个大数据库 + 简单软删除的 4 大合规与法律雷区</title>
+  <desc id="desc">为什么传统单中心互联网架构在跨国出海 GDPR / 数据驻留合规下全线崩溃？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="550" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="548.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">风险标注全景图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">反面教材：全球共用一个大数据库 + 简单软删除的 4 大合规与法律雷区</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么传统单中心互联网架构在跨国出海 GDPR / 数据驻留合规下全线崩溃？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="408" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Central Bad DB -->
+  <rect x="372" y="218" width="376" height="122" rx="14" fill="#fff1f2" stroke="#be123c" stroke-width="2.4"/>
+  <text x="560" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#be123c">☠ 美东单一主库 (Naive Global DB)</text>
+<text x="560" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#881337">混存 EU / US / SG / CN 全部明文 PII</text>
+<text x="560" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#881337">邮箱 · 家庭住址 · IP · 聊天记录 · 支付账单</text>
+
+  <!-- 4 Legal Minefield Cards -->
+  <g filter="url(#sh)">
+  <rect x="46" y="120" width="294" height="128" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="46.7" y="120.7" width="292.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="46.7" y="138" width="292.6" height="12.7" fill="#ffe4e6"/>
+  <text x="193" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">雷区 ① 跨境乱存</text>
+  <line x1="47" y1="150.5" x2="339" y2="150.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="60" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">欧盟、新加坡、中国用户明文</text>
+<text x="60" y="187" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">统统落盘到美国磁盘，直接违反</text>
+<text x="60" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">数据驻留与出境安全审查法规!</text>
+  <line x1="340" y1="184" x2="372" y2="246" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <g filter="url(#sh)">
+  <rect x="780" y="120" width="294" height="128" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="780.7" y="120.7" width="292.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="780.7" y="138" width="292.6" height="12.7" fill="#ffe4e6"/>
+  <text x="927" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">雷区 ② 统一日志与 3 年冷备</text>
+  <line x1="781" y1="150.5" x2="1073" y2="150.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="794" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">堆栈含 email/Token/IP 打进美国</text>
+<text x="794" y="187" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">ELK/Sentry；冷备每晚全打包锁死</text>
+<text x="794" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">美西 S3（3 年不可改写）!</text>
+  <line x1="780" y1="184" x2="748" y2="246" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <g filter="url(#sh)">
+  <rect x="46" y="318" width="294" height="128" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="46.7" y="318.7" width="292.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="46.7" y="336" width="292.6" height="12.7" fill="#ffe4e6"/>
+  <text x="193" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">雷区 ③ 全球客服裸查导出</text>
+  <line x1="47" y1="348.5" x2="339" y2="348.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="60" y="366" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">任意国家运维/客服连同一后台</text>
+<text x="60" y="385" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">即可 SELECT * 看遍欧洲用户住址</text>
+<text x="60" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">并随意一键导出 CSV!</text>
+  <line x1="372" y1="310" x2="340" y2="366" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <g filter="url(#sh)">
+  <rect x="780" y="318" width="294" height="128" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="780.7" y="318.7" width="292.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="780.7" y="336" width="292.6" height="12.7" fill="#ffe4e6"/>
+  <text x="927" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">雷区 ④ 假装删除（软删除）</text>
+  <line x1="781" y1="348.5" x2="1073" y2="348.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="794" y="366" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">只执行 UPDATE is_deleted = 1！</text>
+<text x="794" y="385" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">ES、ClickHouse、Kafka、3 年冷备</text>
+<text x="794" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">纹丝不动 → 30 天期满直接违约!</text>
+  <line x1="748" y1="310" x2="780" y2="366" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <g>
+  <rect x="336" y="455" width="448" height="26" rx="13" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="560" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">⚖ GDPR 罚金上限：全球年营业额 4% 或 2000 万欧元（取高者）！不是加几行 if 就能补救的架构级红线！</text>
+</g>
+  
+  <line x1="32" y1="508" x2="1088" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">合规不是法务的事——跨境存储、统一日志、客服裸查与假软删除，全都要从架构底座彻底重设计。</text>
+</svg>

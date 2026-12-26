@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">Feed 信息流三种架构对比：纯推写爆炸 vs 纯拉读卡死 vs 推拉结合混合模型</title>
+  <desc id="desc">微博 / Twitter / 小红书真实线上如何同时扛住 5000 万粉大 V 发帖与亿级用户毫秒级刷流</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三栏架构对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Feed 信息流三种架构对比：纯推写爆炸 vs 纯拉读卡死 vs 推拉结合混合模型</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">微博 / Twitter / 小红书真实线上如何同时扛住 5000 万粉大 V 发帖与亿级用户毫秒级刷流</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Pure Push -->
+  <g filter="url(#sh)">
+  <rect x="44" y="118" width="326" height="368" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="118.7" width="324.6" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="144" width="324.6" height="12.7" fill="#ffe4e6"/>
+  <text x="207" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">纯推模式（写扩散 Fan-out on Write）</text>
+  <line x1="45" y1="156.5" x2="369" y2="156.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="109" y="169" width="196" height="30" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="207" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#78350f">顶流大 V 发 1 帖 (5000万粉)</text>
+</g>
+  <line x1="207" y1="199" x2="112" y2="244" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <line x1="207" y1="199" x2="207" y2="244" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <line x1="207" y1="199" x2="302" y2="244" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="67" y="247" width="280" height="38" rx="7" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="207" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#fff">💥 炸出 5,000 万条写砸爆收件箱!</text>
+</g>
+  <line x1="207" y1="316" x2="207" y2="348" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="95" y="353" width="224" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="207" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">读：仅查自己收件箱 (极快!)</text>
+</g>
+  <rect x="64" y="406" width="286" height="64" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="76" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">死穴</text>
+<text x="76" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#9f1239">写爆炸 + 大量僵尸粉白占昂贵内存！</text>
+
+  <!-- Pure Pull -->
+  <g filter="url(#sh)">
+  <rect x="397" y="118" width="326" height="368" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="397.7" y="118.7" width="324.6" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="397.7" y="144" width="324.6" height="12.7" fill="#fef3c7"/>
+  <text x="560" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">纯拉模式（读扩散 Fan-out on Read）</text>
+  <line x1="398" y1="156.5" x2="722" y2="156.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="453" y="169" width="214" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">写：仅写自己发件箱 1 条 (极快!)</text>
+</g>
+  <line x1="560" y1="199" x2="560" y2="244" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="448" y="247" width="224" height="38" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#1e293b">各自 Outbox 安静存着</text>
+</g>
+  <line x1="560" y1="316" x2="465" y2="348" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <line x1="560" y1="316" x2="560" y2="348" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <line x1="560" y1="316" x2="655" y2="348" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="420" y="353" width="280" height="30" rx="6" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="560" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#fff">💥 刷首页并发拉 800 个箱子归并!</text>
+</g>
+  <rect x="417" y="406" width="286" height="64" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="429" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">死穴</text>
+<text x="429" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#92400e">读放大严重，关注多的人刷首页卡死！</text>
+
+  <!-- Hybrid Push + Pull -->
+  <g filter="url(#sh)">
+  <rect x="750" y="118" width="326" height="368" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="750.7" y="118.7" width="324.6" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="750.7" y="144" width="324.6" height="12.7" fill="#d1fae5"/>
+  <text x="913" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">✓ 推拉结合混合模型（工业标准!）</text>
+  <line x1="751" y1="156.5" x2="1075" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="775" y="169" width="276" height="30" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="913" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#312e81">按粉丝数阈值分流 (如 10,000)</text>
+</g>
+  <rect x="772" y="218" width="282" height="60" rx="7" fill="#fff" stroke="#059669"/>
+  <text x="913" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">普通作者 (&lt; 1万粉)</text>
+<text x="913" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#64748b">发帖时「推」给活跃粉丝收件箱!</text>
+  <rect x="772" y="288" width="282" height="60" rx="7" fill="#fff" stroke="#0284c7"/>
+  <text x="913" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">顶流大 V (≥ 1万粉)</text>
+<text x="913" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#64748b">只写自己发件箱，不炸写扩散!</text>
+  <rect x="772" y="362" width="282" height="52" rx="7" fill="#047857"/>
+  <text x="913" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">刷首页毫秒归并！</text>
+<text x="913" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#d1fae5">1 次自己收件箱 + 少量关注大 V 发件箱</text>
+  <text x="913" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">✓ 兼得低延迟读 + 无写爆炸 + 僵尸粉零浪费！</text>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">真实线上加分细节：只向最近 7 天活跃粉丝推送（过滤僵尸粉），并对沉睡用户重登录时回补拉取！</text>
+</svg>

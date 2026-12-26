@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">5 年社招视角：本地事务 → 分布式事务选型决策树</title>
+  <desc id="desc">能用领域合并保单库就别强上分布式事务；真拆库后按吞吐、侵入度与资金风险对号入座</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">选型决策树</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">5 年社招视角：本地事务 → 分布式事务选型决策树</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">能用领域合并保单库就别强上分布式事务；真拆库后按吞吐、侵入度与资金风险对号入座</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="204" width="196" height="112" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+</g>
+  <text x="140" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">是否都在</text>
+  <text x="140" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">同一个数据库内?</text>
+
+  <g filter="url(#sh)">
+  <rect x="294" y="112" width="290" height="98" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+</g>
+  <text x="439" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">✅ 本地 ACID 短事务（首选!）</text>
+  <text x="439" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">禁包 RPC · 避开自调用失效 · 防写偏斜</text>
+  <text x="439" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">唯一索引 + FOR UPDATE / 乐观锁</text>
+
+  <g filter="url(#sh)">
+  <rect x="294" y="246" width="224" height="104" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+</g>
+  <text x="406" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">跨库场景：</text>
+  <text x="406" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">按一致性与延迟选型</text>
+
+  
+    <rect x="584" y="120" width="492" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="606" y="146" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">Outbox 本地消息表 / MQ 事务消息</text>
+    <text x="606" y="172" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">高并发最终一致首选（订单→发券/通知）</text>
+    <line x1="518" y1="298" x2="584" y2="158" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  
+    <rect x="584" y="214" width="492" height="76" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="606" y="240" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#134e4a">Saga / Temporal 持久化编排</text>
+    <text x="606" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#115e59">多步长流程需补偿（机酒预订/AI任务）</text>
+    <line x1="518" y1="298" x2="584" y2="252" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  
+    <rect x="584" y="308" width="492" height="76" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="606" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#78350f">TCC (Try / Confirm / Cancel)</text>
+    <text x="606" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">极严苛核心资金冻结（必带控制表）</text>
+    <line x1="518" y1="298" x2="584" y2="346" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  
+    <rect x="584" y="402" width="492" height="76" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="606" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">2PC / XA 强同步协议</text>
+    <text x="606" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">仅限低并发内部系统（全程锁行吞吐低）</text>
+    <line x1="518" y1="298" x2="584" y2="440" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  
+
+  <path d="M 140 204 L 140 160 L 294 160" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <text x="206" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">是</text>
+  <line x1="238" y1="298" x2="294" y2="298" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+  <text x="266" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#312e81">否</text>
+
+  <rect x="42" y="486" width="1034" height="32" rx="7" fill="#ecfdf5" stroke="#059669"/>
+  <text x="560" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">终极底线：任何跨库资金/库存核心链路，无论用哪种分布式事务，都必须配准实时或 T+1 对账闭环！</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：Transaction 内严禁包裹 HTTP/gRPC 慢调用，否则高并发下瞬间打爆数据库连接池。</text>
+</svg>

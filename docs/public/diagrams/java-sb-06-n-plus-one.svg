@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 594" width="1120" height="594" role="img" aria-labelledby="t desc">
+  <title id="t">MyBatis N+1 查询雪崩 vs 批量 IN 查询 + 内存 Map 组装</title>
+  <desc id="desc">最容易被忽视的性能杀手：代码看起来干净优雅，但线上每查 100 条订单就偷偷向 MySQL 狂轰 101 次！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="594" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="592.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">MyBatis N+1 查询雪崩 vs 批量 IN 查询 + 内存 Map 组装</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">最容易被忽视的性能杀手：代码看起来干净优雅，但线上每查 100 条订单就偷偷向 MySQL 狂轰 101 次！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="506" height="444" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="504.4" height="38" rx="13" fill="#ffe4e6"/>
+  <rect x="36.8" y="130" width="504.4" height="12.8" fill="#ffe4e6"/>
+  <text x="289" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#881337">反面教材：N+1 查询雪崩（101 次 RTT！）</text>
+  <line x1="37" y1="142.5" x2="541" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="58" y="164" width="164" height="254" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="140" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#881337">OrderService</text>
+<text x="140" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">for (Order o : orders)</text>
+<text x="140" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#be123c">  itemMapper.list(o.id)</text>
+<g>
+  <rect x="91.5" y="371" width="97" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="140" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">循环发 100 次 SQL!</text>
+</g>
+<rect x="388" y="164" width="132" height="254" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+<text x="454" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffffff">MySQL</text>
+<text x="454" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fda4af">连接池打满!</text>
+<line x1="224" y1="184" x2="384" y2="184" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="255" y="174.5" width="98" height="19" rx="9.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="304" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">1次: LIMIT 100 订单</text>
+</g>
+<line x1="224" y1="226" x2="384" y2="226" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="265" y="218" width="78" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 1</text>
+</g>
+<line x1="224" y1="250" x2="384" y2="250" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="265" y="242" width="78" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="250" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 2</text>
+</g>
+<line x1="224" y1="274" x2="384" y2="274" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="265" y="266" width="78" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 3</text>
+</g>
+<line x1="224" y1="298" x2="384" y2="298" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="265" y="290" width="78" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 4</text>
+</g>
+<line x1="224" y1="322" x2="384" y2="322" stroke="#e11d48" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="271.5" y="314" width="65" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#881337">… 密集循环 …</text>
+</g>
+<line x1="224" y1="346" x2="384" y2="346" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="262.5" y="338" width="83" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 98</text>
+</g>
+<line x1="224" y1="370" x2="384" y2="370" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="262.5" y="362" width="83" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 99</text>
+</g>
+<line x1="224" y1="394" x2="384" y2="394" stroke="#e11d48" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="260" y="386" width="88" height="16" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="304" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">order_id = 100</text>
+</g>
+<rect x="58" y="438" width="462" height="90" rx="10" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+<text x="289" y="464" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#881337">总计：1 + 100 = 101 次数据库往返！</text>
+<text x="289" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">即使每次 RTT 仅 1ms，光网络来回就卡 100ms+</text>
+<text x="289" y="509" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">高并发请求叠加直接打爆 DB 连接池导致雪崩！</text>
+<circle cx="560" cy="326" r="19" fill="#0f172a"/>
+<text x="560" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#ffffff">VS</text>
+<g filter="url(#sh)">
+  <rect x="578" y="104" width="506" height="444" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="578.9" y="104.9" width="504.2" height="38" rx="13" fill="#d1fae5"/>
+  <rect x="578.9" y="130" width="504.2" height="12.9" fill="#d1fae5"/>
+  <text x="831" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#064e3b">推荐解法：批量 IN 查询 + 内存 Map 组装</text>
+  <line x1="579" y1="142.5" x2="1083" y2="142.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="600" y="162" width="462" height="66" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<g>
+  <rect x="609" y="185" width="46" height="20" rx="10" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="632" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">第 1 次</text>
+</g>
+<text x="676" y="184" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">SELECT * FROM t_order LIMIT 100</text>
+<text x="676" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">拿到 100 条订单，Java 流提取 List&lt;Long&gt; orderIds</text>
+<line x1="831" y1="228" x2="831" y2="248" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="600" y="250" width="462" height="68" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<g>
+  <rect x="609" y="274" width="46" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="632" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">第 2 次</text>
+</g>
+<text x="676" y="272" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">SELECT * FROM t_order_item</text>
+<text x="676" y="294" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">WHERE order_id IN (1, 2, ..., 100)  ← 一把全拿回！</text>
+<line x1="831" y1="318" x2="831" y2="338" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="600" y="340" width="462" height="74" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<g>
+  <rect x="606" y="367" width="52" height="20" rx="10" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="632" y="377" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#ffffff">内存组装</text>
+</g>
+<text x="676" y="364" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#134e4a">Collectors.groupingBy(OrderItem::getOrderId)</text>
+<text x="676" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#115e59">生成 Map&lt;Long, List&lt;OrderItem&gt;&gt; → O(n) 挂回订单，零 DB 开销！</text>
+<rect x="600" y="438" width="280" height="90" rx="10" fill="#d1fae5" stroke="#047857" stroke-width="1.6"/>
+<text x="740" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.6" font-weight="700" fill="#064e3b">仅 2 次数据库往返！</text>
+<text x="740" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">DB QPS 压力骤降 50 倍 · 耗时 &lt; 5ms</text>
+<rect x="894" y="438" width="168" height="90" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="906" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">分批贴士</text>
+<text x="906" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">IN 集合超过 500~1000 个时记得切</text>
+<text x="906" y="491.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">分多批查询，防单条 SQL 过大或影</text>
+<text x="906" y="508" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">响优化器索引选择！</text>
+  <line x1="32" y1="552" x2="1088" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="572" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">防坑习惯：Code Review 时凡看到 for 循环里藏着 mapper.* 或 RPC 调用，立刻亮红灯改为批量查询 + Map 分组</text>
+</svg>

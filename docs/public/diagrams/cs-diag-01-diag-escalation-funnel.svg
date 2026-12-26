@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 626" width="1120" height="626" role="img" aria-labelledby="t desc">
+  <title id="t">Linux 生产排障工具金字塔：性能开销与排查粒度权衡光谱</title>
+  <desc id="desc">建立「先低开销定方向、再精确抓根因」的排障肌肉记忆，杜绝高峰期误用高侵入工具引发二次事故</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="626" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="624.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">排障金字塔</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Linux 生产排障工具金字塔：性能开销与排查粒度权衡光谱</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">建立「先低开销定方向、再精确抓根因」的排障肌肉记忆，杜绝高峰期误用高侵入工具引发二次事故</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left axis: Overhead -->
+  <line x1="66" y1="538" x2="66" y2="128" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <defs><linearGradient id="ovGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#059669"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs>
+  <rect x="61" y="136" width="10" height="400" rx="5" fill="url(#ovGrad)"/>
+  <text x="66" y="112" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">开销极高</text>
+  <text x="66" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">开销极低</text>
+
+  <!-- 5-Tier Pyramid (center x = 352) -->
+  
+      <polygon points="291,120 413,120 455,192 249,192" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="352" y="148.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">strace -p</text>
+      <text x="352" y="171.84" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">ptrace 拦截</text>
+      <g>
+  <rect x="100" y="146" width="74" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="137" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">10x~50x 降速!</text>
+</g>
+      <line x1="438" y1="156" x2="658" y2="156" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+      <rect x="662" y="124" width="386" height="64" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+      <text x="676" y="142" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">第 5 层 · 逐次系统调用拦截（高危！）</text>
+      <text x="676" y="161" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">仅限低流量进程、单测试机或秒级 -c 统计；高峰核心热路径严禁裸挂！</text>
+    
+      <polygon points="245,200 459,200 501,272 203,272" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="352" y="228.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">tcpdump + Wireshark</text>
+      <text x="352" y="251.84" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#78350f">精确过滤表达式</text>
+      <g>
+  <rect x="100" y="226" width="57" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="128.5" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">低~中开销</text>
+</g>
+      <line x1="484" y1="236" x2="658" y2="236" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-am)"/>
+      <rect x="662" y="204" width="386" height="64" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+      <text x="676" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">第 4 层 · 抓包定责网络边界</text>
+      <text x="676" y="241" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">加 -c/-W 限制抓包量 + 离线 Wireshark 分析，分清本机 vs 中间链路 vs 对端。</text>
+    
+      <polygon points="199,280 505,280 547,352 157,352" fill="#cffafe" stroke="#0891b2" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="352" y="308.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#164e63">eBPF (bcc / bpftrace / Hubble)</text>
+      <text x="352" y="331.84" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#164e63">内核态原地聚合</text>
+      <g>
+  <rect x="100" y="306" width="56" height="20" rx="10" fill="#cffafe" stroke="#0891b2" stroke-width="1"/>
+  <text x="128" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#164e63">&lt;1% ~ 3%</text>
+</g>
+      <line x1="530" y1="316" x2="658" y2="316" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-cy)"/>
+      <rect x="662" y="284" width="386" height="64" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3"/>
+      <text x="676" y="302" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#164e63">第 3 层 · 现代低开销精准追踪</text>
+      <text x="676" y="321" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">追踪系统调用耗时直方图、Off-CPU 等待、磁盘延迟、内核丢包原因。</text>
+    
+      <polygon points="153,360 551,360 593,432 111,432" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="352" y="388.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#134e4a">perf record -F 99 -g</text>
+      <text x="352" y="411.84" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#134e4a">采样调用栈火焰图</text>
+      <g>
+  <rect x="100" y="386" width="51" height="20" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="125.5" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#134e4a">1% ~ 2%</text>
+</g>
+      <line x1="576" y1="396" x2="658" y2="396" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-teal)"/>
+      <rect x="662" y="364" width="386" height="64" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+      <text x="676" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">第 2 层 · CPU 热点函数定位</text>
+      <text x="676" y="401" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">低频采样生成 On-CPU / Off-CPU 火焰图，揪出宽平顶 Self Time 元凶。</text>
+    
+      <polygon points="107,440 597,440 632,526 72,526" fill="#d1fae5" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="352" y="474.4" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">top / pidstat / vmstat / ss / iostat / numastat</text>
+      <text x="352" y="501.92" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#064e3b">30 秒宏观系统体检基石</text>
+      <g>
+  <rect x="100" y="473" width="36" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="118" y="483" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">&lt; 1%</text>
+</g>
+      <line x1="618.5" y1="483" x2="658" y2="483" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+      <rect x="662" y="444" width="386" height="78" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+      <text x="676" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">第 1 层 · 先看大盘定方向（常驻零风险）</text>
+      <text x="676" y="481" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">30 秒分清瓶颈到底在 CPU、内存、磁盘 IO、网络协议栈还是 NUMA 倾斜。</text>
+    
+
+  <!-- Right vertical escalation arrow -->
+  <line x1="1068" y1="518" x2="1068" y2="128" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+  <text x="1078" y="323" transform="rotate(-90 1078 323)" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f766e">排查升级路径：先粗后细 · 先轻后重</text>
+
+  <!-- Bottom danger banner -->
+  <rect x="92" y="540" width="956" height="32" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+  <g>
+  <circle cx="114" cy="556" r="8" fill="#e11d48"/>
+  <path d="M 110.96 552.96 L 117.04 559.04 M 117.04 552.96 L 110.96 559.04" fill="none" stroke="#ffffff" stroke-width="1.92" stroke-linecap="round"/>
+</g>
+  <text x="132" y="556" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#9f1239">生产红线：不要在报警第一秒就裸挂 strace -p 或无过滤条件的 tcpdump（会把正常核心服务拖进二次雪崩！）。</text>
+
+  <line x1="32" y1="584" x2="1088" y2="584" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="604" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">铁律：永远从金字塔底部 30 秒宏观体检开始逐层往上走；切忌问题还没搞清方向就第一秒裸挂 strace！</text>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 558" width="1120" height="558" role="img" aria-labelledby="t desc">
+  <title id="t">浏览器 HTTP 缓存决策流程图（强缓存 vs 协商缓存 304）</title>
+  <desc id="desc">现代前端发版标准组合：index.html 配 no-cache（协商校验），带 hash 的 JS/CSS 配 max-age=31536000, immutable</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="558" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="556.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">HTTP 缓存</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">浏览器 HTTP 缓存决策流程图（强缓存 vs 协商缓存 304）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">现代前端发版标准组合：index.html 配 no-cache（协商校验），带 hash 的 JS/CSS 配 max-age=31536000, immutable</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="34" y="222" width="186" height="86" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.7"/>
+<text x="127" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">浏览器发起请求</text>
+<g>
+  <rect x="73" y="269" width="108" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="127" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#4338ca">GET /app.8f3a.js</text>
+</g>
+<line x1="220" y1="265" x2="264" y2="265" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<rect x="268" y="204" width="188" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="362" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">A. 命中强缓存？</text>
+<text x="362" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">Cache-Control:</text>
+<text x="362" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">max-age 未过期</text>
+<text x="362" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">(如 immutable 静态资源)</text>
+<path d="M 362 204 L 362 146 L 690 146" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="444.5" y="135" width="163" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="526" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">✓ 是：零网络开销！不发任何请求</text>
+</g>
+<rect x="694" y="116" width="390" height="62" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="889" y="138" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">200 OK (from memory / disk cache)</text>
+<text x="889" y="160" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">本地直接返回，耗时 0~2ms</text>
+<line x1="456" y1="265" x2="500" y2="265" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<text x="478" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#d97706">过期 /</text>
+<text x="478" y="246.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#d97706">no-cache</text>
+<rect x="504" y="214" width="204" height="102" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+<text x="606" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">B. 携带校验头请求服务端</text>
+<g>
+  <rect x="540.5" y="257" width="131" height="22" rx="11" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+  <text x="606" y="268" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#78350f">If-None-Match: &lt;ETag&gt;</text>
+</g>
+<g>
+  <rect x="537.5" y="283" width="137" height="22" rx="11" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+  <text x="606" y="294" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#78350f">If-Modified-Since: ...</text>
+</g>
+<line x1="708" y1="265" x2="750" y2="265" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="754" y="214" width="120" height="102" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="814" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">C. 资源</text>
+<text x="814" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">是否已变更？</text>
+<text x="814" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">(服务端/CDN)</text>
+<path d="M 874 242 L 908 242" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="912" y="204" width="172" height="74" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.7"/>
+<text x="998" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">未变 → 304</text>
+<text x="998" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">空响应体 (几百字节)</text>
+<text x="998" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#d97706">复用本地缓存副本</text>
+<path d="M 814 316 L 814 352 L 908 352" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<text x="862" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">已变更</text>
+<rect x="912" y="312" width="172" height="80" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.7"/>
+<text x="998" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">已变 → 200 OK</text>
+<text x="998" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#9f1239">完整下载新文件内容</text>
+<text x="998" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#be123c">+ 更新 ETag / max-age</text>
+<rect x="34" y="422" width="1050" height="84" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="46" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 面试必考易混辨析：no-cache  vs  no-store</text>
+<text x="46" y="459" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• Cache-Control: no-cache — 依然会存缓存！只是每次使用前必须先发请求跟服务端协商校验（适合 index.html 入口页！）</text>
+<text x="46" y="475.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• Cache-Control: no-store — 完全禁止浏览器/代理留存任何副本（适合包含敏感个人隐私、银行流水余额的接口响应）</text>
+  <line x1="32" y1="516" x2="1088" y2="516" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">小贴士：ETag 优先级高于 Last-Modified（精确到内容哈希，不受秒级时间戳与时钟偏差影响）</text>
+</svg>

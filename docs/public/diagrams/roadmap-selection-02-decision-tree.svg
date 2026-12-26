@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">容易混淆的 4 大核心技术分叉决策树</title>
+  <desc id="desc">2x2 四象限决策图对比关系库、消息队列、跨存储同步与网关/网格的选型分水岭。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="128" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="96" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">四象限分支决策树</text>
+  <text x="174" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">容易混淆的 4 大核心技术分叉决策树</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">3 秒切开 MySQL vs PG、Kafka vs RocketMQ、CDC vs 本地事务、Nginx vs Envoy/APISIX vs Istio</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Q1 Top-Left: Relational DB -->
+  <rect x="32" y="102" width="516" height="240" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="48" y="116" width="184" height="24" rx="6" fill="#0f766e"/>
+  <text x="140" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">① 关系型数据库怎么选？</text>
+
+  <!-- Diamond 1 -->
+  <polygon points="290,152 440,192 290,232 140,192" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="290" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">重度依赖 JSONB / GIS /</text>
+  <text x="290" y="201" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">pgvector 一库多模？</text>
+
+  <path d="M 212 212 L 154 252" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <text x="166" y="232" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#059669">是</text>
+  <g filter="url(#sh)">
+    <rect x="52" y="256" width="206" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+    <text x="155" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#065f46">PostgreSQL</text>
+    <text x="155" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#047857">扩展最强 · 现代创业与 AI 首选</text>
+  </g>
+
+  <path d="M 368 212 L 424 252" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <text x="412" y="232" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#0284c7">否</text>
+  <g filter="url(#sh)">
+    <rect x="318" y="256" width="210" height="44" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="423" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0c4a6e">MySQL (InnoDB)</text>
+    <text x="423" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#0369a1">国内电商与成熟 DBA 生态极厚</text>
+  </g>
+  <text x="290" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e11d48">⚠ 误选红线：用 MySQL 做日志模糊搜 LIKE '%词%' 会扫全表拖垮整库</text>
+
+  <!-- Q2 Top-Right: Message Queue -->
+  <rect x="572" y="102" width="516" height="240" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="588" y="116" width="168" height="24" rx="6" fill="#0f766e"/>
+  <text x="672" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">② 消息队列怎么选？</text>
+
+  <polygon points="830,152 982,192 830,232 678,192" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="830" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">海量日志 / 埋点 / 流管道</text>
+  <text x="830" y="201" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">百万级高吞吐优先？</text>
+
+  <path d="M 752 212 L 694 252" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="652" y="220" width="84" height="19" rx="9" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="0.9"/>
+  <text x="694" y="229.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#059669">高吞吐流管道</text>
+  <g filter="url(#sh)">
+    <rect x="592" y="256" width="206" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+    <text x="695" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#065f46">Kafka (KRaft)</text>
+    <text x="695" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#047857">顺序写 + 零拷贝 · Flink 黄金搭档</text>
+  </g>
+
+  <path d="M 908 212 L 964 252" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <rect x="920" y="220" width="84" height="19" rx="9" fill="#f0f9ff" stroke="#bae6fd" stroke-width="0.9"/>
+  <text x="962" y="229.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0284c7">业务事务消息</text>
+  <g filter="url(#sh)">
+    <rect x="858" y="256" width="210" height="44" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="963" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0c4a6e">RocketMQ</text>
+    <text x="963" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#0369a1">Half 事务 / 延迟关单 / 万级 Topic</text>
+  </g>
+  <text x="830" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e11d48">⚠ 误选红线：用 Kafka 强建上万 Topic 会把顺序写退化成多文件随机写</text>
+
+  <!-- Q3 Bottom-Left: Cross-Store Sync -->
+  <rect x="32" y="362" width="516" height="234" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="48" y="376" width="184" height="24" rx="6" fill="#0f766e"/>
+  <text x="140" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">③ 跨存储同步怎么选？</text>
+
+  <polygon points="290,412 444,452 290,492 136,452" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="290" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">需同步至 ES / CH / Redis，</text>
+  <text x="290" y="461" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">且绝不容忍代码双写不一致？</text>
+
+  <path d="M 212 472 L 154 510" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="114" y="479" width="76" height="19" rx="9" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="0.9"/>
+  <text x="152" y="488.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#059669">零代码侵入</text>
+  <g filter="url(#sh)">
+    <rect x="52" y="514" width="212" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+    <text x="158" y="530" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#065f46">CDC (Canal / Debezium)</text>
+    <text x="158" y="547" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#047857">订阅 Binlog / WAL · 单向有序重放</text>
+  </g>
+
+  <path d="M 368 472 L 424 510" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <rect x="386" y="479" width="84" height="19" rx="9" fill="#f0f9ff" stroke="#bae6fd" stroke-width="0.9"/>
+  <text x="428" y="488.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0284c7">仅单库强一致</text>
+  <g filter="url(#sh)">
+    <rect x="318" y="514" width="210" height="44" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="423" y="530" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">同库本地 ACID 事务</text>
+    <text x="423" y="547" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#0369a1">简单可靠 · 不引入多余中间件</text>
+  </g>
+  <text x="290" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e11d48">⚠ 误选红线：业务代码同时写 MySQL + ES，网络超时或重启必产生永久脏数据</text>
+
+  <!-- Q4 Bottom-Right: Gateway & Mesh -->
+  <rect x="572" y="362" width="516" height="234" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="588" y="376" width="184" height="24" rx="6" fill="#0f766e"/>
+  <text x="680" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">④ 网关与服务网格怎么选？</text>
+
+  <polygon points="830,412 978,448 830,484 682,448" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="830" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">流量治理与动态变化频率？</text>
+
+  <path d="M 730 468 L 664 510" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g filter="url(#sh)">
+    <rect x="588" y="514" width="144" height="48" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="660" y="531" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#0c4a6e">Nginx</text>
+    <text x="660" y="549" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#0369a1">静态极简反代</text>
+  </g>
+
+  <path d="M 830 484 L 830 510" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+    <rect x="748" y="514" width="164" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+    <text x="830" y="531" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#065f46">Envoy / APISIX</text>
+    <text x="830" y="549" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#047857">毫秒动态热更新 / L7</text>
+  </g>
+
+  <path d="M 930 468 L 996 510" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+    <rect x="928" y="514" width="144" height="48" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="1000" y="531" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#312e81">Istio Mesh</text>
+    <text x="1000" y="549" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#4338ca">东西向零信任 mTLS</text>
+  </g>
+  <text x="830" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e11d48">⚠ 误选红线：小团队盲目上 Istio Sidecar，延迟与内存开销翻倍却无收益</text>
+</svg>

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Flink 三大时间窗口切片对比（滚动 / 滑动 / 会话）与迟到数据三道防线</title>
+  <desc id="desc">警惕滑动窗口的 size/slide 内存倍增效应，用三道递进防线兜住任何级别的乱序迟到数据</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">窗口与迟到防线</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Flink 三大时间窗口切片对比（滚动 / 滑动 / 会话）与迟到数据三道防线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">警惕滑动窗口的 size/slide 内存倍增效应，用三道递进防线兜住任何级别的乱序迟到数据</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="102" width="1056" height="274" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="102.7" width="1054.6" height="34" rx="9" fill="#f1f5f9"/>
+  <rect x="32.7" y="124" width="1054.6" height="12.7" fill="#f1f5f9"/>
+  <text x="44" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">三大时间窗口几何切片对比</text>
+  <line x1="33" y1="136.5" x2="1087" y2="136.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="54" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">1. 滚动窗口 Tumbling</text>
+<text x="54" y="185" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#0369a1">size = 1m（无重叠）</text>
+<rect x="260" y="154" width="234" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="377" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">[10:00, 10:01)</text>
+<circle cx="328" cy="172" r="4.5" fill="#0369a1"/>
+<circle cx="438" cy="172" r="4.5" fill="#0369a1"/>
+<rect x="500" y="154" width="234" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="617" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">[10:01, 10:02)</text>
+<circle cx="568" cy="172" r="4.5" fill="#0369a1"/>
+<circle cx="678" cy="172" r="4.5" fill="#0369a1"/>
+<rect x="740" y="154" width="234" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="857" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">[10:02, 10:03)</text>
+<circle cx="808" cy="172" r="4.5" fill="#0369a1"/>
+<circle cx="918" cy="172" r="4.5" fill="#0369a1"/>
+<text x="994" y="172" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">每条仅归属 1 格</text>
+<text x="54" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">2. 滑动窗口 Sliding</text>
+<text x="54" y="261" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#92400e">size=10m, slide=1m</text>
+<rect x="260" y="216" width="460" height="19" rx="5" fill="#fef3c7" fill-opacity="0.88" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="274" y="225.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#78350f">W1: 10:00~10:10</text>
+<rect x="370" y="238" width="460" height="19" rx="5" fill="#fef3c7" fill-opacity="0.88" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="384" y="247.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#78350f">W2: 10:01~10:11</text>
+<rect x="480" y="260" width="460" height="19" rx="5" fill="#fef3c7" fill-opacity="0.88" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="494" y="269.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#78350f">W3: 10:02~10:12</text>
+<line x1="560" y1="210" x2="560" y2="286" stroke="#be123c" stroke-width="1.6" stroke-dasharray="3 2"/>
+<circle cx="560" cy="225.5" r="5" fill="#be123c"/>
+<circle cx="560" cy="247.5" r="5" fill="#be123c"/>
+<circle cx="560" cy="269.5" r="5" fill="#be123c"/>
+<g>
+  <rect x="865.5" y="236" width="145" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="938" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">放大 = size / slide 倍!</text>
+</g>
+<text x="54" y="326" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">3. 会话窗口 Session</text>
+<text x="54" y="343" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">gap = 30m（动态切段）</text>
+<rect x="260" y="314" width="230" height="36" rx="18" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<circle cx="300" cy="332" r="6" fill="#047857"/>
+<circle cx="360" cy="332" r="6" fill="#047857"/>
+<circle cx="430" cy="332" r="6" fill="#047857"/>
+<text x="375" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">会话 1（3 条事件）</text>
+<line x1="498" y1="332" x2="722" y2="332" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="548.5" y="308" width="123" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="610" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">空闲 &gt; 30m → 自动切段！</text>
+</g>
+<rect x="730" y="314" width="210" height="36" rx="18" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<circle cx="790" cy="332" r="6" fill="#047857"/>
+<circle cx="880" cy="332" r="6" fill="#047857"/>
+<text x="835" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">会话 2（2 条事件）</text>
+<g filter="url(#sh)">
+  <rect x="32" y="392" width="1056" height="162" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="32.75" y="392.75" width="1054.5" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="32.75" y="416" width="1054.5" height="12.75" fill="#e0e7ff"/>
+  <text x="44" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">针对单个窗口 [10:00, 10:01) 的「迟到数据三道防线」</text>
+  <line x1="33" y1="428.5" x2="1087" y2="428.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="56" y="446" width="316" height="90" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<g>
+  <circle cx="78" cy="468" r="10.5" fill="#047857"/>
+  <text x="78" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="98" y="468" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Watermark (5s)</text>
+<text x="72" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">正常网络抖动延迟</text>
+<text x="72" y="511" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">窗口关门发车前，全部稳稳收齐</text>
+<line x1="372" y1="491" x2="400" y2="491" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="402" y="446" width="316" height="90" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<g>
+  <circle cx="424" cy="468" r="10.5" fill="#d97706"/>
+  <text x="424" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="444" y="468" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">allowedLateness (30s)</text>
+<text x="418" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">窗口状态暂不销毁</text>
+<text x="418" y="511" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">迟到数据触发增量修正结果再次输出</text>
+<line x1="718" y1="491" x2="746" y2="491" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="748" y="446" width="316" height="90" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <circle cx="770" cy="468" r="10.5" fill="#0369a1"/>
+  <text x="770" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="790" y="468" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">Side Output 侧输出流</text>
+<text x="764" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">超严重迟到（如 3 小时后离线回传）</text>
+<text x="764" y="511" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">分流落盘 / 离线补账，绝不悄悄丢弃！</text>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产建议：重要财务/订单口径必接 Side Output 监控告警，防止极端网络断连导致数据静默丢失</text>
+</svg>

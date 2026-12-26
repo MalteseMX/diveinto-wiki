@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 590" width="1140" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">RESTful 过度/不足获取（3 次瀑布）vs GraphQL 单端点按需查询</title>
+  <desc id="desc">直观感受 GraphQL 如何同时消除字段浪费（Over-fetching）与多轮公网往返（Under-fetching）</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="102" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="83" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">GraphQL 直觉</text>
+  <text x="148" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">RESTful 过度/不足获取（3 次瀑布）vs GraphQL 单端点按需查询</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">直观感受 GraphQL 如何同时消除字段浪费（Over-fetching）与多轮公网往返（Under-fetching）</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: RESTful Over/Under fetching -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="522" height="402" rx="12" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5"/>
+  <rect x="32.75" y="98.75" width="520.5" height="40" rx="11" fill="#ffe4e6"/>
+  <rect x="32.75" y="126" width="520.5" height="12.75" fill="#ffe4e6"/>
+  <text x="293" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#9f1239">RESTful 传统模式：Over-fetching + Under-fetching</text>
+  <line x1="33" y1="138.5" x2="553" y2="138.5" stroke="#f43f5e" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="48" y="253" width="96" height="42" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="96" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">手机端</text>
+<text x="96" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">弱网 App</text>
+
+  <!-- 3 Serial Round Trips -->
+  <line x1="146" y1="186" x2="268" y2="186" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <text x="207" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#9f1239">① GET /users/42</text>
+  <rect x="270" y="152" width="262" height="86" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="284" y="171" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">{ id, name, bio, avatar, addr, ... }</text>
+  <g>
+  <rect x="286" y="192" width="230" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="401" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">45 字段里 40 个无用 = Over-fetching</text>
+</g>
+
+  <line x1="146" y1="274" x2="268" y2="274" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <text x="207" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#9f1239">② /users/42/orders</text>
+  <rect x="270" y="252" width="262" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="401" y="275" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">返回订单列表（只含 buyerId，无姓名！）</text>
+
+  <line x1="146" y1="350" x2="268" y2="350" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <text x="207" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#9f1239">③ /orders/9/buyer</text>
+  <rect x="270" y="326" width="262" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="401" y="349" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">再补查一次买家详情……</text>
+
+  <rect x="60" y="406" width="466" height="72" rx="8" fill="#ffe4e6" stroke="#f43f5e" stroke-width="1.3"/>
+  <text x="293" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#9f1239">✗ 3 次串行 RTT 瀑布流 = Under-fetching</text>
+  <text x="293" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#881337">弱网每次往返 150ms → 3 轮耗时 450ms + 流量浪费 80%</text>
+
+  <!-- Right: GraphQL Single Endpoint -->
+  <g filter="url(#sh)">
+  <rect x="586" y="98" width="522" height="402" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="586.8" y="98.8" width="520.4" height="40" rx="11" fill="#d1fae5"/>
+  <rect x="586.8" y="126" width="520.4" height="12.8" fill="#d1fae5"/>
+  <text x="847" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">GraphQL 查询模式：单端点精确按需取数</text>
+  <line x1="587" y1="138.5" x2="1107" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="602" y="253" width="96" height="42" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="650" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">手机端</text>
+<text x="650" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">弱网 App</text>
+
+  <line x1="698" y1="238" x2="794" y2="238" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <text x="746" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">仅 1 次 POST</text>
+
+  <rect x="796" y="152" width="288" height="120" rx="8" fill="#0f172a" stroke="#059669" stroke-width="1.4"/>
+  <text x="814" y="174" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#6ee7b7">POST /graphql</text>
+<text x="814" y="192" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">{ orders {</text>
+<text x="814" y="210" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#fcd34d">    id, amountCents,</text>
+<text x="814" y="228" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#7dd3fc">    buyer { name }</text>
+<text x="814" y="246" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">  } }</text>
+
+  <!-- Resolver Tree -->
+  <rect x="796" y="294" width="288" height="90" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="940" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">GraphQL 引擎内网遍历 Resolver 树</text>
+  <g>
+  <rect x="812" y="338" width="108" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="866" y="350" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#065f46">ordersResolver</text>
+</g>
+  <line x1="920" y1="350" x2="954" y2="350" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="958" y="338" width="108" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="1012" y="350" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">buyerResolver</text>
+</g>
+
+  <line x1="796" y1="336" x2="698" y2="312" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-sk)"/>
+  <text x="742" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0369a1">精准瘦身 JSON</text>
+
+  <rect x="614" y="406" width="466" height="72" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+  <text x="847" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 1 次往返 + 零冗余字段（不多不少刚好渲染屏幕！）</text>
+  <text x="847" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">前端独立演化查询语句，不用每次改页面都求后端加新字段</text>
+
+  <!-- Bottom Calm Warning -->
+  <rect x="32" y="516" width="1076" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="44" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">冷静提示：没有免费午餐</text>
+<text x="44" y="553" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">GraphQL 把「多轮请求复杂度」从公网搬回了服务端——如果 Resolver 写得不好，灾难马上降临（见下节 N+1 查询爆炸！）。</text>
+  
+  
+</svg>

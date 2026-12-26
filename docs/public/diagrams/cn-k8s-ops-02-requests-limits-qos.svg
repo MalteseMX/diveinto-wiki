@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">requests / limits 与 QoS 三级生死榜：节点内存告急时谁先被 OOM 宰杀？</title>
+  <desc id="desc">kubelet 根据容器是否配置 requests / limits 自动归类，节点内存压力大时严格按优先级驱逐</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">QoS 等级</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">requests / limits 与 QoS 三级生死榜：节点内存告急时谁先被 OOM 宰杀？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">kubelet 根据容器是否配置 requests / limits 自动归类，节点内存压力大时严格按优先级驱逐</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="192" width="332" height="256" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.9"/>
+  <rect x="36.95" y="192.95" width="330.1" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="36.95" y="218" width="330.1" height="12.95" fill="#ffe4e6"/>
+  <text x="202" y="211" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#881337">BestEffort</text>
+  <line x1="37" y1="230.5" x2="367" y2="230.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="160.5" y="239" width="83" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="202" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">第 1 个被杀！</text>
+</g>
+<g>
+  <rect x="133" y="273" width="138" height="22" rx="11" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="202" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#be123c">oom_score_adj = 1000</text>
+</g>
+<rect x="54" y="306" width="296" height="56" rx="8" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="202" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">判定条件</text>
+<text x="202" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">所有容器既没写 requests</text>
+<text x="202" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">也没写 limits（完全裸奔）</text>
+<text x="202" y="386" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">零资源保底！节点内存一吃紧</text>
+<text x="202" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">立刻第一个祭天</text>
+<text x="202" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">只适合随时可重跑的离线任务</text>
+<line x1="370" y1="310" x2="392" y2="310" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="394" y="152" width="332" height="296" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.9"/>
+  <rect x="394.95" y="152.95" width="330.1" height="38" rx="11" fill="#fef3c7"/>
+  <rect x="394.95" y="178" width="330.1" height="12.95" fill="#fef3c7"/>
+  <text x="560" y="171" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#78350f">Burstable</text>
+  <line x1="395" y1="190.5" x2="725" y2="190.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="523.5" y="199" width="73" height="22" rx="11" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
+  <text x="560" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">第 2 个被杀</text>
+</g>
+<g>
+  <rect x="487" y="233" width="146" height="22" rx="11" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+  <text x="560" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#d97706">1000 - req / 节点总内存</text>
+</g>
+<rect x="412" y="266" width="296" height="56" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+<text x="560" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#92400e">判定条件</text>
+<text x="560" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">至少 1 个容器写了 req 或 limit，</text>
+<text x="560" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">但不满足 Guaranteed 条件</text>
+<text x="560" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#92400e">常规业务最常见配置</text>
+<text x="560" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#92400e">（如 req=512Mi, limit=2Gi）</text>
+<text x="560" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#92400e">优先杀实际超额占比最高的！</text>
+<line x1="728" y1="310" x2="750" y2="310" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="752" y="112" width="332" height="336" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.9"/>
+  <rect x="752.95" y="112.95" width="330.1" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="752.95" y="138" width="330.1" height="12.95" fill="#d1fae5"/>
+  <text x="918" y="131" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#064e3b">Guaranteed</text>
+  <line x1="753" y1="150.5" x2="1083" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="870" y="159" width="96" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="918" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">🛡 最后才动它！</text>
+</g>
+<g>
+  <rect x="849" y="193" width="138" height="22" rx="11" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="918" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#047857">oom_score_adj = -997</text>
+</g>
+<rect x="770" y="226" width="296" height="56" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+<text x="918" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#047857">判定条件</text>
+<text x="918" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">每个容器都显式写了 CPU+内存</text>
+<text x="918" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">的 req 与 limit，且 req == limit</text>
+<text x="918" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">最高级别免死金牌！</text>
+<text x="918" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">核心支付、数据库、网关必配</text>
+<text x="918" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">（CPU limits 视尾延迟权衡）</text>
+<rect x="36" y="468" width="1048" height="54" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="48" y="485" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">⚠ 最重要本质差异：内存 vs CPU</text>
+<text x="48" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4338ca">内存是不可压缩资源 → 一旦超额立刻被内核 OOMKilled（Exit Code 137）；CPU 是可压缩资源 → 超额不会被杀，但会被疯狂限流（CFS Throttling）！</text>
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产黄金组合：核心在线服务设 Memory requests == limits 防 OOM 连累，CPU 必设 requests，慎设 limits</text>
+</svg>

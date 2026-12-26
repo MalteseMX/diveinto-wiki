@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 672" width="1120" height="672" role="img" aria-labelledby="t desc">
+  <title id="t">流量控制 + 拥塞控制双阀门：为什么跨国弱网下传统 CUBIC 卡爆，而 TCP BBR 能快数倍？</title>
+  <desc id="desc">理解 min(rwnd, cwnd) 双阀模型，以及为何「把偶发丢包误当成拥塞」是跨洋光缆的吞吐灾难</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="672" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="670.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">拥塞控制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">流量控制 + 拥塞控制双阀门：为什么跨国弱网下传统 CUBIC 卡爆，而 TCP BBR 能快数倍？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">理解 min(rwnd, cwnd) 双阀模型，以及为何「把偶发丢包误当成拥塞」是跨洋光缆的吞吐灾难</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top dual-valve pipe diagram -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="1056" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="98.7" width="1054.6" height="28" rx="9" fill="#e2e8f0"/>
+  <rect x="32.7" y="114" width="1054.6" height="12.7" fill="#e2e8f0"/>
+  <text x="560" y="112" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0f172a">双阀门水龙头模型：实际发送速率由两个窗口中更小的那个卡脖子</text>
+  <line x1="33" y1="126.5" x2="1087" y2="126.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- Pipe -->
+  <rect x="160" y="164" width="760" height="20" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+  <g>
+  <rect x="47" y="156" width="118" height="36" rx="18" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+  <text x="106" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e3a8a">发送端 Sender</text>
+</g>
+  <!-- Valve 1 rwnd -->
+  <rect x="242" y="138" width="134" height="64" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="304" y="162" width="10" height="19" rx="2" fill="#d97706"/>
+  <text x="309" y="151" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">左阀 · rwnd</text>
+  <text x="309" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">接收方缓冲上限</text>
+  <!-- Valve 2 cwnd -->
+  <rect x="424" y="138" width="134" height="64" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="486" y="162" width="10" height="19" rx="2" fill="#4f46e5"/>
+  <text x="491" y="151" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">右阀 · cwnd</text>
+  <text x="491" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#4338ca">路上拥堵上限</text>
+  <!-- Formula pill -->
+  <g>
+  <rect x="630" y="160" width="220" height="28" rx="14" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="740" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#6ee7b7">实际出水 = min(rwnd, cwnd)</text>
+</g>
+  <g>
+  <rect x="936" y="156" width="132" height="36" rx="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="1002" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#134e4a">接收端 Receiver</text>
+</g>
+
+  <!-- Bottom Dual-curve Throughput Chart -->
+  <g filter="url(#sh)">
+  <rect x="32" y="236" width="1056" height="318" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="236.7" width="1054.6" height="30" rx="9" fill="#f1f5f9"/>
+  <rect x="32.7" y="254" width="1054.6" height="12.7" fill="#f1f5f9"/>
+  <text x="560" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0f172a">跨洋弱网吞吐率对比曲线（RTT = 160ms，链路存在 1% 偶发随机丢包）</text>
+  <line x1="33" y1="266.5" x2="1087" y2="266.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- Plot axes -->
+  
+    <line x1="110" y1="508" x2="850" y2="508" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="100" y="508" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" fill="#64748b">0%</text><line x1="110" y1="424" x2="850" y2="424" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="100" y="424" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" fill="#64748b">50%</text><line x1="110" y1="340" x2="850" y2="340" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="100" y="340" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" fill="#64748b">100%</text>
+    <line x1="110" y1="340" x2="850" y2="340" stroke="#059669" stroke-width="1.3" stroke-dasharray="6 4"/>
+    <text x="844" y="330" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#047857">物理瓶颈带宽 BtlBw (100%)</text>
+    <line x1="110" y1="308" x2="110" y2="508" stroke="#334155" stroke-width="1.6"/>
+    <line x1="110" y1="508" x2="862" y2="508" stroke="#334155" stroke-width="1.6"/>
+    <text x="58" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#334155">带宽</text>
+    <text x="58" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#334155">利用率</text>
+    <text x="480" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#475569">时间推移 →（RTT = 160ms，CUBIC 爬一次坡耗时数秒）</text>
+
+    <!-- Vertical loss event markers -->
+    
+      <line x1="328" y1="344" x2="328" y2="508" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <polygon points="336.5,370.0 332.1,371.7 334.0,376.0 329.7,374.1 328.0,378.5 326.3,374.1 322.0,376.0 323.9,371.7 319.5,370.0 323.9,368.3 322.0,364.0 326.3,365.9 328.0,361.5 329.7,365.9 334.0,364.0 332.1,368.3" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+      <text x="328" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#be123c">丢包1</text>
+    
+      <line x1="568" y1="344" x2="568" y2="508" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <polygon points="576.5,370.0 572.1,371.7 574.0,376.0 569.7,374.1 568.0,378.5 566.3,374.1 562.0,376.0 563.9,371.7 559.5,370.0 563.9,368.3 562.0,364.0 566.3,365.9 568.0,361.5 569.7,365.9 574.0,364.0 572.1,368.3" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+      <text x="568" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#be123c">丢包2</text>
+    
+      <line x1="758" y1="344" x2="758" y2="508" stroke="#fda4af" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <polygon points="766.5,370.0 762.1,371.7 764.0,376.0 759.7,374.1 758.0,378.5 756.3,374.1 752.0,376.0 753.9,371.7 749.5,370.0 753.9,368.3 752.0,364.0 756.3,365.9 758.0,361.5 759.7,365.9 764.0,364.0 762.1,368.3" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+      <text x="758" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#be123c">丢包3</text>
+    
+
+    <!-- BBR steady curve -->
+    <polyline points="110.0,508.0 128.5,468.0 147.0,428.0 165.5,388.0 184.0,344.2 202.5,351.9 221.0,353.1 239.5,345.8 258.0,342.1 276.5,348.2 295.0,353.9 313.5,349.8 332.0,342.7 350.5,344.4 369.0,352.1 387.5,353.0 406.0,345.6 424.5,342.2 443.0,348.4 461.5,354.0 480.0,349.6 498.5,342.6 517.0,344.5 535.5,352.2 554.0,352.9 572.5,345.4 591.0,342.2 609.5,348.6 628.0,354.0 646.5,349.4 665.0,342.5 683.5,344.7 702.0,352.4 720.5,352.8 739.0,345.3 757.5,342.3 776.0,348.8 794.5,354.0 813.0,349.2 831.5,342.4 850.0,344.9" fill="none" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+    <!-- CUBIC sawtooth curve -->
+    <path d="M 110 508 Q 165 488 230 412 Q 280 378 325 372 L 330 440 Q 390 414 460 384 Q 515 374 565 370 L 570 439 Q 640 406 720 380 L 755 376 L 760 442 Q 810 420 850 404" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-linejoin="round"/>
+
+    <g>
+  <rect x="396" y="339.5" width="158" height="21" rx="10.5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="475" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#065f46">Google BBR（平稳贴顶跑满！）</text>
+</g>
+    <g>
+  <rect x="352.5" y="457.5" width="165" height="21" rx="10.5" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="435" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">CUBIC（丢包即腰斩 · 锯齿暴跌）</text>
+</g>
+    
+
+  <!-- Right side metric breakdown cards -->
+  <rect x="874" y="288" width="196" height="112" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="888" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#065f46">BBR · 带宽延迟积驱动</text>
+  <text x="888" y="329" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 持续探测 BtlBw (最大带宽)</text>
+<text x="888" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 持续探测 RTprop (最小延迟)</text>
+<text x="888" y="363" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 黄金水量：BDP = BtlBw×RTprop</text>
+<text x="888" y="380" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 1%~2% 偶发丢包不乱降速！</text>
+
+  <rect x="874" y="414" width="196" height="98" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="888" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">CUBIC · 丢包驱动误判</text>
+  <text x="888" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 把海缆随机丢包误当堵车</text>
+<text x="888" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 瞬间砍掉窗口，带宽骤降</text>
+<text x="888" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 高 RTT 下爬坡极慢</text>
+
+  <!-- Bottom right production tip -->
+  <rect x="32" y="570" width="1056" height="48" rx="9" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="583" width="78" height="22" rx="11" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="87" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">生产实战经验</text>
+</g>
+  <text x="158" y="594" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#f8fafc">海外 VPS / 跨境回源服务器开启 Linux 内核 BBR（sysctl net.ipv4.tcp_congestion_control=bbr），弱网常肉眼可见提速数倍！</text>
+
+  <line x1="32" y1="630" x2="1088" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="650" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记牢：CUBIC 是“撞墙才踩急刹车”，BBR 是“实时量出水管容量(BtlBw)与长度(RTprop)，精准踩油门”。</text>
+</svg>

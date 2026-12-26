@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">全球强一致三大时钟模型对比：Spanner TrueTime、CockroachDB HLC 与 TiDB TSO</title>
+  <desc id="desc">没有完美同步的物理时钟，分布式数据库到底怎么保证全球事务因果顺序不乱套？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴对比图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">全球强一致三大时钟模型对比：Spanner TrueTime、CockroachDB HLC 与 TiDB TSO</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">没有完美同步的物理时钟，分布式数据库到底怎么保证全球事务因果顺序不乱套？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="104" width="1040" height="126" rx="10" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="40.75" y="104.75" width="1038.5" height="30" rx="9" fill="#ecfdf5"/>
+  <rect x="40.75" y="122" width="1038.5" height="12.75" fill="#ecfdf5"/>
+  <text x="52" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">道 1：Google Spanner — TrueTime（GPS + 原子钟硬件砸钱）</text>
+  <line x1="41" y1="134.5" x2="1079" y2="134.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="60" y="158" width="138" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="129" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">🛰️ GPS + 原子钟</text>
+</g>
+<line x1="224" y1="176" x2="780" y2="176" stroke="#94a3b8" stroke-width="1.6"/>
+<rect x="330" y="160" width="106" height="32" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="383" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">[earliest, latest]</text>
+<text x="383" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">误差宽度 2ε &lt; 7ms</text>
+<rect x="444" y="160" width="150" height="32" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="519" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">Commit Wait (sleep)</text>
+<text x="519" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#be123c">等直到 TT.after(s)</text>
+<g>
+  <rect x="822" y="158" width="234" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="939" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">✓ 全球绝对因果保序！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="40" y="248" width="1040" height="126" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="40.75" y="248.75" width="1038.5" height="30" rx="9" fill="#fffbeb"/>
+  <rect x="40.75" y="266" width="1038.5" height="12.75" fill="#fffbeb"/>
+  <text x="52" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#78350f">道 2：CockroachDB — HLC（混合逻辑时钟 · 普通 NTP 机器）</text>
+  <line x1="41" y1="278.5" x2="1079" y2="278.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="60" y="302" width="138" height="32" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="129" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">普通 NTP 时钟</text>
+</g>
+<line x1="224" y1="320" x2="780" y2="320" stroke="#94a3b8" stroke-width="1.6"/>
+<rect x="290" y="304" width="290" height="32" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="435" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">不确定区间 [read_ts, read_ts + 500ms]</text>
+<text x="435" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">值：(pt 物理时间, logical 逻辑计数)</text>
+<g>
+  <rect x="617" y="306" width="146" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="690" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">↺ Read Restart</text>
+</g>
+<text x="690" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#be123c">撞入不确定区间则抬高读 ts 重试</text>
+<g>
+  <rect x="822" y="302" width="234" height="32" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="939" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">✓ 写路径免等待 · 无专用硬件</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="40" y="392" width="1040" height="126" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="40.75" y="392.75" width="1038.5" height="30" rx="9" fill="#f5f3ff"/>
+  <rect x="40.75" y="410" width="1038.5" height="12.75" fill="#f5f3ff"/>
+  <text x="52" y="407" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#4c1d95">道 3：TiDB — TSO（中心 PD Leader 批量授时发号）</text>
+  <line x1="41" y1="422.5" x2="1079" y2="422.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="60" y="446" width="138" height="32" rx="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="129" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#4c1d95">PD Leader 发号机</text>
+</g>
+<rect x="242" y="440" width="320" height="42" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="402" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#4c1d95">46-bit 物理毫秒（Physical）</text>
+<rect x="564" y="440" width="212" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="670" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">18-bit 逻辑计数（Logical）</text>
+<text x="508" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">所有 TiDB Server 批量向 PD Leader 拿号 → 64 位全局单调唯一整数</text>
+<g>
+  <rect x="822" y="438" width="234" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="939" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">✓ 同城机房 &lt;1ms 极简无漂移</text>
+</g>
+<g>
+  <rect x="822" y="468" width="234" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="939" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">⚠ 跨洲高 RTT 成天然延迟瓶颈</text>
+</g>
+<rect x="40" y="530" width="1040" height="36" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="560" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">大白话总结：Spanner 用「物理钱砸硬件 + 写等几毫秒」；CRDB 用「软件容忍不确定 + 冲突时读重试」；TiDB 用「中心独裁发号换同城极简」。</text>
+  
+</svg>

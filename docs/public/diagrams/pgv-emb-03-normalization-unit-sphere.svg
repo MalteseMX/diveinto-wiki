@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">归一化的魔法：单位球面上三种距离严格单调等价</title>
+  <desc id="desc">把所有向量长度统一缩放到 1 后，弦长（L2）、夹角（Cosine）与投影（Inner Product）被一一绑定</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">等式推导</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">归一化的魔法：单位球面上三种距离严格单调等价</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把所有向量长度统一缩放到 1 后，弦长（L2）、夹角（Cosine）与投影（Inner Product）被一一绑定</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Unit circle -->
+  <g filter="url(#sh)">
+  <rect x="40" y="110" width="480" height="400" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="40.7" y="110.7" width="478.6" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="40.7" y="136" width="478.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="50" y="119" width="40" height="20" rx="5" fill="#0369a1"/>
+  <text x="70" y="129" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">UNIT</text>
+  <text x="301" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#0c4a6e">单位圆切片（所有向量长度均为 ||x|| = 1）</text>
+  <line x1="41" y1="148.5" x2="519" y2="148.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <line x1="100" y1="310" x2="462" y2="310" stroke="#cbd5e1" stroke-width="1.2"/>
+  <line x1="278" y1="478" x2="278" y2="138" stroke="#cbd5e1" stroke-width="1.2"/>
+  <circle cx="278" cy="310" r="148" fill="#f0f9ff" fill-opacity="0.35" stroke="#0284c7" stroke-width="2"/>
+  <text x="268" y="298" text-anchor="end" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">O(0,0)</text>
+
+  <!-- Vectors OA, OB -->
+  <line x1="278" y1="310" x2="426" y2="310" stroke="#4338ca" stroke-width="2.6" marker-end="url(#arr-in)"/>
+  <line x1="278" y1="310" x2="360.7605497136705" y2="187.3024392618538" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <circle cx="426" cy="310" r="5.5" fill="#4338ca"/>
+  <circle cx="360.7605497136705" cy="187.3024392618538" r="5.5" fill="#047857"/>
+  <text x="436" y="298" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">A (||A||=1)</text>
+  <text x="368.7605497136705" y="173.3024392618538" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">B (||B||=1)</text>
+
+  <!-- Chord AB (L2 distance) -->
+  <line x1="426" y1="310" x2="360.7605497136705" y2="187.3024392618538" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="5 3"/>
+  <g>
+  <rect x="393.9" y="237.7" width="67" height="22" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="427.4" y="248.7" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">弦长 d (L2)</text>
+</g>
+
+  <!-- Projection cos(theta) -->
+  <line x1="360.7605497136705" y1="187.3024392618538" x2="360.7605497136705" y2="310" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <rect x="352.7605497136705" y="302" width="8" height="8" fill="none" stroke="#f59e0b" stroke-width="1.2"/>
+  <line x1="278" y1="310" x2="360.7605497136705" y2="310" stroke="#d97706" stroke-width="4.5" opacity="0.55"/>
+  <text x="325.3802748568353" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">cos(θ) = A·B (内积)</text>
+
+  <!-- Angle arc -->
+  <path d="M 320 310 A 42 42 0 0 0 301.48610194577134 275.1804219526882" fill="none" stroke="#0369a1" stroke-width="2"/>
+  <text x="330" y="288" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0c4a6e">θ</text>
+  <text x="280" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">当 θ 变大 → 弦长 d 严格变长，投影 cos(θ) 严格变小</text>
+
+  <!-- Right: Algebraic proofs -->
+  <g filter="url(#sh)">
+  <rect x="544" y="110" width="536" height="400" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="544.7" y="110.7" width="534.6" height="38" rx="11" fill="#e0e7ff"/>
+  <rect x="544.7" y="136" width="534.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="554" y="119" width="40" height="20" rx="5" fill="#4338ca"/>
+  <text x="574" y="129" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">MATH</text>
+  <text x="833" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#312e81">三行极简代数证明（严格单调等价）</text>
+  <line x1="545" y1="148.5" x2="1079" y2="148.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Step 1 -->
+  <rect x="568" y="168" width="488" height="84" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.3"/>
+  <g>
+  <rect x="582" y="184" width="82" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="623" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">① 负内积 &lt;#&gt;</text>
+</g>
+  <text x="582" y="226" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#78350f">A · B = ||A||·||B||·cos(θ) = 1 × 1 × cos(θ) = cos(θ)</text>
+  <g>
+  <rect x="907" y="185" width="118" height="22" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="966" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">-(A·B) = -cos(θ)</text>
+</g>
+
+  <!-- Step 2 -->
+  <rect x="568" y="268" width="488" height="84" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.3"/>
+  <g>
+  <rect x="582" y="284" width="90" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="627" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">② 余弦距离 &lt;=&gt;</text>
+</g>
+  <text x="582" y="326" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0c4a6e">1 - cos(θ) = 1 - (A · B)</text>
+  <g>
+  <rect x="929.5" y="285" width="73" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="966" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">仅差常数 +1</text>
+</g>
+
+  <!-- Step 3 -->
+  <rect x="568" y="368" width="488" height="92" rx="10" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.3"/>
+  <g>
+  <rect x="582" y="384" width="105" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="634.5" y="395" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">③ L2 距离平方 &lt;-&gt;</text>
+</g>
+  <text x="582" y="422" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#881337">||A - B||² = ||A||² + ||B||² - 2(A·B)</text>
+  <text x="582" y="444" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#881337">           = 1 + 1 - 2cos(θ) = 2(1 - cos(θ))</text>
+  <g>
+  <rect x="924" y="385" width="84" height="22" rx="11" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="966" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">仅差常数倍 ×2</text>
+</g>
+
+  <!-- Bottom conclusion -->
+  <rect x="40" y="526" width="1040" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="560" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">结论：三者互相只差常数倍增/平移 → Top-K 排序名次 100% 相同！写入先归一化，查询选 &lt;#&gt; 负内积，省去开方与除法，CPU 开销最小！</text>
+
+  
+</svg>

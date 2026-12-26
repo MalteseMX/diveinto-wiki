@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">重载（编译期静态绑定）vs 重写（运行期动态分派 vtable）</title>
+  <desc id="desc">同样一行前提代码 Animal pet = new Dog(); —— 为何 dispatchLabel(pet) 认的是 Animal，而 pet.speak() 喊出的却是 Dog？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比流程图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">重载（编译期静态绑定）vs 重写（运行期动态分派 vtable）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同样一行前提代码 Animal pet = new Dog(); —— 为何 dispatchLabel(pet) 认的是 Animal，而 pet.speak() 喊出的却是 Dog？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g>
+  <rect x="270" y="109" width="580" height="34" rx="17" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">共同前提：Animal pet = new Dog();   （静态类型 = Animal  |  堆中真实对象 = Dog）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="48" y="162" width="494" height="350" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="48.9" y="162.9" width="492.2" height="36" rx="11" fill="#fef3c7"/>
+  <rect x="48.9" y="186" width="492.2" height="12.9" fill="#fef3c7"/>
+  <text x="295" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">左栏：编译期 javac（重载 Overload · 静态绑定）</text>
+  <line x1="49" y1="198.5" x2="541" y2="198.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="76" y="218" width="438" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="295" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#1e293b">源码调用：dispatchLabel(pet)</text>
+<line x1="295" y1="270" x2="295" y2="308" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="214.5" y="278" width="161" height="22" rx="11" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="295" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">javac 只看左侧声明类型 Animal</text>
+</g>
+<rect x="76" y="310" width="438" height="58" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="295" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">字节码直接写死：invokestatic dispatchLabel(LAnimal;)</text>
+<text x="295" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">完全不管运行期堆里塞的其实是 Dog 还是 Cat！</text>
+<line x1="295" y1="368" x2="295" y2="400" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="76" y="402" width="438" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="88" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">输出结果：&quot;Animal&quot;（不会在运行期变脸！）</text>
+<text x="88" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• static / private / final 方法同样是静态绑定，不走虚方法表。</text>
+<text x="88" y="455.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 静态分派依据：变量声明类型 + 实参静态类型，编译完即定终身。</text>
+<g filter="url(#sh)">
+  <rect x="578" y="162" width="494" height="350" rx="12" fill="#fff" stroke="#059669" stroke-width="1.8"/>
+  <rect x="578.9" y="162.9" width="492.2" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="578.9" y="186" width="492.2" height="12.9" fill="#d1fae5"/>
+  <text x="825" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">右栏：运行期 JVM（重写 Override · 动态分派 vtable）</text>
+  <line x1="579" y1="198.5" x2="1071" y2="198.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="604" y="214" width="442" height="46" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="825" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">字节码：invokevirtual Animal.speak()</text>
+<line x1="710" y1="260" x2="710" y2="296" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="652" y="267" width="116" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="710" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">沿 pet 引用找真实对象</text>
+</g>
+<rect x="604" y="298" width="204" height="102" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="604.9" y="298.9" width="202.2" height="25" rx="8" fill="#d1fae5"/>
+<rect x="604.9" y="311" width="202.2" height="12.9" fill="#d1fae5"/>
+<text x="706" y="310.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">堆中真实对象：Dog</text>
+<line x1="605" y1="323.5" x2="807" y2="323.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="618" y="333" width="176" height="26" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="628" y="346" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.5" font-weight="600" fill="#64748b">Mark</text>
+  <text x="784" y="346" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">锁/年龄</text>
+</g>
+<g>
+  <rect x="618" y="365" width="176" height="26" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="628" y="378" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.5" font-weight="600" fill="#115e59">Klass Ptr</text>
+  <text x="784" y="378" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#134e4a">→ Dog</text>
+</g>
+<line x1="808" y1="378" x2="852" y2="348" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<rect x="854" y="292" width="192" height="120" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<rect x="854.9" y="292.9" width="190.2" height="25" rx="8" fill="#ccfbf1"/>
+<rect x="854.9" y="305" width="190.2" height="12.9" fill="#ccfbf1"/>
+<text x="950" y="304.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">Dog 的 vtable（虚方法表）</text>
+<line x1="855" y1="317.5" x2="1045" y2="317.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="864" y="325" width="172" height="24" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="874" y="337" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.5" font-weight="600" fill="#64748b">toString()</text>
+  <text x="1026" y="337" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">Object</text>
+</g>
+<g>
+  <rect x="864" y="353" width="172" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+  <text x="874" y="366" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.5" font-weight="600" fill="#047857">speak()</text>
+  <text x="1026" y="366" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Dog.speak()</text>
+</g>
+<g>
+  <rect x="864" y="383" width="172" height="22" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="874" y="394" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.5" font-weight="600" fill="#64748b">hashCode()</text>
+  <text x="1026" y="394" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">Object</text>
+</g>
+<line x1="950" y1="406" x2="950" y2="430" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="604" y="432" width="442" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="616" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">输出结果：&quot;汪汪&quot;（Dog.speak 覆盖了原槽位！）</text>
+<text x="616" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• 多态底层就是查一张方法地址数组：vtable 槽位按子类重写覆写。</text>
+<path d="M 420 143 L 295 143 L 295 160" fill="none" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<path d="M 700 143 L 825 143 L 825 160" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">黄金口诀：重载（Overload）看左边声明类型（编译期写死），重写（Override）看右边实际对象（运行期查 vtable）。</text>
+</svg>

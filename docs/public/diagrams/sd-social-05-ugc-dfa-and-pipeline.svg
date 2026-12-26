@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">UGC 内容安全三级审核流水线：同步 DFA 前缀树 + 异步多模态 AI 机审 + 人工复审闭环</title>
+  <desc id="desc">同时兼顾“发帖 20ms 秒开体感”与“99.9% 涉黄暴恐/广告引流违禁内容拦截合规”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三级过滤流水线图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">UGC 内容安全三级审核流水线：同步 DFA 前缀树 + 异步多模态 AI 机审 + 人工复审闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同时兼顾“发帖 20ms 秒开体感”与“99.9% 涉黄暴恐/广告引流违禁内容拦截合规”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="386" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Stage 0: Entry -->
+  <g>
+  <rect x="47" y="218" width="118" height="52" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="106" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">用户发帖 / 评论</text>
+</g>
+  <line x1="165" y1="244" x2="196" y2="244" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <!-- Stage 1: Sync DFA (< 1ms) -->
+  <g filter="url(#sh)">
+  <rect x="198" y="126" width="230" height="236" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="198.7" y="126.7" width="228.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="198.7" y="148" width="228.6" height="12.7" fill="#e0f2fe"/>
+  <text x="313" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">① 同步 DFA 前缀树 (&lt;1ms!)</text>
+  <line x1="199" y1="160.5" x2="427" y2="160.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="214" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#1e293b">• 10 万高危词常驻内存 Trie 树</text>
+<text x="214" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#1e293b">• 先过文本归一化防绕过:</text>
+<text x="214" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#1e293b">  全角→半角 · 繁→简 · 去零宽空格</text>
+<text x="214" y="253" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#1e293b">  去除干扰符 (加*V*信 → 加V信)</text>
+<text x="214" y="276" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#1e293b">• 线性扫描 O(N) 瞬间命中!</text>
+<text x="214" y="299" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#881337">命中红线词 → 当场拦截提示修改!</text>
+
+  <line x1="428" y1="244" x2="458" y2="244" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <!-- Stage 2: Split Strategy -->
+  <g filter="url(#sh)">
+  <rect x="460" y="126" width="204" height="110" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="460.7" y="126.7" width="202.6" height="28" rx="9" fill="#fef3c7"/>
+  <rect x="460.7" y="142" width="202.6" height="12.7" fill="#fef3c7"/>
+  <text x="562" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">高敏: 先审后发</text>
+  <line x1="461" y1="154.5" x2="663" y2="154.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="562" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#78350f">公告 / 头像 / 低信誉新号</text>
+<text x="562" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#78350f">PENDING_REVIEW 全网不可见</text>
+<text x="562" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#78350f">合规优先防风险</text>
+
+  <g filter="url(#sh)">
+  <rect x="460" y="252" width="204" height="110" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="460.7" y="252.7" width="202.6" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="460.7" y="268" width="202.6" height="12.7" fill="#d1fae5"/>
+  <text x="562" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">常规: 先发后审</text>
+  <line x1="461" y1="280.5" x2="663" y2="280.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="562" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#064e3b">老用户日常发帖/互动</text>
+<text x="562" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#064e3b">20ms 秒开极佳体验!</text>
+<text x="562" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#064e3b">异步补审命中立即下架</text>
+
+  <line x1="664" y1="244" x2="696" y2="244" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <!-- Stage 3: Async Multi-modal AI -->
+  <g filter="url(#sh)">
+  <rect x="698" y="126" width="188" height="236" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="698.7" y="126.7" width="186.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="698.7" y="148" width="186.6" height="12.7" fill="#e0e7ff"/>
+  <text x="792" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">② 异步 AI 多模态机审</text>
+  <line x1="699" y1="160.5" x2="885" y2="160.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="792" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#1e293b">MQ 异步解耦投递</text>
+<text x="792" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#1e293b">• 文本语义理解 (隐喻/暗语)</text>
+<text x="792" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#1e293b">• 图片 / 视频抽帧涉黄暴恐</text>
+<text x="792" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#1e293b">• OCR 提取图内隐藏广告词</text>
+<text x="792" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#1e293b">• 音频 ASR 转文字审核</text>
+<text x="792" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#312e81">自信度 &gt;95%: 自动过/拒!</text>
+
+  <line x1="886" y1="244" x2="916" y2="244" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <!-- Stage 4: Human Review Queue -->
+  <g filter="url(#sh)">
+  <rect x="918" y="126" width="158" height="236" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="918.7" y="126.7" width="156.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="918.7" y="148" width="156.6" height="12.7" fill="#ffe4e6"/>
+  <text x="997" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">③ 人工复审闭环</text>
+  <line x1="919" y1="160.5" x2="1075" y2="160.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="997" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">仅处理灰区样本</text>
+<text x="997" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">(50% ~ 95% 置信)</text>
+<text x="997" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">• 高危/举报插队</text>
+<text x="997" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">• 误杀申诉通道</text>
+<text x="997" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">• 标注结果回流</text>
+<text x="997" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">  更新 AI 训练集!</text>
+
+  <rect x="44" y="392" width="1032" height="74" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">⚡ 为什么一定要「漏斗式三级审核」？</text>
+<text x="56" y="429" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#115e59">1. 如果全量同步调多模态 AI：发帖接口延迟直接飙到 1~3 秒，用户体验崩盘 + GPU 账单炸天；</text>
+<text x="56" y="445.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#115e59">2. 如果全量人工审核：1 亿条日发帖根本雇不起！用「DFA &lt;1ms 拦粗暴词 + AI 吞掉 95% 多模态 + 人工只盯 5% 灰区」才是最优解。</text>
+  
+  <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">别忘了「文本归一化」：不做全角转半角、去零宽字符和特殊符号剥离，DFA 树会被“加*V*信”轻松绕过！</text>
+</svg>

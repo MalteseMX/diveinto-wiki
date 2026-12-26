@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">后端并行扇出降尾延迟 + 前端 SSE 流式吐字的“体感加速”对比</title>
+  <desc id="desc">同样后端算力下，用并行扇出与硬超时兜底砍掉物理延迟，用 TTFT 流式输出与乐观更新砍掉心理等待</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">延迟优化</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">后端并行扇出降尾延迟 + 前端 SSE 流式吐字的“体感加速”对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同样后端算力下，用并行扇出与硬超时兜底砍掉物理延迟，用 TTFT 流式输出与乐观更新砍掉心理等待</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="118" width="1028" height="214" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="46.75" y="118.75" width="1026.5" height="32" rx="9" fill="#f1f5f9"/>
+  <rect x="46.75" y="138" width="1026.5" height="12.75" fill="#f1f5f9"/>
+  <text x="560" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">上图：后端并行扇出 + 超时降级（根治长尾延迟放大）</text>
+  <line x1="47" y1="150.5" x2="1073" y2="150.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="70" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">❌ 串行调用：A → B → C → D = 240ms</text>
+<rect x="70" y="186" width="84" height="28" rx="5" fill="#0284c7"/>
+<text x="112" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">A 60ms</text>
+<rect x="158" y="186" width="84" height="28" rx="5" fill="#6366f1"/>
+<text x="200" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">B 60ms</text>
+<rect x="246" y="186" width="84" height="28" rx="5" fill="#0d9488"/>
+<text x="288" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">C 60ms</text>
+<rect x="334" y="186" width="84" height="28" rx="5" fill="#f59e0b"/>
+<text x="376" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">D 60ms</text>
+<text x="432" y="200" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">240ms</text>
+<rect x="70" y="236" width="396" height="72" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="82" y="253" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">尾延迟放大公式（为什么微服务越拆越慢？）</text>
+<text x="82" y="273" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">假设单服务 P99 达标率 99%，一次请求扇出 20 个下游，用户撞上慢请求的概</text>
+<text x="82" y="289.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">率 = 1 - 0.99²⁰ ≈ 18.2%！</text>
+<line x1="504" y1="162" x2="504" y2="314" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="530" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">✅ 并行扇出 + 非核心超时降级：稳稳 65ms 返回！</text>
+<rect x="530" y="186" width="96" height="22" rx="4" fill="#0284c7"/>
+<text x="578" y="197" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">A 用户 55ms</text>
+<rect x="530" y="214" width="112" height="22" rx="4" fill="#6366f1"/>
+<text x="586" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">B 订单 65ms</text>
+<rect x="530" y="242" width="84" height="22" rx="4" fill="#0d9488"/>
+<text x="572" y="253" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">C 库存 48ms</text>
+<rect x="530" y="270" width="134" height="22" rx="4" fill="#f59e0b"/>
+<text x="597" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">D 评价 (80ms 截断)</text>
+<rect x="664" y="270" width="228" height="22" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-dasharray="4 3"/>
+<text x="778" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#881337">抖动拉长至 450ms（已放弃等待!）</text>
+<line x1="664" y1="180" x2="664" y2="306" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5 3"/>
+<g>
+  <rect x="682" y="184" width="168" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="766" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">80ms 硬超时降级返 []</text>
+</g>
+<g>
+  <rect x="890" y="214" width="152" height="28" rx="14" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="966" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">主接口 65ms 绿灯返回</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="46" y="350" width="1028" height="190" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="46.75" y="350.75" width="1026.5" height="32" rx="9" fill="#ccfbf1"/>
+  <rect x="46.75" y="370" width="1026.5" height="12.75" fill="#ccfbf1"/>
+  <text x="560" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">下图：AI 接口“体感延迟”革命 —— 完整等待 JSON vs SSE 流式吐字（TTFT 200ms）</text>
+  <line x1="47" y1="382.5" x2="1073" y2="382.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="70" y="406" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">❌ 传统 JSON 全量等待</text>
+<rect x="236" y="392" width="706" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="589" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#64748b">长达 6,000ms 的空白焦虑转圈区（用户以为卡死了…）</text>
+<rect x="942" y="392" width="106" height="28" rx="6" fill="#e11d48"/>
+<text x="995" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">瞬间弹出全文</text>
+<text x="70" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✅ SSE 流式吐字输出</text>
+<rect x="236" y="448" width="28" height="28" rx="5" fill="#059669"/>
+<rect x="272" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="293" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="320" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="341" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="368" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="389" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="416" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="437" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="464" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="485" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="512" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="533" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="560" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="581" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="608" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="629" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="656" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="677" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="704" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="725" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="752" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="773" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="800" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="821" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="848" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="869" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="896" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="917" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="944" y="448" width="42" height="28" rx="5" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="965" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<rect x="992" y="448" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="1013" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">字</text>
+<g>
+  <rect x="197" y="486" width="230" height="24" rx="12" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="312" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">⚡ TTFT = 200ms 首字到达，立刻开始阅读!</text>
+</g>
+<text x="760" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">物理总耗时 6,000ms 一毫秒没少，体感却快了 30 倍！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">黄金法则：核心强依赖并行化 + 非核心超时降级 + AI/长耗时任务必上 SSE 流式首字反馈</text>
+</svg>

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 574" width="1120" height="574" role="img" aria-labelledby="t desc">
+  <title id="t">普通实例 __dict__ 动态字典 vs __slots__ 固定槽位内存布局对比</title>
+  <desc id="desc">把哈希表改成固定偏移的内联指针槽位，为什么一行 __slots__ 就能省下 30%~50% 内存</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="574" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="572.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存布局图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">普通实例 __dict__ 动态字典 vs __slots__ 固定槽位内存布局对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把哈希表改成固定偏移的内联指针槽位，为什么一行 __slots__ 就能省下 30%~50% 内存</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: RegularPoint with __dict__ -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="516" height="378" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="34.9" y="102.9" width="514.2" height="40" rx="11" fill="#ffe4e6"/>
+  <rect x="34.9" y="130" width="514.2" height="12.9" fill="#ffe4e6"/>
+  <rect x="44" y="112" width="46" height="20" rx="5" fill="#be123c"/>
+  <text x="67" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">重内存</text>
+  <text x="316" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#881337">普通类实例：RegularPoint(x=1, y=2)</text>
+  <line x1="35" y1="142.5" x2="549" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Instance body -->
+  <rect x="56" y="168" width="164" height="170" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="138" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">实例本体 (48 B)</text>
+  <rect x="70" y="200" width="136" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="138" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#334155">ob_refcnt (8B)</text>
+  <rect x="70" y="238" width="136" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="138" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#334155">ob_type (8B)</text>
+  <rect x="70" y="276" width="136" height="38" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="138" y="295" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">__dict__ 指针 (8B)</text>
+
+  <line x1="206" y1="295" x2="266" y2="295" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="211" y="265.5" width="50" height="17" rx="8.5" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="236" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#881337">二次跳追</text>
+</g>
+
+  <!-- External __dict__ hash table -->
+  <rect x="270" y="168" width="258" height="212" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+  <g>
+  <rect x="337" y="158" width="124" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="399" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#ffffff">额外堆上哈希表 __dict__</text>
+</g>
+  <text x="399" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#78350f">{&#39;x&#39;: 1, &#39;y&#39;: 2}（预留大量空槽!）</text>
+  <rect x="284" y="212" width="230" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b" /><text x="296" y="224" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#78350f">[0] hash, &quot;x&quot;, ptr→1</text><rect x="284" y="241" width="230" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 2"/><text x="296" y="253" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#94a3b8">[1] 空槽（浪费!）</text><rect x="284" y="270" width="230" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 2"/><text x="296" y="282" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#94a3b8">[2] 空槽（浪费!）</text><rect x="284" y="299" width="230" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b" /><text x="296" y="311" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#78350f">[3] hash, &quot;y&quot;, ptr→2</text><rect x="284" y="328" width="230" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 2"/><text x="296" y="340" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#94a3b8">[4..7] 稀疏空槽群...</text>
+
+  <rect x="56" y="398" width="472" height="64" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="68" y="415" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">代价：属性灵活但极费内存</text>
+<text x="68" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#9f1239">每个实例都要背一只独立 dict 哈希表 + 额外一次指针解引用，还可随手挂不存在的 p.z = 99。</text>
+
+  <!-- RIGHT: SlottedPoint with __slots__ -->
+  <g filter="url(#sh)">
+  <rect x="570" y="102" width="516" height="378" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="571" y="103" width="514" height="40" rx="11" fill="#d1fae5"/>
+  <rect x="571" y="130" width="514" height="13" fill="#d1fae5"/>
+  <rect x="580" y="112" width="57" height="20" rx="5" fill="#047857"/>
+  <text x="608.5" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">省 31%+</text>
+  <text x="857.5" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">SlottedPoint：__slots__ = (&quot;x&quot;, &quot;y&quot;)</text>
+  <line x1="571" y1="142.5" x2="1085" y2="142.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Single compact inline instance -->
+  <rect x="646" y="168" width="238" height="204" rx="9" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+  <g>
+  <rect x="691" y="158" width="148" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="765" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">单块紧凑内存（无 __dict__!）</text>
+</g>
+  <rect x="664" y="196" width="202" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="765" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">ob_refcnt (8B)</text>
+  <rect x="664" y="234" width="202" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="765" y="250" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">ob_type (8B)</text>
+  <rect x="664" y="274" width="202" height="38" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+  <text x="765" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">内联槽 [0] x: PyObject* (8B)</text>
+  <rect x="664" y="318" width="202" height="38" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+  <text x="765" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">内联槽 [1] y: PyObject* (8B)</text>
+
+  <!-- Direct pointers to int 1 and int 2 -->
+  <line x1="866" y1="293" x2="938" y2="293" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="866" y1="337" x2="938" y2="337" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="942" y="276" width="112" height="34" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="998" y="293" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">int 1</text>
+  <rect x="942" y="320" width="112" height="34" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="998" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">int 2</text>
+
+  <g>
+  <rect x="649" y="372" width="232" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="765" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#064e3b">一步到位：类级描述符按固定偏移读写，更快更省！</text>
+</g>
+
+  <rect x="594" y="398" width="470" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="606" y="415" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">适用场景 &amp; 局限</text>
+<text x="606" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">百万级 DTO / 坐标 / AST 节点首选 @dataclass(slots=True)；代价：不能再动态新增未声明属性。</text>
+
+  <!-- Bottom benchmark badge -->
+  <rect x="34" y="498" width="1052" height="52" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="52" y="511" width="78" height="26" rx="13" fill="#10b981" stroke="#10b981" stroke-width="1"/>
+  <text x="91" y="524" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">本机实跑基准</text>
+</g>
+  <text x="176" y="524" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#f8fafc">50,000 个实例峰值内存：6.11 MB  →  4.20 MB（节省约 31%，字段较多或空字典场景省幅可达 50%+！）</text>
+  
+  
+</svg>

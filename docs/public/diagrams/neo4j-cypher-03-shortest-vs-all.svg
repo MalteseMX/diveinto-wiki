@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">同样是找 6 跳关系：无界枚举爆炸 vs shortestPath 双向 BFS 碰头即停</title>
+  <desc id="desc">平均度数 d=50 时，单向 6 层是 156 亿次扩张；双向各 3 层只需 25 万次，直接骤降 6 万倍！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">路径优化</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">同样是找 6 跳关系：无界枚举爆炸 vs shortestPath 双向 BFS 碰头即停</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">平均度数 d=50 时，单向 6 层是 156 亿次扩张；双向各 3 层只需 25 万次，直接骤降 6 万倍！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="1048" height="220" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="1046.4" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="126" width="1046.4" height="12.8" fill="#ffe4e6"/>
+  <text x="560" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 全量路径枚举：MATCH (a)-[*1..6]-(b)（单向指数爆炸！）</text>
+  <line x1="37" y1="138.5" x2="1083" y2="138.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<circle cx="290" cy="228" r="88" fill="#fecdd3" fill-opacity="0.7" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="6 3"/>
+<circle cx="290" cy="228" r="62" fill="#fda4af" fill-opacity="0.55" stroke="#e11d48" stroke-width="1.2"/>
+<circle cx="290" cy="228" r="36" fill="#fb7185" fill-opacity="0.55" stroke="#e11d48" stroke-width="1"/>
+<circle cx="290" cy="228" r="16" fill="#e11d48"/>
+<text x="290" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">a</text>
+<circle cx="348" cy="212" r="13" fill="#0f172a"/>
+<text x="348" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#ffffff">b</text>
+<g>
+  <rect x="371" y="171" width="230" height="26" rx="13" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="486" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#ffffff">d⁶ (d=50) ≈ 156 亿次扩张！</text>
+</g>
+<text x="416" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#881337">• 哪怕第 2 步就已经摸到了目标节点 b，</text>
+<text x="416" y="243" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#881337">• 为了穷举“所有可能路径”，依然疯狂向外炸满 6 层！</text>
+<text x="416" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#be123c">• CPU 飙满 + 堆内存瞬间被打爆，查询超时崩溃。</text>
+<g filter="url(#sh)">
+  <rect x="36" y="344" width="1048" height="204" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="36.8" y="344.8" width="1046.4" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="36.8" y="366" width="1046.4" height="12.8" fill="#d1fae5"/>
+  <text x="560" y="361" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ shortestPath((a)-[*..6]-(b))：双向 BFS 碰头即停！</text>
+  <line x1="37" y1="378.5" x2="1083" y2="378.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<circle cx="220" cy="458" r="56" fill="#a7f3d0" fill-opacity="0.7" stroke="#059669" stroke-width="2.2"/>
+<circle cx="220" cy="458" r="16" fill="#059669"/>
+<text x="220" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">a</text>
+<circle cx="326" cy="458" r="56" fill="#99f6e4" fill-opacity="0.7" stroke="#0d9488" stroke-width="2.2"/>
+<circle cx="326" cy="458" r="16" fill="#0d9488"/>
+<text x="326" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">b</text>
+<circle cx="273" cy="458" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/>
+<text x="273" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#ffffff">★</text>
+<text x="273" y="526" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">相遇点即最短路径！（各扩 3 层）</text>
+<g>
+  <rect x="393" y="400" width="266" height="28" rx="14" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="526" y="414" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#ffffff">2 × d³ (d=50) ≈ 25 万次扩张</text>
+</g>
+<g>
+  <rect x="726" y="400" width="220" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="836" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚡ 搜索空间骤降 6 万倍!</text>
+</g>
+<text x="416" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#047857">• 从起点 a 与终点 b 同时向外各扩散 3 层（半径减半）；</text>
+<text x="416" y="479" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#047857">• 一旦两个前沿集合相交碰头，立刻停止并返回最短路径！</text>
+<text x="416" y="500" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">• “少扩一层，省千倍内存”——图算法最立竿见影的优化。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产准则：只要业务需要“两点之间怎么连/最短几跳”，能用 shortestPath 绝不要写裸变长枚举 *1..6！</text>
+</svg>

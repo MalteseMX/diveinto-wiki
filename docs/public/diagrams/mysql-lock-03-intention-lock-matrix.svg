@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">意向锁（IS / IX）兼容矩阵与表门口“免扫描”挂牌机制</title>
+  <desc id="desc">InnoDB 自动维护的轻量表级标志牌，把表锁检测时间从 O(N) 扫全表降到 O(1) 看牌子</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">锁兼容性</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">意向锁（IS / IX）兼容矩阵与表门口“免扫描”挂牌机制</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">InnoDB 自动维护的轻量表级标志牌，把表锁检测时间从 O(N) 扫全表降到 O(1) 看牌子</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="486" height="422" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="36.75" y="102.75" width="484.5" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="36.75" y="128" width="484.5" height="12.75" fill="#e0f2fe"/>
+  <text x="279" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">表门口“免扫描”挂牌机制示意</text>
+  <line x1="37" y1="140.5" x2="521" y2="140.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="70" y="162" width="418" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="279" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">orders 表门口挂牌：当前已有 [ IX · IX ]</text>
+<text x="279" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">不用逐行扫描 1000 万行，看一眼牌子就知道表内有行锁！</text>
+<rect x="70" y="242" width="196" height="74" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="168" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">事务 A：改 id = 10</text>
+<g>
+  <rect x="116" y="284" width="104" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="168" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">挂 IX 牌 + X[10] 行锁</text>
+</g>
+<rect x="292" y="242" width="196" height="74" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="390" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">事务 C：改 id = 20</text>
+<g>
+  <rect x="338" y="284" width="104" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="390" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">挂 IX 牌 + X[20] 行锁</text>
+</g>
+<line x1="168" y1="242" x2="230" y2="214" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<line x1="390" y1="242" x2="328" y2="214" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="70" y="344" width="418" height="64" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="279" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">事务 B 申请表级 S / X 锁</text>
+<text x="279" y="389" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">✗ 看一眼门口挂着 IX → O(1) 当场拒绝等待！</text>
+<rect x="70" y="426" width="418" height="80" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="82" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">💡 为什么 IX × IX = 兼容 (✓)？</text>
+<text x="82" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">A 锁 id=10、C 锁 id=20，两人都挂 IX 牌子根本不冲突！</text>
+<text x="82" y="479.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">如果他俩真同时抢同一行 id=10，那是底层行锁拦截的事，</text>
+<text x="82" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">不用表级意向锁操心！（否则并发写入直接退化成表锁了）</text>
+<g filter="url(#sh)">
+  <rect x="546" y="102" width="538" height="422" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="546.75" y="102.75" width="536.5" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="546.75" y="128" width="536.5" height="12.75" fill="#f1f5f9"/>
+  <text x="815" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">4 × 4 锁兼容性矩阵（✓ 兼容可共存 · × 冲突须等待）</text>
+  <line x1="547" y1="140.5" x2="1083" y2="140.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="576" y="172" width="96" height="48" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="624" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">已有 \ 申请</text>
+<rect x="672" y="172" width="94" height="48" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="719" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">IS</text>
+<rect x="766" y="172" width="94" height="48" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="813" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">IX</text>
+<rect x="860" y="172" width="94" height="48" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="907" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">表级 S</text>
+<rect x="954" y="172" width="94" height="48" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="1001" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">表级 X</text>
+<rect x="576" y="220" width="96" height="64" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="624" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">IS</text>
+<rect x="672" y="220" width="94" height="64" fill="#ecfdf5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="719" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<rect x="766" y="220" width="94" height="64" fill="#ecfdf5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="813" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<rect x="860" y="220" width="94" height="64" fill="#ecfdf5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="907" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<rect x="954" y="220" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1001" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="576" y="284" width="96" height="64" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="624" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">IX</text>
+<rect x="672" y="284" width="94" height="64" fill="#ecfdf5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="719" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<rect x="766" y="284" width="94" height="64" fill="#ecfdf5" stroke="#f59e0b" stroke-width="2.6"/>
+<text x="813" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<text x="813" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">高频必考!</text>
+<rect x="860" y="284" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="907" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="954" y="284" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1001" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="576" y="348" width="96" height="64" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="624" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">表级 S</text>
+<rect x="672" y="348" width="94" height="64" fill="#ecfdf5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="719" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<rect x="766" y="348" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="813" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="860" y="348" width="94" height="64" fill="#ecfdf5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="907" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 兼容</text>
+<rect x="954" y="348" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1001" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="576" y="412" width="96" height="64" fill="#e0e7ff" stroke="#c7d2fe"/>
+<text x="624" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">表级 X</text>
+<rect x="672" y="412" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="719" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="766" y="412" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="813" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="860" y="412" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="907" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<rect x="954" y="412" width="94" height="64" fill="#fff1f2" stroke="#cbd5e1" stroke-width="1"/>
+<text x="1001" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">× 冲突</text>
+<text x="815" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">口诀：意向锁彼此全兼容（IS/IX 任意组合都是 ✓）；只有遇到真表级锁时才互相拦截！</text>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">记住：IS/IX 由 InnoDB 在加行级 S/X 锁前自动加挂，不需要（也不支持）开发人员手动显式声明</text>
+</svg>

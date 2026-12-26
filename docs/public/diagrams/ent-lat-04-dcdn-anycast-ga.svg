@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">静态 CDN vs 动态加速 DCDN vs Anycast + 全球加速 GA 专线回源全景拓扑</title>
+  <desc id="desc">动态接口虽然不能缓存，但通过就近终止 TLS、长连接池与私有海底光缆专线依然能提速一倍</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">全球加速</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">静态 CDN vs 动态加速 DCDN vs Anycast + 全球加速 GA 专线回源全景拓扑</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">动态接口虽然不能缓存，但通过就近终止 TLS、长连接池与私有海底光缆专线依然能提速一倍</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="148" width="166" height="356" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="46.7" y="148.7" width="164.6" height="34" rx="9" fill="#f1f5f9"/>
+  <rect x="46.7" y="170" width="164.6" height="12.7" fill="#f1f5f9"/>
+  <text x="129" y="165" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">全球三地用户</text>
+  <line x1="47" y1="182.5" x2="211" y2="182.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="204" width="130" height="66" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="129" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">伦敦 · 英国</text>
+<text x="129" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">距离源站 ~10,800km</text>
+<rect x="64" y="294" width="130" height="66" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="129" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">东京 · 日本</text>
+<text x="129" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">距离源站 ~5,300km</text>
+<rect x="64" y="384" width="130" height="66" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+<text x="129" y="409" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">圣保罗 · 巴西</text>
+<text x="129" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">距离源站 ~16,000km</text>
+<g filter="url(#sh)">
+  <rect x="908" y="148" width="164" height="356" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="908.9" y="148.9" width="162.2" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="908.9" y="170" width="162.2" height="12.9" fill="#e0e7ff"/>
+  <text x="990" y="165" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">新加坡核心源站</text>
+  <line x1="909" y1="182.5" x2="1071" y2="182.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="926" y="230" width="128" height="80" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="990" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">业务 API 集群</text>
+<text x="990" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">动态不可缓存</text>
+<rect x="926" y="336" width="128" height="80" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="990" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">主数据库 / 缓存</text>
+<text x="990" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">ACID 强一致源</text>
+<g filter="url(#sh)">
+  <rect x="244" y="126" width="632" height="108" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <rect x="244.75" y="126.75" width="630.5" height="26" rx="9" fill="#ffe4e6"/>
+  <rect x="244.75" y="140" width="630.5" height="12.75" fill="#ffe4e6"/>
+  <text x="560" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">上路：裸走公网（跨半个地球 TCP/TLS 直连）</text>
+  <line x1="245" y1="152.5" x2="875" y2="152.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="212" y1="192" x2="904" y2="192" stroke="#be123c" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="314" y="180" width="132" height="24" rx="12" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="380" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">公网拥塞跳点</text>
+</g>
+<g>
+  <rect x="494" y="180" width="132" height="24" rx="12" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">丢包重传绕路</text>
+</g>
+<g>
+  <rect x="668" y="180" width="144" height="24" rx="12" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="740" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">RTT 220~450ms</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="244" y="256" width="632" height="130" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="244.9" y="256.9" width="630.2" height="28" rx="9" fill="#e0f2fe"/>
+  <rect x="244.9" y="272" width="630.2" height="12.9" fill="#e0f2fe"/>
+  <text x="560" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">中路：DCDN 全站加速 + 边缘计算 Workers（动静分离）</text>
+  <line x1="245" y1="284.5" x2="875" y2="284.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="212" y1="326" x2="278" y2="326" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<text x="245" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">15ms</text>
+<rect x="282" y="294" width="284" height="78" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <rect x="293" y="306" width="126" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="356" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">① 静态 HIT (15ms)</text>
+</g>
+<g>
+  <rect x="431" y="306" width="122" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="492" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">② Edge Worker</text>
+</g>
+<text x="424" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">V8 沙箱跑鉴权 / 灰度 / 重定向 (&lt; 5ms 就地结束)</text>
+<line x1="566" y1="332" x2="904" y2="332" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="626" y="320" width="216" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="734" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">预热长连接池 + 智能探测最优路由</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="244" y="408" width="632" height="118" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="245" y="409" width="630" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="245" y="424" width="630" height="13" fill="#d1fae5"/>
+  <text x="560" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">下路：Anycast + 全球加速 GA（云厂商跨国私有海底光缆专线）</text>
+  <line x1="245" y1="436.5" x2="875" y2="436.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="212" y1="468" x2="278" y2="468" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<rect x="282" y="444" width="168" height="66" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="366" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">Anycast 唯一 IP</text>
+<text x="366" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">198.51.100.1 · 就近终止TLS</text>
+<rect x="454" y="454" width="388" height="44" rx="22" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+<text x="648" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">云厂商私有跨国光缆专线（稳定低抖动 · 0.05% 极低丢包）</text>
+<text x="648" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#d1fae5">动态不可缓存 API 也能砍掉 ~50% 耗时!</text>
+<line x1="842" y1="476" x2="904" y2="476" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">选型速记：静态大文件用 CDN ｜ 轻量鉴权灰度下沉到 Edge Workers ｜ 跨国动态 API/游戏/金融上 Anycast + GA 专线</text>
+</svg>

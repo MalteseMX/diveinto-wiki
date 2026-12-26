@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 570" width="1120" height="570" role="img" aria-labelledby="t desc">
+  <title id="t">三大健康探针生命周期时间轴与“误配 Liveness 雪崩”警示</title>
+  <desc id="desc">Readiness 负责摘流保命，Liveness 负责重启兜底，Startup 负责护航慢启动</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="570" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="568.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">探针避坑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">三大健康探针生命周期时间轴与“误配 Liveness 雪崩”警示</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Readiness 负责摘流保命，Liveness 负责重启兜底，Startup 负责护航慢启动</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="118" width="286" height="196" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+<rect x="36.85" y="118.85" width="284.3" height="34" rx="11" fill="#e0f2fe"/>
+<rect x="36.85" y="140" width="284.3" height="12.85" fill="#e0f2fe"/>
+<text x="179" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0c4a6e">① 启动期：StartupProbe</text>
+<line x1="37" y1="152.5" x2="321" y2="152.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<text x="52" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#334155">典型配置：</text>
+<text x="52" y="190" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="400" fill="#0369a1">failureThreshold: 30</text>
+<text x="52" y="210" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="400" fill="#0369a1">periodSeconds: 5 (容忍 150s)</text>
+<text x="52" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#334155">✓ 成功一次后永久退场！</text>
+<text x="52" y="250" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#334155">彻底保护慢启动 Java 服务</text>
+<text x="52" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#334155">不被 Liveness 提前反复杀</text>
+<line x1="322" y1="216" x2="356" y2="216" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<rect x="360" y="118" width="274" height="196" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+<rect x="360.85" y="118.85" width="272.3" height="34" rx="11" fill="#d1fae5"/>
+<rect x="360.85" y="140" width="272.3" height="12.85" fill="#d1fae5"/>
+<text x="497" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">② 正常运行期（并行值班）</text>
+<line x1="361" y1="152.5" x2="633" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="382" y="172" width="230" height="52" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="497" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">ReadinessProbe (/readyz)</text>
+<text x="497" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">查：我能不能接新流量？</text>
+<rect x="382" y="238" width="230" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="497" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">LivenessProbe (/livez)</text>
+<text x="497" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">查：我进程是不是僵死了？</text>
+<line x1="612" y1="198" x2="676" y2="168" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<line x1="612" y1="264" x2="676" y2="268" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<text x="646" y="166" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#d97706">失败</text>
+<text x="646" y="282" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">失败</text>
+<rect x="680" y="118" width="404" height="90" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+<text x="698" y="142" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">🟠 温和摘流（不重启容器！）</text>
+<text x="698" y="166" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">仅从 EndpointSlice 摘掉该 Pod IP，不再派发新流量</text>
+<text x="698" y="187" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">✓ 恢复健康后自动重新入列接流</text>
+<rect x="680" y="224" width="404" height="90" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+<text x="698" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">🔴 猛烈重启（kill 并重建容器！）</text>
+<text x="698" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">kubelet 直接发 SIGTERM/SIGKILL 强杀并重启</text>
+<text x="698" y="293" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">✗ 频繁失败直接堕入 CrashLoopBackOff</text>
+<rect x="36" y="338" width="1048" height="120" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 3"/>
+<rect x="37" y="339" width="1046" height="30" rx="11" fill="#ffe4e6"/>
+<rect x="37" y="356" width="1046" height="13" fill="#ffe4e6"/>
+<text x="560" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">💥 最经典线上雪崩：把 MySQL / Redis 检查塞进 LivenessProbe</text>
+<line x1="37" y1="368.5" x2="1083" y2="368.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="56" y="390" width="184" height="48" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="148" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">① 上游 DB 短暂抖动 3s</text>
+<line x1="240" y1="414" x2="266" y2="414" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="266" y="390" width="230" height="48" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="381" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">② 100 个 API Pod Liveness 齐失败</text>
+<line x1="496" y1="414" x2="522" y2="414" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="522" y="390" width="238" height="48" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="641" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">③ 100 个 Pod 同时被重启重连 DB</text>
+<line x1="760" y1="414" x2="786" y2="414" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="786" y="390" width="278" height="48" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="925" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">④ 连接池风暴锤死 DB → 全站崩溃！</text>
+<rect x="36" y="472" width="1048" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="48" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">✓ 铁律：Liveness 只准检查进程自身是否死锁/僵死（极轻 /livez），绝不依赖 DB/Redis/下游 RPC！依赖健康检查一律只放 Readiness（/readyz）！</text>
+  <line x1="32" y1="528" x2="1088" y2="528" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">口诀：外部依赖挂了就摘流（Readiness），只有进程自己彻底卡死才重启（Liveness）</text>
+</svg>

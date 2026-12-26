@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Kafka 幂等 Producer 底层原理：PID + Partition + Sequence Number 服务端去重窗口</title>
+  <desc id="desc">开启 enable.idempotence=true 后，如何在 5 批并发飞行下依然做到单分区不重、不乱序</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">幂等原理</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Kafka 幂等 Producer 底层原理：PID + Partition + Sequence Number 服务端去重窗口</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">开启 enable.idempotence=true 后，如何在 5 批并发飞行下依然做到单分区不重、不乱序</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="102" width="236" height="386" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="32.8" y="102.8" width="234.4" height="36" rx="11" fill="#4f46e5"/>
+  <rect x="32.8" y="126" width="234.4" height="12.8" fill="#4f46e5"/>
+  <text x="150" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">Producer（PID = 42）</text>
+  <line x1="33" y1="138.5" x2="267" y2="138.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="150" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">单分区发送缓冲队列（飞行窗口 ≤ 5）</text>
+<g>
+  <rect x="54" y="184" width="192" height="32" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="150" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#0f172a">Batch(P0, Seq=0)</text>
+</g>
+<g>
+  <rect x="54" y="228" width="192" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="150" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#0f172a">Batch(P0, Seq=1)</text>
+</g>
+<g>
+  <rect x="54" y="272" width="192" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="150" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#0f172a">Batch(P0, Seq=2)</text>
+</g>
+<rect x="50" y="336" width="200" height="130" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="62" y="353" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">底层自动维护</text>
+<text x="62" y="373" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">• 进程启动时向 Broker</text>
+<text x="62" y="389.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">  申请全局唯一 PID=42</text>
+<text x="62" y="406" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">• 每个 Partition 独立维护</text>
+<text x="62" y="422.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">  从 0 递增的 Sequence</text>
+<text x="62" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">• 重试复用原 Seq，不递增</text>
+<text x="462" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#475569">网络管道（允许 max.in.flight ≤ 5 并发）</text>
+<line x1="268" y1="170" x2="654" y2="170" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="294" cy="152" r="9.5" fill="#059669"/>
+  <text x="294" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="462" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.1" font-weight="700" fill="#065f46">首次发送 Batch(PID=42, P0, Seq=0)</text>
+<line x1="654" y1="226" x2="472" y2="226" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="6 3"/>
+<g>
+  <circle cx="626" cy="208" r="9.5" fill="#e11d48"/>
+  <text x="626" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<g stroke="#e11d48" stroke-width="2.8" stroke-linecap="round">
+  <line x1="454" y1="218" x2="470" y2="234"/>
+  <line x1="470" y1="218" x2="454" y2="234"/>
+</g>
+<text x="462" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#be123c">ACK 在半路断链丢失！</text>
+<line x1="268" y1="288" x2="654" y2="288" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-am)"/>
+<g>
+  <circle cx="284" cy="270" r="9.5" fill="#d97706"/>
+  <text x="284" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="468" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#92400e">超时重发 Batch(PID=42, P0, Seq=0)</text>
+<line x1="654" y1="320" x2="270" y2="320" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+<text x="462" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">不重复落盘，直接回复成功 ACK！</text>
+<line x1="268" y1="394" x2="654" y2="394" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <circle cx="294" cy="376" r="9.5" fill="#0284c7"/>
+  <text x="294" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">4</text>
+</g>
+<text x="462" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0369a1">乱序场景：Seq=2 先于 Seq=1 到达</text>
+<text x="462" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0c4a6e">Broker 暂缓等待 Seq=1 落盘，再按序落 Seq=2</text>
+<g filter="url(#sh)">
+  <rect x="656" y="102" width="432" height="386" rx="12" fill="#f8fafc" stroke="#059669" stroke-width="1.8"/>
+  <rect x="656.9" y="102.9" width="430.2" height="36" rx="11" fill="#059669"/>
+  <rect x="656.9" y="126" width="430.2" height="12.9" fill="#059669"/>
+  <text x="872" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#ffffff">Broker · Partition P0（磁盘日志 + 去重账本）</text>
+  <line x1="657" y1="138.5" x2="1087" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="676" y="158" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">.log 物理文件（仅落盘 1 次！）</text>
+<rect x="676" y="176" width="122" height="44" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="737" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0f172a">offset=9</text>
+<text x="737" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#334155">旧消息</text>
+<rect x="808" y="176" width="122" height="44" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+<text x="869" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0f172a">offset=10</text>
+<text x="869" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#334155">Seq=0 ✓</text>
+<rect x="940" y="176" width="122" height="44" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="1001" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0f172a">offset=11</text>
+<text x="1001" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#334155">等 Seq=1</text>
+<rect x="676" y="242" width="392" height="122" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="676.8" y="242.8" width="390.4" height="28" rx="8" fill="#d1fae5"/>
+<rect x="676.8" y="258" width="390.4" height="12.8" fill="#d1fae5"/>
+<text x="872" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#065f46">内存 Seq 去重滑窗表（保留最近 5 条）</text>
+<line x1="677" y1="270.5" x2="1067" y2="270.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<text x="694" y="288" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">Key: (PID=42, P0)   →   lastSeq = 0</text>
+<text x="694" y="314" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#047857">判定：收到 Seq(0) ≤ lastSeq(0) → 重复！跳过落盘</text>
+<text x="694" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#0369a1">若收到 Seq(2) &gt; lastSeq(0)+1 → 抛 OutOfOrder 等待</text>
+<rect x="676" y="382" width="392" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="688" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">两个天然边界（面试高频追问！）</text>
+<text x="688" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">① 仅限单分区内去重（跨分区不保证原子一致）</text>
+<text x="688" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">② 仅限单次 Producer 进程会话（重启后分配</text>
+<text x="688" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">   新 PID 即失效，跨重启需上事务或业务幂等）</text>
+<g>
+  <rect x="32" y="513" width="1056" height="30" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="528" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">Kafka 3.0+ 默认开启 enable.idempotence = true（需同时满足 acks=all, retries&gt;0, max.in.flight ≤ 5）</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">两大天然边界：① 仅限单分区内去重！ ② 仅限单次 Producer 进程会话（重启分配新 PID 即失效）</text>
+</svg>

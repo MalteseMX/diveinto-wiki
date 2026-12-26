@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">容灾高可用三代演进与光速物理 RTT 现实：从同城双活到异地多活</title>
+  <desc id="desc">一张标尺看透物理延迟上限，再用三张真实机房拓扑一眼分清同步、异步与双城分片闭环</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">光速标尺与三代拓扑图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">容灾高可用三代演进与光速物理 RTT 现实：从同城双活到异地多活</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一张标尺看透物理延迟上限，再用三张真实机房拓扑一眼分清同步、异步与双城分片闭环</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="400" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top: Physical Fiber Light-Speed Distance Ruler -->
+  <rect x="44" y="108" width="1032" height="82" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="64" y="128" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">⚡ 光纤物理光速标尺（光在光纤中 ≈ 200 km/ms，花多少钱都突破不了！）</text>
+  <!-- Track line -->
+  <line x1="84" y1="164" x2="1028" y2="164" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="160" cy="164" r="9" fill="#047857" stroke="#fff" stroke-width="2"/>
+  <text x="160" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#064e3b">同城跨 AZ (&lt; 30km)</text>
+  <text x="160" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#047857">RTT 1~2 ms (可强同步!)</text>
+  <circle cx="540" cy="164" r="9" fill="#d97706" stroke="#fff" stroke-width="2"/>
+  <text x="540" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#78350f">跨城 京↔沪 (~1,200km)</text>
+  <text x="540" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#d97706">RTT 30~50 ms (宜异步)</text>
+  <circle cx="930" cy="164" r="9" fill="#be123c" stroke="#fff" stroke-width="2"/>
+  <text x="930" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#881337">跨洋 北京↔美西 (~10,000km)</text>
+  <text x="930" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#be123c">RTT 150~200 ms (严禁强同步!)</text>
+
+  <!-- Gen 1: Same-City Multi-AZ Topology -->
+  <g filter="url(#sh)">
+  <rect x="44" y="206" width="326" height="280" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="44.7" y="206.7" width="324.6" height="34" rx="9" fill="#f1f5f9"/>
+  <rect x="44.7" y="228" width="324.6" height="12.7" fill="#f1f5f9"/>
+  <text x="207" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">① 同城双活 Multi-AZ</text>
+  <line x1="45" y1="240.5" x2="369" y2="240.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- City oval -->
+  <rect x="64" y="256" width="286" height="146" rx="18" fill="#ecfdf5" stroke="#059669" stroke-dasharray="5 3"/>
+  <text x="207" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#881337">同一城市（地震/断电风险共担!）</text>
+  <rect x="82" y="294" width="98" height="78" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <text x="131" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">AZ-1 机房</text>
+<text x="131" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">App + DB 主</text>
+<text x="131" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">50% 流量</text>
+  <rect x="234" y="294" width="98" height="78" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <text x="283" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">AZ-2 机房</text>
+<text x="283" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">App + DB 备</text>
+<text x="283" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">50% 流量</text>
+  <line x1="180" y1="332" x2="234" y2="332" stroke="#047857" stroke-width="2.2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="176.5" y="306" width="61" height="16" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="207" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.4" font-weight="700" fill="#064e3b">强同步 &lt;2ms</text>
+</g>
+  <text x="207" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">RTO: 秒级 · RPO: 0 · 成本: ~2×</text>
+<text x="207" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">互联网性价比之王 ✓</text>
+<text x="207" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#881337">短板：防不住城市级灾难</text>
+
+  <!-- Gen 2: Two Cities Three Centers -->
+  <g filter="url(#sh)">
+  <rect x="397" y="206" width="326" height="280" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="397.7" y="206.7" width="324.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="397.7" y="228" width="324.6" height="12.7" fill="#e0f2fe"/>
+  <text x="560" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">② 两地三中心（金融/政务标配）</text>
+  <line x1="398" y1="240.5" x2="722" y2="240.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="415" y="256" width="174" height="146" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-dasharray="5 3"/>
+  <text x="502" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#0c4a6e">北京主城 (双活)</text>
+  <rect x="427" y="288" width="150" height="44" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="502" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#0c4a6e">主中心 (App+DB主)</text>
+  <rect x="427" y="344" width="150" height="44" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="502" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#0369a1">同城备 (强同步 &lt;2ms)</text>
+  <line x1="502" y1="332" x2="502" y2="344" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <!-- Remote DR City -->
+  <rect x="626" y="294" width="82" height="84" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+  <text x="667" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#1e293b">上海灾备</text>
+<text x="667" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="400" fill="#64748b">平时闲置</text>
+<text x="667" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="400" fill="#64748b">不接写!</text>
+  <line x1="589" y1="334" x2="626" y2="334" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="592.5" y="308.5" width="31" height="15" rx="7.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="608" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.2" font-weight="700" fill="#78350f">异步</text>
+</g>
+  <text x="560" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">RTO: 10~30min · RPO: 异地秒级</text>
+<text x="560" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#0c4a6e">扛住城市级大灾难 ✓</text>
+<text x="560" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#78350f">短板：异地机器平时闲置浪费</text>
+
+  <!-- Gen 3: Active-Active Multi-Cell -->
+  <g filter="url(#sh)">
+  <rect x="750" y="206" width="326" height="280" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="750.7" y="206.7" width="324.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="750.7" y="228" width="324.6" height="12.7" fill="#d1fae5"/>
+  <text x="913" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">③ 异地多活单元化（巨头级）</text>
+  <line x1="751" y1="240.5" x2="1075" y2="240.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="768" y="256" width="128" height="146" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="832" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#0c4a6e">北京 (Cell-A)</text>
+  <rect x="780" y="290" width="104" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="832" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#0c4a6e">用户 00~49 主</text>
+  <rect x="780" y="344" width="104" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+  <text x="832" y="365" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">50~99 热备</text>
+
+  <rect x="930" y="256" width="128" height="146" rx="12" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="994" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#134e4a">上海 (Cell-B)</text>
+  <rect x="942" y="290" width="104" height="44" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="994" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#134e4a">用户 50~99 主</text>
+  <rect x="942" y="344" width="104" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+  <text x="994" y="365" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">00~49 热备</text>
+
+  <line x1="884" y1="312" x2="942" y2="365" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+  <line x1="942" y1="312" x2="884" y2="365" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+  <text x="913" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">RTO: 秒级切单区 · RPO: ≈0</text>
+<text x="913" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">两城 100% 在用 · 本城闭环 1ms ✓</text>
+<text x="913" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#78350f">代价：业务必须按 Cell 彻底改造</text>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">记住这个物理锚点：同城 &lt;2ms 才谈强同步；京沪 35ms 只能异步或让单用户流量留在本城 Cell 闭环！</text>
+</svg>

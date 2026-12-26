@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">主从延迟怎么破？5 种工业级解法按“一致性 vs 成本”全分流</title>
+  <desc id="desc">面试别再只会干巴巴说一句「强制走主库」，端出完整的 5 层工程组合拳立刻脱颖而出</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">决策分流</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">主从延迟怎么破？5 种工业级解法按“一致性 vs 成本”全分流</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">面试别再只会干巴巴说一句「强制走主库」，端出完整的 5 层工程组合拳立刻脱颖而出</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="248" width="230" height="132" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+</g>
+<g>
+  <rect x="118.5" y="264" width="65" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="151" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">⚠ 核心痛点</text>
+</g>
+<text x="151" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">写完主库后立刻读从库</text>
+<text x="151" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#be123c">→ 读到旧数据 / 查不到!</text>
+<text x="151" y="359" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#9f1239">（Replication Lag）</text>
+<path d="M 266 314 C 314 314, 304 141, 344 141" fill="none" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="348" y="102" width="736" height="78" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+<text x="366" y="124" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">① 核心关键路径强制走主库 (@Master)</text>
+<g>
+  <rect x="966" y="113" width="81" height="20" rx="10" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="1006.5" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">★ 大厂黄金推荐</text>
+</g>
+<text x="366" y="146" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">支付状态、扣库存、刚提交的订单详情绕过读写分离直打主库。</text>
+<text x="366" y="166" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#047857">代价：主库读压力上升，仅对极少数强一致接口启用。</text>
+<path d="M 266 314 C 314 314, 304 233, 344 233" fill="none" stroke="#0369a1" stroke-width="1.9" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="348" y="194" width="736" height="78" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+</g>
+<text x="366" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">② Redis 短期“刚写过”标记（极巧!）</text>
+<g>
+  <rect x="966" y="205" width="81" height="20" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="1006.5" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">★ 大厂黄金推荐</text>
+</g>
+<text x="366" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">写主库后设 user_dirty:{uid} TTL=2~3s；期间读走主库，过期回落从库！</text>
+<text x="366" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#0369a1">代价：多一次轻量 Redis 读写，完美兼顾体验与主库减压！</text>
+<path d="M 266 314 C 314 314, 304 325, 344 325" fill="none" stroke="#4338ca" stroke-width="1.9" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="348" y="286" width="736" height="78" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+</g>
+<text x="366" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">③ 从库兜底再查主库 (Double Check)</text>
+<text x="366" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">先读从库；若业务判定“刚写完不该查空”（如新创建订单），自动重试一次主库。</text>
+<text x="366" y="350" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#4338ca">代价：仅对异常查空分支额外多一次主库查询。</text>
+<path d="M 266 314 C 314 314, 304 417, 344 417" fill="none" stroke="#d97706" stroke-width="1.9" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="348" y="378" width="736" height="78" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+</g>
+<text x="366" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">④ 位点等待 WAIT_FOR_EXECUTED_GTID_SET</text>
+<text x="366" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">读从库前等该从库追上主库提交返回的 GTID（带毫秒超时回落）。</text>
+<text x="366" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#92400e">代价：延迟高时会拖慢读 RT，适合内部系统/特定强一致场景。</text>
+<path d="M 266 314 C 314 314, 304 509, 344 509" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+<g filter="url(#sh)">
+  <rect x="348" y="470" width="736" height="78" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+</g>
+<text x="366" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">⑤ 源头治理 + 业务退让（治本!）</text>
+<g>
+  <rect x="966" y="481" width="81" height="20" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="1006.5" y="491" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">★ 大厂黄金推荐</text>
+</g>
+<text x="366" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">拆小大事务 · 开 WRITESET 并行复制 · 从库规格 ≥ 主库；非关键场景乐观更新 UI。</text>
+<text x="366" y="534" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#115e59">铁律：从库硬件配置绝不能低于主库！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">大厂落地黄金组合：方案 ①（极核心强一致直走主库）+ 方案 ②（Redis 短期脏标记）+ 方案 ⑤（WRITESET 并行复制治本）</text>
+</svg>

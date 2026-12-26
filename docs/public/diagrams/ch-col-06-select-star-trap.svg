@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 586" width="1120" height="586" role="img" aria-labelledby="t desc">
+  <title id="t">自断双臂的反例：在 200 列宽表上执行 SELECT * 为何退化得比行存还惨？</title>
+  <desc id="desc">列存只爱少列宽扫：SELECT * 会把 200 个独立文件同时唤醒拼行，直接引爆 I/O 与内存</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="586" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="584.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">列存禁忌</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">自断双臂的反例：在 200 列宽表上执行 SELECT * 为何退化得比行存还惨？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">列存只爱少列宽扫：SELECT * 会把 200 个独立文件同时唤醒拼行，直接引爆 I/O 与内存</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="508" height="386" rx="10" fill="#f0fdfa" stroke="#059669" stroke-width="1.8"/>
+  <rect x="36.9" y="104.9" width="506.2" height="40" rx="9" fill="#d1fae5"/>
+  <rect x="36.9" y="132" width="506.2" height="12.9" fill="#d1fae5"/>
+  <text x="290" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#064e3b">✅ 正确姿势：SELECT channel, AVG(amt)</text>
+  <line x1="37" y1="144.5" x2="543" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="290" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">磁盘上的 200 个 *.bin 列文件（仅打开 2 个！）</text>
+<rect x="66" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="103.5" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="141" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="178.5" y="186" width="31" height="22" rx="4" fill="#047857" stroke="#064e3b" stroke-width="1.5"/>
+<text x="194" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">ch</text>
+<rect x="216" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="253.5" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="291" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="328.5" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="366" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="403.5" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="441" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="478.5" y="186" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="66" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="103.5" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="141" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="178.5" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="216" y="216" width="31" height="22" rx="4" fill="#047857" stroke="#064e3b" stroke-width="1.5"/>
+<text x="231.5" y="227" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">amt</text>
+<rect x="253.5" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="291" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="328.5" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="366" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="403.5" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="441" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="478.5" y="216" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="66" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="103.5" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="141" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="178.5" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="216" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="253.5" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="291" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="328.5" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="366" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="403.5" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="441" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="478.5" y="246" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="66" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="103.5" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="141" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="178.5" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="216" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="253.5" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="291" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="328.5" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="366" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="403.5" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="441" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="478.5" y="276" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="66" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="103.5" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="141" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="178.5" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="216" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="253.5" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="291" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="328.5" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="366" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="403.5" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="441" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="478.5" y="306" width="31" height="22" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="290" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">（其余 198 个灰色列文件完全休眠，零打开、零解压、零内存）</text>
+<line x1="290" y1="358" x2="290" y2="392" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<rect x="86" y="394" width="408" height="72" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="290" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">2 路顺序 I/O · 极低内存占用</text>
+<text x="290" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">耗时：~80 ms · 发挥列存 100% 威力</text>
+<g filter="url(#sh)">
+  <rect x="576" y="104" width="508" height="386" rx="10" fill="#fff5f5" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="576.9" y="104.9" width="506.2" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="576.9" y="132" width="506.2" height="12.9" fill="#ffe4e6"/>
+  <text x="830" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#881337">❌ 致命反例：SELECT * FROM wide_table</text>
+  <line x1="577" y1="144.5" x2="1083" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="830" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">200 个 *.bin 列文件全部亮红灯狂读！</text>
+<rect x="606" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="643.5" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="681" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="718.5" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="756" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="793.5" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="831" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="868.5" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="906" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="943.5" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="981" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="1018.5" y="186" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="606" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="643.5" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="681" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="718.5" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="756" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="793.5" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="831" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="868.5" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="906" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="943.5" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="981" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="1018.5" y="216" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="606" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="643.5" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="681" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="718.5" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="756" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="793.5" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="831" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="868.5" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="906" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="943.5" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="981" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="1018.5" y="246" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="606" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="643.5" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="681" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="718.5" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="756" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="793.5" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="831" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="868.5" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="906" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="943.5" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="981" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="1018.5" y="276" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="606" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="643.5" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="681" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="718.5" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="756" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="793.5" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="831" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="868.5" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="906" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="943.5" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="981" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<rect x="1018.5" y="306" width="31" height="22" rx="4" fill="#fb7185" stroke="#e11d48" stroke-width="1"/>
+<text x="830" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">（200 路文件句柄并发 I/O + 全量解压 + 内存重拼装成宽行）</text>
+<line x1="830" y1="358" x2="830" y2="392" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="626" y="394" width="408" height="72" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="830" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">耗时暴涨 50 倍 + 内存翻几十倍！</text>
+<text x="830" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">甚至退化得比 MySQL 行存顺序扫描还惨！</text>
+<rect x="36" y="506" width="1048" height="42" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="524" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">隐藏避坑贴士：尽量别滥用 Nullable(T)！每多加一个 Nullable 列，底层都会偷偷多出一个 *.null.bin 标记文件，既多占 I/O 又拖慢压缩和 SIMD 计算；优先用默认值（如 0、&quot;&quot;）。</text>
+  <line x1="32" y1="544" x2="1088" y2="544" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产铁律：查什么列就明确写什么列；非必要绝不使用 Nullable(T)</text>
+</svg>

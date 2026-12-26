@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 632" width="1120" height="632" role="img" aria-labelledby="t desc">
+  <title id="t">CAS 的 ABA 暗礁 与 LongAdder 分段打散热点原理</title>
+  <desc id="desc">无锁乐观并发虽快，但既要提防「值没变但版本变了」的 ABA，也要化解「所有线程疯狂撞同一缓存行」的瓶颈</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="632" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="630.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比原理图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">CAS 的 ABA 暗礁 与 LongAdder 分段打散热点原理</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">无锁乐观并发虽快，但既要提防「值没变但版本变了」的 ABA，也要化解「所有线程疯狂撞同一缓存行」的瓶颈</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="104" width="506" height="478" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="289" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#0f172a">左篇：CAS 的 ABA 暗礁与版本号破局</text>
+<g filter="url(#sh)">
+  <rect x="54" y="148" width="470" height="218" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="54.7" y="148.7" width="468.6" height="30" rx="10" fill="#ffe4e6"/>
+  <rect x="54.7" y="166" width="468.6" height="12.7" fill="#ffe4e6"/>
+  <text x="289" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">无版本号：ABA 悄悄掉包，CAS 被骗过！</text>
+  <line x1="55" y1="178.5" x2="523" y2="178.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="78" y="193" width="68" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="112" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">t1 读栈顶 A</text>
+</g>
+<text x="112" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">T1 被挂起睡觉</text>
+<line x1="162" y1="204" x2="194" y2="204" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="196" y="188" width="170" height="66" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="281" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">t2 线程 2 连环操作：</text>
+<text x="281" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#1e293b">pop(A) → pop(B)</text>
+<text x="281" y="239" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">再 push(A) 压回!</text>
+<line x1="366" y1="204" x2="392" y2="204" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="394" y="188" width="114" height="66" rx="8" fill="#ffe4e6" stroke="#be123c" stroke-width="1.5"/>
+<text x="451" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">t3 T1 恢复</text>
+<text x="451" y="225" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">CAS(A, C)</text>
+<text x="451" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">误判成功！</text>
+<g>
+  <rect x="73.5" y="275" width="77" height="22" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="112" y="286" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#1e293b">状态: A → B</text>
+</g>
+<line x1="162" y1="286" x2="214" y2="286" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="213.5" y="275" width="121" height="22" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="274" y="286" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">状态: A → D（已变!）</text>
+</g>
+<line x1="344" y1="286" x2="386" y2="286" stroke="#be123c" stroke-width="1.4" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="406" y="275" width="80" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="446" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">B 被误丢/断链!</text>
+</g>
+<text x="289" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">红灯警示：值还是 A，但底层结构/版本早已沧海桑田！</text>
+<g filter="url(#sh)">
+  <rect x="54" y="384" width="470" height="180" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="54.75" y="384.75" width="468.5" height="30" rx="10" fill="#d1fae5"/>
+  <rect x="54.75" y="402" width="468.5" height="12.75" fill="#d1fae5"/>
+  <text x="289" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">解法：AtomicStampedReference（引用 + 版本号）</text>
+  <line x1="55" y1="414.5" x2="523" y2="414.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="75" y="432" width="90" height="28" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="120" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">(A, v=1)</text>
+</g>
+<line x1="168" y1="446" x2="204" y2="446" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="209" y="432" width="90" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="254" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#78350f">(B, v=2)</text>
+</g>
+<line x1="302" y1="446" x2="338" y2="446" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="343" y="432" width="90" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="388" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">(A, v=3)</text>
+</g>
+<text x="468" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">v 递增!</text>
+<rect x="86" y="486" width="406" height="58" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="289" y="506" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">T1 执行 CAS( expected=(A, v=1), new=(C, v=2) )</text>
+<text x="289" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">当前实际为 (A, v=3) → 版本号不匹配 → 拦截失败并重试！</text>
+<rect x="566" y="104" width="518" height="478" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="825" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.6" font-weight="700" fill="#0f172a">右篇：AtomicLong 单点拥堵 vs LongAdder 分段分流</text>
+<g filter="url(#sh)">
+  <rect x="584" y="148" width="482" height="156" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="584.7" y="148.7" width="480.6" height="30" rx="10" fill="#ffe4e6"/>
+  <rect x="584.7" y="166" width="480.6" height="12.7" fill="#ffe4e6"/>
+  <text x="825" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">AtomicLong：16 个线程挤同一把独木桥</text>
+  <line x1="585" y1="178.5" x2="1065" y2="178.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  
+  <text x="640" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155"></text>
+</g>
+<g>
+  
+  <text x="640" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155"></text>
+</g>
+<g>
+  
+  <text x="640" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155"></text>
+</g>
+<g>
+  
+  <text x="640" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155"></text>
+</g>
+<g>
+  
+  <text x="640" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155"></text>
+</g>
+<g>
+  
+  <text x="640" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155"></text>
+</g>
+<g>
+  <rect x="614" y="185.5" width="56" height="15" rx="7.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="642" y="193" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#1e293b">T1</text>
+</g>
+<line x1="672" y1="193" x2="794" y2="236" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="614" y="202.5" width="56" height="15" rx="7.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="642" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#1e293b">T2</text>
+</g>
+<line x1="672" y1="210" x2="794" y2="236" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="614" y="219.5" width="56" height="15" rx="7.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="642" y="227" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#1e293b">T3</text>
+</g>
+<line x1="672" y1="227" x2="794" y2="236" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="614" y="236.5" width="56" height="15" rx="7.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="642" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#1e293b">T4</text>
+</g>
+<line x1="672" y1="244" x2="794" y2="236" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="614" y="253.5" width="56" height="15" rx="7.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="642" y="261" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#1e293b">T5</text>
+</g>
+<line x1="672" y1="261" x2="794" y2="236" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="614" y="270.5" width="56" height="15" rx="7.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="642" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#1e293b">T6..T16</text>
+</g>
+<line x1="672" y1="278" x2="794" y2="236" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<rect x="800" y="206" width="124" height="58" rx="9" fill="#ffe4e6" stroke="#be123c" stroke-width="2"/>
+<text x="862" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">volatile value</text>
+<text x="862" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">CAS 疯狂冲突!</text>
+<text x="942" y="214" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#881337">× 大量自旋重试</text>
+<text x="942" y="233" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#881337">× 缓存行乒乓</text>
+<text x="942" y="252" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#881337">× CPU 全浪费在抢</text>
+<g filter="url(#sh)">
+  <rect x="584" y="318" width="482" height="192" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="584.75" y="318.75" width="480.5" height="30" rx="10" fill="#d1fae5"/>
+  <rect x="584.75" y="336" width="480.5" height="12.75" fill="#d1fae5"/>
+  <text x="825" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">LongAdder：空间换时间，哈希打散热点！</text>
+  <line x1="585" y1="348.5" x2="1065" y2="348.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="602" y="358" width="72" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="638" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">T1..T4</text>
+</g>
+<line x1="676" y1="368" x2="734" y2="368" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="738" y="356" width="128" height="24" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="802" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">Cell[0] @Contended</text>
+<line x1="868" y1="368" x2="922" y2="416" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="602" y="390" width="72" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="638" y="400" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">T5..T8</text>
+</g>
+<line x1="676" y1="400" x2="734" y2="400" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="738" y="388" width="128" height="24" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="802" y="400" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">Cell[1] @Contended</text>
+<line x1="868" y1="400" x2="922" y2="416" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="602" y="422" width="72" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="638" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">T9..T12</text>
+</g>
+<line x1="676" y1="432" x2="734" y2="432" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="738" y="420" width="128" height="24" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="802" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">Cell[2] @Contended</text>
+<line x1="868" y1="432" x2="922" y2="416" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="602" y="454" width="72" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="638" y="464" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">T13..T16</text>
+</g>
+<line x1="676" y1="464" x2="734" y2="464" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="738" y="452" width="128" height="24" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="802" y="464" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">Cell[3] @Contended</text>
+<line x1="868" y1="464" x2="922" y2="416" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+<rect x="926" y="384" width="124" height="64" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/>
+<text x="988" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#134e4a">sum()</text>
+<text x="988" y="424" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#115e59">base + ∑Cell[i]</text>
+<text x="988" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#134e4a">64B 填充防伪共享</text>
+<text x="825" y="494" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">各 Cell 独占独立缓存行，吞吐量高并发下暴涨 10 倍！</text>
+<rect x="584" y="520" width="482" height="46" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="596" y="538" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#92400e">权衡：LongAdder.sum() 无锁汇总，非强一致性快照！适合 QPS/监控埋点统计；严密金融余额必须用</text>
+<text x="596" y="554.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#92400e">AtomicLong 或锁。</text>
+  <line x1="32" y1="590" x2="1088" y2="590" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="610" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">小贴士：低竞争下 LongAdder 只操作 base，零额外内存开销；一旦 CAS 冲突才懒扩容 Cell[]</text>
+</svg>

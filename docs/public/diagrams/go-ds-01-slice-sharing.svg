@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t desc">
+  <title id="t">Slice 共享底层数组全景：改元素互串、未扩容 append 踩踏、扩容后彻底脱钩</title>
+  <desc id="desc">亲眼看到 base 与 sub 两个 24 字节切片头如何盯着同一排格子，一秒分辨何时互改、何时分道扬镳</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="648.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存布局图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Slice 共享底层数组全景：改元素互串、未扩容 append 踩踏、扩容后彻底脱钩</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">亲眼看到 base 与 sub 两个 24 字节切片头如何盯着同一排格子，一秒分辨何时互改、何时分道扬镳</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Stage 1: Initial sharing -->
+  <g filter="url(#sh)">
+  <rect x="38" y="106" width="1044" height="136" rx="11" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="38.75" y="106.75" width="1042.5" height="30" rx="10" fill="#e0f2fe"/>
+  <rect x="38.75" y="124" width="1042.5" height="12.75" fill="#e0f2fe"/>
+  <text x="560" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">阶段 ① · 初始切片共享：sub := base[1:3]（两个 24B 描述符盯着同一排底层数组）</text>
+  <line x1="39" y1="136.5" x2="1081" y2="136.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="56" y="146" width="280" height="38" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="70" y="165" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">base{ptr:0x240, len:3, cap:4}</text>
+  <rect x="56" y="192" width="280" height="38" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+  <text x="70" y="211" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">sub {ptr:0x248, len:2, cap:3}</text>
+  <text x="406" y="187" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#475569">底层数组</text>
+<rect x="430" y="162" width="130" height="50" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="495" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x240</text>
+<text x="495" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#0c4a6e">10</text>
+<rect x="566" y="162" width="130" height="50" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="631" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x248</text>
+<text x="631" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#312e81">20</text>
+<rect x="702" y="162" width="130" height="50" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="767" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x250</text>
+<text x="767" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#312e81">30</text>
+<rect x="838" y="162" width="130" height="50" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="903" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x258</text>
+<text x="903" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#1e293b">_ (空)</text>
+  <line x1="336" y1="158" x2="428" y2="158" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <line x1="336" y1="210" x2="564" y2="210" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="539" y="217" width="182" height="18" rx="9" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="630" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">sub[0] == base[1] (同一格 0x248)</text>
+</g>
+
+  <!-- Stage 2: Append stomp without realloc -->
+  <g filter="url(#sh)">
+  <rect x="38" y="258" width="1044" height="140" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="38.8" y="258.8" width="1042.4" height="30" rx="10" fill="#ffe4e6"/>
+  <rect x="38.8" y="276" width="1042.4" height="12.8" fill="#ffe4e6"/>
+  <text x="560" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">阶段 ② · 未扩容 append 互相踩踏：sub 追加 40 占住 0x258，随后 base 追加 777 直接覆盖！</text>
+  <line x1="39" y1="288.5" x2="1081" y2="288.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="58" y="314" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#312e81">1. sub = append(sub, 40)   // 未超 cap=3</text>
+<text x="58" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#4338ca">   → 写入共享空闲格 0x258 = 40</text>
+<text x="58" y="354" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#881337">2. base = append(base, 777) // 未超 cap=4</text>
+<text x="58" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#be123c">   → 直接把 0x258 覆盖成 777！</text>
+  <text x="406" y="337" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#475569">共享数组</text>
+<rect x="430" y="312" width="130" height="50" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="495" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x240</text>
+<text x="495" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#0c4a6e">10</text>
+<rect x="566" y="312" width="130" height="50" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="631" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x248</text>
+<text x="631" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#312e81">20</text>
+<rect x="702" y="312" width="130" height="50" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="767" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x250</text>
+<text x="767" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#312e81">30</text>
+<rect x="838" y="312" width="130" height="50" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="903" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x258</text>
+<text x="903" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#881337">40→777</text>
+  <g>
+  <rect x="827.5" y="368.5" width="149" height="21" rx="10.5" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="902" y="379" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">⚠ sub[2] 悄悄从 40 变成 777！</text>
+</g>
+
+  <!-- Stage 3: Growslice decouples -->
+  <g filter="url(#sh)">
+  <rect x="38" y="414" width="1044" height="148" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="38.8" y="414.8" width="1042.4" height="30" rx="10" fill="#d1fae5"/>
+  <rect x="38.8" y="432" width="1042.4" height="12.8" fill="#d1fae5"/>
+  <text x="560" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">阶段 ③ · sub 超容触发 growslice 彻底脱钩：申请新地址 0x390 (cap=6) 并拷贝旧元素</text>
+  <line x1="39" y1="444.5" x2="1081" y2="444.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="58" y="468" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">sub = append(sub, 888) // len 4 &gt; cap 3</text>
+<text x="58" y="487" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">base.ptr 仍指 0x240（改 sub[0]=-1 无影响）</text>
+<text x="58" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">sub.ptr 切换至 0x390（彻底分道扬镳）</text>
+  <!-- Old array (base) -->
+  <rect x="430" y="460" width="72" height="36" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="466" y="450" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x240 (旧)</text>
+<text x="466" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">10</text>
+  <rect x="506" y="460" width="72" height="36" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="542" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">20</text>
+  <rect x="582" y="460" width="72" height="36" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="618" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">30</text>
+  <rect x="658" y="460" width="72" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="694" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">777</text>
+  <text x="430" y="508" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">base 留在旧数组</text>
+  <!-- Copy curve -->
+  <path d="M 542 496 L 542 528 L 760 528" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="611.5" y="519" width="81" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="652" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">growslice 拷贝</text>
+</g>
+  <!-- New array (sub) -->
+  <rect x="766" y="460" width="48" height="36" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="790" y="450" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0x390</text>
+<text x="790" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">-1</text>
+  <rect x="818" y="460" width="48" height="36" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="842" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">30</text>
+  <rect x="870" y="460" width="48" height="36" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="894" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">777</text>
+  <rect x="922" y="460" width="48" height="36" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="946" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">888</text>
+  <rect x="974" y="460" width="42" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="995" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">_</text>
+  <rect x="1020" y="460" width="42" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="1041" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">_</text>
+  <text x="914" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">sub 新数组（len=4, cap=6）彻底隔离！</text>
+
+  <!-- Bottom 3-index slice fix -->
+  <rect x="38" y="576" width="1044" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="50" y="594" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#065f46">绿色根治方案：使用三下标切片 base[1:3:3] 强行把 sub.cap 锁死为 2（等于 len），第一次 append 必然申请新数组另起炉灶，彻底杜绝踩踏！（防内存泄漏大数组切片同理用 slices.Clone）</text>
+  
+  
+</svg>

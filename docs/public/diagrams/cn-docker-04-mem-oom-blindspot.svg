@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">容器内存盲区惨案：为何限了 128MB，free -m 和老 JVM 却读出 15.8GB 遭 OOMKilled</title>
+  <desc id="desc">打通 /proc 老视图未隔离的根因，以及现代 JDK / Go 感知 Cgroup 的正确路径</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">OOM 避坑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">容器内存盲区惨案：为何限了 128MB，free -m 和老 JVM 却读出 15.8GB 遭 OOMKilled</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通 /proc 老视图未隔离的根因，以及现代 JDK / Go 感知 Cgroup 的正确路径</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="472" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="48" y="150" width="294" height="318" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="48.7" y="150.7" width="292.6" height="38" rx="9" fill="#f1f5f9"/>
+  <rect x="48.7" y="176" width="292.6" height="12.7" fill="#f1f5f9"/>
+  <text x="195" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#1e293b">宿主机真实硬件资源</text>
+  <line x1="49" y1="188.5" x2="341" y2="188.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="74" y="214" width="242" height="92" rx="9" fill="#fff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="195" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.4" font-weight="700" fill="#881337">/proc/meminfo</text>
+<text x="195" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#1e293b">MemTotal: 15812 MB</text>
+<text x="195" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">（未做 Namespace 隔离）</text>
+<rect x="74" y="332" width="242" height="106" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="195" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">内核 OOM Killer</text>
+<text x="195" y="388" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#9f1239">越界即发 SIGKILL (9)</text>
+<g>
+  <rect x="129.5" y="406" width="131" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="195" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">Exit Code 137 · 无栈日志</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="400" y="122" width="320" height="374" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="401" y="123" width="318" height="40" rx="9" fill="#fef3c7"/>
+  <rect x="401" y="150" width="318" height="13" fill="#fef3c7"/>
+  <text x="560" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">容器内进程（--memory=128m）</text>
+  <line x1="401" y1="162.5" x2="719" y2="162.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="424" y="186" width="272" height="122" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="523.5" y="198.5" width="73" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">× 错误旧路径</text>
+</g>
+<text x="560" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">free -m / top / 老 JDK (&lt;8u131)</text>
+<text x="560" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">误以为有 15.8GB → 按 25% 规划堆</text>
+<text x="560" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">刚涨过 128MB 即被宿主机秒杀！</text>
+<rect x="424" y="336" width="272" height="132" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<g>
+  <rect x="518.5" y="348.5" width="83" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 正确现代路径</text>
+</g>
+<text x="560" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">JDK 11/17/21/25 · Go 1.25+</text>
+<text x="560" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#047857">UseContainerSupport 默认开启</text>
+<text x="560" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#064e3b">-XX:MaxRAMPercentage=75.0</text>
+<text x="560" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">提前触发 GC，绝不越界爆死</text>
+<g filter="url(#sh)">
+  <rect x="778" y="150" width="294" height="318" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="778.7" y="150.7" width="292.6" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="778.7" y="176" width="292.6" height="12.7" fill="#d1fae5"/>
+  <text x="925" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">容器专属 Cgroup 限额文件</text>
+  <line x1="779" y1="188.5" x2="1071" y2="188.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="804" y="244" width="242" height="104" rx="9" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<text x="925" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">/sys/fs/cgroup/memory.max</text>
+<text x="925" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">134217728  (128 MiB)</text>
+<text x="925" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#047857">cpu.max → 0.5 CPU</text>
+<text x="925" y="386" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">精确反映容器真实配额上限</text>
+<text x="925" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">Go 1.25+ 原生感知 GOMAXPROCS</text>
+<text x="925" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">旧版 Go 可用 automaxprocs 库</text>
+<line x1="422" y1="246" x2="320" y2="246" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="353.5" y="215" width="35" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="371" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">误读</text>
+</g>
+<line x1="318" y1="385" x2="396" y2="306" stroke="#be123c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<line x1="698" y1="388" x2="800" y2="300" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="723" y="323" width="54" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="750" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">精准读取</text>
+</g>
+<rect x="48" y="512" width="1024" height="46" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="60" y="529" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">运维侧备选方案：LXCFS — 通过 FUSE 劫持挂载容器内 /proc/meminfo，让老命令行工具 free -m / top 也能“看见”容器真额度。</text>
+  
+</svg>

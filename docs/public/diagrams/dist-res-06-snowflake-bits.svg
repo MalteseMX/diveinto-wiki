@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 620" width="1140" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">Snowflake 雪花算法 64 位二进制解剖与时钟回拨四级防线</title>
+  <desc id="desc">一秒记牢 1+41+10+12 各位容量极限，以及 NTP 时钟回拨的 4 种工业级应对策略</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">雪花算法</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Snowflake 雪花算法 64 位二进制解剖与时钟回拨四级防线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一秒记牢 1+41+10+12 各位容量极限，以及 NTP 时钟回拨的 4 种工业级应对策略</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top: 64-bit long layout -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="1076" height="174" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="32.7" y="98.7" width="1074.6" height="34" rx="11" fill="#f1f5f9"/>
+  <rect x="32.7" y="120" width="1074.6" height="12.7" fill="#f1f5f9"/>
+  <text x="570" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">Snowflake 雪花算法 64-bit long 二进制位域解剖（1 + 41 + 10 + 12 = 64）</text>
+  <line x1="33" y1="132.5" x2="1107" y2="132.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Proportional colored blocks: total width = 1024px (16px per bit) -->
+  <!-- 1b = 26px (min visible), 41b = 602px, 10b = 180px, 12b = 216px -> sum=1024 -->
+  <rect x="58" y="152" width="34" height="52" rx="4" fill="#64748b"/>
+  <text x="75" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">1b</text>
+  <text x="75" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#e2e8f0">0</text>
+
+  <rect x="94" y="152" width="590" height="52" rx="4" fill="#0284c7"/>
+  <text x="389" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">41 bits — 毫秒级时间戳差值（now - epoch）</text>
+  <text x="389" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#e0f2fe">2⁴¹ ÷ (1000 × 60 × 60 × 24 × 365) ≈ 69.7 年</text>
+
+  <rect x="686" y="152" width="182" height="52" rx="4" fill="#d97706"/>
+  <text x="777" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">10 bits — 节点 ID</text>
+  <text x="777" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#fef3c7">5b机房+5b机器 = 1024台</text>
+
+  <rect x="870" y="152" width="212" height="52" rx="4" fill="#059669"/>
+  <text x="976" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">12 bits — 毫秒内序列号</text>
+  <text x="976" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#d1fae5">4096/ms/机 ≈ 409.6万/s</text>
+
+  <!-- JS 53-bit precision pitfall bracket -->
+  <path d="M 272 212 L 272 224 L 1082 224 L 1082 212" fill="none" stroke="#e11d48" stroke-width="2"/>
+  <g>
+  <rect x="367" y="230" width="620" height="24" rx="12" fill="#fef3c7" stroke="#e11d48" stroke-width="1"/>
+  <text x="677" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">⚠ JS 前端精度大坑！Number.MAX_SAFE_INTEGER 只有 53 位 → JSON 必须序列化成 String！</text>
+</g>
+
+  <!-- Bottom: Clock Rollback 4-Level Defense -->
+  <g filter="url(#sh)">
+  <rect x="32" y="292" width="1076" height="226" rx="12" fill="#f8fafc" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="32.75" y="292.75" width="1074.5" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="32.75" y="316" width="1074.5" height="12.75" fill="#e0e7ff"/>
+  <text x="570" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">if (currentTs &lt; lastTs) 检测到 NTP 时钟回拨！— 四级工业防线</text>
+  <line x1="33" y1="328.5" x2="1107" y2="328.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- 4 level cards -->
+  <rect x="52" y="348" width="244" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <g>
+  <rect x="75" y="360" width="198" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="174" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">① 极小回拨（≤ 5~10ms）</text>
+</g>
+  <text x="174" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">自旋等待 / sleep 追平</text>
+<text x="174" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">直到 currentTs &gt;= lastTs</text>
+<text x="174" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">业务几乎无感知</text>
+
+  <rect x="316" y="348" width="244" height="150" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <g>
+  <rect x="335" y="360" width="206" height="24" rx="12" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="438" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">② 中等回拨（几十ms~数秒）</text>
+</g>
+  <text x="438" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">预留回拨槽位 / 历史缓存</text>
+<text x="438" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">或切到备用 workerId 池</text>
+<text x="438" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">继续发号绝不冲突！</text>
+
+  <rect x="580" y="348" width="244" height="150" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <g>
+  <rect x="603" y="360" width="198" height="24" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="702" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">③ 严重大回拨（&gt; 阈值）</text>
+</g>
+  <text x="702" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">立刻拒发抛异常报警</text>
+<text x="702" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">摘流切换备用健康节点</text>
+<text x="702" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">或降级至 Leaf-Segment</text>
+
+  <rect x="844" y="348" width="244" height="150" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <g>
+  <rect x="867" y="360" width="198" height="24" rx="12" fill="#4f46e5" stroke="#4338ca" stroke-width="1"/>
+  <text x="966" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">④ 治本防线（单调时钟）</text>
+</g>
+  <text x="966" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">启动校验基准时间</text>
+<text x="966" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">运行期用 CLOCK_MONOTONIC</text>
+<text x="966" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">彻底无视 NTP 跳变！</text>
+<text x="966" y="473" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">（Leaf-Snowflake 配 etcd/ZK）</text>
+
+  <!-- Bottom K8s Cloud Native Tip -->
+  <rect x="32" y="534" width="1076" height="52" rx="9" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3"/>
+<text x="44" y="551" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#164e63">K8s 云原生避坑</text>
+<text x="44" y="571" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#0e7490">Pod 重启漂移极快！切勿把 workerId 写死在环境变量或依赖会变的 IP，必须通过 etcd/ZK 租约或 StatefulSet 序号动态分配并防重。</text>
+  
+  
+</svg>

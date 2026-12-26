@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">传统 SSR（下发全部 JS）vs RSC 服务端组件（零 JS 载荷）对比</title>
+  <desc id="desc">场景：一篇含 500KB Markdown / 代码高亮库的博客文章 + 1 个 2KB 的点赞按钮</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">RSC 原理</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">传统 SSR（下发全部 JS）vs RSC 服务端组件（零 JS 载荷）对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">场景：一篇含 500KB Markdown / 代码高亮库的博客文章 + 1 个 2KB 的点赞按钮</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Traditional SSR -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="512" height="382" rx="12" fill="#fff8f8" stroke="#fecdd3" stroke-width="1.4"/>
+  <rect x="32.7" y="100.7" width="510.6" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="32.7" y="126" width="510.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="42" y="109" width="36" height="20" rx="5" fill="#e11d48"/>
+  <text x="60" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">左栏</text>
+  <text x="307" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">传统 SSR（首屏快，但 JS 全量下发！）</text>
+  <line x1="33" y1="138.5" x2="543" y2="138.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="54" y="156" width="468" height="104" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+<rect x="54.65" y="156.65" width="466.7" height="26" rx="8" fill="#f1f5f9"/>
+<rect x="54.65" y="170" width="466.7" height="12.65" fill="#f1f5f9"/>
+<text x="288" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">服务端 Node.js</text>
+<line x1="55" y1="182.5" x2="521" y2="182.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="70" y="196" width="146" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="143" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">marked (200KB)</text>
+</g>
+  <g>
+  <rect x="226" y="196" width="164" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="308" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">highlight.js (300KB)</text>
+</g>
+  <g>
+  <rect x="400" y="196" width="106" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="453" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">LikeBtn (2KB)</text>
+</g>
+  <text x="288" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#064e3b">算出完整 HTML 字符串（首屏有画面 ✓）</text>
+
+  <!-- Network transfer -->
+  <line x1="288" y1="260" x2="288" y2="318" stroke="#e11d48" stroke-width="2.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="106" y="274" width="364" height="28" rx="14" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="288" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">网络传输: HTML + 502KB 全量 JS 包!</text>
+</g>
+
+  <rect x="54" y="322" width="468" height="140" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<rect x="54.75" y="322.75" width="466.5" height="26" rx="8" fill="#ffe4e6"/>
+<rect x="54.75" y="336" width="466.5" height="12.75" fill="#ffe4e6"/>
+<text x="288" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">浏览器端（为了 Hydration 水合绑事件）</text>
+<line x1="55" y1="348.5" x2="521" y2="348.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="70" y="362" width="146" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="143" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">marked (200KB)</text>
+</g>
+  <g>
+  <rect x="226" y="362" width="164" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="308" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">highlight.js (300KB)</text>
+</g>
+  <g>
+  <rect x="400" y="362" width="106" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="453" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">LikeBtn (2KB)</text>
+</g>
+  <text x="288" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">✕ 痛点：手机依然要下载 + 解析执行那 500KB 库！</text>
+  <text x="288" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">TTI（可交互时间）被大体积 JS 严重拖慢</text>
+
+  <!-- Right: RSC + Client Island -->
+  <g filter="url(#sh)">
+  <rect x="576" y="100" width="512" height="382" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <rect x="576.7" y="100.7" width="510.6" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="576.7" y="126" width="510.6" height="12.7" fill="#ccfbf1"/>
+  <rect x="586" y="109" width="36" height="20" rx="5" fill="#059669"/>
+  <text x="604" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">右栏</text>
+  <text x="851" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">RSC 服务端组件 + Client Island（零冗余 JS！）</text>
+  <line x1="577" y1="138.5" x2="1087" y2="138.5" stroke="#99f6e4" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="598" y="156" width="468" height="104" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.3"/>
+<rect x="598.65" y="156.65" width="466.7" height="26" rx="8" fill="#e0e7ff"/>
+<rect x="598.65" y="170" width="466.7" height="12.65" fill="#e0e7ff"/>
+<text x="832" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">服务端 Node.js（ArticleView 仅在服务端运行）</text>
+<line x1="599" y1="182.5" x2="1065" y2="182.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="614" y="196" width="146" height="26" rx="13" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="687" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">marked (200KB)</text>
+</g>
+  <g>
+  <rect x="770" y="196" width="164" height="26" rx="13" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="852" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">highlight.js (300KB)</text>
+</g>
+  <g>
+  <rect x="944" y="196" width="106" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="997" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">LikeBtn (2KB)</text>
+</g>
+  <text x="832" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#312e81">🔒 500KB 解析库永远留在服务器，不下发！</text>
+
+  <!-- Network transfer -->
+  <line x1="832" y1="260" x2="832" y2="318" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="626" y="274" width="412" height="28" rx="14" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="832" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">流式传输: RSC Payload + 仅 2KB LikeBtn.js!</text>
+</g>
+
+  <rect x="598" y="322" width="468" height="140" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<rect x="598.75" y="322.75" width="466.5" height="26" rx="8" fill="#d1fae5"/>
+<rect x="598.75" y="336" width="466.5" height="12.75" fill="#d1fae5"/>
+<text x="832" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">浏览器端（只水合真正需要交互的叶子节点）</text>
+<line x1="599" y1="348.5" x2="1065" y2="348.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+  <g>
+  <rect x="614" y="362" width="284" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="756" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">marked + highlight.js → 0 KB !</text>
+</g>
+  <g>
+  <rect x="910" y="362" width="140" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="980" y="375" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">&#39;use client&#39; 2KB</text>
+</g>
+  <text x="832" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">✓ 节省 99.6% 客户端 JS 下载与解析开销！</text>
+  <text x="832" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">静态内容直出，交互岛屿（点赞按钮）瞬间可点</text>
+
+  <!-- Footer comparison -->
+  <rect x="32" y="496" width="1056" height="52" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="513" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">一句话分清 SSR 与 RSC：</text>
+<text x="44" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">SSR 优化的是「首屏尽快有画面（HTML）」；RSC 优化的是「浏览器别下载和执行用不着的 JS（Bundle 体积）」。</text>
+  
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：RSC 并不是替代 SSR，Next.js 中两者协同工作——RSC 在服务端产出载荷，SSR 将首屏直出 HTML。</text>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">KEYS *（一次性堵死单线程 2 秒）vs SCAN（游标分批穿插执行）时间轴对比</title>
+  <desc id="desc">为什么生产环境严禁执行 O(N) 全量扫描：把 2 秒巨无霸拆成 &lt;1ms 微片，让正常流量自由穿梭</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">并发调度</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">KEYS *（一次性堵死单线程 2 秒）vs SCAN（游标分批穿插执行）时间轴对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么生产环境严禁执行 O(N) 全量扫描：把 2 秒巨无霸拆成 &lt;1ms 微片，让正常流量自由穿梭</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="112" width="1036" height="152" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="42.8" y="112.8" width="1034.4" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="42.8" y="136" width="1034.4" height="12.8" fill="#ffe4e6"/>
+  <text x="560" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">❌ 上方时间轴：KEYS mall:*（一次性全量扫描，彻底堵死单线程 2000ms）</text>
+  <line x1="43" y1="148.5" x2="1077" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="72" y1="186" x2="1044" y2="186" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="88" y="164" width="880" height="44" rx="8" fill="#e11d48"/>
+<text x="528" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#fff">全量扫描 5000 万 Key（主线程完全占死！CPU 100%，不处理任何其他请求）</text>
+<g>
+  <rect x="112" y="222" width="154" height="26" rx="13" fill="#f0f9ff" stroke="#e11d48" stroke-width="1"/>
+  <text x="189" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">登录超时 504 ✕</text>
+</g>
+<g>
+  <rect x="284" y="222" width="154" height="26" rx="13" fill="#f0f9ff" stroke="#e11d48" stroke-width="1"/>
+  <text x="361" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">查商品超时 504 ✕</text>
+</g>
+<g>
+  <rect x="456" y="222" width="154" height="26" rx="13" fill="#f0f9ff" stroke="#e11d48" stroke-width="1"/>
+  <text x="533" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">扣库存超时 504 ✕</text>
+</g>
+<g>
+  <rect x="628" y="222" width="154" height="26" rx="13" fill="#f0f9ff" stroke="#e11d48" stroke-width="1"/>
+  <text x="705" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">心跳断连 504 ✕</text>
+</g>
+<g>
+  <rect x="800" y="222" width="154" height="26" rx="13" fill="#f0f9ff" stroke="#e11d48" stroke-width="1"/>
+  <text x="877" y="235" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">健康检查失败 ✕</text>
+</g>
+<text x="88" y="256" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0ms</text>
+<text x="968" y="256" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">2000ms</text>
+<g filter="url(#sh)">
+  <rect x="42" y="286" width="1036" height="154" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="42.8" y="286.8" width="1034.4" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="42.8" y="310" width="1034.4" height="12.8" fill="#d1fae5"/>
+  <text x="560" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">✅ 下方时间轴：SCAN 0 MATCH mall:* COUNT 500（游标分批微片，穿插放行正常业务）</text>
+  <line x1="43" y1="322.5" x2="1077" y2="322.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="72" y1="366" x2="1044" y2="366" stroke="#cbd5e1" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="88" y="344" width="46" height="44" rx="5" fill="#f59e0b"/>
+<text x="111" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#fff">SCAN</text>
+<text x="111" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fef3c7">c1</text>
+<rect x="140" y="344" width="86" height="44" rx="6" fill="#0284c7"/>
+<text x="183" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">GET / SET</text>
+<rect x="232" y="344" width="46" height="44" rx="5" fill="#f59e0b"/>
+<text x="255" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#fff">SCAN</text>
+<text x="255" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fef3c7">c2</text>
+<rect x="284" y="344" width="86" height="44" rx="6" fill="#0284c7"/>
+<text x="327" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">INCR</text>
+<rect x="376" y="344" width="46" height="44" rx="5" fill="#f59e0b"/>
+<text x="399" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#fff">SCAN</text>
+<text x="399" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fef3c7">c3</text>
+<rect x="428" y="344" width="86" height="44" rx="6" fill="#0284c7"/>
+<text x="471" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">HGET</text>
+<rect x="520" y="344" width="46" height="44" rx="5" fill="#f59e0b"/>
+<text x="543" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#fff">SCAN</text>
+<text x="543" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fef3c7">c4</text>
+<rect x="572" y="344" width="86" height="44" rx="6" fill="#0284c7"/>
+<text x="615" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">GET / SET</text>
+<rect x="664" y="344" width="46" height="44" rx="5" fill="#f59e0b"/>
+<text x="687" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#fff">SCAN</text>
+<text x="687" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fef3c7">c5</text>
+<rect x="716" y="344" width="86" height="44" rx="6" fill="#0284c7"/>
+<text x="759" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">ZADD</text>
+<rect x="808" y="344" width="46" height="44" rx="5" fill="#f59e0b"/>
+<text x="831" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#fff">SCAN</text>
+<text x="831" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fef3c7">0</text>
+<rect x="860" y="344" width="108" height="44" rx="6" fill="#0284c7"/>
+<text x="914" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">业务持续放行</text>
+<text x="88" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">每片 SCAN 耗时 &lt; 1ms</text>
+<text x="310" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">蓝色块：正常业务 GET / SET / INCR 零感知穿插执行 ✓</text>
+<text x="831" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">游标归 0 结束</text>
+<rect x="42" y="458" width="510" height="66" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="54" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">脾气 ①：COUNT 只是「建议值」，返回空列表也不代表结束！</text>
+<text x="54" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">单批可能返回多于、少于甚至 0 条 Key；只要返回的 cursor != &quot;0&quot;，循环就必须继续迭代。</text>
+<rect x="568" y="458" width="510" height="66" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="580" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">脾气 ②：弱一致性（期间发生扩容/增删可能重复返回）</text>
+<text x="580" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">业务侧收集结果务必用 Set 去重；切勿把 SCAN 当作事务级强一致快照。</text>
+  <line x1="32" y1="518" x2="1088" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产红线：线上查 Key 一律用 SCAN（或离线分析 RDB），并顺带禁掉 FLUSHALL / KEYS / 巨型 HGETALL</text>
+</svg>

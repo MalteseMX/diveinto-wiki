@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">XXL-JOB 架构全景：调度/执行解耦、60 秒时间环与快慢线程池</title>
+  <desc id="desc">为什么同样用 DB 锁，XXL-JOB 却比 Quartz 快几十倍？一图看懂完整闭环</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">XXL-JOB</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">XXL-JOB 架构全景：调度/执行解耦、60 秒时间环与快慢线程池</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么同样用 DB 锁，XXL-JOB 却比 Quartz 快几十倍？一图看懂完整闭环</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: XXL-JOB Admin -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="616" height="344" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="32.9" y="100.9" width="614.2" height="40" rx="11" fill="#e0f2fe"/>
+  <rect x="32.9" y="128" width="614.2" height="12.9" fill="#e0f2fe"/>
+  <text x="340" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">XXL-JOB Admin 调度中心（多副本 HA · 只发指令不干重活！）</text>
+  <line x1="33" y1="140.5" x2="647" y2="140.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Step 1: scheduleThread -->
+  <rect x="52" y="162" width="186" height="112" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <g>
+  <rect x="71" y="172" width="148" height="20" rx="10" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="145" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">① scheduleThread</text>
+</g>
+  <text x="145" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0c4a6e">持短锁预读 DB 未来 5s</text>
+<text x="145" y="231" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0c4a6e">• &gt;5s → Misfire 策略</text>
+<text x="145" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0c4a6e">• 0~5s → 直接触发</text>
+<text x="145" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0c4a6e">• 未到期 → 塞入时间环</text>
+
+  <line x1="238" y1="218" x2="268" y2="218" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <!-- Step 2: 60-slot ringData -->
+  <circle cx="332" cy="218" r="54" fill="#eef2ff" stroke="#6366f1" stroke-width="2.5"/>
+  <circle cx="332" cy="218" r="34" fill="#ffffff" stroke="#818cf8" stroke-width="1.2" stroke-dasharray="4 2"/>
+  <text x="332" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">② ringData</text>
+  <text x="332" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">0..59 秒槽</text>
+  <!-- Small clock ticks -->
+  <line x1="376.0" y1="218.0" x2="385.0" y2="218.0" stroke="#4f46e5" stroke-width="1.8"/><line x1="354.0" y1="256.1" x2="358.5" y2="263.9" stroke="#4f46e5" stroke-width="1.8"/><line x1="310.0" y1="256.1" x2="305.5" y2="263.9" stroke="#4f46e5" stroke-width="1.8"/><line x1="288.0" y1="218.0" x2="279.0" y2="218.0" stroke="#4f46e5" stroke-width="1.8"/><line x1="310.0" y1="179.9" x2="305.5" y2="172.1" stroke="#4f46e5" stroke-width="1.8"/><line x1="354.0" y1="179.9" x2="358.5" y2="172.1" stroke="#4f46e5" stroke-width="1.8"/>
+
+  <line x1="386" y1="218" x2="416" y2="218" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <!-- Step 3: ringThread -->
+  <rect x="418" y="162" width="208" height="112" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="452" y="172" width="140" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="522" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">③ ringThread</text>
+</g>
+  <text x="522" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#064e3b">整秒扫描 (now, now-1)</text>
+<text x="522" y="231" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#064e3b">无锁取出本秒任务队列</text>
+<text x="522" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#064e3b">防卡顿漏掉上一秒刻度！</text>
+
+  <!-- Step 4: Fast / Slow Trigger Pools -->
+  <line x1="522" y1="274" x2="522" y2="306" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="52" y="308" width="268" height="112" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="186" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">④ Fast Trigger Pool（快池）</text>
+  <text x="186" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">默认优先走快池，秒级并发派发</text>
+  <text x="186" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#065f46">极大提升高吞吐短任务响应</text>
+
+  <rect x="338" y="308" width="288" height="112" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="482" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">④ Slow Trigger Pool（慢池隔离）</text>
+  <text x="482" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#b45309">1 min 内耗时 &gt;500ms 超 10 次</text>
+  <text x="482" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">自动降级进慢池，绝不拖死快任务！</text>
+
+  <!-- MySQL DB below Admin -->
+  <line x1="145" y1="444" x2="145" y2="478" stroke="#475569" stroke-width="2" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+  <g filter="url(#sh)">
+  <rect x="32" y="480" width="616" height="66" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+</g>
+  <text x="340" y="504" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">MySQL（xxl_job_lock 短事务仅几毫秒 · xxl_job_info · xxl_job_log）</text>
+  <text x="340" y="526" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0f766e">同样用 DB 锁，却因「预读 5s + 内存时间环」吞吐比 Quartz 高几十倍！</text>
+
+  <!-- Right: 3 Executor Nodes -->
+  <g filter="url(#sh)">
+  <rect x="774" y="100" width="334" height="344" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+  <rect x="774.85" y="100.85" width="332.3" height="40" rx="11" fill="#d1fae5"/>
+  <rect x="774.85" y="128" width="332.3" height="12.85" fill="#d1fae5"/>
+  <text x="941" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">业务 Executor 执行器集群（肌肉）</text>
+  <line x1="775" y1="140.5" x2="1107" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="798" y="164" width="286" height="70" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1.4"/>
+    <text x="816" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">Executor-1（订单/对账微服务）</text>
+    <text x="816" y="210" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">内嵌 JobThread 队列异步干重活</text><rect x="798" y="250" width="286" height="70" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1.4"/>
+    <text x="816" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">Executor-2（订单/对账微服务）</text>
+    <text x="816" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">内嵌 JobThread 队列异步干重活</text><rect x="798" y="336" width="286" height="70" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1.4"/>
+    <text x="816" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">Executor-3（订单/对账微服务）</text>
+    <text x="816" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">内嵌 JobThread 队列异步干重活</text>
+
+  <!-- HTTP /run arrow (Admin -> Executors) -->
+  <line x1="648" y1="220" x2="774" y2="220" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="658" y="182" width="106" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="711" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#0c4a6e">POST /run 秒回</text>
+</g>
+
+  <!-- Heartbeat arrow (Executors -> Admin) -->
+  <line x1="774" y1="300" x2="648" y2="300" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <text x="711" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#475569">每 30s 心跳注册</text>
+  <text x="711" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">90s 离线自动剔除</text>
+
+  <!-- Async callback loop (bottom right -> Admin) -->
+  <path d="M 941 444 L 941 496 L 648 496" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="743" y="483" width="230" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="858" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#065f46">异步 /api/callback 上报结果 + 滚日志</text>
+</g>
+
+  <!-- Right bottom summary -->
+  <g>
+  <rect x="651" y="524" width="454" height="28" rx="14" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="878" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">核心心法：Admin 只发轻量指令秒回，彻底与重计算解耦！</text>
+</g>
+  
+  
+</svg>

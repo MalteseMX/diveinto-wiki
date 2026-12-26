@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">Modifier 链式顺序像素级对比：padding 在前 vs background 在前</title>
+  <desc id="desc">同一个「提交」文本（宽 80dp × 高 40dp），仅仅调换两行 Modifier 顺序，画出来的像素完全不同</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">像素布局</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Modifier 链式顺序像素级对比：padding 在前 vs background 在前</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同一个「提交」文本（宽 80dp × 高 40dp），仅仅调换两行 Modifier 顺序，画出来的像素完全不同</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: padding THEN background -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="512" height="382" rx="12" fill="#f8fafc" stroke="#bae6fd" stroke-width="1.5"/>
+  <rect x="32.75" y="100.75" width="510.5" height="40" rx="11" fill="#e0f2fe"/>
+  <rect x="32.75" y="128" width="510.5" height="12.75" fill="#e0f2fe"/>
+  <text x="288" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">.padding(16.dp).background(Color.Blue)</text>
+  <line x1="33" y1="140.5" x2="543" y2="140.5" stroke="#bae6fd" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Outer transparent margin area -->
+  <rect x="138" y="176" width="300" height="176" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="288" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#475569">① 外层 16dp 透明留白（相当于 CSS margin）</text>
+
+  <!-- Inner blue background tightly wraps button -->
+  <rect x="188" y="220" width="200" height="88" rx="8" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="288" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="22" font-weight="700" fill="#ffffff">提交</text>
+  <text x="288" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#1d4ed8">② 蓝色背景只包裹内部区域</text>
+
+  <!-- Dimensions -->
+  <g>
+  <rect x="168" y="368" width="240" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="288" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">蓝色块紧凑贴着文字 (80dp × 40dp)</text>
+</g>
+  <rect x="56" y="400" width="464" height="68" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="68" y="417" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">点击热区陷阱：</text>
+<text x="68" y="437" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">若写 .padding(16.dp).clickable {}，外圈 16dp 透明空白</text>
+<text x="68" y="453.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">手指根本点不中！</text>
+
+  <!-- Right: background THEN padding -->
+  <g filter="url(#sh)">
+  <rect x="576" y="100" width="512" height="382" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <rect x="576.75" y="100.75" width="510.5" height="40" rx="11" fill="#ccfbf1"/>
+  <rect x="576.75" y="128" width="510.5" height="12.75" fill="#ccfbf1"/>
+  <text x="832" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#134e4a">.background(Color.Blue).padding(16.dp)</text>
+  <line x1="577" y1="140.5" x2="1087" y2="140.5" stroke="#99f6e4" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Outer full blue background -->
+  <rect x="682" y="176" width="300" height="176" rx="10" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="832" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#dbeafe">① 外层先涂满一整块大号蓝色背景</text>
+
+  <!-- Inner padding dashed box -->
+  <rect x="732" y="220" width="200" height="88" rx="8" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="832" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="22" font-weight="700" fill="#ffffff">提交</text>
+  <text x="832" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#dbeafe">② 内缩 16dp 蓝色内边距（相当于 CSS padding）</text>
+
+  <!-- Dimensions -->
+  <g>
+  <rect x="700" y="368" width="264" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="832" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">蓝框四周宽出 16dp (112dp × 72dp)</text>
+</g>
+  <rect x="600" y="400" width="464" height="68" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="612" y="417" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 正确扩大点击热区：</text>
+<text x="612" y="437" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">把 .clickable {} 放在 .padding(16.dp) 前面，整块区域</text>
+<text x="612" y="453.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">都能响应点击（轻松满足 ≥ 48dp 无障碍标准）！</text>
+
+  <!-- Footer rule -->
+  <rect x="32" y="496" width="1056" height="52" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="513" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">唯一心智法则：Modifier 链从上到下 / 从左到右「由外向内」逐层包裹嵌套！</text>
+<text x="44" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">顺序一换，像素布局、背景范围、边框位置和手指点击热区全都会跟着翻转。</text>
+  
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">小技巧：在 Compose 中想模拟「外边距 margin」，只需在 background/border 之前先写 padding。</text>
+</svg>

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Python 生产并发选型决策树：CPU vs I/O vs 历史遗留库</title>
+  <desc id="desc">先定位瓶颈再挑并发模型，而不是凭感觉盲目开线程或盲目多进程</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Python 生产并发选型决策树：CPU vs I/O vs 历史遗留库</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">先定位瓶颈再挑并发模型，而不是凭感觉盲目开线程或盲目多进程</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="400" y="102" width="320" height="48" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+</g>
+<text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#312e81">我的任务核心瓶颈在哪里？</text>
+<path d="M 460 150 L 460 172 L 290 172 L 290 198" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<path d="M 660 150 L 660 172 L 800 172 L 800 198" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="70" y="200" width="440" height="58" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+<g>
+  <rect x="84" y="215" width="58" height="24" rx="12" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="113" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">分支 ①</text>
+</g>
+<text x="152" y="221" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#0c4a6e">I/O 等待为主</text>
+<text x="152" y="241" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">HTTP / DB / Redis / LLM API 调用</text>
+<path d="M 185 258 L 185 286 L 160 286 L 160 314" fill="none" stroke="#047857" stroke-width="1.7" marker-end="url(#arr-em)"/>
+<path d="M 385 258 L 385 286 L 400 286 L 400 314" fill="none" stroke="#0369a1" stroke-width="1.7" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="40" y="316" width="236" height="162" rx="10" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="40.75" y="316.75" width="234.5" height="30" rx="9" fill="#ecfdf5"/>
+  <rect x="40.75" y="334" width="234.5" height="12.75" fill="#ecfdf5"/>
+  <text x="158" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">高并发 + 成熟异步 SDK</text>
+  <line x1="41" y1="346.5" x2="275" y2="346.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="158" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">几千 ~ 几万并发连接</text>
+<g>
+  <rect x="123.5" y="386" width="69" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="158" y="400" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">asyncio</text>
+</g>
+<text x="158" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#047857">FastAPI / httpx / asyncpg</text>
+<text x="158" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">推荐首选</text>
+<g filter="url(#sh)">
+  <rect x="294" y="316" width="222" height="162" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="294.75" y="316.75" width="220.5" height="30" rx="9" fill="#f0f9ff"/>
+  <rect x="294.75" y="334" width="220.5" height="12.75" fill="#f0f9ff"/>
+  <text x="405" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">中小并发 / 老同步 SDK</text>
+  <line x1="295" y1="346.5" x2="515" y2="346.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="405" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">几十 ~ 几百并发连接</text>
+<g>
+  <rect x="340" y="387" width="130" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="405" y="400" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">ThreadPoolExecutor</text>
+</g>
+<text x="405" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0369a1">或 asyncio.to_thread()</text>
+<text x="405" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0369a1">改造成本最低</text>
+<g filter="url(#sh)">
+  <rect x="560" y="200" width="490" height="58" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+</g>
+<g>
+  <rect x="574" y="215" width="58" height="24" rx="12" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="603" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">分支 ②</text>
+</g>
+<text x="642" y="221" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#78350f">CPU 密集计算为主</text>
+<text x="642" y="241" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">解析 / 加解密 / 模型推理 / 图像处理</text>
+<path d="M 660 258 L 660 286 L 635 286 L 635 314" fill="none" stroke="#0f766e" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+<path d="M 910 258 L 910 286 L 908 286 L 908 314" fill="none" stroke="#d97706" stroke-width="1.7" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="536" y="316" width="200" height="162" rx="10" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="536.75" y="316.75" width="198.5" height="30" rx="9" fill="#ecfdf5"/>
+  <rect x="536.75" y="334" width="198.5" height="12.75" fill="#ecfdf5"/>
+  <text x="636" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">能交给 C/Rust/GPU</text>
+  <line x1="537" y1="346.5" x2="735" y2="346.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="636" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">NumPy / Polars</text>
+<text x="636" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">ONNX / PyTorch</text>
+<g>
+  <rect x="594.5" y="405" width="83" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="636" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">直接调 C 扩展</text>
+</g>
+<text x="636" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">内部自动释放 GIL</text>
+<rect x="754" y="316" width="326" height="42" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="917" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#1e293b">必须写纯 Python 重计算 → 依赖兼容吗？</text>
+<line x1="830" y1="358" x2="830" y2="384" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-am)"/>
+<line x1="1002" y1="358" x2="1002" y2="384" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#arr-vi)"/>
+<rect x="754" y="386" width="156" height="92" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="832" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">求稳/传统生态</text>
+<g>
+  <rect x="787" y="421" width="90" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="832" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">多进程 / Celery</text>
+</g>
+<text x="832" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#92400e">ProcessPoolExecutor</text>
+<rect x="922" y="386" width="158" height="92" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="1001" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4c1d95">自研可控/已兼容</text>
+<g>
+  <rect x="951" y="421" width="100" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="1001" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#4c1d95">Free-Threading</text>
+</g>
+<text x="1001" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#6d28d9">3.14t/3.15t + 严加锁</text>
+<rect x="40" y="506" width="1040" height="52" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
+<g>
+  <rect x="56" y="521" width="66" height="22" rx="11" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="89" y="532" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">生产红线</text>
+</g>
+<text x="136" y="532" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.7" font-weight="700" fill="#881337">无论选多线程、多进程还是 Free-Threading，多机/多进程共享计数器、库存、余额都必须上 Redis/DB 原子操作或分布式锁——单机内存锁永远跨不过进程与容器边界！</text>
+  
+</svg>

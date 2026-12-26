@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 558" width="1120" height="558" role="img" aria-labelledby="t desc">
+  <title id="t">Sidecar 生产真实代价：2×N 内存放大与多跳延迟 + Envoy 503 暗号表</title>
+  <desc id="desc">既懂服务网格能解决什么，更算得清它烧掉多少资源与排障成本</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="558" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="556.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">网格代价</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Sidecar 生产真实代价：2×N 内存放大与多跳延迟 + Envoy 503 暗号表</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">既懂服务网格能解决什么，更算得清它烧掉多少资源与排障成本</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="114" width="500" height="412" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="46.7" y="114.7" width="498.6" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="46.7" y="140" width="498.6" height="12.7" fill="#ffe4e6"/>
+  <text x="296" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">左：Sidecar 真实资源账单与多跳延迟放大</text>
+  <line x1="47" y1="152.5" x2="545" y2="152.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="70" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">单集群 5,000 Pod 代理总内存消耗：</text>
+<text x="70" y="215" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="600" fill="#1e293b">未裁剪全量 xDS</text>
+<rect x="206" y="202" width="300" height="26" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="356" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">1,000 GB (200MB/Pod)</text>
+<text x="70" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="600" fill="#1e293b">配 Sidecar CRD 裁剪</text>
+<rect x="206" y="250" width="104" height="26" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="318" y="263" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">300 GB (60MB/Pod)</text>
+<text x="70" y="311" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="600" fill="#1e293b">Ambient Mesh 预告 →</text>
+<rect x="206" y="298" width="36" height="26" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="250" y="311" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">大幅下降（节点共享）</text>
+<line x1="70" y1="348" x2="522" y2="348" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="70" y="372" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">10 跳微服务串行调用延迟叠加：</text>
+<rect x="70" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="85" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="97" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="115" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="130" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="142" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="160" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="175" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="187" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="205" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="220" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="232" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="250" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="265" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="277" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="295" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="310" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="322" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="340" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="355" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="367" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="385" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="400" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="412" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="430" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="445" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="457" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="475" y="396" width="14" height="32" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<rect x="490" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<rect x="502" y="396" width="11" height="32" rx="2" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="296" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">每跳多 2 个 Envoy + iptables 穿越 → 10 跳多出 ~20ms P99！</text>
+<g>
+  <rect x="170.5" y="477" width="251" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="296" y="488" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">注：蓝色=业务处理  ·  红色=出站/入站 Envoy 代理开销</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="574" y="114" width="500" height="412" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="574.7" y="114.7" width="498.6" height="38" rx="9" fill="#e0e7ff"/>
+  <rect x="574.7" y="140" width="498.6" height="12.7" fill="#e0e7ff"/>
+  <text x="824" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">右：Envoy 503 排障暗号表（Response Flags）</text>
+  <line x1="575" y1="152.5" x2="1073" y2="152.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="596" y="172" width="456" height="50" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<g>
+  <rect x="610" y="185" width="46" height="24" rx="6" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="633" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fff">NR</text>
+</g>
+<text x="670" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">No Route 无匹配路由</text>
+<text x="670" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">排查方向：查 VirtualService / Host 拼写</text>
+<rect x="596" y="234" width="456" height="50" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<g>
+  <rect x="610" y="247" width="46" height="24" rx="6" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="633" y="259" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fff">UF</text>
+</g>
+<text x="670" y="251" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">Upstream Failure 连不上上游</text>
+<text x="670" y="269" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">排查方向：查目标 Pod 状态 / mTLS 模式</text>
+<rect x="596" y="296" width="456" height="50" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<g>
+  <rect x="610" y="309" width="46" height="24" rx="6" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
+  <text x="633" y="321" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fff">UO</text>
+</g>
+<text x="670" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">Upstream Overflow 断路器溢出</text>
+<text x="670" y="331" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">排查方向：查 DestinationRule 连接池限额</text>
+<rect x="596" y="358" width="456" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3"/>
+<g>
+  <rect x="610" y="371" width="46" height="24" rx="6" fill="#7c3aed" stroke="#6d28d9" stroke-width="1"/>
+  <text x="633" y="383" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fff">UT</text>
+</g>
+<text x="670" y="375" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#4c1d95">Upstream Timeout 上游超时</text>
+<text x="670" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">排查方向：查 timeout 配置与慢 SQL/GC</text>
+<rect x="596" y="420" width="456" height="50" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<g>
+  <rect x="610" y="433" width="46" height="24" rx="6" fill="#0d9488" stroke="#0f766e" stroke-width="1"/>
+  <text x="633" y="445" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#fff">UH</text>
+</g>
+<text x="670" y="437" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">No Healthy Upstream 无健康实例</text>
+<text x="670" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">排查方向：查 Outlier 摘除 / Ready 探针</text>
+<g>
+  <rect x="673" y="484" width="302" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="824" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">排障口诀：先看 Envoy response_flags，再进业务容器翻日志！</text>
+</g>
+  
+</svg>

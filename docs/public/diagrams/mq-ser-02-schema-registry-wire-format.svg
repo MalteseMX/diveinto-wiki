@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Schema Registry 核心工作流与 5 字节经典 Wire Format 字节帧解剖</title>
+  <desc id="desc">破除“每条消息都要查注册中心”的误解：数据面零网络调用，控制面仅在首次变更/未命中缓存时交互</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="124" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="94" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Schema Registry</text>
+  <text x="170" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Schema Registry 核心工作流与 5 字节经典 Wire Format 字节帧解剖</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除“每条消息都要查注册中心”的误解：数据面零网络调用，控制面仅在首次变更/未命中缓存时交互</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="102" width="1056" height="142" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="32.75" y="102.75" width="1054.5" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="32.75" y="124" width="1054.5" height="12.75" fill="#e0e7ff"/>
+  <text x="44" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#312e81">上半区：Kafka 消息真实字节帧（Confluent Schema Registry 经典 5 字节 Wire Format）</text>
+  <line x1="33" y1="136.5" x2="1087" y2="136.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="152" width="176" height="54" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="152" y="171" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">Byte 0 (1 字节)</text>
+<text x="152" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#d97706">0x00 Magic Byte</text>
+<rect x="248" y="152" width="236" height="54" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<text x="366" y="171" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">Bytes 1 ~ 4 (4 字节)</text>
+<text x="366" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0369a1">Schema ID = 42</text>
+<rect x="492" y="152" width="564" height="54" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="774" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">Bytes 5 ~ N（紧凑 Avro / Protobuf 二进制载荷）</text>
+<text x="774" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">无任何字段名字符串！体积暴降 60%~75%</text>
+<text x="560" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">Protobuf 小提示：会在载荷前额外多附 1~N 字节 Message Index，用来定位 .proto 文件中的具体消息类型</text>
+<g filter="url(#sh)">
+  <rect x="32" y="274" width="286" height="152" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="32.8" y="274.8" width="284.4" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="32.8" y="296" width="284.4" height="12.8" fill="#e0f2fe"/>
+  <text x="175" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Producer（带本地 Cache）</text>
+  <line x1="33" y1="308.5" x2="317" y2="308.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="54" y="326" width="242" height="42" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="175" y="347" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">本地 Map: Schema → ID=42</text>
+<text x="175" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#0369a1">序列化时直接拼接 [0x00 | 42 | payload]</text>
+<g filter="url(#sh)">
+  <rect x="408" y="274" width="304" height="120" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="408.9" y="274.9" width="302.2" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="408.9" y="296" width="302.2" height="12.9" fill="#d1fae5"/>
+  <text x="560" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">Kafka Topic: orders</text>
+  <line x1="409" y1="308.5" x2="711" y2="308.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="560" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">只存紧凑 5B 头 + 二进制流</text>
+<g>
+  <rect x="471" y="356" width="178" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="560" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">10 万 TPS，零 Registry HTTP 调用！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="802" y="274" width="286" height="152" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <rect x="802.8" y="274.8" width="284.4" height="34" rx="9" fill="#ede9fe"/>
+  <rect x="802.8" y="296" width="284.4" height="12.8" fill="#ede9fe"/>
+  <text x="945" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#4c1d95">Consumer（带本地 Cache）</text>
+  <line x1="803" y1="308.5" x2="1087" y2="308.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="824" y="326" width="242" height="42" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="945" y="347" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">本地 Map: ID=42 → 图纸 v2</text>
+<text x="945" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#6d28d9">⑤ 命中缓存后本地极速反序列化</text>
+<line x1="318" y1="334" x2="406" y2="334" stroke="#047857" stroke-width="2.8" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="362" cy="314" r="9.5" fill="#047857"/>
+  <text x="362" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<line x1="712" y1="334" x2="800" y2="334" stroke="#047857" stroke-width="2.8" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="756" cy="314" r="9.5" fill="#047857"/>
+  <text x="756" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="356" y="446" width="408" height="108" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+<text x="560" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">Schema Registry 集群（无状态 HTTP 服务）</text>
+<rect x="380" y="490" width="360" height="44" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="560" y="506" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">底座：Kafka 内部主题 _schemas</text>
+<text x="560" y="524" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#92400e">单分区 · cleanup.policy=compact · 零额外 DB 依赖！</text>
+<path d="M 175 426 L 175 496 L 354 496" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+<g>
+  <circle cx="175" cy="458" r="9.5" fill="#0369a1"/>
+  <text x="175" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<g>
+  <rect x="206" y="470.5" width="116" height="19" rx="9.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="264" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">仅首次 POST 注册 + 安检</text>
+</g>
+<path d="M 945 426 L 945 496 L 766 496" fill="none" stroke="#6d28d9" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-vi)"/>
+<g>
+  <circle cx="945" cy="458" r="9.5" fill="#6d28d9"/>
+  <text x="945" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">4</text>
+</g>
+<g>
+  <rect x="783" y="470.5" width="146" height="19" rx="9.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="856" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#4c1d95">仅未命中 GET /schemas/ids/42</text>
+</g>
+  
+</svg>

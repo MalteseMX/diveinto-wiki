@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Service 转发性能分水岭：iptables 顺序链表 O(N) vs IPVS 内核哈希表 O(1)</title>
+  <desc id="desc">千级以上 Service 时，iptables 顺序扫描与全量刷表成为瓶颈，IPVS / eBPF 才是生产正解</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">性能对比</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Service 转发性能分水岭：iptables 顺序链表 O(N) vs IPVS 内核哈希表 O(1)</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">千级以上 Service 时，iptables 顺序扫描与全量刷表成为瓶颈，IPVS / eBPF 才是生产正解</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="110" width="506" height="332" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<rect x="36.85" y="110.85" width="504.3" height="34" rx="11" fill="#ffe4e6"/>
+<rect x="36.85" y="132" width="504.3" height="12.85" fill="#ffe4e6"/>
+<text x="289" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">iptables 模式：顺序链表匹配 O(N)</text>
+<line x1="37" y1="144.5" x2="541" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="64" y="166" width="234" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="181" y="181" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">Rule #1: KUBE-SVC-AAA</text>
+<line x1="181" y1="196" x2="181" y2="210" stroke="#be123c" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<rect x="64" y="210" width="234" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="181" y="225" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">Rule #2: KUBE-SVC-BBB</text>
+<line x1="181" y1="240" x2="181" y2="254" stroke="#be123c" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<rect x="64" y="254" width="234" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="181" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">⋮  (线性逐条扫描…)</text>
+<line x1="181" y1="284" x2="181" y2="298" stroke="#be123c" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<rect x="64" y="298" width="234" height="30" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+<text x="181" y="313" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">Rule #18,452: pay-svc</text>
+<line x1="298" y1="313" x2="334" y2="280" stroke="#be123c" stroke-width="1.4" marker-end="url(#arr-ro)"/>
+<rect x="336" y="266" width="184" height="28" rx="6" fill="#ffffff" stroke="#fecdd3" stroke-width="1.3"/>
+<text x="428" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">🎲 概率 0.33 → Pod 1</text>
+<line x1="298" y1="313" x2="334" y2="318" stroke="#be123c" stroke-width="1.4" marker-end="url(#arr-ro)"/>
+<rect x="336" y="304" width="184" height="28" rx="6" fill="#ffffff" stroke="#fecdd3" stroke-width="1.3"/>
+<text x="428" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">🎲 概率 0.50 → Pod 2</text>
+<line x1="298" y1="313" x2="334" y2="356" stroke="#be123c" stroke-width="1.4" marker-end="url(#arr-ro)"/>
+<rect x="336" y="342" width="184" height="28" rx="6" fill="#ffffff" stroke="#fecdd3" stroke-width="1.3"/>
+<text x="428" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">🎲 概率 1.00 → Pod 3</text>
+<rect x="64" y="382" width="456" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="76" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">✗ 痛点：每次增删 1 个 Pod 都要全量 iptables-restore 刷表，千级 Service 明显卡顿</text>
+<rect x="566" y="110" width="518" height="332" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+<rect x="566.85" y="110.85" width="516.3" height="34" rx="11" fill="#d1fae5"/>
+<rect x="566.85" y="132" width="516.3" height="12.85" fill="#d1fae5"/>
+<text x="825" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">IPVS 模式：内核 Hash Table O(1)</text>
+<line x1="567" y1="144.5" x2="1083" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="590" y="170" width="230" height="144" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="705" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">Hash Table (O(1) 直达)</text>
+<rect x="602" y="208" width="206" height="20" rx="4" fill="#f1f5f9"/>
+<text x="610" y="218" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">[0x1A] 10.96.1.8:80</text>
+<rect x="602" y="232" width="206" height="20" rx="4" fill="#d1fae5"/>
+<text x="610" y="242" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">[0x4F] 10.96.50.10:80 ★</text>
+<rect x="602" y="256" width="206" height="20" rx="4" fill="#f1f5f9"/>
+<text x="610" y="266" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">[0x8C] 10.96.99.2:443</text>
+<rect x="602" y="280" width="206" height="20" rx="4" fill="#f1f5f9"/>
+<text x="610" y="290" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">[0xB3] ...</text>
+<g>
+  <rect x="599.5" y="327" width="211" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="705" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#134e4a">LB 算法：rr / lc / wrr / sh / sed</text>
+</g>
+<line x1="820" y1="242" x2="882" y2="203" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="884" y="188" width="176" height="30" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="972" y="203" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">Pod 1 (10.244.2.8)</text>
+<line x1="820" y1="242" x2="882" y2="247" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="884" y="232" width="176" height="30" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="972" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">Pod 2 (10.244.2.9)</text>
+<line x1="820" y1="242" x2="882" y2="291" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="884" y="276" width="176" height="30" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="972" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">Pod 3 (10.244.3.4)</text>
+<rect x="590" y="382" width="470" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="602" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">✓ 增量更新：依赖 ip_vs 内核模块 + dummy 网卡 kube-ipvs0，万级 Service 依然稳如狗</text>
+<rect x="36" y="458" width="1048" height="30" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="560" y="473" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">终极演进：Cilium eBPF — BPF Map 同样 O(1)，且完全绕过 Netfilter 内核长链（延迟更低、吞吐更高）</text>
+<rect x="36" y="498" width="1048" height="44" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="516" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">⚠ gRPC 大坑剧透：iptables 与 IPVS 都是 L4 四层（按 TCP 连接）均衡！HTTP/2 / gRPC 长连接多路复用会粘死在 1 个 Pod 上（见《板块 06：gRPC 生产实战》）</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话：小集群 iptables 够用，中大集群切 IPVS，新架构直接上 Cilium eBPF 无 kube-proxy 模式</text>
+</svg>

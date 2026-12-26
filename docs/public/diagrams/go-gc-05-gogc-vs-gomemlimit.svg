@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">GOGC 翻倍机制 vs GOMEMLIMIT 软上限：如何彻底告别 K8s OOMKilled？</title>
+  <desc id="desc">Go 1.19+ 生产容器调优黄金公式：GOMEMLIMIT = 容器内存上限 × 0.85，兼得平时低 CPU 与峰值防 OOM</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">GOGC 翻倍机制 vs GOMEMLIMIT 软上限：如何彻底告别 K8s OOMKilled？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Go 1.19+ 生产容器调优黄金公式：GOMEMLIMIT = 容器内存上限 × 0.85，兼得平时低 CPU 与峰值防 OOM</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT Chart: Only GOGC=100 (OOMKilled!) -->
+  <g filter="url(#sh)">
+  <rect x="38" y="106" width="504" height="416" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="38.9" y="106.9" width="502.2" height="38" rx="11" fill="#be123c"/>
+  <rect x="38.9" y="132" width="502.2" height="12.9" fill="#be123c"/>
+  <text x="290" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#ffffff">仅默认 GOGC=100（无上限保护 → 撞线 OOM！）</text>
+  <line x1="39" y1="144.5" x2="541" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Y axis grid -->
+  <line x1="94" y1="444" x2="516" y2="444" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="86" y="444" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">0Gi</text>
+<line x1="94" y1="389" x2="516" y2="389" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="86" y="389" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">1Gi</text>
+<line x1="94" y1="334" x2="516" y2="334" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="86" y="334" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">2Gi</text>
+<line x1="94" y1="279" x2="516" y2="279" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="86" y="279" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">3Gi</text>
+<line x1="94" y1="224" x2="516" y2="224" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="86" y="224" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">4Gi</text>
+  <!-- 4.0 GiB Pod Limit Red Line -->
+  <line x1="94" y1="224" x2="516" y2="224" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="7 4"/>
+  <g>
+  <rect x="109" y="200.5" width="190" height="19" rx="9.5" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="204" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">Pod limits.memory = 4.0 GiB</text>
+</g>
+
+  <!-- Bar group 1: Normal traffic (Live 1.5 -> Goal 3.0) -->
+  <rect x="132" y="361.5" width="62" height="82.5" rx="5" fill="#0284c7"/>
+  <text x="163" y="402.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">1.5Gi</text>
+  <rect x="200" y="279.0" width="62" height="165.0" rx="5" fill="#38bdf8"/>
+  <text x="231" y="323.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">3.0Gi</text>
+  <text x="197" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">平时流量（安全）</text>
+
+  <!-- Bar group 2: Traffic Spike (Live 2.2 -> Goal 4.4 BREAKS 4.0!) -->
+  <rect x="330" y="323.0" width="62" height="121.0" rx="5" fill="#0284c7"/>
+  <text x="361" y="383.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">2.2Gi</text>
+  <rect x="398" y="202.0" width="62" height="242.0" rx="5" fill="#e11d48"/>
+  <text x="429" y="273.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">4.4Gi</text>
+  <g>
+  <rect x="350" y="183.2" width="158" height="20" rx="10" fill="#881337" stroke="#4c0519" stroke-width="1"/>
+  <text x="429" y="193.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">💥 OOMKilled (Exit 137)!</text>
+</g>
+  <text x="395" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">突发流量（目标飙到 4.4Gi 撞线！）</text>
+
+  <!-- Legend -->
+  <text x="300" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">深蓝 = Live Heap (存活对象)    浅蓝/红 = 下一轮 GC 触发水位 (2× Live)</text>
+
+  <!-- RIGHT Chart: With GOMEMLIMIT=3.5GiB (Safe!) -->
+  <g filter="url(#sh)">
+  <rect x="578" y="106" width="504" height="416" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="578.9" y="106.9" width="502.2" height="38" rx="11" fill="#059669"/>
+  <rect x="578.9" y="132" width="502.2" height="12.9" fill="#059669"/>
+  <text x="830" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#ffffff">配置 GOMEMLIMIT = 3.5GiB（零 OOM 护城河！）</text>
+  <line x1="579" y1="144.5" x2="1081" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <line x1="634" y1="444" x2="1056" y2="444" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="626" y="444" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">0Gi</text>
+<line x1="634" y1="389" x2="1056" y2="389" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="626" y="389" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">1Gi</text>
+<line x1="634" y1="334" x2="1056" y2="334" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="626" y="334" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">2Gi</text>
+<line x1="634" y1="279" x2="1056" y2="279" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="626" y="279" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">3Gi</text>
+<line x1="634" y1="224" x2="1056" y2="224" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="626" y="224" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#475569">4Gi</text>
+  <!-- 4.0 GiB Pod Limit -->
+  <line x1="634" y1="224" x2="1056" y2="224" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4"/>
+  <g>
+  <rect x="881" y="201" width="146" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="954" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">4.0 GiB 红线（未碰！）</text>
+</g>
+
+  <!-- 3.5 GiB GOMEMLIMIT Green Soft Line -->
+  <line x1="634" y1="251.5" x2="1056" y2="251.5" stroke="#059669" stroke-width="2.4" stroke-dasharray="5 3"/>
+  <g>
+  <rect x="662" y="228.5" width="176" height="18" rx="9" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="750" y="237.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">软上限 GOMEMLIMIT=3.5GiB</text>
+</g>
+
+  <!-- Bar group 1: Normal -->
+  <rect x="672" y="361.5" width="62" height="82.5" rx="5" fill="#0284c7"/>
+  <text x="703" y="402.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">1.5Gi</text>
+  <rect x="740" y="279.0" width="62" height="165.0" rx="5" fill="#34d399"/>
+  <text x="771" y="323.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">3.0Gi</text>
+  <text x="737" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#065f46">平时按 GOGC 宽松运行</text>
+
+  <!-- Bar group 2: Spike clamped cleanly at 3.5GiB! -->
+  <rect x="870" y="323.0" width="62" height="121.0" rx="5" fill="#0284c7"/>
+  <text x="901" y="383.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">2.2Gi</text>
+  <rect x="938" y="254.2" width="62" height="189.8" rx="5" fill="#059669"/>
+  <text x="969" y="290.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">≤3.5Gi</text>
+  <text x="935" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">突发加密 GC 压在 3.5Gi（零 OOM！）</text>
+
+  <!-- Headroom bracket between 3.5 and 4.0 -->
+  <text x="1034" y="232.75" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#047857">留 0.5Gi</text>
+  <text x="1034" y="245.75" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#047857">给栈/OS</text>
+
+  <text x="840" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">预留 10%~15% 给协程栈、运行时元数据、非 Go 内存及 mmap 碎片！</text>
+
+  <!-- Bottom formula + warning -->
+  <rect x="38" y="536" width="1044" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="50" y="554" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#78350f">生产黄金公式：GOMEMLIMIT ≈ 容器 limits.memory × 0.85（常搭配 GOGC=off 或保持 100）。切忌设得小于业务正常 Live Heap，否则会触发疯狂 GC 抖动烧光 CPU！</text>
+  
+  
+</svg>

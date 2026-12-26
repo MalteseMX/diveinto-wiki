@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 556" width="1120" height="556" role="img" aria-labelledby="t desc">
+  <title id="t">企业级邮件防伪三件套验证全景时序图（SPF / DKIM / DMARC）</title>
+  <desc id="desc">收件网关如何靠 DNS 里的三条 TXT 记录辨别真伪，并决定放行进收件箱还是扔进垃圾箱</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="556" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="554.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">跨系统验证时序图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">企业级邮件防伪三件套验证全景时序图（SPF / DKIM / DMARC）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">收件网关如何靠 DNS 里的三条 TXT 记录辨别真伪，并决定放行进收件箱还是扔进垃圾箱</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="414" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top Center: Authoritative DNS -->
+  <g filter="url(#sh)">
+  <rect x="356" y="110" width="408" height="118" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="356.7" y="110.7" width="406.6" height="30" rx="9" fill="#e0e7ff"/>
+  <rect x="356.7" y="128" width="406.6" height="12.7" fill="#e0e7ff"/>
+  <text x="560" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">你的权威 DNS TXT 记录（Cloudflare / Route53）</text>
+  <line x1="357" y1="140.5" x2="763" y2="140.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="372" y="156" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#0c4a6e">SPF:   v=spf1 include:amazonses.com ~all</text>
+<text x="372" y="177" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#134e4a">DKIM:  s1._domainkey → 公钥 (校验签名)</text>
+<text x="372" y="198" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#064e3b">DMARC: _dmarc → v=DMARC1; p=quarantine; rua=...</text>
+
+  <!-- Left: Sender -->
+  <g filter="url(#sh)">
+  <rect x="44" y="244" width="238" height="138" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="244.7" width="236.6" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="44.7" y="264" width="236.6" height="12.7" fill="#e0f2fe"/>
+  <text x="163" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">发信方 (Resend / SES)</text>
+  <line x1="45" y1="276.5" x2="281" y2="276.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="58" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">① DKIM 私钥签名关键头部+正文</text>
+<text x="58" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">   贴进 DKIM-Signature 头</text>
+<text x="58" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">来源 IP: 54.240.x.y</text>
+<text x="58" y="351" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">Return-Path: @yourapp.com</text>
+
+  <!-- Right: Receiving Gateway -->
+  <g filter="url(#sh)">
+  <rect x="368" y="248" width="706" height="134" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="368.7" y="248.7" width="704.6" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="368.7" y="268" width="704.6" height="12.7" fill="#d1fae5"/>
+  <text x="721" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">收件方邮件网关验证（Gmail / QQ Mail）</text>
+  <line x1="369" y1="280.5" x2="1073" y2="280.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <line x1="282" y1="314" x2="366" y2="314" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="296" y="288" width="56" height="16" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="324" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#0c4a6e">SMTP 投递</text>
+</g>
+
+  <!-- 3 verification pills inside receiver -->
+  <rect x="386" y="294" width="214" height="72" rx="7" fill="#f0f9ff" stroke="#0284c7"/>
+  <text x="493" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">② SPF 校验</text>
+<text x="493" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">查来源 IP 54.240.x.y</text>
+<text x="493" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">是否在授权名单内?</text>
+
+  <rect x="614" y="294" width="214" height="72" rx="7" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="721" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#134e4a">③ DKIM 校验</text>
+<text x="721" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">查 DNS 公钥当场验签</text>
+<text x="721" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">信纸路上是否被篡改?</text>
+
+  <rect x="842" y="294" width="214" height="72" rx="7" fill="#ecfdf5" stroke="#059669"/>
+  <text x="949" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">④ DMARC 仲裁</text>
+<text x="949" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">Alignment 域名对齐?</text>
+<text x="949" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">任一通过即放行!</text>
+
+  <line x1="500" y1="228" x2="500" y2="248" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-in)"/>
+  <line x1="680" y1="228" x2="680" y2="248" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-in)"/>
+
+  <!-- Bottom 3 fate outcomes -->
+  <g>
+  <rect x="80" y="404" width="280" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="220" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">p=none → 放行但发报表记账</text>
+</g>
+  <g>
+  <rect x="420" y="404" width="280" height="36" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">p=quarantine → 丢进垃圾箱</text>
+</g>
+  <g>
+  <rect x="760" y="404" width="280" height="36" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="900" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">p=reject → 直接拒收弹回</text>
+</g>
+  <line x1="949" y1="382" x2="949" y2="403" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+
+  <rect x="44" y="454" width="1032" height="48" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#115e59">💡 经典洞见：即使邮件被中间人转发导致来源 IP 变了（SPF 挂掉），只要正文未被篡改，DKIM 验签依然通过，整封信的 DMARC 就能顺利放行进收件箱！</text>
+  
+  <line x1="32" y1="514" x2="1088" y2="514" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记三件套：SPF 验发信 IP、DKIM 验内容签名防篡改、DMARC 管域名对齐与失败处置策略。</text>
+</svg>

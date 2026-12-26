@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">分布式 IM 千万级长连接全景架构与跨网关会话路由拓扑图</title>
+  <desc id="desc">把“有状态长连接网关”与“无状态业务服务”彻底分离，再用 Redis Hash 路由表精准多端投递</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分层网络架构图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">分布式 IM 千万级长连接全景架构与跨网关会话路由拓扑图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把“有状态长连接网关”与“无状态业务服务”彻底分离，再用 Redis Hash 路由表精准多端投递</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Sender -->
+  <g filter="url(#sh)">
+  <rect x="44" y="204" width="146" height="136" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="204.7" width="144.6" height="30" rx="9" fill="#e0f2fe"/>
+  <rect x="44.7" y="222" width="144.6" height="12.7" fill="#e0f2fe"/>
+  <text x="117" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">发送方</text>
+  <line x1="45" y1="234.5" x2="189" y2="234.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="117" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">小明 (iOS)</text>
+<text x="117" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">WebSocket / TCP</text>
+<text x="117" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">长连接保持</text>
+
+  <!-- Layer 1: Stateful Gateway Cluster -->
+  <g filter="url(#sh)">
+  <rect x="230" y="120" width="196" height="312" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="230.7" y="120.7" width="194.6" height="32" rx="9" fill="#e0e7ff"/>
+  <rect x="230.7" y="140" width="194.6" height="12.7" fill="#e0e7ff"/>
+  <text x="328" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">① 长连接网关层 (有状态)</text>
+  <line x1="231" y1="152.5" x2="425" y2="152.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="247" y="173" width="162" height="46" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="328" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#1e293b">GW-01</text>
+</g>
+<g>
+  <rect x="247" y="247" width="162" height="46" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="328" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#064e3b">GW-02 (小红Android)</text>
+</g>
+<g>
+  <rect x="247" y="321" width="162" height="46" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="328" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#064e3b">GW-03 (小红PC)</text>
+</g>
+  <text x="328" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#4338ca">epoll 百万连接 · 每 30s 心跳</text>
+
+  <!-- Layer 2: Stateless IM Logic -->
+  <g filter="url(#sh)">
+  <rect x="464" y="120" width="206" height="174" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="464.7" y="120.7" width="204.6" height="32" rx="9" fill="#ccfbf1"/>
+  <rect x="464.7" y="140" width="204.6" height="12.7" fill="#ccfbf1"/>
+  <text x="567" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">② IM 逻辑服务 (无状态)</text>
+  <line x1="465" y1="152.5" x2="669" y2="152.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="567" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">单聊 / 群聊消息服务</text>
+<text x="567" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">已读回执 / 撤回服务</text>
+<text x="567" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">水平无状态扩缩容!</text>
+
+  <!-- Layer 3: Routing & Storage -->
+  <g filter="url(#sh)">
+  <rect x="464" y="310" width="206" height="174" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="464.7" y="310.7" width="204.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="464.7" y="330" width="204.6" height="12.7" fill="#fef3c7"/>
+  <text x="567" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">③ 路由与存储底座</text>
+  <line x1="465" y1="342.5" x2="669" y2="342.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="567" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.7" font-weight="700" fill="#78350f">Redis route:user:xiaohong</text>
+<text x="567" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">android → GW-02:conn991</text>
+<text x="567" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">pc → GW-03:conn442 (TTL 90s)</text>
+<text x="567" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">MQ + 消息历史 DB + 厂商 Push</text>
+
+  <!-- Right: Receiver Multi-device -->
+  <g filter="url(#sh)">
+  <rect x="740" y="156" width="334" height="244" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="740.7" y="156.7" width="332.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="740.7" y="178" width="332.6" height="12.7" fill="#d1fae5"/>
+  <text x="907" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">接收方：小红（多端同时在线！）</text>
+  <line x1="741" y1="190.5" x2="1073" y2="190.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="773" y="208" width="268" height="44" rx="7" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="907" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">🤖 Android 端（经 GW-02 实时推达）</text>
+</g>
+  <g>
+  <rect x="773" y="272" width="268" height="44" rx="7" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="907" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">💻 PC 桌面端（经 GW-03 实时推达）</text>
+</g>
+  <g>
+  <rect x="773" y="338" width="268" height="36" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="907" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#78350f">若离线 → 兜底走 FCM / APNs / 厂商 Push</text>
+</g>
+
+  <!-- Arrows -->
+  <line x1="190" y1="272" x2="246" y2="204" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="426" y1="204" x2="462" y2="204" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <line x1="567" y1="294" x2="567" y2="310" stroke="#d97706" stroke-width="2" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+  <line x1="670" y1="204" x2="738" y2="230" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <line x1="670" y1="224" x2="738" y2="294" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  <g>
+  <rect x="218.5" y="456" width="219" height="20" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="328" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#312e81">解耦精髓：发版重启业务逻辑层绝不断掉用户长连接！</text>
+</g>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">上线登记 route:user:{uid} (TTL 90s)，客户端每 30s 心跳续期；离线立刻转系统级厂商 Push 保活送达。</text>
+</svg>

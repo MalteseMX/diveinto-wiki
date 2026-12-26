@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">百万行超大订单异步流式导出防 OOM 全链路架构图</title>
+  <desc id="desc">控制面 50ms 幂等接单，数据面用游标分页 + 流式缓冲 + S3 分片直传，把内存压死在常数级！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">异步流式管道图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">百万行超大订单异步流式导出防 OOM 全链路架构图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">控制面 50ms 幂等接单，数据面用游标分页 + 流式缓冲 + S3 分片直传，把内存压死在常数级！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="386" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top: Control Plane (50ms response) -->
+  <rect x="44" y="114" width="1032" height="106" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <g>
+  <rect x="58" y="126" width="241" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="178.5" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">上轨：用户提交控制面（50ms 瞬间返 HTTP 202！）</text>
+</g>
+
+  <g>
+  <rect x="60" y="160" width="204" height="40" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="162" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="700" fill="#0c4a6e">运营连点 5 次“导出订单”</text>
+</g>
+  <line x1="264" y1="180" x2="304" y2="180" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="308" y="160" width="320" height="40" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="468" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="700" fill="#78350f">① 幂等防重: md5(tenant+uid+条件+整点)</text>
+</g>
+  <line x1="628" y1="180" x2="668" y2="180" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="671" y="160" width="382" height="40" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="862" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">② 落 export_tasks → 发 MQ → 秒返 202 + task_id!</text>
+</g>
+
+  <!-- Bottom: Isolated Export Worker Streaming Pipeline -->
+  <rect x="44" y="242" width="1032" height="232" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="254" width="345" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="230.5" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">下轨：隔离 Export Worker 池流式管道（内存恒定 &lt; 50MB，绝对防 OOM!）</text>
+</g>
+
+  
+    <rect x="58" y="304" width="164" height="96" rx="8" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="140" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">③ 只读从库</text>
+<text x="140" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">WHERE id &gt; last_id</text>
+<text x="140" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">LIMIT 2000 游标</text>
+<text x="140" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">绝不 OFFSET 慢扫!</text>
+    <line x1="222" y1="352" x2="271" y2="352" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  
+
+    <rect x="271" y="304" width="170" height="96" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="356" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#134e4a">④ 流式 CSV 写</text>
+<text x="356" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">逐批刷进缓冲流</text>
+<text x="356" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">(SXSSF/csv.Writer)</text>
+<text x="356" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">禁全量拉进 List!</text>
+    <line x1="441" y1="352" x2="491" y2="352" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  
+
+    <rect x="491" y="304" width="170" height="96" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="576" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">⑤ 分片直传 S3</text>
+<text x="576" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">Multipart Upload</text>
+<text x="576" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">边生成边传对象存储</text>
+<text x="576" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">本地零大文件积压!</text>
+    <line x1="661" y1="352" x2="711" y2="352" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  
+
+    <rect x="711" y="304" width="170" height="96" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="796" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">⑥ 签名链接通知</text>
+<text x="796" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">Presigned URL 24h</text>
+<text x="796" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">校验 tenant_id 归属</text>
+<text x="796" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">站内信/邮件推送!</text>
+    <line x1="881" y1="352" x2="926" y2="352" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  
+
+    <rect x="926" y="304" width="132" height="96" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="992" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">⑦ 过期自动清理</text>
+<text x="992" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">S3 Lifecycle 7天</text>
+<text x="992" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">自动物理删导出包</text>
+<text x="992" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">省钱且防数据泄漏!</text>
+    
+  
+
+  <rect x="64" y="416" width="992" height="42" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="76" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">安全红线：生成导出 CSV 时必须防「CSV 公式注入」（对 =、+、-、@ 开头单元格前置单引号），并强制独立 Worker 线程池隔离主交易！</text>
+  
+  <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话铁律：导出千万别同步拉全表塞进 List——那不是导表格，那是往 Pod 内存里投 OOMKilled 炸弹！</text>
+</svg>

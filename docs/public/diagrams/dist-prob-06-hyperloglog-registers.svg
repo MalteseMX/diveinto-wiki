@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">HyperLogLog 原理直觉：16,384 桶 × 6 bit = 12 KB 统计亿级 UV</title>
+  <desc id="desc">用投硬币类比 + 14+50 比特切分，一秒算明白“为什么精确等于 12 KB”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">基数估算</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">HyperLogLog 原理直觉：16,384 桶 × 6 bit = 12 KB 统计亿级 UV</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用投硬币类比 + 14+50 比特切分，一秒算明白“为什么精确等于 12 KB”</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top: 64-bit Hash Split -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="1076" height="118" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="32.7" y="98.7" width="1074.6" height="32" rx="11" fill="#f1f5f9"/>
+  <rect x="32.7" y="118" width="1074.6" height="12.7" fill="#f1f5f9"/>
+  <text x="570" y="114" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0f172a">第一步：对每个 userId 做 64-bit 哈希，拆成「桶号 14b」+「前导零 50b」</text>
+  <line x1="33" y1="130.5" x2="1107" y2="130.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="64" y="144" width="320" height="52" rx="6" fill="#0284c7"/>
+  <text x="224" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">高 14 bit → 桶号（2¹⁴ = 16,384 桶）</text>
+  <text x="224" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#e0f2fe">00000000000101  →  桶 #5</text>
+
+  <rect x="388" y="144" width="688" height="52" rx="6" fill="#059669"/>
+  <text x="732" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">低 50 bit → 数第一个 1 出现的位置（ρ = 前导 0 个数 + 1）</text>
+  <text x="732" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#d1fae5">00001011001...  （4 个前导零 → ρ = 5！）</text>
+
+  <!-- Middle: 16384 Buckets Array -->
+  <g filter="url(#sh)">
+  <rect x="32" y="234" width="1076" height="132" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="32.75" y="234.75" width="1074.5" height="32" rx="11" fill="#ccfbf1"/>
+  <rect x="32.75" y="254" width="1074.5" height="12.75" fill="#ccfbf1"/>
+  <text x="570" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#134e4a">第二步：16,384 个迷你桶（每桶只存历史最大 ρ 值，仅占 6 bit）</text>
+  <line x1="33" y1="266.5" x2="1107" y2="266.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="52" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="103" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 #0</text>
+    <text x="103" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">4</text><rect x="166" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="217" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 #1</text>
+    <text x="217" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">3</text><rect x="280" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="331" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 #2</text>
+    <text x="331" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">1</text><rect x="394" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="445" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 #3</text>
+    <text x="445" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">6</text><rect x="508" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="559" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 #4</text>
+    <text x="559" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">2</text><rect x="622" y="280" width="102" height="62" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+    <text x="673" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">桶 #5</text>
+    <text x="673" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#059669">max(2,5)=5</text><rect x="736" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="787" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 ···</text>
+    <text x="787" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">···</text><rect x="850" y="280" width="102" height="62" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.2"/>
+    <text x="901" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#9f1239">桶 #999</text>
+    <text x="901" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#e11d48">24 (极值)</text><rect x="964" y="280" width="102" height="62" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="1015" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#475569">桶 #16383</text>
+    <text x="1015" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">3</text>
+
+  <!-- Memory badge overlapping right -->
+  <g>
+  <rect x="782" y="238" width="280" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="922" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">16,384 桶 × 6 bit = 12 KB 封顶！</text>
+</g>
+
+  <!-- Bottom Left: Coin Flip Intuition + Harmonic Mean -->
+  <g filter="url(#sh)">
+  <rect x="32" y="386" width="586" height="148" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+  <text x="325" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">🪙 投硬币直觉：连续 20 个反面 ≈ 抛了 2²⁰ 次！</text>
+  <g>
+  <rect x="125" y="432" width="400" height="28" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="325" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">调和平均：E = α · m² / Σ 2^(-reg[i])   （标准误差 0.81%）</text>
+</g>
+  <text x="325" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">为什么用调和平均？→ 剔除运气极端的「桶 #999 = 24」，不让单个异常值拉偏全局！</text>
+  <text x="325" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">注：Redis PFADD/PFCOUNT 底层正是 12 KB 的 HyperLogLog 实现</text>
+
+  <!-- Bottom Right: PFMERGE -->
+  <g filter="url(#sh)">
+  <rect x="640" y="386" width="468" height="148" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+</g>
+  <text x="874" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">PFMERGE：多时段 UV 零损耗合并</text>
+  <g>
+  <rect x="666" y="440" width="120" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="726" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#065f46">小时 HLL_1</text>
+</g>
+  <text x="800" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#059669">+</text>
+  <g>
+  <rect x="814" y="440" width="120" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="874" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#065f46">小时 HLL_2</text>
+</g>
+  <line x1="934" y1="454" x2="966" y2="454" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="968" y="440" width="116" height="28" rx="14" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="1026" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#ffffff">全天 HLL</text>
+</g>
+  <text x="874" y="492" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#065f46">合并逻辑：逐桶取 max(reg1[i], reg2[i])</text>
+  <text x="874" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">合并后误差依然仅 ~0.81%！（亿级 UV 统计神器）</text>
+
+  <!-- Bottom Limitation Banner -->
+  <rect x="32" y="548" width="1076" height="36" rx="8" fill="#ffe4e6" stroke="#e11d48"/>
+  <text x="570" y="566" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#9f1239">⚠ 明确边界：HyperLogLog 只统计去重基数（UV），不支持成员存在性判断（contains），也不支持删除元素！</text>
+  
+  
+</svg>

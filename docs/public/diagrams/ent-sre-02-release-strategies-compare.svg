@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 592" width="1120" height="592" role="img" aria-labelledby="t desc">
+  <title id="t">四大发布策略流量切换原理对比：停机 vs 滚动 vs 蓝绿 vs 金丝雀</title>
+  <desc id="desc">一张图看懂机器成本、流量比例、新老并存窗口、回滚速度与适用边界</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="592" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="590.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">四宫格架构对比图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">四大发布策略流量切换原理对比：停机 vs 滚动 vs 蓝绿 vs 金丝雀</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一张图看懂机器成本、流量比例、新老并存窗口、回滚速度与适用边界</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Q1: Recreate -->
+  <g filter="url(#sh)">
+  <rect x="44" y="110" width="506" height="204" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="110.7" width="504.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="132" width="504.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="54" y="117" width="32" height="20" rx="5" fill="#be123c"/>
+  <text x="70" y="127" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">1</text>
+  <text x="95" y="127" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">停机更新 Recreate  |  成本 1× · 断流 · 回滚慢</text>
+  <line x1="45" y1="144.5" x2="549" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="64" y="186" width="72" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">LB / 网关</text>
+</g>
+  <line x1="136" y1="204" x2="170" y2="204" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <rect x="172" y="160" width="110" height="88" rx="8" fill="#f0f9ff" stroke="#bae6fd" stroke-dasharray="3 2"/>
+  <text x="227" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">t1: 全杀 v1</text>
+  <g><rect x="182" y="188" width="40" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="202" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="230" y="188" width="40" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="250" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g>
+  <g><rect x="182" y="218" width="40" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="202" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="230" y="218" width="40" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="250" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g>
+  <rect x="294" y="166" width="100" height="76" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="344" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">空白断流期</text>
+  <text x="344" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#be123c">502 / 超时!</text>
+  <rect x="406" y="160" width="128" height="88" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-dasharray="3 2"/>
+  <text x="470" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">t3: 全拉起 v2</text>
+  <g><rect x="422" y="188" width="42" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="443" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g><g><rect x="474" y="188" width="42" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="495" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g>
+  <g><rect x="422" y="218" width="42" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="443" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g><g><rect x="474" y="218" width="42" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="495" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g>
+  <text x="64" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• 无新老版本并存冲突，但必然停机中断服务</text>
+<text x="64" y="291" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• 仅适合无用户的内网离线工具 / 实验环境</text>
+
+  <!-- Q2: Rolling Update -->
+  <g filter="url(#sh)">
+  <rect x="570" y="110" width="506" height="204" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="570.7" y="110.7" width="504.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="570.7" y="132" width="504.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="580" y="117" width="32" height="20" rx="5" fill="#0369a1"/>
+  <text x="596" y="127" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">2</text>
+  <text x="621" y="127" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">滚动更新 Rolling Update (K8s 默认)  |  成本 1.25× · 不断流</text>
+  <line x1="571" y1="144.5" x2="1075" y2="144.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="590" y="186" width="72" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="626" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">Service</text>
+</g>
+  <line x1="662" y1="204" x2="700" y2="204" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <rect x="702" y="158" width="234" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="819" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">中间窗口：v1 与 v2 同时接流量！</text>
+  <g><rect x="718" y="186" width="44" height="26" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="740" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="770" y="186" width="44" height="26" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="792" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="822" y="186" width="44" height="26" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="844" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g><g><rect x="874" y="186" width="44" height="26" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="896" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g>
+  <text x="819" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">maxSurge: 25%   maxUnavailable: 0</text>
+  <rect x="948" y="164" width="114" height="78" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="960" y="181" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">双向兼容</text>
+<text x="960" y="201" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">接口/缓存</text>
+<text x="960" y="217.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">DB / MQ 必须</text>
+<text x="960" y="234" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">新老兼容!</text>
+  <text x="590" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• 零停机、机器成本低；但回滚需再滚一轮（分钟级）</text>
+<text x="590" y="291" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• 风险点：新老代码并存期间可能出现数据格式互踩</text>
+
+  <!-- Q3: Blue-Green -->
+  <g filter="url(#sh)">
+  <rect x="44" y="332" width="506" height="204" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="44.7" y="332.7" width="504.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="44.7" y="354" width="504.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="54" y="339" width="32" height="20" rx="5" fill="#4338ca"/>
+  <text x="70" y="349" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">3</text>
+  <text x="95" y="349" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">蓝绿发布 Blue-Green  |  成本 2× · 秒级回滚 · 切换干净</text>
+  <line x1="45" y1="366.5" x2="549" y2="366.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="64" y="408" width="72" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">LB / 网关</text>
+</g>
+  <line x1="136" y1="420" x2="196" y2="396" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <line x1="136" y1="432" x2="196" y2="454" stroke="#047857" stroke-width="2.5" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="144.5" y="439.5" width="43" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="166" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">100%→</text>
+</g>
+  <rect x="200" y="378" width="218" height="40" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-dasharray="4 2"/>
+  <text x="212" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">Blue (v1 待命保留)</text>
+  <g><rect x="322" y="386" width="38" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="341" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="368" y="386" width="38" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="387" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g>
+  <rect x="200" y="432" width="218" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="212" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">Green (v2 全量接流)</text>
+  <g><rect x="322" y="440" width="38" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="341" y="452" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g><g><rect x="368" y="440" width="38" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="387" y="452" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g>
+  <rect x="430" y="382" width="106" height="88" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="442" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">共享 DB 提醒</text>
+<text x="442" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">两套无状态</text>
+<text x="442" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">机器短暂翻倍</text>
+<text x="442" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">DB 仍需向后</text>
+<text x="442" y="468.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">兼容!</text>
+  <text x="64" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• 一刀切 100% 流量，出事秒切回 Blue（保留半小时观察）</text>
+<text x="64" y="513" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">• 无长时间混合版本，适合大版本切换 / 核心交易</text>
+
+  <!-- Q4: Canary -->
+  <g filter="url(#sh)">
+  <rect x="570" y="332" width="506" height="204" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="570.7" y="332.7" width="504.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="570.7" y="354" width="504.6" height="12.7" fill="#d1fae5"/>
+  <rect x="580" y="339" width="32" height="20" rx="5" fill="#047857"/>
+  <text x="596" y="349" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">4</text>
+  <text x="621" y="349" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">金丝雀灰度 Canary  |  成本 ~1.1× · 自动熔断回滚</text>
+  <line x1="571" y1="366.5" x2="1075" y2="366.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="590" y="406" width="78" height="42" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="629" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">Envoy/Rollouts</text>
+</g>
+  <line x1="668" y1="416" x2="742" y2="398" stroke="#0369a1" stroke-width="2.8" marker-end="url(#arr-sk)"/>
+  <line x1="668" y1="438" x2="742" y2="454" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="687" y="385.5" width="34" height="17" rx="8.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="704" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">99%</text>
+</g>
+  <g>
+  <rect x="681" y="447.5" width="46" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="704" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">1%→5%</text>
+</g>
+  <rect x="746" y="378" width="166" height="40" rx="7" fill="#f0f9ff" stroke="#0284c7"/>
+  <g><rect x="758" y="386" width="34" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="775" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="798" y="386" width="34" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="815" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="838" y="386" width="34" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="855" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g><g><rect x="878" y="386" width="26" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/><text x="891" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">v1</text></g>
+  <rect x="746" y="432" width="166" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <g><rect x="758" y="440" width="44" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/><text x="780" y="452" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">v2</text></g>
+  <text x="856" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#064e3b">员工/白名单先测</text>
+  <rect x="932" y="382" width="128" height="66" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="942" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">Prometheus 监控</text>
+<text x="942" y="415" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">5xx 率 / P99 延迟</text>
+<text x="942" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">业务转化指标</text>
+  <path d="M 996 448 L 996 484 L 629 484 L 629 450" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="738.5" y="475" width="151" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="814" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">指标恶化 → 自动熔断瞬时回切 0%</text>
+</g>
+  <text x="590" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">渐进放量：1% → 5% → 25% → 50% → 100%，把未知 Bug 爆炸半径锁死在 1%！</text>
+  
+  <line x1="32" y1="550" x2="1088" y2="550" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="570" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">大厂核心链路标配「金丝雀灰度 + 指标自动回滚」；但只要存在新老并存窗口，底层 DB / 缓存 / MQ 就必须双向兼容。</text>
+</svg>

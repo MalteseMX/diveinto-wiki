@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">RocketMQ 分布式事务消息完整 7 步时序：Half 半消息 + 本地事务 + 反向状态回查</title>
+  <desc id="desc">正常路径与「断电丢失 Commit 触发回查」双分支全推演，打通最终一致性闭环</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">事务时序</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">RocketMQ 分布式事务消息完整 7 步时序：Half 半消息 + 本地事务 + 反向状态回查</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">正常路径与「断电丢失 Commit 触发回查」双分支全推演，打通最终一致性闭环</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="46" y="102" width="204" height="36" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+  <text x="148" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">订单服务 (Producer)</text>
+</g>
+<line x1="148" y1="140" x2="148" y2="508" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<g>
+  <rect x="320" y="102" width="204" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="422" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">MySQL 订单库</text>
+</g>
+<line x1="422" y1="140" x2="422" y2="508" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<g>
+  <rect x="594" y="102" width="204" height="36" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="696" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">RocketMQ Broker</text>
+</g>
+<line x1="696" y1="140" x2="696" y2="508" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<g>
+  <rect x="868" y="102" width="204" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="970" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">积分服务 (Consumer)</text>
+</g>
+<line x1="970" y1="140" x2="970" y2="508" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="152" y1="174" x2="692" y2="174" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g>
+  <circle cx="176" cy="174" r="9.5" fill="#d97706"/>
+  <text x="176" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="422" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#92400e">发送 Half 半消息（暂存内部 HALF_TOPIC）</text>
+<g>
+  <rect x="745" y="163" width="190" height="22" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="840" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">🔒 对积分服务完全隐身！</text>
+</g>
+<line x1="692" y1="214" x2="152" y2="214" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="668" cy="214" r="9.5" fill="#059669"/>
+  <text x="668" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="422" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#065f46">回复 Half ACK（确认 MQ 健康已暂存）</text>
+<line x1="152" y1="258" x2="418" y2="258" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="176" cy="258" r="9.5" fill="#059669"/>
+  <text x="176" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="285" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">本地事务：INSERT orders + tx_log + COMMIT</text>
+<rect x="44" y="284" width="1032" height="62" rx="8" fill="#f0fdf4" fill-opacity="0.7" stroke="#86efac" stroke-width="1.2"/>
+<g>
+  <rect x="52" y="289" width="88" height="18" rx="9" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="96" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">正常分支</text>
+</g>
+<line x1="152" y1="318" x2="692" y2="318" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="176" cy="318" r="9.5" fill="#059669"/>
+  <text x="176" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">4</text>
+</g>
+<text x="422" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#065f46">Commit（若 DB 回滚则发 Rollback 丢弃！）</text>
+<line x1="700" y1="318" x2="966" y2="318" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-sk)"/>
+<text x="833" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#0369a1">投递真 Topic → 加积分 ✓</text>
+<rect x="44" y="360" width="1032" height="140" rx="8" fill="#fff7ed" fill-opacity="0.85" stroke="#fdba74" stroke-width="1.3" stroke-dasharray="6 3"/>
+<g>
+  <rect x="52" y="365" width="120" height="18" rx="9" fill="#ea580c" stroke="#ea580c" stroke-width="1"/>
+  <text x="112" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">异常回查分支</text>
+</g>
+<g stroke="#e11d48" stroke-width="2.8" stroke-linecap="round">
+  <line x1="140" y1="396" x2="156" y2="412"/>
+  <line x1="156" y1="396" x2="140" y2="412"/>
+</g>
+<g>
+  <circle cx="176" cy="404" r="9.5" fill="#e11d48"/>
+  <text x="176" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">5</text>
+</g>
+<text x="298" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">Pod 发 Commit 前突然崩溃重启！</text>
+<line x1="692" y1="438" x2="154" y2="438" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arr-am)"/>
+<g>
+  <circle cx="668" cy="438" r="9.5" fill="#ea580c"/>
+  <text x="668" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">6</text>
+</g>
+<text x="422" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#c2410c">超 60s 反向调用 CheckLocalTransaction（任意存活订单实例）</text>
+<line x1="152" y1="476" x2="418" y2="476" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<text x="285" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#064e3b">查 tx_log 确认已提交</text>
+<line x1="426" y1="476" x2="692" y2="476" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="452" cy="476" r="9.5" fill="#059669"/>
+  <text x="452" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">7</text>
+</g>
+<text x="560" y="463" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#065f46">回 COMMIT_MESSAGE</text>
+<line x1="700" y1="476" x2="966" y2="476" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<text x="833" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0369a1">正式投递积分服务 ✓</text>
+<rect x="32" y="520" width="1056" height="42" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="44" y="538" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">⚠ 边界警示：事务消息仅保证「订单本地 DB + 消息投递」一致；消费端加积分依然靠「重试 + 业务幂等」保证最终一致！</text>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">边界铁律：事务消息只保证「订单本地 DB + 消息投递」一致；消费端加积分仍靠「重试 + 业务幂等」保证最终一致！</text>
+</svg>

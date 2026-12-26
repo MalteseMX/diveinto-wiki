@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 582" width="1120" height="582" role="img" aria-labelledby="t desc">
+  <title id="t">RC vs RR 并发时间轴实演：同一套 ReadView 算法，仅仅因“复用与否”天差地别</title>
+  <desc id="desc">RC 与 RR 底层 99% 代码完全一致，唯一的分水岭就是 t4 第 2 次 SELECT 时到底重不重建 ReadView</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="582" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="580.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">隔离对比</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">RC vs RR 并发时间轴实演：同一套 ReadView 算法，仅仅因“复用与否”天差地别</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">RC 与 RR 底层 99% 代码完全一致，唯一的分水岭就是 t4 第 2 次 SELECT 时到底重不重建 ReadView</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="100" width="508" height="432" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="100.8" width="506.4" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="126" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="290" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">RC · 读已提交（每次 SELECT 新建 ReadView）</text>
+  <line x1="37" y1="138.5" x2="543" y2="138.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="290" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">初始数据：(id=1, val=100, DB_TRX_ID=90)</text>
+<g>
+  <rect x="126" y="166" width="120" height="24" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="186" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">事务 A (读)</text>
+</g>
+<g>
+  <rect x="346" y="166" width="120" height="24" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="406" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">事务 B (trx=101)</text>
+</g>
+<line x1="186" y1="190" x2="186" y2="516" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 4"/>
+<line x1="406" y1="190" x2="406" y2="516" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 4"/>
+<g>
+  <rect x="50" y="214" width="30" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="65" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">t1</text>
+</g>
+<rect x="112" y="209" width="148" height="30" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="186" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">BEGIN;</text>
+<rect x="312" y="209" width="188" height="30" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="406" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">UPDATE val=200 (未提交)</text>
+<g>
+  <rect x="50" y="274" width="30" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="65" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">t2</text>
+</g>
+<rect x="90" y="254" width="310" height="60" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="245" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">第 1 次 SELECT val WHERE id=1</text>
+<text x="245" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#312e81">ReadView: m_ids=[101], min=101, max=102</text>
+<text x="245" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">101 在名单中不可见 → 返回旧版 val = 100</text>
+<g>
+  <rect x="50" y="344" width="30" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="65" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">t3</text>
+</g>
+<rect x="312" y="339" width="188" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="406" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">COMMIT; (101 已提交!)</text>
+<g>
+  <rect x="50" y="422" width="30" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="65" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">t4</text>
+</g>
+<rect x="90" y="388" width="416" height="90" rx="8" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+<g>
+  <rect x="102" y="398" width="124" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="164" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">✗ 新建第 2 张 ReadView!</text>
+</g>
+<text x="298" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">m_ids=[], min=102, max=102</text>
+<rect x="104" y="446" width="388" height="24" rx="5" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1.4"/>
+<text x="298" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#881337">101 &lt; 102 可见 → 读到 val = 200！（不可重复读）</text>
+<text x="290" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">核心差异：每次快照读都拍新照片</text>
+<g filter="url(#sh)">
+  <rect x="576" y="100" width="508" height="432" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="576.8" y="100.8" width="506.4" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="576.8" y="126" width="506.4" height="12.8" fill="#d1fae5"/>
+  <text x="830" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">RR · 可重复读（复用首次 SELECT 的 ReadView）</text>
+  <line x1="577" y1="138.5" x2="1083" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="830" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">初始数据：(id=1, val=100, DB_TRX_ID=90)</text>
+<g>
+  <rect x="666" y="166" width="120" height="24" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="726" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">事务 A (读)</text>
+</g>
+<g>
+  <rect x="886" y="166" width="120" height="24" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="946" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">事务 B (trx=101)</text>
+</g>
+<line x1="726" y1="190" x2="726" y2="516" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 4"/>
+<line x1="946" y1="190" x2="946" y2="516" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 4"/>
+<g>
+  <rect x="590" y="214" width="30" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="605" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">t1</text>
+</g>
+<rect x="652" y="209" width="148" height="30" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="726" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">BEGIN;</text>
+<rect x="852" y="209" width="188" height="30" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="946" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">UPDATE val=200 (未提交)</text>
+<g>
+  <rect x="590" y="274" width="30" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="605" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">t2</text>
+</g>
+<rect x="630" y="254" width="310" height="60" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="785" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">第 1 次 SELECT val WHERE id=1</text>
+<text x="785" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#312e81">ReadView: m_ids=[101], min=101, max=102</text>
+<text x="785" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">101 在名单中不可见 → 返回旧版 val = 100</text>
+<g>
+  <rect x="590" y="344" width="30" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="605" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">t3</text>
+</g>
+<rect x="852" y="339" width="188" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="946" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">COMMIT; (101 已提交!)</text>
+<g>
+  <rect x="590" y="422" width="30" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="605" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">t4</text>
+</g>
+<rect x="630" y="388" width="416" height="90" rx="8" fill="#fff" stroke="#059669" stroke-width="2"/>
+<g>
+  <rect x="642" y="398" width="139" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="711.5" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 继续复用 t2 老 ReadView!</text>
+</g>
+<text x="838" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">m_ids=[101], min=101, max=102</text>
+<rect x="644" y="446" width="388" height="24" rx="5" fill="#d1fae5" stroke="#a7f3d0" stroke-width="1.4"/>
+<text x="838" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">101 ∈ m_ids 不可见 → 仍读到 val = 100！（可重复读）</text>
+<text x="830" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">核心差异：整个事务全程复用第 1 张老照片</text>
+  <line x1="32" y1="540" x2="1088" y2="540" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产选型补充：MySQL 默认 RR，但不少互联网大厂会切 RC 以减少间隙锁范围、提升高并发写入吞吐（需配套 ROW 格式 Binlog）</text>
+</svg>

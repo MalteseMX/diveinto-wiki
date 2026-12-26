@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 600" width="1140" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">布谷鸟过滤器：XOR 双候选桶、满桶踢出搬家与安全 Delete()</title>
+  <desc id="desc">不用保存原始 Key 也能算出备用桶的 XOR 魔法，以及极小内存支持删除的秘诀</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">布谷鸟过滤器</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">布谷鸟过滤器：XOR 双候选桶、满桶踢出搬家与安全 Delete()</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">不用保存原始 Key 也能算出备用桶的 XOR 魔法，以及极小内存支持删除的秘诀</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Insert x -->
+  <g filter="url(#sh)">
+  <rect x="32" y="122" width="230" height="170" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="32.9" y="122.9" width="228.2" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="32.9" y="146" width="228.2" height="12.9" fill="#e0f2fe"/>
+  <text x="147" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">新插入元素 x</text>
+  <line x1="33" y1="158.5" x2="261" y2="158.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="147" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0c4a6e">f = fingerprint(x)</text>
+<text x="147" y="206" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0c4a6e">主桶 i1 = hash(x) = 2</text>
+<text x="147" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0c4a6e">备桶 i2 = 2 XOR hash(f)</text>
+<text x="147" y="250" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0c4a6e">     = 6</text>
+
+  <line x1="262" y1="196" x2="342" y2="196" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="266" y="164" width="72" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="302" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#92400e">① 均已满</text>
+</g>
+
+  <!-- Center: Zoomed Bucket 2 and Bucket 6 -->
+  <!-- Bucket 2 -->
+  <g filter="url(#sh)">
+  <rect x="344" y="118" width="256" height="214" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="345" y="119" width="254" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="345" y="144" width="254" height="13" fill="#e0f2fe"/>
+  <text x="472" y="137" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#0c4a6e">Bucket 2（4 格满）</text>
+  <line x1="345" y1="156.5" x2="599" y2="156.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="366" y="178" width="46" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="389" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#0c4a6e">a</text>
+  
+    <rect x="420" y="178" width="46" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="443" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#0c4a6e">b</text>
+  
+    <rect x="474" y="178" width="46" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="497" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#0c4a6e">c</text>
+  
+    <rect x="528" y="178" width="46" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="551" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#0c4a6e">d</text>
+  
+  <text x="472" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">主桶无空位 → 改试备桶 Bucket 6</text>
+  <text x="472" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">（仅需读 2 个桶，Cache Line 极友好）</text>
+
+  <!-- Bucket 6 -->
+  <g filter="url(#sh)">
+  <rect x="760" y="118" width="256" height="214" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <rect x="761" y="119" width="254" height="38" rx="11" fill="#fef3c7"/>
+  <rect x="761" y="144" width="254" height="13" fill="#fef3c7"/>
+  <text x="888" y="137" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#78350f">Bucket 6（4 格满）</text>
+  <line x1="761" y1="156.5" x2="1015" y2="156.5" stroke="#d97706" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="782" y="178" width="46" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="805" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#78350f">e</text><rect x="836" y="178" width="46" height="58" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2.4"/>
+    <text x="859" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#064e3b">f</text><rect x="890" y="178" width="46" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="913" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#78350f">h</text><rect x="944" y="178" width="46" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="967" y="207" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#78350f">i</text>
+  <text x="888" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#92400e">② 把 f 硬塞进 Bucket 6，踢出旧蛋 g！</text>
+
+  <!-- Kickout purple curved arrow from Bucket 6 back to Bucket 2 -->
+  <path d="M 805 236 C 805 382, 472 382, 472 332" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="500" y="354" width="300" height="28" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="650" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#4c1d95">③ 仅靠 g 自身：6 XOR hash(g) = 2 搬家！</text>
+</g>
+  <text x="650" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#6d28d9">（无需保存原始 Key！连续踢出上限 MaxNumKicks = 500）</text>
+
+  <!-- Bottom Row: Delete(x) and Performance Advantage -->
+  <g filter="url(#sh)">
+  <rect x="32" y="422" width="540" height="120" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+  <text x="302" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">🛡️ 安全 Delete(x) — 完胜布隆过滤器</text>
+  <text x="302" y="482" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#065f46">只查 Bucket 2 与 Bucket 6 → 抹掉其中一份指纹 f 即可！</text>
+<text x="302" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#065f46">⚠ 红字警示：严禁删除从未插入过的元素（会误删碰撞指纹）</text>
+
+  <g filter="url(#sh)">
+  <rect x="598" y="422" width="510" height="120" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+</g>
+  <text x="853" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">⚡ 为什么大厂越来越爱布谷鸟过滤器？</text>
+  <text x="853" y="482" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#4338ca">✓ 查询最多摸 2 个桶（CPU Cache Line 极度友好，延迟稳）</text>
+<text x="853" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#4338ca">✓ 目标误判率 p &lt; 3% 时，空间效率比布隆过滤器还省！</text>
+  
+  
+</svg>

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Event History 账本与 Replay 事件重放逐帧时序图</title>
+  <desc id="desc">打破“魔法感”：新 Worker 如何在 0.1ms 内快进跳过已扣款步骤，精确从断电那一行继续往下跑</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">核心机制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Event History 账本与 Replay 事件重放逐帧时序图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打破“魔法感”：新 Worker 如何在 0.1ms 内快进跳过已扣款步骤，精确从断电那一行继续往下跑</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Event History Ledger -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="366" height="400" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="32.8" y="100.8" width="364.4" height="40" rx="11" fill="#ccfbf1"/>
+  <rect x="32.8" y="128" width="364.4" height="12.8" fill="#ccfbf1"/>
+  <text x="215" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#134e4a">Event History 持久化账本（DB）</text>
+  <line x1="33" y1="140.5" x2="397" y2="140.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="48" y="156" width="334" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="60" y="171" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#475569">E1</text>
+    <text x="90" y="171" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#475569">WorkflowExecutionStarted</text>
+<rect x="48" y="192" width="334" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="60" y="207" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#475569">E2</text>
+    <text x="90" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#475569">WorkflowTaskScheduled</text>
+<rect x="48" y="228" width="334" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="60" y="243" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#475569">E3</text>
+    <text x="90" y="243" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#475569">WorkflowTaskStarted</text>
+<rect x="48" y="264" width="334" height="30" rx="6" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="60" y="279" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0369a1">E4</text>
+    <text x="90" y="279" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#0369a1">ActivityTaskScheduled (charge)</text>
+<rect x="48" y="300" width="334" height="30" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="1.5"/>
+    <text x="60" y="315" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#065f46">E6</text>
+    <text x="90" y="315" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="700" fill="#065f46">charge_stripe 完成 → &quot;ch_9981&quot;</text>
+<rect x="48" y="336" width="334" height="30" rx="6" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="60" y="351" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0369a1">E7</text>
+    <text x="90" y="351" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#0369a1">ActivityTaskScheduled (ai_report)</text>
+<rect x="48" y="372" width="334" height="30" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="1.5"/>
+    <text x="60" y="387" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#065f46">E8</text>
+    <text x="90" y="387" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="700" fill="#065f46">generate_ai_report → &quot;s3://r1.pdf&quot;</text>
+<rect x="48" y="408" width="334" height="30" rx="6" fill="#fef3c7" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="60" y="423" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#92400e">E9</text>
+    <text x="90" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">TimerStarted (24h)</text>
+<rect x="48" y="444" width="334" height="30" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="60" y="459" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#92400e">E10</text>
+    <text x="90" y="459" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="700" fill="#92400e">TimerFired (24h 到点)</text>
+
+  <!-- Middle: Worker-A Crashed -->
+  <g filter="url(#sh)">
+  <rect x="422" y="162" width="146" height="170" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
+</g>
+  <text x="495" y="189" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#9f1239">Worker-A</text>
+  <text x="495" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#be123c">（跑完 Event 9 后）</text>
+  <text x="495" y="255" text-anchor="middle" dominant-baseline="central" font-size="34">⚡</text>
+  <g>
+  <rect x="436" y="286" width="118" height="24" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="495" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">宿主机断电爆炸！</text>
+</g>
+
+  <!-- Arrow from Event 9 -> Worker-A crash -->
+  <line x1="382" y1="423" x2="422" y2="260" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+
+  <!-- Right: Worker-B Cold Start Replay -->
+  <g filter="url(#sh)">
+  <rect x="598" y="100" width="510" height="400" rx="12" fill="#f8fafc" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="598.85" y="100.85" width="508.3" height="40" rx="11" fill="#e0e7ff"/>
+  <rect x="598.85" y="128" width="508.3" height="12.85" fill="#e0e7ff"/>
+  <text x="853" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">全新冷启动 Worker-B：逐行 Replay 快进轨迹</text>
+  <line x1="599" y1="140.5" x2="1107" y2="140.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Row 1 -->
+  <rect x="618" y="162" width="470" height="56" rx="8" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="632" y="180" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">行1: charge_stripe()</text>
+  <g>
+  <rect x="830" y="170" width="246" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="953" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#0c4a6e">命中 E6！不真扣钱，直返 &quot;ch_9981&quot;</text>
+</g>
+  <text x="632" y="202" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">耗时 0.01ms · 仅内存读取账本返回值</text>
+
+  <!-- Row 2 -->
+  <rect x="618" y="234" width="470" height="56" rx="8" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="632" y="252" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">行2: generate_ai_report()</text>
+  <g>
+  <rect x="830" y="242" width="246" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="953" y="253" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#0c4a6e">命中 E8！不花 Token，直返 &quot;s3://r1.pdf&quot;</text>
+</g>
+  <text x="632" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">耗时 0.01ms · LLM 昂贵调用零重复！</text>
+
+  <!-- Row 3 -->
+  <rect x="618" y="306" width="470" height="56" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="632" y="324" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">行3: wait_condition(24h)</text>
+  <g>
+  <rect x="830" y="314" width="246" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="953" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#92400e">命中 E10 TimerFired！直接返回超时</text>
+</g>
+  <text x="632" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">无缝接续到第 4 行</text>
+
+  <!-- Row 4: Brand New Command -->
+  <rect x="618" y="382" width="470" height="98" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <text x="632" y="406" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#064e3b">行4: send_urge_sms()  ←  全新指令！</text>
+  <g>
+  <rect x="632" y="428" width="440" height="32" rx="16" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="852" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#ffffff">⚡ 账本无记录 → 提交 Server 追加为 Event 11，真正发出短信！</text>
+</g>
+
+  <!-- Replay arrows from Ledger to Worker-B rows -->
+  <path d="M 382 315 C 500 315, 510 190, 616 190" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+  <path d="M 382 387 C 520 387, 540 262, 616 262" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+  <path d="M 382 459 C 535 459, 555 334, 616 334" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+
+  <!-- New Event 11 arrow back -->
+  <rect x="48" y="486" width="334" height="2" fill="none"/>
+  <rect x="32" y="514" width="1076" height="52" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="44" y="531" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">性能真相：Sticky Execution（粘性缓存）</text>
+<text x="44" y="551" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">平时未重启的 Worker 会把执行协程和状态留在内存里增量推进，不必每次都重放全部历史；只有在宿主机宕机漂移、发版重启或 LRU 缓存淘汰时才触发完整 Replay！</text>
+  
+  <line x1="32" y1="568" x2="1108" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="570" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">这就是为什么 Workflow 代码必须“纯确定性”——同样的账本输入重放，必须产生一模一样的指令序列！</text>
+</svg>

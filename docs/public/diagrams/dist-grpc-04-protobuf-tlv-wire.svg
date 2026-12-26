@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Protobuf 10 字节 TLV 二进制流内存图与“重用编号”事故</title>
+  <desc id="desc">打通完整 TLV 拼装结构、未知字段跳过机制，以及为何删除字段必须写 reserved</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">字节布局对比</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Protobuf 10 字节 TLV 二进制流内存图与“重用编号”事故</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通完整 TLV 拼装结构、未知字段跳过机制，以及为何删除字段必须写 reserved</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="102" width="1052" height="198" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="34.75" y="102.75" width="1050.5" height="34" rx="11" fill="#e2e8f0"/>
+  <rect x="34.75" y="124" width="1050.5" height="12.75" fill="#e2e8f0"/>
+  <text x="46" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0f172a">10 字节 TLV 二进制流内存图（共 10 Bytes，对比 JSON 45 Bytes 省去 77.8%）</text>
+  <line x1="35" y1="136.5" x2="1085" y2="136.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g><rect x="78" y="172" width="88" height="52" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/><text x="122" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#312e81">08</text><text x="122" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#4338ca">Tag(1)</text><rect x="174" y="172" width="88" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/><text x="218" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#0c4a6e">96</text><text x="218" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#0369a1">Varint</text><rect x="270" y="172" width="88" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/><text x="314" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#0c4a6e">01</text><text x="314" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#0369a1">150</text><rect x="366" y="172" width="88" height="52" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/><text x="410" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#312e81">12</text><text x="410" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#4338ca">Tag(2)</text><rect x="462" y="172" width="88" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/><text x="506" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#78350f">03</text><text x="506" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#92400e">Len=3</text><rect x="558" y="172" width="88" height="52" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/><text x="602" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#064e3b">6C</text><text x="602" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#047857">&#39;l&#39;</text><rect x="654" y="172" width="88" height="52" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/><text x="698" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#064e3b">69</text><text x="698" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#047857">&#39;i&#39;</text><rect x="750" y="172" width="88" height="52" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/><text x="794" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#064e3b">6E</text><text x="794" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#047857">&#39;n&#39;</text><rect x="846" y="172" width="88" height="52" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/><text x="890" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#312e81">18</text><text x="890" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#4338ca">Tag(3)</text><rect x="942" y="172" width="88" height="52" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/><text x="986" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#134e4a">01</text><text x="986" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="600" fill="#115e59">-1</text><text x="560" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">高频字段编号 1~15 的 Tag 仅占 1 字节（08 / 12 / 18）</text><line x1="122" y1="158" x2="122" y2="171" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arr-in)"/><line x1="410" y1="158" x2="410" y2="171" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arr-in)"/><line x1="890" y1="158" x2="890" y2="171" stroke="#4338ca" stroke-width="1.5" marker-end="url(#arr-in)"/><path d="M 84 230 L 84 242 L 352 242 L 352 230" fill="none" stroke="#0369a1" stroke-width="1.8"/><g>
+  <rect x="82" y="254" width="272" height="24" rx="12" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="218" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">[08=Tag(1,VARINT)] [96 01=150]</text>
+</g><path d="M 372 230 L 372 242 L 832 242 L 832 230" fill="none" stroke="#047857" stroke-width="1.8"/><g>
+  <rect x="370" y="254" width="464" height="24" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="602" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">[12=Tag(2,LEN)] [03=长度3] [6C 69 6E=&quot;lin&quot;]</text>
+</g><path d="M 852 230 L 852 242 L 1024 242 L 1024 230" fill="none" stroke="#0f766e" stroke-width="1.8"/><g>
+  <rect x="850" y="254" width="176" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="938" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#134e4a">[18=Tag(3,VARINT)] [01=-1]</text>
+</g><g filter="url(#sh)">
+  <rect x="34" y="324" width="512" height="204" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="34.8" y="324.8" width="510.4" height="40" rx="11" fill="#d1fae5"/>
+  <rect x="34.8" y="352" width="510.4" height="12.8" fill="#d1fae5"/>
+  <text x="290" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.8" font-weight="700" fill="#064e3b">✓ 安全演化：新增字段 6 + reserved 4</text>
+  <line x1="35" y1="364.5" x2="545" y2="364.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="54" y="382" width="472" height="30" rx="15" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="290" y="397" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">message Order { reserved 4; int64 new_flag = 6; }</text>
+</g><text x="56" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">• 老服务端收到含 Tag(6) 的新包：</text>
+<text x="56" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#047857">  按 wire_type 精确跳过未知字节，不报错、不崩溃！</text>
+<text x="56" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#047857">• reserved 4 让编译器锁死旧编号，杜绝团队误重用。</text><g filter="url(#sh)">
+  <rect x="574" y="324" width="512" height="204" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="574.8" y="324.8" width="510.4" height="40" rx="11" fill="#ffe4e6"/>
+  <rect x="574.8" y="352" width="510.4" height="12.8" fill="#ffe4e6"/>
+  <text x="830" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.8" font-weight="700" fill="#881337">× 灾难演化：删字段 4 后新字段重用编号 4</text>
+  <line x1="575" y1="364.5" x2="1085" y2="364.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="594" y="382" width="208" height="30" rx="15" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="698" y="397" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#1e293b">老端: coupon_id = 99</text>
+</g><line x1="806" y1="397" x2="846" y2="397" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/><g>
+  <rect x="852" y="382" width="214" height="30" rx="15" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="959" y="397" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#fff">新端: vip_level = 99</text>
+</g><text x="596" y="432" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="400" fill="#881337">• 老客户端发送 [20=Tag(4,VARINT)] [63=99]</text>
+<text x="596" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">• 新服务端按新 .proto 直接解读为 vip_level = 99！</text>
+<text x="596" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#be123c">• 零报错、零异常，发生静默数据投毒！</text>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Proto 演进铁律：只增不删、编号永不复用、删除字段必加 reserved</text>
+</svg>

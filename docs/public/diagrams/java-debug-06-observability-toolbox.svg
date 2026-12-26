@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 618" width="1120" height="618" role="img" aria-labelledby="t desc">
+  <title id="t">Java 排障工具侵入性与排查能力二维象限图</title>
+  <desc id="desc">先挑低风险高深度的黄金工具摸底，绝不在生产未摘流机器上盲敲带 :live 的危险命令</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="618" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="616.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">四象限坐标分布图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java 排障工具侵入性与排查能力二维象限图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">先挑低风险高深度的黄金工具摸底，绝不在生产未摘流机器上盲敲带 :live 的危险命令</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <rect x="114" y="118" width="479" height="184" fill="#fff1f2"/>
+  <rect x="593" y="118" width="479" height="184" fill="#fffbeb"/>
+  <rect x="114" y="302" width="479" height="184" fill="#f8fafc"/>
+  <rect x="593" y="302" width="479" height="184" fill="#ecfdf5"/>
+
+  <rect x="114" y="118" width="958" height="368" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="593" y1="118" x2="593" y2="486" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="6 4"/>
+  <line x1="114" y1="302" x2="1072" y2="302" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="6 4"/>
+
+  <line x1="114" y1="486" x2="114" y2="104" stroke="#334155" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="114" y1="486" x2="1086" y2="486" stroke="#334155" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text x="58" y="302" text-anchor="middle" transform="rotate(-90 58 302)" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">对线上业务的停顿 / 侵入风险</text>
+  <text x="102" y="130" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#be123c">高危 STW</text>
+  <text x="102" y="476" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#047857">零风险</text>
+  <text x="122" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">概要指标</text>
+  <text x="593" y="505" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">诊断信息深度（概要指标  →  全息调用链 / 引用链）</text>
+  <text x="1064" y="505" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">全息剖析</text>
+
+  <g>
+  <rect x="128" y="130" width="146" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="201" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">危险红区 · 务必先摘流隔离！</text>
+</g>
+  <g>
+  <rect x="607" y="130" width="158" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="686" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">中区 · 轻微停顿 / 按需摘流使用</text>
+</g>
+  <g>
+  <rect x="128" y="452" width="115" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="185.5" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">安全摸底区（零风险）</text>
+</g>
+  <g>
+  <rect x="848" y="452" width="165" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="930.5" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">★ 黄金首选区（低风险 + 高深度）</text>
+</g>
+
+  <!-- Danger zone (top-left) -->
+  <g filter="url(#sh)">
+  <rect x="142" y="164" width="280" height="44" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+    <circle cx="155" cy="186" r="5" fill="#e11d48"/>
+    <text x="166" y="179" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">jmap -histo:live</text>
+    <text x="166" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">强制 Full GC STW！大堆卡死数十秒</text>
+  <g filter="url(#sh)">
+  <rect x="280" y="218" width="272" height="44" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+    <circle cx="293" cy="240" r="5" fill="#e11d48"/>
+    <text x="304" y="233" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">jmap -dump:live</text>
+    <text x="304" y="249" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">务必先摘流！阻塞整个 JVM 导出堆</text>
+  <g filter="url(#sh)">
+  <rect x="142" y="272" width="280" height="44" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+    <circle cx="155" cy="294" r="5" fill="#e11d48"/>
+    <text x="166" y="287" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">Arthas trace (无过滤)</text>
+    <text x="166" y="303" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">字节码高频埋点拖垮热接口吞吐</text>
+
+  <!-- Caution / mid band -->
+  <g filter="url(#sh)">
+  <rect x="617" y="164" width="266" height="44" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+    <circle cx="630" cy="186" r="5" fill="#f59e0b"/>
+    <text x="641" y="179" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">Arthas (带精准过滤)</text>
+    <text x="641" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">如 #cost&gt;100 -n 5 按需观测</text>
+  <g filter="url(#sh)">
+  <rect x="777" y="218" width="278" height="44" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+    <circle cx="790" cy="240" r="5" fill="#f59e0b"/>
+    <text x="801" y="233" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">jcmd GC.class_histogram</text>
+    <text x="801" y="249" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">不加 :live！无强触 Full GC 摸底</text>
+  <g filter="url(#sh)">
+  <rect x="609" y="265" width="250" height="42" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+    <circle cx="622" cy="286" r="5" fill="#f59e0b"/>
+    <text x="633" y="279" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">jstack / Thread.print</text>
+    <text x="633" y="295" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">极短 safepoint 抓线程堆栈</text>
+
+  <!-- Golden & safe zone -->
+  <g filter="url(#sh)">
+  <rect x="168" y="374" width="268" height="44" rx="9" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+</g>
+    <circle cx="181" cy="396" r="5" fill="#0d9488"/>
+    <text x="192" y="389" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#134e4a">jcmd -l / jstat -gcutil</text>
+    <text x="192" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#115e59">毫秒级进程清单与 GC 趋势摸底</text>
+  <g filter="url(#sh)">
+  <rect x="609" y="338" width="246" height="44" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+</g>
+    <circle cx="622" cy="360" r="5" fill="#059669"/>
+    <text x="633" y="353" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">Prometheus + OTel</text>
+    <text x="633" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">常驻低开销指标与分布式链路</text>
+  <g filter="url(#sh)">
+  <rect x="801" y="370" width="246" height="44" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+</g>
+    <circle cx="814" cy="392" r="5" fill="#059669"/>
+    <text x="825" y="385" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">JFR (Flight Recorder)</text>
+    <text x="825" y="401" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">开销 &lt; 1%，生产常开事件回放</text>
+  <g filter="url(#sh)">
+  <rect x="627" y="398" width="238" height="44" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+</g>
+    <circle cx="640" cy="420" r="5" fill="#059669"/>
+    <text x="651" y="413" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">async-profiler 火焰图</text>
+    <text x="651" y="429" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#047857">无安全点偏差 CPU/Alloc 剖析</text>
+
+  <!-- Baseline JVM args box -->
+  <rect x="34" y="522" width="1052" height="72" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="545" width="78" height="26" rx="13" fill="#10b981" stroke="#10b981" stroke-width="1"/>
+  <text x="87" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">推荐启动基线</text>
+</g>
+  <text x="164" y="544" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#f8fafc">-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps -XX:MaxRAMPercentage=70.0</text>
+  <text x="164" y="569" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#a7f3d0">-Xlog:gc*,gc+heap=info:file=/logs/gc.log:time,uptime,level,tags:filecount=5,filesize=50m</text>
+  
+  
+</svg>

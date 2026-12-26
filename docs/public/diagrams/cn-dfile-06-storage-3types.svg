@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" role="img" aria-labelledby="t desc">
+  <title id="t">容器数据持久化三剑客：Volume vs Bind Mount vs tmpfs 全景对比</title>
+  <desc id="desc">一眼分清数据物理位置、生命周期、性能差异与各自不可替代的使用场景</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="564" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="562.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">数据持久化</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">容器数据持久化三剑客：Volume vs Bind Mount vs tmpfs 全景对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一眼分清数据物理位置、生命周期、性能差异与各自不可替代的使用场景</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="48" y="116" width="1024" height="86" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="48.7" y="116.7" width="1022.6" height="30" rx="11" fill="#e0f2fe"/>
+  <rect x="48.7" y="134" width="1022.6" height="12.7" fill="#e0f2fe"/>
+  <text x="560" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0c4a6e">容器内部文件系统视图（Container Mount Points）</text>
+  <line x1="49" y1="146.5" x2="1071" y2="146.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="57" y="156" width="210" height="28" rx="14" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="162" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">/var/lib/postgresql/data</text>
+</g>
+<g>
+  <rect x="311" y="156" width="210" height="28" rx="14" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="416" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">/app/src  :  /etc/nginx</text>
+</g>
+<g>
+  <rect x="567" y="156" width="210" height="28" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="672" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#4c1d95">/app/secrets  (/dev/shm)</text>
+</g>
+<g>
+  <rect x="819" y="156" width="210" height="28" rx="14" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="924" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">/tmp/unmounted.log</text>
+</g>
+<line x1="48" y1="234" x2="1072" y2="234" stroke="#059669" stroke-width="2" stroke-dasharray="7 4"/>
+<g>
+  <rect x="304" y="223.5" width="228" height="21" rx="10.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="418" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">直接挂载穿透（完全绕过 OverlayFS 可写层！）</text>
+</g>
+<line x1="162" y1="184" x2="162" y2="268" stroke="#047857" stroke-width="2.4" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+<line x1="416" y1="184" x2="416" y2="268" stroke="#0369a1" stroke-width="2.4" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<line x1="672" y1="184" x2="672" y2="268" stroke="#6d28d9" stroke-width="2.4" marker-start="url(#arr-vi)" marker-end="url(#arr-vi)"/>
+<line x1="924" y1="184" x2="924" y2="268" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="48" y="272" width="244" height="254" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="48.7" y="272.7" width="242.6" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="48.7" y="298" width="242.6" height="12.7" fill="#d1fae5"/>
+  <text x="170" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">Volume（命名数据卷）</text>
+  <line x1="49" y1="310.5" x2="291" y2="310.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="128" y="321.5" width="84" height="21" rx="10.5" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="170" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">生产有状态首选</text>
+</g>
+<rect x="62" y="354" width="216" height="36" rx="6" fill="#fff" stroke="#a7f3d0" stroke-width="1"/>
+<text x="170" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#064e3b">/var/lib/docker/volumes/pgdata/_data</text>
+<text x="64" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 由 Docker 全权托管，支持命名、备份迁移。</text>
+<text x="64" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 可对接云盘 / NFS / Ceph 驱动插件。</text>
+<text x="64" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 删容器不丢数据（除非显式 -v 清理）。</text>
+<text x="64" y="481" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 绕过 OverlayFS，数据库 IO 性能无损。</text>
+<g filter="url(#sh)">
+  <rect x="304" y="272" width="244" height="254" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="304.7" y="272.7" width="242.6" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="304.7" y="298" width="242.6" height="12.7" fill="#e0f2fe"/>
+  <text x="426" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Bind Mount（绑定挂载）</text>
+  <line x1="305" y1="310.5" x2="547" y2="310.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="381" y="321.5" width="90" height="21" rx="10.5" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="426" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">开发热重载/配置</text>
+</g>
+<rect x="318" y="354" width="216" height="36" rx="6" fill="#fff" stroke="#bae6fd" stroke-width="1"/>
+<text x="426" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#0c4a6e">宿主机任意路径  ./src 或 /etc/tz:ro</text>
+<text x="320" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 宿主机与容器共享同一目录/文件。</text>
+<text x="320" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 本地改代码秒级热重载，或挂只读证书。</text>
+<text x="320" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">• ⚠ 挂空目录会遮盖容器原有内容！</text>
+<text x="320" y="481" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 路径强绑定宿主机，跨环境移植性差。</text>
+<g filter="url(#sh)">
+  <rect x="560" y="272" width="244" height="254" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="560.7" y="272.7" width="242.6" height="38" rx="9" fill="#ede9fe"/>
+  <rect x="560.7" y="298" width="242.6" height="12.7" fill="#ede9fe"/>
+  <text x="682" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#4c1d95">tmpfs（纯内存挂载）</text>
+  <line x1="561" y1="310.5" x2="803" y2="310.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="642" y="321.5" width="80" height="21" rx="10.5" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="682" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#4c1d95">高敏密钥/缓存</text>
+</g>
+<rect x="574" y="354" width="216" height="36" rx="6" fill="#fff" stroke="#ddd6fe" stroke-width="1"/>
+<text x="682" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#4c1d95">宿主机内存（RAM），绝不落盘</text>
+<text x="576" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 读写速度等同内存，延迟极低。</text>
+<text x="576" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 容器停止后数据立即蒸发。</text>
+<text x="576" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 永不写入磁盘扇区，安全防落盘泄露。</text>
+<text x="576" y="481" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 适合临时会话、密钥证书、编译缓存。</text>
+<g filter="url(#sh)">
+  <rect x="816" y="272" width="244" height="254" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="816.7" y="272.7" width="242.6" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="816.7" y="298" width="242.6" height="12.7" fill="#ffe4e6"/>
+  <text x="938" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">upperdir（容器可写层）</text>
+  <line x1="817" y1="310.5" x2="1059" y2="310.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="901.5" y="321.5" width="73" height="21" rx="10.5" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="938" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">× 严禁存数据</text>
+</g>
+<rect x="830" y="354" width="216" height="36" rx="6" fill="#fff" stroke="#fecdd3" stroke-width="1"/>
+<text x="938" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#881337">OverlayFS 内部临时层</text>
+<text x="832" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 未挂载任何卷时的默认去处。</text>
+<text x="832" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">• × 随容器删除永久丢失！</text>
+<text x="832" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 修改镜像大文件会触发 COW 写放大。</text>
+<text x="832" y="481" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 仅适合丢了也无所谓的临时运行文件。</text>
+  
+</svg>

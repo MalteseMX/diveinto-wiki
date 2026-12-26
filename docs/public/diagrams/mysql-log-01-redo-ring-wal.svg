@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 604" width="1120" height="604" role="img" aria-labelledby="t desc">
+  <title id="t">Redo Log 环形缓冲写：write pos 与 check point 的永不停歇追逐战</title>
+  <desc id="desc">写日志永远快于随机刷脏页，用固定大小的圆环循环复用，既保断电不丢又不会撑爆磁盘</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="604" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="602.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">WAL 机制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Redo Log 环形缓冲写：write pos 与 check point 的永不停歇追逐战</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">写日志永远快于随机刷脏页，用固定大小的圆环循环复用，既保断电不丢又不会撑爆磁盘</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<circle cx="322" cy="326" r="136" fill="none" stroke="#d1fae5" stroke-width="40"/>
+<circle cx="322" cy="326" r="156" fill="none" stroke="#059669" stroke-width="1.5"/>
+<circle cx="322" cy="326" r="116" fill="none" stroke="#059669" stroke-width="1.5"/>
+<path d="M 188.1 349.6 A 136 136 0 0 1 449.8 372.5" fill="none" stroke="#0284c7" stroke-width="36"/>
+<text x="322" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#1e293b">Redo Log</text>
+<text x="322" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#64748b">环形缓冲总空间</text>
+<text x="322" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">例：4GB（循环复用）</text>
+<path d="M 366.0 249.8 A 88 88 0 0 1 409.7 318.3" fill="none" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<text x="322" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">顺时针推进 →</text>
+<line x1="152.61306648190023" y1="355.867486558712" x2="211.7015316626327" y2="345.44859589869617" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="36" y="317.9" width="146" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="109" y="330.9" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">check point (擦除)</text>
+</g>
+<line x1="481.7477455336044" y1="384.14342436536367" x2="427.24557352802174" y2="364.3062560524749" stroke="#d97706" stroke-width="2.6" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="439.7" y="392.1" width="138" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="508.7" y="405.1" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">write pos (写入)</text>
+</g>
+<g>
+  <rect x="218" y="122" width="208" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="322" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">蓝色弧段：有效未落盘日志（绝不能覆盖!）</text>
+</g>
+<g>
+  <rect x="225" y="506" width="194" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="322" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">绿色弧段：可放心顺序写入的新空闲空间</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="644" y="112" width="440" height="128" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="662" y="134" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">① write pos 向前写（极快顺序 I/O）</text>
+<text x="662" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 每当事务修改数据，InnoDB 先把物理变更顺时针追加写到</text>
+<text x="662" y="181" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">  write pos（WAL：Write-Ahead Logging，日志先行）。</text>
+<text x="662" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 内存 Buffer Pool 里的脏页不必立刻随机刷入 .ibd！</text>
+<g filter="url(#sh)">
+  <rect x="644" y="256" width="440" height="112" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+</g>
+<text x="662" y="278" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">② check point 向前擦（后台异步推进）</text>
+<text x="662" y="306" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 后台 Page Cleaner 线程把老脏页经 Doublewrite 刷入 .ibd。</text>
+<text x="662" y="325" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 刷完后把 check point 往前推进，蓝区变成绿区循环复用！</text>
+<rect x="644" y="384" width="440" height="114" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="656" y="401" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">🚨 警报：write pos 追上 check point（绿区归零!）</text>
+<text x="656" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 数据库必须立刻暂停接收新写入，全力把脏页刷盘腾地方！</text>
+<text x="656" y="437.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 这就是线上监控偶尔看到的「TPS 瞬间跌零毛刺」真凶！</text>
+<text x="656" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 缓解：调大 Redo 总容量，提高 SSD IOPS 与 io_capacity。</text>
+<rect x="644" y="512" width="440" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="864" y="533" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#64748b">MySQL 8.0.30+ 改由 #innodb_redo/ 动态文件组实现，逻辑仍是循环推进！</text>
+  <line x1="32" y1="562" x2="1088" y2="562" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="582" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话总结：蓝区代表「还没安全落入 .ibd 的脏页日志」，绿区代表「可写空间」，绿区归零就会发生写入卡顿毛刺</text>
+</svg>

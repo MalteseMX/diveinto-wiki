@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-labelledby="t desc">
+  <title id="t">代理模式 vs 装饰器模式</title>
+  <desc id="desc">左右对比代理模式（经纪人挡在门前控制访问与透明增强）与装饰器模式（调用方自由嵌套叠加功能）。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="490" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="488.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="90" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="77" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="136" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">代理模式（Proxy） vs 装饰器模式（Decorator）</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">长得像双胞胎，但核心意图与「谁持有真实对象」完全不同</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Left: Proxy Pattern -->
+  <rect x="32" y="102" width="510" height="314" rx="14" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.4"/>
+  <text x="56" y="132" class="sans" font-size="15" font-weight="700" fill="#312e81">代理模式（Proxy）· “经纪人挡在门前”</text>
+  <text x="56" y="154" class="sans" font-size="11" fill="#4338ca">意图：对调用方透明，替真实对象把关权限 / 事务 / 网络远程调用</text>
+
+  <g filter="url(#sh)">
+    <rect x="52" y="220" width="88" height="58" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+    <text x="96" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#1e293b">Client</text>
+    <text x="96" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#64748b">只认识代理</text>
+  </g>
+  <line x1="142" y1="249" x2="178" y2="249" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arr-i)"/>
+
+  <g filter="url(#sh)">
+    <rect x="182" y="176" width="176" height="154" rx="11" fill="#4f46e5"/>
+    <text x="270" y="198" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">Proxy 经纪人</text>
+    <rect x="196" y="214" width="148" height="24" rx="5" fill="#ffffff" fill-opacity="0.18"/>
+    <text x="270" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e0e7ff">① 鉴权 / 限流检查</text>
+    <rect x="196" y="244" width="148" height="24" rx="5" fill="#ffffff" fill-opacity="0.18"/>
+    <text x="270" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e0e7ff">② 开启数据库事务</text>
+    <rect x="196" y="274" width="148" height="24" rx="5" fill="#ffffff" fill-opacity="0.18"/>
+    <text x="270" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#e0e7ff">③ 提交 / 回滚 / 日志</text>
+    <text x="270" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#c7d2fe">内部持有并控制 Target 生命周期</text>
+  </g>
+  <line x1="360" y1="249" x2="396" y2="249" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arr-i)"/>
+
+  <g filter="url(#sh)">
+    <rect x="400" y="212" width="122" height="74" rx="9" fill="#ffffff" stroke="#4f46e5" stroke-width="1.6"/>
+    <text x="461" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#312e81">Target</text>
+    <text x="461" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">OrderServiceImpl</text>
+    <text x="461" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">真正业务逻辑</text>
+  </g>
+
+  <rect x="52" y="352" width="470" height="44" rx="8" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="68" y="374" dominant-baseline="central" class="sans" font-size="10.5" fill="#312e81">真实框架：<tspan class="mono" font-weight="700">Spring AOP @Transactional</tspan> · <tspan class="mono" font-weight="700">gRPC Stub</tspan> · <tspan class="mono" font-weight="700">MyBatis Mapper</tspan></text>
+
+  <!-- Right: Decorator Pattern -->
+  <rect x="578" y="102" width="510" height="314" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="602" y="132" class="sans" font-size="15" font-weight="700" fill="#134e4a">装饰器模式（Decorator）· “俄罗斯套娃”</text>
+  <text x="602" y="154" class="sans" font-size="11" fill="#0f766e">意图：调用方显式逐层包裹，运行时自由叠加可组合能力</text>
+
+  <!-- Nested Russian Doll Boxes -->
+  <rect x="614" y="176" width="438" height="154" rx="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="632" y="196" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#134e4a">Outer: BufferedInputStream (缓冲提速 76x)</text>
+
+  <rect x="652" y="212" width="362" height="104" rx="12" fill="#99f6e4" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="670" y="232" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#115e59">Middle: GzipInputStream (解压流)</text>
+
+  <g filter="url(#sh)">
+    <rect x="706" y="250" width="254" height="52" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="833" y="269" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#0f766e">Core: FileInputStream</text>
+    <text x="833" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#475569">全员实现同一接口 InputStream</text>
+  </g>
+
+  <!-- Incoming & Outgoing Arrows -->
+  <path d="M 590 276 L 702 276" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+  <path d="M 964 276 L 1076 276" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+
+  <rect x="598" y="352" width="470" height="44" rx="8" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="614" y="374" dominant-baseline="central" class="sans" font-size="10.5" fill="#134e4a">真实框架：<tspan class="mono" font-weight="700">Java I/O 流</tspan> · <tspan class="mono" font-weight="700">Python @decorator</tspan> · <tspan class="mono" font-weight="700">HTTP Middleware</tspan></text>
+
+  <!-- Bottom One-Liner Distinction -->
+  <rect x="32" y="432" width="1056" height="38" rx="9" fill="#0f172a"/>
+  <text x="560" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" fill="#f8fafc">一句话秒分：<tspan fill="#a5b4fc" font-weight="700">代理</tspan>替你挡在门前管「权限 / 事务 / 网络」；<tspan fill="#5eead4" font-weight="700">装饰器</tspan>让你按需套娃自由叠加功能组合！</text>
+</svg>

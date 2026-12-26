@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 590" width="1140" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">聚合根一致性护城河与“跨聚合只引用 ID”小聚合铁律</title>
+  <desc id="desc">为什么不能让外部绕过聚合根直接改子表，也不能把 10 张关联表打包成巨型事务聚合</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">战术设计</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">聚合根一致性护城河与“跨聚合只引用 ID”小聚合铁律</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么不能让外部绕过聚合根直接改子表，也不能把 10 张关联表打包成巨型事务聚合</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Order Aggregate Castle Wall -->
+  <rect x="32" y="106" width="600" height="390" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="5"/>
+  <rect x="42" y="116" width="580" height="370" rx="12" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <g>
+  <rect x="169" y="92" width="326" height="28" rx="14" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="332" y="106" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">Order 聚合（强一致 ACID 事务边界）</text>
+</g>
+
+  <!-- Invariant banner on wall -->
+  <g>
+  <rect x="122" y="134" width="420" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="332" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">墙头铁律：totalAmount == sum(line.subtotal) 绝不可破！</text>
+</g>
+
+  <!-- Gatekeeper: Aggregate Root -->
+  <g filter="url(#sh)">
+  <rect x="74" y="184" width="516" height="98" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+</g>
+  <text x="332" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">🛡️ Order（Aggregate Root 聚合根 · 唯一大门）</text>
+  <g>
+  <rect x="124" y="235" width="120" height="26" rx="13" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="184" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">pay()</text>
+</g>
+  <g>
+  <rect x="272" y="235" width="120" height="26" rx="13" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="332" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">cancel()</text>
+</g>
+  <g>
+  <rect x="420" y="235" width="120" height="26" rx="13" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="480" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">addItem()</text>
+</g>
+
+  <!-- Internal Entities and Value Objects -->
+  <rect x="74" y="310" width="232" height="102" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="190" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">OrderLine 列表</text>
+  <text x="190" y="364" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">skuId / unitPrice / qty</text>
+  <text x="190" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">受聚合根统一保护</text>
+
+  <rect x="328" y="310" width="262" height="102" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="459" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Money 值对象（不可变）</text>
+  <text x="459" y="364" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">totalAmount (分, 币种)</text>
+  <text x="459" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">金额变动必经 Order 方法重算</text>
+
+  <!-- Lightweight ID references inside wall -->
+  <g>
+  <rect x="103" y="440" width="186" height="28" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="196" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">userId: Long</text>
+</g>
+  <g>
+  <rect x="353" y="440" width="186" height="28" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="446" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">couponId: Long</text>
+</g>
+
+  <!-- Forbidden direct pierce red arrow -->
+  <path d="M 42 362 L 74 362" fill="none" stroke="#e11d48" stroke-width="2.5" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="83" y="414" width="214" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="190" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">✗ 严禁绕过根直改子实体 OrderLine！</text>
+</g>
+
+  <!-- Domain Event floating out -->
+  <path d="M 590 218 C 660 218, 668 158, 728 158" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <g filter="url(#sh)">
+  <rect x="730" y="120" width="378" height="74" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+</g>
+  <text x="919" y="146" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">✉️ OrderPaidEvent（领域事件）</text>
+  <text x="919" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">跨聚合 / 跨服务靠领域事件实现最终一致！</text>
+
+  <!-- Right: Two Independent Aggregates -->
+  <g filter="url(#sh)">
+  <rect x="778" y="242" width="330" height="106" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2.5"/>
+</g>
+  <text x="943" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">User 聚合（独立城墙）</text>
+  <text x="943" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#4338ca">独立事务 · 独立锁边界</text>
+  <text x="943" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">只暴露 ID 给外部引用</text>
+
+  <g filter="url(#sh)">
+  <rect x="778" y="388" width="330" height="106" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+</g>
+  <text x="943" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">Coupon 聚合（独立城墙）</text>
+  <text x="943" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">独立事务 · 独立锁边界</text>
+  <text x="943" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">收到 OrderPaidEvent 后核销</text>
+
+  <!-- Dashed ID-only arrows -->
+  <path d="M 289 454 C 710 454, 700 296, 778 296" fill="none" stroke="#6366f1" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#arr-in)"/>
+  <line x1="539" y1="454" x2="778" y2="442" stroke="#d97706" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="640" y="363" width="124" height="22" rx="11" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="702" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#475569">绝不持有对象引用</text>
+</g>
+
+  <!-- Bottom Anti-Example Warning -->
+  <rect x="32" y="514" width="1076" height="52" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="44" y="531" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">小聚合铁律反例警示</text>
+<text x="44" y="551" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">绝不要把 Product + 10 万条 Review 塞进同一个聚合！否则每次加一条评论都要锁住整个商品聚合并加载 10 万条数据，直接锁冲突爆表 OOM！</text>
+  
+  
+</svg>

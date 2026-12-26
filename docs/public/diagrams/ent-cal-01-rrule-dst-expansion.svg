@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">RRULE 重复日程展开与夏令时（DST）防漂移原理</title>
+  <desc id="desc">过去已发生事件一律存 UTC；未来跨时区重复日程必须存墙上时间 + IANA 时区名</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴对比图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">RRULE 重复日程展开与夏令时（DST）防漂移原理</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">过去已发生事件一律存 UTC；未来跨时区重复日程必须存墙上时间 + IANA 时区名</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <line x1="560" y1="112" x2="560" y2="492" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4"/>
+  <g>
+  <rect x="442" y="115" width="236" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">11 月夏令时切换 (EDT→EST)</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="42" y="170" width="1036" height="138" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="42.7" y="170.7" width="1034.6" height="32" rx="9" fill="#ffe4e6"/>
+  <rect x="42.7" y="190" width="1034.6" height="12.7" fill="#ffe4e6"/>
+  <text x="560" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 错误方案：未来日程直接存固定 UTC 13:00</text>
+  <line x1="43" y1="202.5" x2="1077" y2="202.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="162" y="227" width="256" height="42" rx="21" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="290" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">切换前: UTC 13:00 = 纽约 09:00</text>
+</g>
+  <g>
+  <rect x="692" y="227" width="276" height="42" rx="21" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="830" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">切换后: UTC 13:00 = 纽约 08:00 ❌</text>
+</g>
+  <text x="830" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">全体纽约同事早会提前 1 小时！</text>
+
+  <g filter="url(#sh)">
+  <rect x="42" y="334" width="1036" height="158" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="42.7" y="334.7" width="1034.6" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="42.7" y="354" width="1034.6" height="12.7" fill="#d1fae5"/>
+  <text x="560" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 正确方案：存本地墙上时间 09:00 + IANA 时区 + RRULE</text>
+  <line x1="43" y1="366.5" x2="1077" y2="366.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="154" y="393" width="272" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="290" y="414" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">切换前: 09:00 NY → UTC 13:00 ✅</text>
+</g>
+  <g>
+  <rect x="694" y="393" width="272" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="830" y="414" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">切换后: 09:00 NY → UTC 14:00 ✅</text>
+</g>
+  <text x="560" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">查询月视图时才按窗口动态展开，单次取消记 EXDATE，单次改期记例外行覆盖</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">绝对不要在数据库里存固定偏移量（如 &quot;-05:00&quot;），必须存 &quot;America/New_York&quot; 等完整 IANA 时区 ID。</text>
+</svg>

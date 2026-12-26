@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 616" width="1120" height="616" role="img" aria-labelledby="t desc">
+  <title id="t">一个 HTTP 请求穿过 Spring Boot 3 / Spring MVC 的完整 7 步生命线</title>
+  <desc id="desc">理清 Tomcat、Filter、DispatcherServlet、Interceptor 与 HandlerAdapter 的分工，排查 404/401/500 瞬间定位层</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="616" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="614.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">请求时序流程图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一个 HTTP 请求穿过 Spring Boot 3 / Spring MVC 的完整 7 步生命线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">理清 Tomcat、Filter、DispatcherServlet、Interceptor 与 HandlerAdapter 的分工，排查 404/401/500 瞬间定位层</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="114" width="224" height="140" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="36.8" y="114.8" width="222.4" height="30" rx="10" fill="#f1f5f9"/>
+  <rect x="36.8" y="132" width="222.4" height="12.8" fill="#f1f5f9"/>
+  <text x="148" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">① 内嵌 Tomcat (Servlet)</text>
+  <line x1="37" y1="144.5" x2="259" y2="144.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="48" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 监听 8080 端口</text>
+<text x="48" y="180.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 解析 HTTP 为 Request /</text>
+<text x="48" y="197" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  Response 对象</text>
+<text x="48" y="213.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 分配平台线程或 Boot</text>
+<text x="48" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  3.2+ 虚拟线程执行</text>
+<line x1="262" y1="184" x2="294" y2="184" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="298" y="114" width="232" height="140" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="298.8" y="114.8" width="230.4" height="30" rx="10" fill="#e0f2fe"/>
+  <rect x="298.8" y="132" width="230.4" height="12.8" fill="#e0f2fe"/>
+  <text x="414" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">② Filter 过滤器链</text>
+  <line x1="299" y1="144.5" x2="529" y2="144.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="310" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 属 Servlet 规范层</text>
+<text x="310" y="180.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• TraceIdFilter →</text>
+<text x="310" y="197" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  CorsFilter →</text>
+<text x="310" y="213.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  SpringSecurityFilterChain</text>
+<text x="310" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 进入 Spring 前 doFilter()</text>
+<line x1="532" y1="184" x2="564" y2="184" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="568" y="114" width="224" height="140" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="568.8" y="114.8" width="222.4" height="30" rx="10" fill="#e0e7ff"/>
+  <rect x="568.8" y="132" width="222.4" height="12.8" fill="#e0e7ff"/>
+  <text x="680" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">③ DispatcherServlet</text>
+  <line x1="569" y1="144.5" x2="791" y2="144.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="580" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• Spring MVC 总调度台</text>
+<text x="580" y="180.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 前端控制器核心枢纽</text>
+<text x="580" y="197" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 几乎所有业务 HTTP 请求</text>
+<text x="580" y="213.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  都统一汇总到这里分发</text>
+<text x="580" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  与协调各组件</text>
+<line x1="794" y1="184" x2="826" y2="184" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="830" y="114" width="254" height="140" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="830.8" y="114.8" width="252.4" height="30" rx="10" fill="#e0e7ff"/>
+  <rect x="830.8" y="132" width="252.4" height="12.8" fill="#e0e7ff"/>
+  <text x="957" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">④ HandlerMapping</text>
+  <line x1="831" y1="144.5" x2="1083" y2="144.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="842" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 根据 URL + HTTP Method</text>
+<text x="842" y="180.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  (如 POST /api/orders)</text>
+<text x="842" y="197" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 查表匹配 Controller 方法</text>
+<text x="842" y="213.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  与拦截器列表</text>
+<text x="842" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 打包 HandlerExecutionChain</text>
+<path d="M 957 254 L 957 308" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<g>
+  <rect x="935" y="272.5" width="44" height="19" rx="9.5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="957" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">执行链</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="798" y="312" width="286" height="144" rx="11" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <rect x="798.8" y="312.8" width="284.4" height="30" rx="10" fill="#ede9fe"/>
+  <rect x="798.8" y="330" width="284.4" height="12.8" fill="#ede9fe"/>
+  <text x="941" y="327" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#4c1d95">⑤ Interceptor.preHandle</text>
+  <line x1="799" y1="342.5" x2="1083" y2="342.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="810" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 进入目标 Controller 前触发</text>
+<text x="810" y="378.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 登录态解析 · 接口耗时打点</text>
+<text x="810" y="395" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 灰度路由标记 / 多租户上下文</text>
+<text x="810" y="411.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 返回 false 则直接短路返回！</text>
+<text x="810" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  （不进 Controller）</text>
+<line x1="796" y1="384" x2="752" y2="384" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="366" y="312" width="384" height="144" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="366.8" y="312.8" width="382.4" height="30" rx="10" fill="#d1fae5"/>
+  <rect x="366.8" y="330" width="382.4" height="12.8" fill="#d1fae5"/>
+  <text x="558" y="327" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">⑥ HandlerAdapter 执行目标方法</text>
+  <line x1="367" y1="342.5" x2="749" y2="342.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="378" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• Jackson (HttpMessageConverter) 反序列化 JSON → DTO</text>
+<text x="378" y="378.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• @Valid 参数校验（失败抛 MethodArgumentNotValid）</text>
+<text x="378" y="395" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 穿过 AOP 代理层（@Aspect / @Transactional 切面）</text>
+<text x="378" y="411.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 执行 OrderController.createOrder()</text>
+<text x="378" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 返回值再由 Jackson 序列化为 JSON 响应体</text>
+<line x1="364" y1="384" x2="318" y2="384" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="312" width="280" height="144" rx="11" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="36.8" y="312.8" width="278.4" height="30" rx="10" fill="#ccfbf1"/>
+  <rect x="36.8" y="330" width="278.4" height="12.8" fill="#ccfbf1"/>
+  <text x="176" y="327" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">⑦ 后置收尾与响应写回</text>
+  <line x1="37" y1="342.5" x2="315" y2="342.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="48" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• Interceptor.postHandle()</text>
+<text x="48" y="378.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• Interceptor.afterCompletion()</text>
+<text x="48" y="395" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">  （务必清理 ThreadLocal!）</text>
+<text x="48" y="411.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• Filter 后置收尾逻辑</text>
+<text x="48" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• Tomcat 写回 HTTP JSON 响应</text>
+<g filter="url(#sh)">
+  <rect x="380" y="492" width="396" height="66" rx="11" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+</g>
+<text x="578" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">@RestControllerAdvice 全局异常兜底</text>
+<text x="578" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">捕获 ⑤ / ⑥ 抛出的业务与校验异常 → 统一封装标准 JSON 错误码返回 ⑦</text>
+<path d="M 940 456 L 940 525 L 778 525" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="852" y="516" width="44" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="874" y="525" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">抛异常</text>
+</g>
+<path d="M 558 456 L 558 490" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<path d="M 378 525 L 176 525 L 176 458" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="236.5" y="516" width="75" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="274" y="525" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">标准错误 JSON</text>
+</g>
+<rect x="36" y="266" width="288" height="32" rx="7" fill="#ffe4e6" stroke="#be123c" stroke-width="1.4"/>
+<text x="180" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">! Filter 抛出的异常走不到 @RestControllerAdvice</text>
+<path d="M 326 282 L 386 282 L 386 256" fill="none" stroke="#be123c" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+  <line x1="32" y1="574" x2="1088" y2="574" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">高频面试坑：Filter 里（如 JWT 解析失败）抛异常不会被 @RestControllerAdvice 捕获，需手动写 Response 或转发给 ErrorController</text>
+</svg>

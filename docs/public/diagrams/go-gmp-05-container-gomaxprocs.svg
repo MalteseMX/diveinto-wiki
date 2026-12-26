@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">K8s 容器里 GOMAXPROCS 配错会发生什么？64 P 挤 2 核 vs 原生容器感知 2 P</title>
+  <desc id="desc">彻底明白云原生 Go 面试必考的 Cgroups CPU Throttling 与 Go 1.25+/1.27 原生容器感知特性</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">K8s 容器里 GOMAXPROCS 配错会发生什么？64 P 挤 2 核 vs 原生容器感知 2 P</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底明白云原生 Go 面试必考的 Cgroups CPU Throttling 与 Go 1.25+/1.27 原生容器感知特性</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Shared Outer Host Backdrop label -->
+  <rect x="36" y="104" width="1048" height="416" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+  <g>
+  <rect x="326" y="92" width="468" height="24" rx="12" fill="#334155" stroke="#0f172a" stroke-width="1"/>
+  <text x="560" y="104" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">背景环境：64 核物理宿主机（runtime.NumCPU() 看到的宿主机核数 = 64）</text>
+</g>
+
+  <!-- LEFT Container: Bad (GOMAXPROCS = 64 on 2-Core limit) -->
+  <g filter="url(#sh)">
+  <rect x="60" y="138" width="484" height="360" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <rect x="61" y="139" width="482" height="38" rx="11" fill="#be123c"/>
+  <rect x="61" y="164" width="482" height="13" fill="#be123c"/>
+  <text x="302" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">旧版无感知 · GOMAXPROCS = 64（误以为独占整机！）</text>
+  <line x1="61" y1="176.5" x2="543" y2="176.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="118" y="185.5" width="368" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="302" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">K8s Cgroups CPU limit = 2 Core（每 100ms 仅 200ms 配额）</text>
+</g>
+
+  <!-- 2 tiny doors (CPU quota windows) -->
+  <rect x="114" y="230" width="126" height="52" rx="8" fill="#0f172a" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="177" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fde68a">CPU 窗口 1</text>
+  <rect x="364" y="230" width="126" height="52" rx="8" fill="#0f172a" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="427" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fde68a">CPU 窗口 2</text>
+
+  <!-- Crowd of tiny P+M dots piling up -->
+  <circle cx="104" cy="312" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="104" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P0</text>
+<circle cx="160" cy="312" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="160" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P1</text>
+<circle cx="216" cy="312" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="216" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P2</text>
+<circle cx="272" cy="312" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="272" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P3</text>
+<circle cx="328" cy="312" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="328" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P4</text>
+<circle cx="384" cy="312" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="384" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P5</text>
+<circle cx="440" cy="312" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="440" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P6</text>
+<circle cx="496" cy="312" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="496" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P7</text>
+<circle cx="118" cy="346" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="118" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P8</text>
+<circle cx="174" cy="346" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="174" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P9</text>
+<circle cx="230" cy="346" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="230" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P10</text>
+<circle cx="286" cy="346" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="286" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P11</text>
+<circle cx="342" cy="346" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="342" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P12</text>
+<circle cx="398" cy="346" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="398" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P13</text>
+<circle cx="454" cy="346" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="454" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P14</text>
+<circle cx="510" cy="346" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="510" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P15</text>
+<circle cx="104" cy="380" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="104" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P16</text>
+<circle cx="160" cy="380" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="160" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P17</text>
+<circle cx="216" cy="380" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="216" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P18</text>
+<circle cx="272" cy="380" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="272" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P19</text>
+<circle cx="328" cy="380" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="328" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P20</text>
+<circle cx="384" cy="380" r="12" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="384" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P21</text>
+<circle cx="440" cy="380" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="440" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P22</text>
+<circle cx="496" cy="380" r="12" fill="#fb7185" stroke="#881337" stroke-width="1"/>
+  <text x="496" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.5" font-weight="700" fill="#fff">P23</text>
+  <g>
+  <rect x="162" y="385.5" width="280" height="21" rx="10.5" fill="#881337" stroke="#4c0519" stroke-width="1"/>
+  <text x="302" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">...共 64 个 P+M 疯狂挤 2 个窗口踩踏！</text>
+</g>
+
+  <rect x="80" y="416" width="444" height="68" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="92" y="433" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">灾难后果（线上 P99 尖刺元凶）：</text>
+<text x="92" y="453" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">64 个线程疯狂上下文切换 + 快速耗光 200ms 配额 → 触发 Linux CFS CPU Throttling 强行冰冻！延</text>
+<text x="92" y="469.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">迟瞬间从 5ms 飙到 100ms+！</text>
+
+  <!-- RIGHT Container: Good (GOMAXPROCS = 2 container-aware) -->
+  <g filter="url(#sh)">
+  <rect x="576" y="138" width="484" height="360" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="577" y="139" width="482" height="38" rx="11" fill="#059669"/>
+  <rect x="577" y="164" width="482" height="13" fill="#059669"/>
+  <text x="818" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">Go 1.25+/1.27 原生感知 · GOMAXPROCS = 2</text>
+  <line x1="577" y1="176.5" x2="1059" y2="176.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="634" y="185.5" width="368" height="21" rx="10.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="818" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">自动读取 /sys/fs/cgroup/cpu.max → 精准匹配 2 Core</text>
+</g>
+
+  <!-- 2 dedicated clean lanes -->
+  <rect x="630" y="230" width="126" height="52" rx="8" fill="#064e3b" stroke="#059669" stroke-width="1.8"/>
+  <text x="693" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#6ee7b7">CPU 窗口 1</text>
+  <rect x="880" y="230" width="126" height="52" rx="8" fill="#064e3b" stroke="#059669" stroke-width="1.8"/>
+  <text x="943" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#6ee7b7">CPU 窗口 2</text>
+
+  <line x1="693" y1="316" x2="693" y2="286" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <line x1="943" y1="316" x2="943" y2="286" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+
+  <rect x="630" y="318" width="126" height="72" rx="10" fill="#10b981" stroke="#047857" stroke-width="2"/>
+  <text x="693" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">P0 + M0</text>
+  <text x="693" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#d1fae5">稳跑 100% 配额</text>
+
+  <rect x="880" y="318" width="126" height="72" rx="10" fill="#10b981" stroke="#047857" stroke-width="2"/>
+  <text x="943" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#ffffff">P1 + M1</text>
+  <text x="943" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#d1fae5">稳跑 100% 配额</text>
+
+  <rect x="596" y="416" width="444" height="68" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="608" y="433" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">优化战果（Go 1.25+ 内置，低版本引 uber-go/automaxprocs）：</text>
+<text x="608" y="453" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">几乎零多余线程切换、CPU L1/L2 缓存极高命中率、CFS Throttling 接近 0，P99 延迟稳如一条直线</text>
+<text x="608" y="469.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">！</text>
+
+  <!-- Bottom diagnostic mantra -->
+  <rect x="36" y="534" width="1048" height="52" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="48" y="552" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0f766e">云原生排查口诀：线上先看 GODEBUG=schedtrace=1000 输出的 gomaxprocs 是否等于 Pod CPU limit，再查 Prometheus 指标 container_cpu_cfs_throttled_periods_total！</text>
+  
+  
+</svg>

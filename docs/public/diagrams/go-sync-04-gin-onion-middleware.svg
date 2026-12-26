@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">Gin 洋葱模型中间件执行轨迹：合法穿透 vs Abort 短路，以及 c.Copy() 防池复用竞态</title>
+  <desc id="desc">彻底看懂 c.Next() 进出对称顺序、为何 c.Abort() 后必须跟 return，以及异步协程为何严禁抓 c</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">请求时序图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Gin 洋葱模型中间件执行轨迹：合法穿透 vs Abort 短路，以及 c.Copy() 防池复用竞态</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底看懂 c.Next() 进出对称顺序、为何 c.Abort() 后必须跟 return，以及异步协程为何严禁抓 c</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Concentric Onion Half-Circles (Left side hero visual) -->
+  <!-- Outer layer: M1 Trace -->
+  <path d="M 70 368 A 295 250 0 0 1 660 368 Z" fill="#eef2ff" stroke="#6366f1" stroke-width="2.2"/>
+  <text x="365" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">外层 · M1 Trace（链路追踪与耗时）</text>
+
+  <!-- Middle layer: M2 Auth -->
+  <path d="M 157 368 A 208 176 0 0 1 573 368 Z" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.2"/>
+  <text x="365" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">中层 · M2 Auth（Token 鉴权）</text>
+
+  <!-- Core: Handler -->
+  <path d="M 251 368 A 114 96 0 0 1 479 368 Z" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <text x="365" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">核心 Handler</text>
+  <text x="365" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#047857">GetOrder(id=42)</text>
+
+  <!-- Green valid request path traversing inward and back out -->
+  <path d="M 43 362 L 113 362" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arr-em)"/>
+  <path d="M 120 350 L 209 350" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <path d="M 215 350 L 263 350" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <!-- Return leg -->
+  <path d="M 467 350 L 515 350" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <path d="M 521 350 L 610 350" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <path d="M 617 362 L 687 362" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arr-em)"/>
+
+  <!-- Step pills on green path -->
+  <g>
+  <rect x="79.5" y="374.5" width="67" height="19" rx="9.5" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="113" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">① M1-Start</text>
+</g>
+  <g>
+  <rect x="171.5" y="374.5" width="67" height="19" rx="9.5" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="205" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">② M2-Check</text>
+</g>
+  <g>
+  <rect x="336.5" y="374.5" width="57" height="19" rx="9.5" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="365" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">③ Handler</text>
+</g>
+  <g>
+  <rect x="491.5" y="374.5" width="67" height="19" rx="9.5" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="525" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">④ M2-After</text>
+</g>
+  <g>
+  <rect x="588.5" y="374.5" width="57" height="19" rx="9.5" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="617" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">⑤ M1-End</text>
+</g>
+
+  <!-- Red Abort Short-circuit curve bouncing inside M2 back to M1-End -->
+  <path d="M 205 328 C 219 260, 533 260, 601 334" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-dasharray="6 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="225.5" y="265.5" width="291" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="371" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">鉴权失败：c.Abort(&quot;401&quot;) + return（跳过 Handler 与 M2-After）</text>
+</g>
+  <g>
+  <rect x="542" y="293" width="86" height="18" rx="9" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="585" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">M1-End 仍执行！</text>
+</g>
+
+  <!-- Right Column: Sequence Breakdown Cards -->
+  <g filter="url(#sh)">
+  <rect x="706" y="108" width="376" height="142" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="706.75" y="108.75" width="374.5" height="30" rx="9" fill="#d1fae5"/>
+  <rect x="706.75" y="126" width="374.5" height="12.75" fill="#d1fae5"/>
+  <text x="894" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">合法请求穿透轨迹（c.Next() 栈式回溯）</text>
+  <line x1="707" y1="138.5" x2="1081" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="722" y="155" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#334155">M1-Start → 调 c.Next() 暂停并进入内层</text>
+<text x="722" y="173.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#334155">  M2-Auth-Check → 校验通过，调 c.Next()</text>
+<text x="722" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#334155">    Handler(id=42) → 写响应返回</text>
+<text x="722" y="210.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#334155">  M2-Auth-After ← 回到 M2 收尾</text>
+<text x="722" y="229" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#334155">M1-Trace-End ← 回到 M1 计算总耗时！</text>
+
+  <g filter="url(#sh)">
+  <rect x="706" y="262" width="376" height="152" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="706.75" y="262.75" width="374.5" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="706.75" y="280" width="374.5" height="12.75" fill="#ffe4e6"/>
+  <text x="894" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">c.Abort() 短路轨迹与经典大坑</text>
+  <line x1="707" y1="292.5" x2="1081" y2="292.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="722" y="310" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">M1-Start → M2 触发 c.Abort(&quot;401&quot;) + return</text>
+<text x="722" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">直接绕开 Handler 与后续中间件；但外层已入栈的 M1-End 依然会收尾记录</text>
+<text x="722" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">耗时日志。</text>
+<text x="722" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">⚠ 血泪坑：c.Abort() 不会自动跳出当前函数！后面没写 return，后续代码照</text>
+<text x="722" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">样执行！</text>
+
+  <!-- Bottom Danger Bar: gin.Context sync.Pool reuse race -->
+  <g filter="url(#sh)">
+  <rect x="38" y="428" width="1044" height="162" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="38.9" y="428.9" width="1042.2" height="34" rx="11" fill="#881337"/>
+  <rect x="38.9" y="450" width="1042.2" height="12.9" fill="#881337"/>
+  <text x="560" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#ffffff">高危异步竞态：为什么后台 goroutine 严禁直接传 *gin.Context？</text>
+  <line x1="39" y1="462.5" x2="1081" y2="462.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="58" y="478" width="294" height="92" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="74" y="498" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#be123c">❌ 错误：go sendAuditLog(c)</text>
+  <text x="74" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">Handler 一返回，Gin 立刻把 c 放回</text>
+  <text x="74" y="542" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">sync.Pool 并覆盖成下一个陌生人的请求！</text>
+
+  <line x1="352" y1="524" x2="412" y2="524" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="356" y="497" width="52" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="382" y="506" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">覆盖复用</text>
+</g>
+
+  <rect x="414" y="478" width="274" height="92" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="551" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">💥 严重 Data Race + 串单</text>
+  <text x="551" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">审计日志里用户 A 的订单号</text>
+  <text x="551" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">变成用户 B 的参数甚至直接 Panic</text>
+
+  <line x1="688" y1="524" x2="746" y2="524" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="691" y="497" width="52" height="18" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="717" y="506" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">正确姿势</text>
+</g>
+
+  <rect x="748" y="478" width="314" height="92" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="764" y="498" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">✅ cp := c.Copy()</text>
+  <text x="764" y="520" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#065f46">go sendAuditLog(cp) // 独立快照</text>
+  <text x="764" y="546" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">或更推荐：只提取所需 struct/string 字段传入！</text>
+  
+  
+</svg>

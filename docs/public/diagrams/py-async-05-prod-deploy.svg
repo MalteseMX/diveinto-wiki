@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">现代 FastAPI + AI SSE 生产部署拓扑（K8s 单进程多 Pod vs Gunicorn 多 Worker）</title>
+  <desc id="desc">打通“写得出 FastAPI Demo”到“扛得住线上流量、SSE 长连接不吞字、断连自动停费”的最后一公里</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">现代 FastAPI + AI SSE 生产部署拓扑（K8s 单进程多 Pod vs Gunicorn 多 Worker）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通“写得出 FastAPI Demo”到“扛得住线上流量、SSE 长连接不吞字、断连自动停费”的最后一公里</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="156" width="148" height="236" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="36.7" y="156.7" width="146.6" height="30" rx="9" fill="#f1f5f9"/>
+  <rect x="36.7" y="174" width="146.6" height="12.7" fill="#f1f5f9"/>
+  <text x="110" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">① 客户端</text>
+  <line x1="37" y1="186.5" x2="183" y2="186.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="52" y="205" width="116" height="26" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="110" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">浏览器 Web</text>
+</g>
+<g>
+  <rect x="52" y="243" width="116" height="26" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="110" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">Mobile App</text>
+</g>
+<text x="110" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">用户点击</text>
+<g>
+  <rect x="55" y="332" width="110" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="110" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">「停止生成」</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="222" y="116" width="236" height="316" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="222.75" y="116.75" width="234.5" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="222.75" y="136" width="234.5" height="12.75" fill="#fef3c7"/>
+  <text x="340" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">② 入口网关层</text>
+  <line x1="223" y1="148.5" x2="457" y2="148.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="340" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">Nginx / Envoy / APISIX</text>
+<rect x="236" y="188" width="208" height="118" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="248" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">SSE 必改配置（防吞字）</text>
+<text x="248" y="225" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">• X-Accel-Buffering: no</text>
+<text x="248" y="241.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">• proxy_buffering off</text>
+<text x="248" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">• proxy_read_timeout 300s</text>
+<text x="248" y="274.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">• HTTP/1.1 keep-alive / H2</text>
+<text x="340" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">漏关缓冲 → Token 全卡在</text>
+<text x="340" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">网关里结束才一股脑弹出！</text>
+<g>
+  <rect x="280.5" y="382" width="119" height="24" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="340" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">JWT 鉴权 · 限流 · TLS</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="498" y="106" width="336" height="336" rx="10" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="498.75" y="106.75" width="334.5" height="32" rx="9" fill="#ecfdf5"/>
+  <rect x="498.75" y="126" width="334.5" height="12.75" fill="#ecfdf5"/>
+  <text x="666" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">③ FastAPI 服务集群</text>
+  <line x1="499" y1="138.5" x2="833" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="514" y="150" width="304" height="108" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="528" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">模式 A（K8s 推荐）：1 vCPU 小 Pod × 3</text>
+<g>
+  <rect x="528" y="184" width="86" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="571" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">Pod 1 (w=1)</text>
+</g>
+<g>
+  <rect x="622" y="184" width="86" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="665" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">Pod 2 (w=1)</text>
+</g>
+<g>
+  <rect x="716" y="184" width="86" height="26" rx="13" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="759" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">Pod 3 (w=1)</text>
+</g>
+<text x="528" y="232" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">uvicorn main:app --loop uvloop --workers 1</text>
+<rect x="514" y="270" width="304" height="74" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="528" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">模式 B（物理机/大 VM）：Gunicorn 多 Worker</text>
+<text x="528" y="316" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0369a1">Gunicorn Master → 拉起 N 个 UvicornWorker</text>
+<rect x="514" y="356" width="304" height="72" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="526" y="373" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">lifespan 全局复用连接池</text>
+<text x="526" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">全局唯一 httpx.AsyncClient + DB 连接池</text>
+<text x="526" y="409.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">严禁每次请求反复建 TLS 握手！</text>
+<g filter="url(#sh)">
+  <rect x="874" y="116" width="210" height="316" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="874.7" y="116.7" width="208.6" height="32" rx="9" fill="#f1f5f9"/>
+  <rect x="874.7" y="136" width="208.6" height="12.7" fill="#f1f5f9"/>
+  <text x="979" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">④ 下游资源与队列</text>
+  <line x1="875" y1="148.5" x2="1083" y2="148.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="890" y="168" width="178" height="52" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="979" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">PostgreSQL</text>
+<text x="979" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#0369a1">asyncpg 连接池</text>
+<rect x="890" y="232" width="178" height="52" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="979" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">Redis</text>
+<text x="979" y="269" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">redis.asyncio</text>
+<rect x="890" y="296" width="178" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3"/>
+<text x="979" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#4c1d95">上游 LLM API</text>
+<text x="979" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#6d28d9">流式 SSE 计费接口</text>
+<rect x="890" y="360" width="178" height="52" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="979" y="379" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">独立 CPU/GPU Worker</text>
+<text x="979" y="397" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#115e59">MQ 异步消费重任务</text>
+<line x1="184" y1="240" x2="220" y2="240" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="458" y1="240" x2="496" y2="240" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<line x1="834" y1="194" x2="888" y2="194" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<line x1="834" y1="258" x2="888" y2="258" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<line x1="834" y1="322" x2="888" y2="322" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arr-vi)"/>
+<line x1="834" y1="386" x2="888" y2="386" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+<rect x="36" y="466" width="1048" height="68" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+<g>
+  <rect x="54" y="486" width="112" height="26" rx="13" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="110" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">断连省钱链路</text>
+</g>
+<text x="182" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">客户端断开 / 关页面  →  网关透传 FIN  →  await request.is_disconnected() == True  →  立即 cancel 上游 LLM 请求！</text>
+<text x="182" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">否则用户已经关掉浏览器，服务器还在傻傻烧真金白银的 Token 费用！</text>
+  
+</svg>

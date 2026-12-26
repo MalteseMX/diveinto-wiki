@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">counter++ 丢掉 30 万次更新的微观时序：读-改-写交错覆盖 vs atomic 原子指令</title>
+  <desc id="desc">亲眼看到一行看似无害的 ++ 如何在 8 核 CPU 上悄悄蒸发 37.8% 的计数值</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨时序开销对比图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">counter++ 丢掉 30 万次更新的微观时序：读-改-写交错覆盖 vs atomic 原子指令</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">亲眼看到一行看似无害的 ++ 如何在 8 核 CPU 上悄悄蒸发 37.8% 的计数值</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Shared initial counter pill -->
+  <g>
+  <rect x="317" y="101" width="486" height="26" rx="13" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="560" y="114" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#7dd3fc">初始共享内存格子：counter = 100（预期 G1 + G2 各加 1 后 = 102）</text>
+</g>
+
+  <!-- TOP TRACK: Unlocked counter++ (Lost Update!) -->
+  <g filter="url(#sh)">
+  <rect x="38" y="142" width="1044" height="188" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.9"/>
+  <rect x="38.95" y="142.95" width="1042.1" height="32" rx="11" fill="#be123c"/>
+  <rect x="38.95" y="162" width="1042.1" height="12.95" fill="#be123c"/>
+  <text x="560" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">上轨 · 无锁 counter++（8 核实测丢掉 37.8% · 约 30 万次更新！）</text>
+  <line x1="39" y1="174.5" x2="1081" y2="174.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Swimlane labels -->
+  <text x="86" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">G1 (核0)</text>
+  <text x="86" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">G2 (核1)</text>
+  <text x="86" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#475569">内存值</text>
+
+  <!-- Timeline dashed guides -->
+  
+  <line x1="210" y1="186" x2="210" y2="318" stroke="#fda4af" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="195" y="177" width="30" height="16" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="210" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">t1</text>
+</g>
+
+  <line x1="410" y1="186" x2="410" y2="318" stroke="#fda4af" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="395" y="177" width="30" height="16" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="410" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">t2</text>
+</g>
+
+  <line x1="610" y1="186" x2="610" y2="318" stroke="#fda4af" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="595" y="177" width="30" height="16" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="610" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">t3</text>
+</g>
+
+  <line x1="810" y1="186" x2="810" y2="318" stroke="#fda4af" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="795" y="177" width="30" height="16" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="810" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">t4</text>
+</g>
+
+  <!-- G1 ops -->
+  <rect x="142" y="198" width="136" height="28" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="210" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">READ → 100</text>
+  <line x1="278" y1="212" x2="340" y2="212" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+  <rect x="342" y="198" width="136" height="28" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="410" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">ADD → 101</text>
+  <line x1="478" y1="212" x2="540" y2="212" stroke="#e11d48" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+  <rect x="542" y="198" width="136" height="28" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="610" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">WRITE ← 101</text>
+
+  <!-- G2 ops (overlapping!) -->
+  <rect x="162" y="242" width="136" height="28" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="230" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">同时 READ → 100!</text>
+  <line x1="298" y1="256" x2="360" y2="256" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+  <rect x="362" y="242" width="136" height="28" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="430" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">ADD → 101</text>
+  <line x1="498" y1="256" x2="740" y2="256" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <rect x="742" y="242" width="146" height="28" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="815" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">覆盖 WRITE ← 101!</text>
+
+  <!-- Memory line -->
+  <rect x="152" y="288" width="112" height="26" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="208" y="301" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">100</text>
+  <rect x="554" y="288" width="112" height="26" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="610" y="301" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">101</text>
+  <rect x="758" y="288" width="112" height="26" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="814" y="301" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">101 (少加1!)</text>
+
+  <!-- Lost Update Stamp -->
+  <rect x="912" y="204" width="150" height="106" rx="10" fill="#881337" stroke="#4c0519" stroke-width="1.8"/>
+  <text x="987" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#fff">💥 Lost</text>
+  <text x="987" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#fecdd3">Update!</text>
+  <text x="987" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#fde68a">加 2 次只涨 1</text>
+
+  <!-- BOTTOM TRACK: atomic.Int64.Add(1) (LOCK XADD!) -->
+  <g filter="url(#sh)">
+  <rect x="38" y="348" width="1044" height="172" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.9"/>
+  <rect x="38.95" y="348.95" width="1042.1" height="32" rx="11" fill="#059669"/>
+  <rect x="38.95" y="368" width="1042.1" height="12.95" fill="#059669"/>
+  <text x="560" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">下轨 · atomic.Int64.Add(1)（CPU 硬件 LOCK XADD 指令 · 零丢失！）</text>
+  <line x1="39" y1="380.5" x2="1081" y2="380.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <text x="86" y="408" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">G1 (核0)</text>
+  <text x="86" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">G2 (核1)</text>
+  <text x="86" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#065f46">内存值</text>
+
+  <!-- G1 indivisible atomic block -->
+  <rect x="184" y="392" width="294" height="32" rx="6" fill="#059669" stroke="#047857" stroke-width="1.8"/>
+  <text x="331" y="408" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">🔒 LOCK XADD：100 → 101（不可分割！）</text>
+
+  <!-- Serialization arrow -->
+  <path d="M 478 408 L 512 408 L 512 454 L 542 454" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="487" y="421.5" width="50" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="512" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#064e3b">串行排队</text>
+</g>
+
+  <!-- G2 indivisible atomic block -->
+  <rect x="546" y="438" width="294" height="32" rx="6" fill="#0f766e" stroke="#115e59" stroke-width="1.8"/>
+  <text x="693" y="454" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#fff">🔒 LOCK XADD：101 → 102（不可分割！）</text>
+
+  <!-- Memory states -->
+  <rect x="120" y="482" width="72" height="26" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="156" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">100</text>
+  <rect x="396" y="482" width="96" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="444" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">101</text>
+  <rect x="750" y="482" width="112" height="26" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="806" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">102 ✅</text>
+
+  <!-- Zero Loss Stamp -->
+  <rect x="912" y="396" width="150" height="106" rx="10" fill="#064e3b" stroke="#022c22" stroke-width="1.8"/>
+  <text x="987" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#6ee7b7">✅ 零丢失</text>
+  <text x="987" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#d1fae5">严格 = 102</text>
+  <text x="987" y="482" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#a7f3d0">缓存行互斥保护</text>
+
+  <!-- Bottom Happens-Before note -->
+  <rect x="38" y="534" width="1044" height="52" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="50" y="552" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f766e">Go 内存模型（Happens-Before）：mutex / atomic / channel 不仅防止写入交错覆盖，还在多核 CPU 之间建立严格的内存可见性屏障！CI 必加 go test -race ./... 提前扼杀竞态。</text>
+  
+  
+</svg>

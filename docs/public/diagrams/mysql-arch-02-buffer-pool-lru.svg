@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 616" width="1120" height="616" role="img" aria-labelledby="t desc">
+  <title id="t">InnoDB 改良 LRU 链表：冷热分区 + 1 秒观察窗如何挡住全表扫描洪水</title>
+  <desc id="desc">仅靠一条「先坐 1 秒冷板凳，真回头找你才算热数据」的规则，就彻底免疫了全表扫描与预读污染</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="616" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="614.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存机制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">InnoDB 改良 LRU 链表：冷热分区 + 1 秒观察窗如何挡住全表扫描洪水</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">仅靠一条「先坐 1 秒冷板凳，真回头找你才算热数据」的规则，就彻底免疫了全表扫描与预读污染</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="1048" height="146" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+<g>
+  <rect x="52" y="114" width="143" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="123.5" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">✗ 反面教材：传统 LRU 链表</text>
+</g>
+<text x="262" y="125" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">全表扫描 15GB 一次性冷页从头部涌入 → 热数据全灭，缓存命中率归零！</text>
+<rect x="52" y="152" width="170" height="72" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="137" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">15GB 日志全表扫描</text>
+<text x="137" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">海量一次性冷页涌入</text>
+<line x1="222" y1="188" x2="266" y2="188" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="272" y="160" width="78" height="56" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="311" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">冷1</text>
+<line x1="350" y1="188" x2="362" y2="188" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+<rect x="362" y="160" width="78" height="56" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="401" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">冷2</text>
+<line x1="440" y1="188" x2="452" y2="188" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+<rect x="452" y="160" width="78" height="56" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="491" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">冷3</text>
+<line x1="530" y1="188" x2="542" y2="188" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+<rect x="542" y="160" width="78" height="56" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="581" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">冷4</text>
+<line x1="620" y1="188" x2="632" y2="188" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+<rect x="632" y="160" width="78" height="56" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="671" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">冷5</text>
+<line x1="710" y1="188" x2="722" y2="188" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+<rect x="722" y="160" width="78" height="56" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="761" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#78350f">热A</text>
+<line x1="800" y1="188" x2="812" y2="188" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-slate)"/>
+<rect x="812" y="160" width="78" height="56" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="851" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#78350f">热B</text>
+<line x1="890" y1="188" x2="938" y2="188" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="944" y="158" width="122" height="60" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="1005" y="179" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">热C/热D 被踢出</text>
+<text x="1005" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">下次查全走磁盘!</text>
+<g filter="url(#sh)">
+  <rect x="36" y="266" width="1048" height="294" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6"/>
+</g>
+<g>
+  <rect x="52" y="279" width="284" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="194" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 正解：InnoDB 改良 LRU 链表（冷热分区 + 1 秒观察窗）</text>
+</g>
+<rect x="54" y="344" width="626" height="112" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="70" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">Young 热区（默认占 63% · innodb_old_blocks_pct = 37）</text>
+<rect x="70" y="382" width="86" height="58" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="113" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">最热页</text>
+<text x="113" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">Head</text>
+<line x1="156" y1="411" x2="170" y2="411" stroke="#d97706" stroke-width="1.3" marker-end="url(#arr-am)"/>
+<rect x="170" y="382" width="86" height="58" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="213" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">热页 2</text>
+<text x="213" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">高频命中</text>
+<line x1="256" y1="411" x2="270" y2="411" stroke="#d97706" stroke-width="1.3" marker-end="url(#arr-am)"/>
+<rect x="270" y="382" width="86" height="58" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="313" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">热页 3</text>
+<text x="313" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">高频命中</text>
+<line x1="356" y1="411" x2="370" y2="411" stroke="#d97706" stroke-width="1.3" marker-end="url(#arr-am)"/>
+<rect x="370" y="382" width="86" height="58" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="413" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">热页 4</text>
+<text x="413" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">高频命中</text>
+<line x1="456" y1="411" x2="470" y2="411" stroke="#d97706" stroke-width="1.3" marker-end="url(#arr-am)"/>
+<rect x="470" y="382" width="86" height="58" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="513" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">热页 5</text>
+<text x="513" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">高频命中</text>
+<line x1="556" y1="411" x2="570" y2="411" stroke="#d97706" stroke-width="1.3" marker-end="url(#arr-am)"/>
+<rect x="570" y="382" width="86" height="58" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="613" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">最老热页</text>
+<text x="613" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">降级出口</text>
+<line x1="693" y1="322" x2="693" y2="480" stroke="#6366f1" stroke-width="2.4" stroke-dasharray="6 4"/>
+<g>
+  <rect x="646" y="309" width="94" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="693" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">midpoint 插入点</text>
+</g>
+<rect x="706" y="344" width="360" height="112" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="722" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Old 冷区（默认占 37%）</text>
+<rect x="722" y="382" width="96" height="58" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="770" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">新冷页</text>
+<text x="770" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">先坐冷板凳</text>
+<line x1="818" y1="411" x2="834" y2="411" stroke="#0369a1" stroke-width="1.3" marker-end="url(#arr-sk)"/>
+<rect x="834" y="382" width="96" height="58" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="882" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">扫描页</text>
+<text x="882" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">&lt;1s 不晋升</text>
+<line x1="930" y1="411" x2="946" y2="411" stroke="#0369a1" stroke-width="1.3" marker-end="url(#arr-sk)"/>
+<rect x="946" y="382" width="96" height="58" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="994" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">淘汰尾部</text>
+<text x="994" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">Tail 踢出</text>
+<line x1="770" y1="292" x2="770" y2="342" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="780" y="288" width="167" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="863.5" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">① 新读入数据页统一先插 Old 头部</text>
+</g>
+<path d="M 754 456 C 754 504, 113 504, 113 444" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="226" y="481" width="412" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="432" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">③ 停留 ≥ 1000ms 后再次访问 → 正式晋升 Young 热区头部（同时最老热页降级回冷区）</text>
+</g>
+<rect x="54" y="508" width="626" height="42" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="66" y="525" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">② 1 秒观察窗 (innodb_old_blocks_time = 1000ms) + 绿色盾牌保护</text>
+<text x="66" y="545" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">全表扫描同一页内 100 行仅耗时几毫秒 → 绝不晋升！15GB 日志只在右侧 37% 冷区自我循环淘汰，左侧 63% 核心热数据纹丝不动。</text>
+<line x1="1042" y1="411" x2="1076" y2="411" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="706" y="508" width="360" height="42" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="718" y="525" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">④ 内存不足时的淘汰出口</text>
+<text x="718" y="545" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#0369a1">始终从 Old 冷区尾部 (Tail) 优先踢出未晋升的冷页。</text>
+  <line x1="32" y1="574" x2="1088" y2="574" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产调优：若大业务全表扫描极少，也可保持默认 37% + 1000ms；只有确知热点极稳定时才微调 innodb_old_blocks_pct</text>
+</svg>

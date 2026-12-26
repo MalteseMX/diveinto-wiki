@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">左右对比：20GB 数据硬塞进 Spark 集群的沉重开销 vs DuckDB 进程内向量化直读</title>
+  <desc id="desc">破除“分布式 = 高级”的迷思：单机垂直扩展时代，进程内引擎 DuckDB 让中小规模分析快 20 倍、省钱 99%</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">引擎轻重对比</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">左右对比：20GB 数据硬塞进 Spark 集群的沉重开销 vs DuckDB 进程内向量化直读</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除“分布式 = 高级”的迷思：单机垂直扩展时代，进程内引擎 DuckDB 让中小规模分析快 20 倍、省钱 99%</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="506" height="396" rx="10" fill="#fff5f5" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="102.8" width="504.4" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="36.8" y="130" width="504.4" height="12.8" fill="#ffe4e6"/>
+  <text x="289" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#881337">过度设计：10 节点 Spark 集群查 20GB</text>
+  <line x1="37" y1="142.5" x2="541" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="66" y="162" width="446" height="52" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="289" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">① JVM 启动 + YARN / K8s 容器调度</text>
+<text x="289" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">冷启动分配 Executor 内存与网络</text>
+<line x1="289" y1="214" x2="289" y2="230" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="66" y="230" width="446" height="52" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="289" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">② Driver / Coordinator 拆分 Stage &amp; Task</text>
+<text x="289" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">序列化 DAG 闭包分发到 10 台节点</text>
+<line x1="289" y1="282" x2="289" y2="298" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="66" y="298" width="446" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="289" y="317" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">③ 多台 Worker 跨网络 Shuffle 倒腾</text>
+<text x="289" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">20GB 数据来回序列化、落盘、网络传！</text>
+<rect x="82" y="366" width="70" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="117" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Worker 1</text>
+<rect x="168" y="366" width="70" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="203" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Worker 2</text>
+<rect x="254" y="366" width="70" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="289" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Worker 3</text>
+<rect x="340" y="366" width="70" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="375" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Worker 4</text>
+<rect x="426" y="366" width="70" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="461" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Worker 5</text>
+<line x1="152" y1="382" x2="168" y2="382" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<line x1="324" y1="382" x2="340" y2="382" stroke="#e11d48" stroke-width="1.3" marker-end="url(#arr-ro)"/>
+<text x="289" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">（×2 共 10 节点常驻空转等待，集群运维与升级沉重）</text>
+<rect x="66" y="432" width="446" height="48" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="289" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">运维重 / 月耗数百~数千美元</text>
+<text x="289" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">跑一次 20GB 聚合常需 30 ~ 90 秒</text>
+<g filter="url(#sh)">
+  <rect x="578" y="102" width="506" height="396" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="578.9" y="102.9" width="504.2" height="40" rx="9" fill="#ccfbf1"/>
+  <rect x="578.9" y="130" width="504.2" height="12.9" fill="#ccfbf1"/>
+  <text x="831" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#134e4a">现代轻盈：DuckDB 进程内向量化直读</text>
+  <line x1="579" y1="142.5" x2="1083" y2="142.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="608" y="162" width="446" height="172" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="5 3"/>
+<g>
+  <rect x="707" y="173" width="248" height="22" rx="11" fill="#ccfbf1" stroke="#99f6e4" stroke-width="1"/>
+  <text x="831" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#134e4a">单一进程（Python / CLI / Go / Backend 服务内）</text>
+</g>
+<rect x="628" y="208" width="238" height="104" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="747" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">DuckDB C++ 向量化引擎</text>
+<text x="747" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">每批 2048 列值进 L1/L2 Cache</text>
+<text x="747" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">SIMD 指令级并行计算</text>
+<text x="747" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">多线程零网络 Shuffle！</text>
+<line x1="868" y1="260" x2="904" y2="260" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<text x="886" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">零拷贝</text>
+<rect x="906" y="224" width="128" height="72" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="970" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">Apache Arrow</text>
+<text x="970" y="267" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">内存指针直交</text>
+<text x="970" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#4338ca">Polars / pandas</text>
+<line x1="747" y1="368" x2="747" y2="314" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="798.5" y="331" width="195" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="896" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">httpfs Range GET（跳过 90% 无关行组）</text>
+</g>
+<g>
+    <path d="M 642 376 L 642 406 A 105 10 0 0 0 852 406 L 852 376 Z" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="747" cy="376" rx="105" ry="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="747" cy="376" rx="103" ry="8" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1"/>
+    <text x="747" y="390.4" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">S3 Parquet / Iceberg</text>
+    <text x="747" y="403.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">直读开放文件，无须导入</text>
+  </g>
+<rect x="874" y="370" width="180" height="46" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="964" y="387" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">单机垂直扩展红利</text>
+<text x="964" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">云主机已轻松 64核/256GB</text>
+<rect x="608" y="432" width="446" height="48" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+<text x="831" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">零服务零运维 / 几乎 0 闲置费</text>
+<text x="831" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">1 ~ 3 秒闪电完成！</text>
+<rect x="36" y="514" width="1048" height="38" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="48" y="532" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">冷静边界提示：何时切回分布式？当单次工作集远超单机 TB 级，或需要几百并发用户在线查实时看板时，立刻升级 Trino / Doris / StarRocks！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">DuckDB + Arrow + Parquet：像 SQLite 一样嵌入进程，却拥有列存向量化分析性能</text>
+</svg>

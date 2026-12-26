@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">async + time.sleep 冻死全站 vs await asyncio.sleep / to_thread 三种耗时剖面</title>
+  <desc id="desc">实测 5 个并发任务（每个 0.30s）：异步编程第一铁律——永远不要在事件循环线程里做同步阻塞 I/O</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴并发图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">async + time.sleep 冻死全站 vs await asyncio.sleep / to_thread 三种耗时剖面</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">实测 5 个并发任务（每个 0.30s）：异步编程第一铁律——永远不要在事件循环线程里做同步阻塞 I/O</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="230" y1="110" x2="230" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="230" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0.0s</text>
+<line x1="317.5" y1="110" x2="317.5" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="317.5" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0.2s</text>
+<line x1="405" y1="110" x2="405" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="405" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0.4s</text>
+<line x1="492.5" y1="110" x2="492.5" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="492.5" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0.6s</text>
+<line x1="580" y1="110" x2="580" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="580" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0.8s</text>
+<line x1="667.5" y1="110" x2="667.5" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="667.5" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">1.0s</text>
+<line x1="755" y1="110" x2="755" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="755" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">1.2s</text>
+<line x1="842.5" y1="110" x2="842.5" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="842.5" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">1.4s</text>
+<line x1="930" y1="110" x2="930" y2="486" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="930" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">1.6s</text>
+<rect x="40" y="118" width="174" height="104" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="54" y="130" width="58" height="20" rx="10" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="83" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">轨道 ①</text>
+</g>
+<text x="54" y="164" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">async +</text>
+<text x="54" y="182" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#be123c">time.sleep(0.3)</text>
+<text x="54" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">阻塞事件循环 ❌</text>
+<rect x="230" y="136" width="129.3" height="42" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="294.65" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Task 1 (0.3s)</text>
+<rect x="361.3" y="136" width="129.2" height="42" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="425.9" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Task 2 (0.3s)</text>
+<rect x="492.5" y="136" width="129.29999999999995" height="42" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="557.15" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Task 3 (0.3s)</text>
+<rect x="623.8" y="136" width="129.20000000000005" height="42" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="688.4" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Task 4 (0.3s)</text>
+<rect x="755" y="136" width="129.29999999999995" height="42" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="819.65" y="157" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Task 5 (0.3s)</text>
+<text x="558.1" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">⚠ 5 块砖头首尾焊死排队，连 /healthz 探针都插不进队！</text>
+<g>
+  <rect x="960" y="141" width="104" height="32" rx="16" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="1012" y="157" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#881337">1.512s</text>
+</g>
+<rect x="40" y="244" width="174" height="112" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<g>
+  <rect x="54" y="256" width="58" height="20" rx="10" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="83" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">轨道 ②</text>
+</g>
+<text x="54" y="290" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">async +</text>
+<text x="54" y="308" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">await asyncio.sleep</text>
+<text x="54" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">单线程 epoll 重叠 ✓</text>
+<rect x="230" y="249" width="133.39999999999998" height="16" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.1"/>
+<text x="296.5" y="257" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">T1</text>
+<rect x="230" y="269" width="133.39999999999998" height="16" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.1"/>
+<text x="296.5" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">T2</text>
+<rect x="230" y="289" width="133.39999999999998" height="16" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.1"/>
+<text x="296.5" y="297" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">T3</text>
+<rect x="230" y="309" width="133.39999999999998" height="16" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.1"/>
+<text x="296.5" y="317" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">T4</text>
+<rect x="230" y="329" width="133.39999999999998" height="16" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.1"/>
+<text x="296.5" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">T5</text>
+<text x="378.8" y="298" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">0.001s 内一口气注册 5 个非阻塞等待到 epoll，5 条时间完全重叠！</text>
+<g>
+  <rect x="960" y="282" width="104" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+  <text x="1012" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#064e3b">0.305s</text>
+</g>
+<rect x="40" y="376" width="174" height="110" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<g>
+  <rect x="54" y="388" width="58" height="20" rx="10" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="83" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">轨道 ③</text>
+</g>
+<text x="54" y="420" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">async +</text>
+<text x="54" y="438" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0369a1">asyncio.to_thread</text>
+<text x="54" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">派发后台线程池 ✓</text>
+<rect x="236.6" y="381" width="136.00000000000003" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+<text x="304.4" y="389" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">Worker 1</text>
+<rect x="236.6" y="401" width="136.00000000000003" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+<text x="304.4" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">Worker 2</text>
+<rect x="236.6" y="421" width="136.00000000000003" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+<text x="304.4" y="429" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">Worker 3</text>
+<rect x="236.6" y="441" width="136.00000000000003" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+<text x="304.4" y="449" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">Worker 4</text>
+<rect x="236.6" y="461" width="136.00000000000003" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
+<text x="304.4" y="469" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">Worker 5</text>
+<text x="387.5" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">多出的 0.021s = 线程唤醒调度税；主循环自身依然自由接客！</text>
+<g>
+  <rect x="960" y="414" width="104" height="32" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="1012" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#0c4a6e">0.326s</text>
+</g>
+  <line x1="32" y1="518" x2="1088" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">如果你必须调用老同步 SDK（如 boto3、传统 MySQL 驱动），请显式包进 await asyncio.to_thread(fn, ...)。</text>
+</svg>

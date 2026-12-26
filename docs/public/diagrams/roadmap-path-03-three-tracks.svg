@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">三类目标读者的推荐阅读路径</title>
+  <desc id="desc">零基础校招、后端转全栈、社招冲刺 5 年三条平行泳道的阶段推进与必读/速读区分。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="112" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="88" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">三泳道路径对比图</text>
+  <text x="158" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">三类目标读者的推荐阅读路径</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">按你的真实起点选一条最划算的路线，不必一周硬啃完所有板块</text>
+  <!-- Legend right side header -->
+  <rect x="812" y="56" width="16" height="16" rx="4" fill="#0f766e"/>
+  <text x="834" y="64" dominant-baseline="central" class="sans" font-size="11" fill="#334155">必读精学</text>
+  <rect x="908" y="56" width="16" height="16" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/>
+  <text x="930" y="64" dominant-baseline="central" class="sans" font-size="11" fill="#475569">按需速读 / 暂缓</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Stage Headers -->
+  <text x="275" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#64748b">第 1 阶段 · 筑基/扫盲</text>
+  <text x="462" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#64748b">第 2 阶段 · 核心主干</text>
+  <text x="649" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#64748b">第 3 阶段 · 实战拓展</text>
+  <text x="836" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#64748b">第 4 阶段 · 冲刺收官</text>
+
+  <!-- Swimlane A -->
+  <rect x="32" y="126" width="912" height="114" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="32" y="126" width="150" height="114" rx="12" fill="#0f766e"/>
+  <rect x="166" y="126" width="16" height="114" fill="#0f766e"/>
+  <text x="107" y="160" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ccfbf1">泳道 A</text>
+  <text x="107" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffffff">零基础校招</text>
+  <text x="107" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#99f6e4">建议 8~12 周</text>
+
+  <rect x="200" y="146" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="275" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">00 总纲 + 01 基石</text>
+  <text x="275" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">编码/IP/Linux/Git</text>
+  <text x="275" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">线程/epoll/HTTP</text>
+
+  <line x1="352" y1="183" x2="383" y2="183" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="387" y="146" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="462" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">02 选 1 门主语言</text>
+  <text x="462" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">Java 或 Go 精学实跑</text>
+  <text x="462" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">03 SQL/MySQL + Redis</text>
+
+  <line x1="539" y1="183" x2="570" y2="183" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="574" y="146" width="150" height="74" rx="9" fill="#0d9488"/>
+  <text x="649" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">MQ + 现代前端</text>
+  <text x="649" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">05 Kafka / RocketMQ</text>
+  <text x="649" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">08 前端精简 + 11 算法</text>
+
+  <line x1="726" y1="183" x2="757" y2="183" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-g)"/>
+
+  <rect x="761" y="146" width="156" height="74" rx="9" fill="#e2e8f0" stroke="#cbd5e1"/>
+  <text x="839" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#334155">暂缓 · 速读建立视野</text>
+  <text x="839" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">Istio / 异地多活</text>
+  <text x="839" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">GDPR / NewSQL</text>
+
+  <!-- Swimlane B -->
+  <rect x="32" y="256" width="912" height="114" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="32" y="256" width="150" height="114" rx="12" fill="#0284c7"/>
+  <rect x="166" y="256" width="16" height="114" fill="#0284c7"/>
+  <text x="107" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#e0f2fe">泳道 B</text>
+  <text x="107" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffffff">后端转现代全栈</text>
+  <text x="107" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#bae6fd">建议 4~6 周</text>
+
+  <rect x="200" y="276" width="150" height="74" rx="9" fill="#e2e8f0" stroke="#cbd5e1"/>
+  <text x="275" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#334155">跳过已熟后端基础</text>
+  <text x="275" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">按需查 01~05 盲区</text>
+  <text x="275" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569">重点看 PG + pgvector</text>
+
+  <line x1="352" y1="313" x2="383" y2="313" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="387" y="276" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="462" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">08 现代前端扫盲</text>
+  <text x="462" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">CSS/Tailwind · ES6+ · TS</text>
+  <text x="462" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">Vue3 / React / Compose</text>
+
+  <line x1="539" y1="313" x2="570" y2="313" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="574" y="276" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="649" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">09 商业落地基建</text>
+  <text x="649" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">选服务器 / 免备案 / 延迟</text>
+  <text x="649" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">Push / 直传 / 支付 / AI</text>
+
+  <line x1="726" y1="313" x2="757" y2="313" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="761" y="276" width="156" height="74" rx="9" fill="#0d9488"/>
+  <text x="839" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">全栈粘合与联调</text>
+  <text x="839" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">06 BFF / GraphQL / REST</text>
+  <text x="839" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">09 MCP / SSE / Evals</text>
+
+  <!-- Swimlane C -->
+  <rect x="32" y="386" width="912" height="114" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="32" y="386" width="150" height="114" rx="12" fill="#4f46e5"/>
+  <rect x="166" y="386" width="16" height="114" fill="#4f46e5"/>
+  <text x="107" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#e0e7ff">泳道 C</text>
+  <text x="107" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffffff">社招冲刺 3~5 年</text>
+  <text x="107" y="467" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#c7d2fe">建议 6~8 周</text>
+
+  <rect x="200" y="406" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="275" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">02 源码+排障实跑</text>
+  <text x="275" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">JVM/ZGC/AQS/jstack</text>
+  <text x="275" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">GMP/gctrace/pprof</text>
+
+  <line x1="352" y1="443" x2="383" y2="443" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="387" y="406" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="462" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">03~04 存储深水区</text>
+  <text x="462" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">锁/MVCC/分库/VACUUM</text>
+  <text x="462" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">LSM/NewSQL/CDC/Flink</text>
+
+  <line x1="539" y1="443" x2="570" y2="443" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="574" y="406" width="150" height="74" rx="9" fill="#0f766e"/>
+  <text x="649" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">06~07 分布式云原生</text>
+  <text x="649" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">Raft/etcd/Temporal/DDD</text>
+  <text x="649" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ccfbf1">K8s 排障/Envoy/Istio/CI</text>
+
+  <line x1="726" y1="443" x2="757" y2="443" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="761" y="406" width="156" height="74" rx="9" fill="#059669"/>
+  <text x="839" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">10 杀手级场景终战</text>
+  <text x="839" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#d1fae5">GDPR / 异地多活 / 多租户</text>
+  <text x="839" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#d1fae5">迁库 / 秒杀 / 对账 / RTC</text>
+
+  <!-- Convergence lines to Endpoint Badge -->
+  <path d="M 917 183 C 950 183, 945 313, 964 313" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="917" y1="313" x2="964" y2="313" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 917 443 C 950 443, 945 313, 964 313" fill="none" stroke="#0f766e" stroke-width="2"/>
+
+  <!-- Final Goal Badge -->
+  <rect x="968" y="218" width="120" height="190" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <circle cx="1028" cy="256" r="18" fill="#059669"/>
+  <path d="M 1020 256 L 1026 262 L 1037 249" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1028" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#065f46">自洽工程</text>
+  <text x="1028" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#065f46">心智模型</text>
+  <line x1="986" y1="330" x2="1070" y2="330" stroke="#6ee7b7"/>
+  <text x="1028" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" fill="#047857">讲得清原理</text>
+  <text x="1028" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" fill="#047857">做得通权衡</text>
+  <text x="1028" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" fill="#047857">扛得住追问</text>
+
+  <!-- Bottom Tip Strip -->
+  <rect x="32" y="514" width="1056" height="30" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="560" y="529" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#92400e">避坑提示：切忌同时平均用力死磕 Java / Go / Python 三门底层源码；校招「一主一副」，先跑通 1 门 labs/ 实验，再读横向对比终篇最划算。</text>
+</svg>

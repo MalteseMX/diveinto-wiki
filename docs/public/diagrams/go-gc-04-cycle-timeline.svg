@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">一轮 Go GC 的四阶段时间轴：两次极短 STW 与 GC Pacer 触发水位线</title>
+  <desc id="desc">把 STW1 / Concurrent Mark / STW2 / Concurrent Sweep 与 gctrace 中的 heap0 → heap1 → heap2 → goal 一一对应</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">请求时序图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一轮 Go GC 的四阶段时间轴：两次极短 STW 与 GC Pacer 触发水位线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 STW1 / Concurrent Mark / STW2 / Concurrent Sweep 与 gctrace 中的 heap0 → heap1 → heap2 → goal 一一对应</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top Stage Blocks (horizontal timeline) -->
+  <text x="46" y="112" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#334155">时间推进 →（一轮完整 GC 周期与 gctrace 字段 S1 + M + S2 ms clock 对应关系）</text>
+
+  <!-- STW1 -->
+  <g filter="url(#sh)">
+  <rect x="46" y="132" width="104" height="114" rx="8" fill="#e11d48" stroke="#881337" stroke-width="1.8"/>
+</g>
+  <text x="98" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">① STW1</text>
+  <text x="98" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#ffe4e6">SweepTerm</text>
+  <text x="98" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fecdd3">开启写屏障</text>
+  <text x="98" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#fde68a">~0.05 ms</text>
+
+  <!-- Concurrent Mark -->
+  <g filter="url(#sh)">
+  <rect x="158" y="132" width="454" height="114" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+</g>
+  <text x="385" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">② Concurrent Mark（并发三色标记 · 与业务并行）</text>
+  <rect x="174" y="176" width="134" height="52" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="241" y="196.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">Assist</text>
+<text x="241" y="214.48" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#92400e">⚠ 欠债业务 G 帮扫</text>
+  <rect x="318" y="176" width="152" height="52" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="394" y="196.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">Dedicated/Frac</text>
+<text x="394" y="214.48" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#047857">目标占用 25% CPU</text>
+  <rect x="480" y="176" width="116" height="52" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="538" y="196.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">Idle Worker</text>
+<text x="538" y="214.48" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#115e59">空闲 P 顺手帮扫</text>
+
+  <!-- STW2 -->
+  <g filter="url(#sh)">
+  <rect x="620" y="132" width="104" height="114" rx="8" fill="#e11d48" stroke="#881337" stroke-width="1.8"/>
+</g>
+  <text x="672" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">③ STW2</text>
+  <text x="672" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#ffe4e6">MarkTerm</text>
+  <text x="672" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fecdd3">关闭写屏障</text>
+  <text x="672" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#fde68a">~0.05 ms</text>
+
+  <!-- Concurrent Sweep -->
+  <g filter="url(#sh)">
+  <rect x="732" y="132" width="342" height="114" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+</g>
+  <text x="903" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">④ Concurrent Sweep</text>
+  <text x="903" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">并发清扫白色垃圾 mspan</text>
+  <text x="903" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">无写屏障 · 与业务零停顿并行</text>
+
+  <!-- gctrace mapping pill -->
+  <g>
+  <rect x="182" y="254" width="468" height="24" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="416" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#7dd3fc">gctrace 对应字段：0.05 + 12.4 + 0.05 ms clock（S1 + M + S2）</text>
+</g>
+
+  <!-- Bottom Heap Memory Curve Chart -->
+  <rect x="46" y="294" width="1028" height="224" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="68" y="314" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">堆内存占用曲线与 GC Pacer 目标触发水位（heap0 → heap1 → heap2 → next goal）</text>
+
+  <!-- Axes -->
+  <line x1="94" y1="484" x2="1040" y2="484" stroke="#64748b" stroke-width="1.6"/>
+  <line x1="94" y1="336" x2="94" y2="484" stroke="#64748b" stroke-width="1.6"/>
+
+  <!-- Trigger goal line for next GC -->
+  <line x1="94" y1="366" x2="1040" y2="366" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <g>
+  <rect x="731" y="340" width="298" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="880" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">下一轮触发线 goal ≈ heap2 × (1 + GOGC/100)</text>
+</g>
+
+  <!-- Vertical stage guide dashed lines aligned with top cards -->
+  <line x1="158" y1="246" x2="158" y2="484" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <line x1="620" y1="246" x2="620" y2="484" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+  <line x1="732" y1="246" x2="732" y2="484" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+
+  <!-- Heap curve path -->
+  <path d="M 94 402 L 158 380 L 620 356 L 732 440 L 1030 368" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Soft fill under curve -->
+  <path d="M 94 402 L 158 380 L 620 356 L 732 440 L 1030 368 L 1030 484 L 94 484 Z" fill="#0284c7" fill-opacity="0.1"/>
+
+  <!-- Key points: heap0, heap1, heap2, next goal -->
+  <circle cx="158" cy="380" r="6" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+  <g>
+  <rect x="145.5" y="400.5" width="77" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="184" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">heap0 (触发前)</text>
+</g>
+
+  <circle cx="620" cy="356" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>
+  <g>
+  <rect x="492" y="324.5" width="136" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">heap1 (标记结束 · 常≥heap0)</text>
+</g>
+
+  <circle cx="732" cy="440" r="6" fill="#4f46e5" stroke="#fff" stroke-width="2"/>
+  <g>
+  <rect x="685" y="452.5" width="130" height="19" rx="9.5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="750" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">heap2 (真实存活 Live Heap)</text>
+</g>
+
+  <circle cx="1028" cy="368" r="6" fill="#d97706" stroke="#fff" stroke-width="2"/>
+  <g>
+  <rect x="943" y="391" width="82" height="18" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="984" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#92400e">撞线触发下轮 GC</text>
+</g>
+
+  <!-- Mark Assist yellow warning banner -->
+  <rect x="46" y="534" width="1028" height="58" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="58" y="551" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">🟡 线上 P99 毛刺隐形杀手：Mark Assist（标记辅助）！</text>
+<text x="58" y="571" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">别再以为 Go 延迟抖动只看 STW！当业务协程分配速度太猛时，GC Pacer 会强制征用业务协程先“还债扫对象”，才能继续 mallocgc —— 真正把 P99 拉高的往往是 Mark Assist 而非那 0.05ms 的 STW！</text>
+  
+  
+</svg>

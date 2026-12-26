@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Linux ext4 文件系统三层结构：目录项 → inode → Extent 块</title>
+  <desc id="desc">文件名与数据位置彻底解耦；只有 link_count 归零且无进程打开 fd 时，磁盘空间才真正释放</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">磁盘布局图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Linux ext4 文件系统三层结构：目录项 → inode → Extent 块</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">文件名与数据位置彻底解耦；只有 link_count 归零且无进程打开 fd 时，磁盘空间才真正释放</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="120" width="280" height="378" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="42.7" y="120.7" width="278.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="42.7" y="144" width="278.6" height="12.7" fill="#e0f2fe"/>
+  <text x="182" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">① 目录项 (dentry 映射表)</text>
+  <line x1="43" y1="156.5" x2="321" y2="156.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="64" y="177" width="236" height="42" rx="21" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="182" y="198" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">order.log  →  #1048576</text>
+</g>
+  <g>
+  <rect x="64" y="243" width="236" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="182" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#064e3b">order_bak.log → #1048576</text>
+</g>
+  <text x="182" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">硬链接：共用同一 inode</text>
+  <g>
+  <rect x="64" y="341" width="236" height="42" rx="21" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="182" y="362" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">latest.log → #1048999</text>
+</g>
+  <text x="182" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">软链接：独立 inode</text>
+  <rect x="64" y="426" width="236" height="52" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="76" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">mv 重命名只改这张表，不搬数据!</text>
+
+  <g filter="url(#sh)">
+  <rect x="378" y="120" width="320" height="378" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="378.7" y="120.7" width="318.6" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="378.7" y="144" width="318.6" height="12.7" fill="#e0e7ff"/>
+  <text x="538" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">② inode 表（文件身份证）</text>
+  <line x1="379" y1="156.5" x2="697" y2="156.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="398" y="174" width="280" height="158" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="414" y="196" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#312e81">inode #1048576 (普通文件)</text>
+  <text x="414" y="222" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#4338ca">mode: -rw-r--r--  size: 24KB</text>
+<text x="414" y="241" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#4338ca">link_count: 2  (归0且无fd才删)</text>
+<text x="414" y="260" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#4338ca">Extent 1: [0..3] → Block 500..503</text>
+<text x="414" y="279" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#4338ca">Extent 2: [4..5] → Block 812..813</text>
+  <rect x="398" y="350" width="280" height="116" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="414" y="374" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">inode #1048999 (软链接)</text>
+  <text x="414" y="400" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#92400e">mode: lrwxrwxrwx  link_count: 1</text>
+<text x="414" y="419" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#92400e">data → &quot;/var/log/order.log&quot;</text>
+<text x="414" y="438" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#92400e">删原文件会变悬空链接 (Dangling)</text>
+
+  <g filter="url(#sh)">
+  <rect x="754" y="120" width="324" height="378" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="754.7" y="120.7" width="322.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="754.7" y="144" width="322.6" height="12.7" fill="#d1fae5"/>
+  <text x="916" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">③ 磁盘 4KB 数据块区</text>
+  <line x1="755" y1="156.5" x2="1077" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="774" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">Extent 1（连续 4 块 = 16KB）:</text>
+  <g>
+  <rect x="774" y="204" width="66" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="807" y="225" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#064e3b">B500</text>
+</g><g>
+  <rect x="846" y="204" width="66" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="879" y="225" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#064e3b">B501</text>
+</g><g>
+  <rect x="918" y="204" width="66" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="951" y="225" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#064e3b">B502</text>
+</g><g>
+  <rect x="990" y="204" width="66" height="42" rx="21" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="1023" y="225" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#064e3b">B503</text>
+</g>
+  <text x="774" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#134e4a">Extent 2（连续 2 块 = 8KB）:</text>
+  <g>
+  <rect x="774" y="294" width="66" height="42" rx="21" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="807" y="315" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#134e4a">B812</text>
+</g><g>
+  <rect x="846" y="294" width="66" height="42" rx="21" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="879" y="315" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#134e4a">B813</text>
+</g>
+  <rect x="774" y="366" width="284" height="98" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="916" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">软链接数据内容</text>
+  <g>
+  <rect x="804" y="414" width="224" height="28" rx="14" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="916" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#881337">&quot;/var/log/order.log&quot;</text>
+</g>
+
+  <line x1="300" y1="198" x2="398" y2="206" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="300" y1="264" x2="398" y2="228" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="300" y1="362" x2="398" y2="374" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <line x1="678" y1="256" x2="774" y2="226" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="678" y1="276" x2="774" y2="314" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <line x1="678" y1="416" x2="774" y2="416" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查速记：rm 后空间没释放用 lsof | grep deleted；小文件爆 inode 用 df -i。</text>
+</svg>

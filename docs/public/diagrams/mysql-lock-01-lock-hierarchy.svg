@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">MySQL 锁粒度全景金字塔：从锁整库到锁“两个数字之间的空气”</title>
+  <desc id="desc">先建立完整地图，再逐层击破 MDL 元数据锁、意向锁 IS/IX 与 Next-Key Lock 家族</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">锁全景图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">MySQL 锁粒度全景金字塔：从锁整库到锁“两个数字之间的空气”</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">先建立完整地图，再逐层击破 MDL 元数据锁、意向锁 IS/IX 与 Next-Key Lock 家族</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="66" y1="126" x2="66" y2="510" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<text transform="rotate(-90 52 318)" x="52" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">锁粒度越来越细</text>
+<line x1="1054" y1="126" x2="1054" y2="510" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<text transform="rotate(90 1068 318)" x="1068" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">并发度越来越高 · 开销越大</text>
+<polygon points="410,108 710,108 775,188 345,188" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8" filter="url(#sh)"/>
+<text x="560" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#881337">顶层 · 全局锁（锁整库）</text>
+<text x="560" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">FTWRL (全库只读) · 8.0 LOCK INSTANCE FOR BACKUP</text>
+<polygon points="337,198 783,198 881,302 239,302" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8" filter="url(#sh)"/>
+<text x="560" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#78350f">第 2 层 · 表级锁（Server + 引擎）</text>
+<text x="560" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">① 显式 LOCK TABLES  ·  ② MDL 元数据锁（自动加!）  ·  ③ 意向锁 IS/IX  ·  ④ AUTO-INC 自增锁</text>
+<g>
+  <rect x="493.5" y="270" width="133" height="20" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">★ 事故高发：MDL 元数据锁</text>
+</g>
+<polygon points="231,312 889,312 947,386 173,386" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" filter="url(#sh)"/>
+<text x="560" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#1e293b">第 3 层 · 页/槽级内部锁（Latch）</text>
+<text x="560" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">微秒级保护 Buffer Pool 内存页等内部数据结构（区别于事务级 Lock，一笔带过）</text>
+<polygon points="165,396 955,396 1030,518 90,518" fill="#d1fae5" stroke="#059669" stroke-width="1.8" filter="url(#sh)"/>
+<text x="560" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#064e3b">底层 · 行级锁（InnoDB 王牌 · 本质锁在索引记录上！）</text>
+<text x="560" y="461" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">Record Lock（记录锁） ·  Gap Lock（间隙锁：锁空气!） ·  Next-Key Lock（临键锁） ·  Insert Intention Lock</text>
+<g>
+  <rect x="479" y="477" width="162" height="20" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="487" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">★ 核心主角：Next-Key Lock 家族</text>
+</g>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">特别强调：InnoDB 行锁不是锁住某一行数据本身，而是精准锁在「索引记录」及其周围的「间隙」上！</text>
+</svg>

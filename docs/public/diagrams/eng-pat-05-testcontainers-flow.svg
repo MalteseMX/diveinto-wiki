@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-labelledby="t desc">
+  <title id="t">H2 内存假库翻车链路 vs Testcontainers 真容器闭环</title>
+  <desc id="desc">左右对比 H2 内存库假通过导致生产报错与 Testcontainers 自动拉起真容器和 Ryuk 回收清理闭环。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="490" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="488.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="90" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="77" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="136" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">H2 内存假库“假通过”翻车链路 vs Testcontainers 真容器闭环</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">现代大厂集成测试宁愿多等 3 秒拉真 Docker 容器，也绝不用兼容性失真的假库糊弄自己</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Left: H2 Fake Pass -->
+  <rect x="32" y="104" width="490" height="316" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.4"/>
+  <text x="277" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#9f1239">× 反模式：H2 内存假库（假绿灯）</text>
+
+  <g filter="url(#sh)">
+    <rect x="64" y="156" width="426" height="58" rx="9" fill="#ffffff" stroke="#fb7185"/>
+    <text x="277" y="177" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#1e293b">业务 SQL 含 MySQL 专属语法 / 并发锁</text>
+    <text x="277" y="198" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" fill="#64748b">ON DUPLICATE KEY UPDATE · JSON 索引 · Gap Lock</text>
+  </g>
+  <line x1="277" y1="214" x2="277" y2="236" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-r)"/>
+
+  <g filter="url(#sh)">
+    <rect x="64" y="239" width="426" height="58" rx="9" fill="#ecfdf5" stroke="#10b981" stroke-dasharray="5 3"/>
+    <text x="277" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#065f46">✓ CI 跑 H2 兼容模式 → “勉强全绿！”</text>
+    <text x="277" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#b45309">⚠ 假象：H2 的锁行为、排序规则、类型转换与 MySQL 完全不同</text>
+  </g>
+  <line x1="277" y1="297" x2="277" y2="322" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-r)"/>
+
+  <g filter="url(#sh)">
+    <rect x="64" y="325" width="426" height="72" rx="9" fill="#e11d48"/>
+    <text x="277" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">⚡ 部署生产 MySQL 8.4 当场炸雷！</text>
+    <text x="277" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" fill="#ffe4e6">SQL 语法报错 / 隐式索引失效 / 高并发超卖与死锁</text>
+  </g>
+
+  <!-- Right: Testcontainers True Loop -->
+  <rect x="546" y="104" width="542" height="316" rx="14" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="817" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#065f46">✓ 现代正解：Testcontainers 真容器闭环</text>
+
+  <!-- Step 1 -->
+  <g filter="url(#sh)">
+    <rect x="572" y="158" width="490" height="62" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <circle cx="598" cy="189" r="12" fill="#059669"/><text x="598" y="189" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#fff">1</text>
+    <text x="622" y="179" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#065f46">测试启动 → 自动拉起临时真容器（随机端口）</text>
+    <text x="622" y="201" dominant-baseline="central" class="mono" font-size="10" fill="#475569">mysql:8.4 + redis:7 + kafka · 彻底防端口冲突与污染</text>
+  </g>
+  <line x1="817" y1="220" x2="817" y2="242" stroke="#059669" stroke-width="2" marker-end="url(#arr-e)"/>
+
+  <!-- Step 2 -->
+  <g filter="url(#sh)">
+    <rect x="572" y="245" width="490" height="66" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <circle cx="598" cy="278" r="12" fill="#0284c7"/><text x="598" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#fff">2</text>
+    <text x="622" y="266" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">真实执行 Flyway 建表 + 完整业务集成测试</text>
+    <text x="622" y="289" dominant-baseline="central" class="sans" font-size="10.2" fill="#475569">验证真事务回滚 · 唯一索引冲突 · 行锁/间隙锁 · Redis Lua 脚本</text>
+  </g>
+  <line x1="817" y1="311" x2="817" y2="333" stroke="#059669" stroke-width="2" marker-end="url(#arr-e)"/>
+
+  <!-- Step 3 -->
+  <g filter="url(#sh)">
+    <rect x="572" y="336" width="490" height="62" rx="9" fill="#0f766e"/>
+    <circle cx="598" cy="367" r="12" fill="#5eead4"/><text x="598" y="367" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0f172a">3</text>
+    <text x="622" y="357" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">测试结束 → Ryuk 守护容器自动回收销毁</text>
+    <text x="622" y="379" dominant-baseline="central" class="sans" font-size="10.2" fill="#ccfbf1">即便测试进程崩溃也能自动清理容器，零垃圾残留、每次全新环境</text>
+  </g>
+
+  <!-- Bottom Tip -->
+  <rect x="32" y="434" width="1056" height="38" rx="9" fill="#0f172a"/>
+  <text x="560" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" fill="#f8fafc">实战贴士：配合 <tspan class="mono" fill="#5eead4">Flyway / Liquibase / Alembic</tspan>，Testcontainers 顺手把「数据库升级脚本语法错误」也一并在 CI 阶段提前抓死了！</text>
+</svg>

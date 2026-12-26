@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">TCP 粘包/拆包现象与 LengthFieldBasedFrameDecoder 切帧解法</title>
+  <desc id="desc">本质真相：TCP 是面向字节流的「无边界自来水管」，压根没有“一条消息”的概念——消息边界必须由应用层协议自己画出来！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">字节流对比图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">TCP 粘包/拆包现象与 LengthFieldBasedFrameDecoder 切帧解法</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">本质真相：TCP 是面向字节流的「无边界自来水管」，压根没有“一条消息”的概念——消息边界必须由应用层协议自己画出来！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<rect x="46" y="118" width="1028" height="90" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <rect x="64" y="149" width="170" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="149" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">① 发送端 send 2 次</text>
+</g>
+<rect x="266" y="138" width="230" height="50" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+<text x="381" y="163" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#134e4a">[ Msg1 · 12 字节 ]</text>
+<line x1="496" y1="163" x2="538" y2="163" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<rect x="542" y="138" width="230" height="50" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/>
+<text x="657" y="163" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">[ Msg2 · 10 字节 ]</text>
+<text x="924" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">应用层以为是两张独立信封 →</text>
+<line x1="560" y1="208" x2="560" y2="234" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="470" y="210" width="180" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="221" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">进入 TCP 字节流水管（无消息边界！）</text>
+</g>
+<rect x="46" y="238" width="500" height="108" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+<rect x="46.8" y="238.8" width="498.4" height="28" rx="10" fill="#ffe4e6"/>
+<rect x="46.8" y="254" width="498.4" height="12.8" fill="#ffe4e6"/>
+<text x="296" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">② 粘包：一次 read() 读出一整坨连体字节</text>
+<line x1="47" y1="266.5" x2="545" y2="266.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="74" y="282" width="222" height="44" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+<rect x="296" y="282" width="222" height="44" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="185" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#134e4a">Msg1</text>
+<text x="407" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#312e81">Msg2</text>
+<g>
+  <rect x="229.5" y="271" width="133" height="22" rx="11" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="296" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">粘在一起! JSON 解析直接报错</text>
+</g>
+<rect x="574" y="238" width="500" height="108" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<rect x="574.8" y="238.8" width="498.4" height="28" rx="10" fill="#fef3c7"/>
+<rect x="574.8" y="254" width="498.4" height="12.8" fill="#fef3c7"/>
+<text x="824" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">③ 拆包：一条消息被切碎到两次 read() 到达</text>
+<line x1="575" y1="266.5" x2="1073" y2="266.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="598" y="282" width="142" height="44" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="669" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#134e4a">Msg1 前半</text>
+<g>
+  <rect x="633.5" y="324" width="71" height="22" rx="11" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="669" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#78350f">第 1 次 read()</text>
+</g>
+<rect x="768" y="282" width="110" height="44" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="4 2"/>
+<rect x="878" y="282" width="172" height="44" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="823" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#134e4a">Msg1 后半</text>
+<text x="964" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">Msg2</text>
+<g>
+  <rect x="874.5" y="324" width="71" height="22" rx="11" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="910" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#78350f">第 2 次 read()</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="46" y="368" width="1028" height="148" rx="12" fill="#fff" stroke="#059669" stroke-width="2"/>
+  <rect x="47" y="369" width="1026" height="32" rx="11" fill="#d1fae5"/>
+  <rect x="47" y="388" width="1026" height="13" fill="#d1fae5"/>
+  <text x="560" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">④ 工业级解法：4 字节 Length 协议头 + LengthFieldBasedFrameDecoder 精准切帧</text>
+  <line x1="47" y1="400.5" x2="1073" y2="400.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="70" y="422" width="108" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="124" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">4B Len=12</text>
+<rect x="178" y="422" width="180" height="44" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+<text x="268" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#134e4a">12B Payload (Msg1)</text>
+<rect x="366" y="422" width="108" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="420" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">4B Len=10</text>
+<rect x="474" y="422" width="144" height="44" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/>
+<text x="546" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#312e81">10B (Msg2)</text>
+<line x1="626" y1="444" x2="676" y2="444" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<rect x="682" y="412" width="372" height="90" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="694" y="429" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">解码器内部状态逻辑</text>
+<text x="694" y="449" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">• ① 先读 4B 协议头，得知本帧还需要 12 字节正文；</text>
+<text x="694" y="465.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">• ② 可读字节 &lt; 12 时原地攒着等下一包到达（防拆包）；</text>
+<text x="694" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">• ③ 凑齐后精准切出完整 Msg1 交下游（防粘包）！</text>
+<text x="344" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="600" fill="#881337">提示：务必配 maxFrameLength 上限，防止恶意超大 Len 头把服务器内存撑爆 OOM！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">常见应用层分帧方案：① 固定长度；② 分隔符（如 \r\n）；③ 长度前缀协议头（生产最强推荐：LengthFieldBasedFrameDecoder）。</text>
+</svg>

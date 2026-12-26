@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" role="img" aria-labelledby="t desc">
+  <title id="t">生产两大隐形坑：X-Forwarded-For 防伪造 与 超时/KeepAlive 倒挂</title>
+  <desc id="desc">网关防限流误杀与防偶发 502 必须牢记的两条工程铁律</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="564" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="562.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">网关排查</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">生产两大隐形坑：X-Forwarded-For 防伪造 与 超时/KeepAlive 倒挂</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">网关防限流误杀与防偶发 502 必须牢记的两条工程铁律</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="114" width="500" height="420" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="46.7" y="114.7" width="498.6" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="46.7" y="140" width="498.6" height="12.7" fill="#e0f2fe"/>
+  <text x="296" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">左坑：X-Forwarded-For 防伪造提取真实 IP</text>
+  <line x1="47" y1="152.5" x2="545" y2="152.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="68" y="176" width="124" height="58" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="130" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">黑客 203.0.113.9</text>
+<text x="130" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#9f1239">伪造头: XFF: 8.8.8.8</text>
+<line x1="193" y1="205" x2="203" y2="205" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<rect x="204" y="176" width="124" height="58" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="266" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">CDN (可信跳 2)</text>
+<text x="266" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#0369a1">追加 203.0.113.9</text>
+<line x1="329" y1="205" x2="339" y2="205" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<rect x="340" y="176" width="124" height="58" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="402" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">云 SLB (可信跳 1)</text>
+<text x="402" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#4338ca">追加 198.51.100.2</text>
+<line x1="464" y1="205" x2="492" y2="205" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<text x="494" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">网关</text>
+<rect x="68" y="264" width="456" height="56" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="296" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">网关最终收到的 Header：</text>
+<text x="296" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">X-Forwarded-For:  8.8.8.8 ,  203.0.113.9 ,  198.51.100.2</text>
+<rect x="68" y="342" width="220" height="104" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="178" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">× 错误：取最左边</text>
+<text x="178" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#9f1239">读出 8.8.8.8（黑客伪造）</text>
+<text x="178" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">限流直接误杀无辜 DNS！</text>
+<rect x="304" y="342" width="220" height="104" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="414" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ 正确：trusted_hops=2</text>
+<text x="414" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">从右跳过 SLB/CDN 两跳</text>
+<text x="414" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">精准锁定 203.0.113.9！</text>
+<g>
+  <rect x="164.5" y="479" width="263" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="296" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">口诀：XFF 从右往左数可信代理跳数，绝不盲信最左！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="574" y="114" width="500" height="420" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="574.7" y="114.7" width="498.6" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="574.7" y="140" width="498.6" height="12.7" fill="#d1fae5"/>
+  <text x="824" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">右坑：全链路 Timeout 与 KeepAlive 倒挂阶梯</text>
+  <line x1="575" y1="152.5" x2="1073" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="604" y="176" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">① Request Timeout（外长内短，避免外层提前重发）：</text>
+<rect x="604" y="190" width="92" height="104" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="650" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">35s</text>
+<text x="650" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">前端客户端</text>
+<rect x="718" y="206" width="92" height="88" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="764" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">30s</text>
+<text x="764" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">云 SLB</text>
+<rect x="832" y="222" width="92" height="72" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="878" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">25s</text>
+<text x="878" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">API 网关</text>
+<rect x="946" y="238" width="92" height="56" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="992" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">20s</text>
+<text x="992" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">后端服务</text>
+<text x="604" y="344" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">② KeepAlive Idle（外短内长，杜绝复用到僵尸连接）：</text>
+<rect x="604" y="366" width="212" height="84" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="710" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ 正常配比</text>
+<text x="710" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#0c4a6e">网关 55s &lt; 后端 65s</text>
+<text x="710" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">网关先主动关连接，零 502</text>
+<rect x="832" y="366" width="212" height="84" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="938" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">× 倒挂事故</text>
+<text x="938" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">网关 75s &gt; 后端 65s</text>
+<text x="938" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#9f1239">后端先关 → 网关偶发 502！</text>
+<g>
+  <rect x="702.5" y="479" width="243" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="824" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">口诀：KeepAlive 外短内长，Timeout 外长内短！</text>
+</g>
+  
+</svg>

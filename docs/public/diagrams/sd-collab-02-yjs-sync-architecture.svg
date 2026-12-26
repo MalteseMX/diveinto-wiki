@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">基于 Yjs CRDT 的协同文档生产级同步与存储架构</title>
+  <desc id="desc">把“持久化文档状态”与“瞬态光标在线态”拆开，并用“快照 + 追加日志”解决打开大文档慢的问题</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">基于 Yjs CRDT 的协同文档生产级同步与存储架构</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把“持久化文档状态”与“瞬态光标在线态”拆开，并用“快照 + 追加日志”解决打开大文档慢的问题</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="126" width="230" height="170" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="42.7" y="126.7" width="228.6" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="42.7" y="146" width="228.6" height="12.7" fill="#e0f2fe"/>
+  <text x="157" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">浏览器 A (Yjs Doc)</text>
+  <line x1="43" y1="158.5" x2="271" y2="158.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="58" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">• TipTap / ProseMirror 编辑器</text>
+<text x="58" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">• 断网存 IndexedDB 本地草稿</text>
+<text x="58" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">• 二进制增量 Update 广播</text>
+
+  <g filter="url(#sh)">
+  <rect x="42" y="326" width="230" height="170" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="42.7" y="326.7" width="228.6" height="32" rx="9" fill="#ede9fe"/>
+  <rect x="42.7" y="346" width="228.6" height="12.7" fill="#ede9fe"/>
+  <text x="157" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">浏览器 B (Yjs Doc)</text>
+  <line x1="43" y1="358.5" x2="271" y2="358.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="58" y="380" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#6d28d9">• 同步 State Vector 对齐缺失</text>
+<text x="58" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#6d28d9">• Awareness 通道传光标/选区</text>
+<text x="58" y="420" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#6d28d9">• 毫秒级本地乐观渲染</text>
+
+  <g filter="url(#sh)">
+  <rect x="356" y="146" width="328" height="328" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <rect x="357" y="147" width="326" height="36" rx="9" fill="#ccfbf1"/>
+  <rect x="357" y="170" width="326" height="13" fill="#ccfbf1"/>
+  <text x="520" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">WebSocket 协同网关（按 DocID 路由）</text>
+  <line x1="357" y1="182.5" x2="683" y2="182.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="386" y="197" width="268" height="34" rx="17" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="520" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">Room = doc_id (粘性路由到同Pod)</text>
+</g>
+  <rect x="384" y="254" width="272" height="86" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="520" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">1. 状态合并通道 (CRDT)</text>
+  <text x="520" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">广播 Yjs 二进制 Delta + Redis PubSub</text>
+  <rect x="384" y="358" width="272" height="86" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="520" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">2. 光标/在线态通道 (Awareness)</text>
+  <text x="520" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">瞬态数据 · 只内存转发 · 绝不落数据库</text>
+
+  <g filter="url(#sh)">
+  <rect x="766" y="126" width="312" height="170" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="766.7" y="126.7" width="310.6" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="766.7" y="146" width="310.6" height="12.7" fill="#d1fae5"/>
+  <text x="922" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">增量日志 (WAL / 追加表)</text>
+  <line x1="767" y1="158.5" x2="1077" y2="158.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="784" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#047857">• 每 1~2s 批量 Append 二进制 Update</text>
+<text x="784" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#047857">• 保护最近编辑不丢失</text>
+<text x="784" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#047857">• 可做版本历史回滚时间轴</text>
+
+  <g filter="url(#sh)">
+  <rect x="766" y="326" width="312" height="170" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="766.7" y="326.7" width="310.6" height="32" rx="9" fill="#e0e7ff"/>
+  <rect x="766.7" y="346" width="310.6" height="12.7" fill="#e0e7ff"/>
+  <text x="922" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">定期快照压缩 (Snapshot)</text>
+  <line x1="767" y1="358.5" x2="1077" y2="358.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="784" y="380" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">• 攒满 200 条 Update 合并压成 1 份</text>
+<text x="784" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">• 存 S3/OSS + PG 元数据索引</text>
+<text x="784" y="420" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">• 新打开文档瞬间加载快照+尾部增量</text>
+
+  <line x1="272" y1="214" x2="356" y2="248" stroke="#0369a1" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+  <line x1="272" y1="410" x2="356" y2="374" stroke="#6d28d9" stroke-width="2.2" marker-start="url(#arr-vi)" marker-end="url(#arr-vi)"/>
+  <line x1="684" y1="256" x2="766" y2="210" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="922" y1="296" x2="922" y2="326" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产要点：前端断网重连只需交换 1 个极小的 State Vector，服务端立刻精准补齐缺失增量包。</text>
+</svg>

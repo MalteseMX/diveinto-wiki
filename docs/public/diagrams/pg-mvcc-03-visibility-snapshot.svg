@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 565" width="1120" height="565" role="img" aria-labelledby="t desc">
+  <title id="t">PG 事务快照 (xmin, xmax, xip_list) 在事务时间轴上的判定</title>
+  <desc id="desc">一条 Tuple 的创建/删除事务落在哪一段，直接决定了当前查询能不能看见它</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="565" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="563.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">可见性规则</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">PG 事务快照 (xmin, xmax, xip_list) 在事务时间轴上的判定</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一条 Tuple 的创建/删除事务落在哪一段，直接决定了当前查询能不能看见它</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Snapshot header tag -->
+  <rect x="240" y="108" width="640" height="44" rx="22" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text x="560" y="130" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">当前查询快照：Snapshot( xmin = 100,  xmax = 108,  xip_list = [100, 103, 105] )</text>
+
+  <!-- Three segments background -->
+  <rect x="44" y="182" width="290" height="202" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="348" y="182" width="446" height="202" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="808" y="182" width="268" height="202" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Segment titles -->
+  <g>
+  <rect x="140.5" y="193" width="97" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="189" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">过去段：x &lt; 100</text>
+</g>
+  <g>
+  <rect x="502" y="193" width="138" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="571" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">并发窗口：100 ≤ x &lt; 108</text>
+</g>
+  <g>
+  <rect x="893.5" y="193" width="97" height="22" rx="11" fill="#475569" stroke="#475569" stroke-width="1"/>
+  <text x="942" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">未来段：x ≥ 108</text>
+</g>
+
+  <!-- Timeline axis -->
+  <line x1="60" y1="274" x2="1062" y2="274" stroke="#334155" stroke-width="2.6" marker-end="url(#arr-slate)"/>
+  <line x1="341" y1="168" x2="341" y2="396" stroke="#4338ca" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="801" y1="168" x2="801" y2="396" stroke="#4338ca" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="341" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#312e81">xmin=100</text>
+  <text x="801" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#312e81">xmax=108</text>
+
+  <!-- Dots on axis -->
+  <circle cx="150" cy="274" r="11" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <text x="150" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">95</text>
+  <circle cx="242" cy="274" r="11" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+  <text x="242" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">99</text>
+
+  
+      <circle cx="382" cy="274" r="13" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+      <text x="382" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">100</text>
+      <text x="382" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#881337">运行中</text>
+    
+      <circle cx="436" cy="274" r="13" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+      <text x="436" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">101</text>
+      <text x="436" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">已结束</text>
+    
+      <circle cx="490" cy="274" r="13" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+      <text x="490" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">102</text>
+      <text x="490" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">已结束</text>
+    
+      <circle cx="544" cy="274" r="13" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+      <text x="544" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">103</text>
+      <text x="544" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#881337">运行中</text>
+    
+      <circle cx="598" cy="274" r="13" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+      <text x="598" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">104</text>
+      <text x="598" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">已结束</text>
+    
+      <circle cx="652" cy="274" r="13" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+      <text x="652" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">105</text>
+      <text x="652" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#881337">运行中</text>
+    
+      <circle cx="706" cy="274" r="13" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+      <text x="706" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">106</text>
+      <text x="706" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">已结束</text>
+    
+      <circle cx="760" cy="274" r="13" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+      <text x="760" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">107</text>
+      <text x="760" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">已结束</text>
+    
+
+  <circle cx="888" cy="274" r="13" fill="#94a3b8" stroke="#ffffff" stroke-width="2"/>
+  <text x="888" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#ffffff">108</text>
+  <circle cx="972" cy="274" r="13" fill="#94a3b8" stroke="#ffffff" stroke-width="2"/>
+  <text x="972" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#ffffff">109</text>
+
+  <!-- Segment rules -->
+  <text x="189" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">肯定已结束！</text>
+<text x="189" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">查 Hint Bits（无则查 CLOG）</text>
+<text x="189" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">COMMITTED 可见 / ABORTED 不可见</text>
+  <text x="571" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#78350f">红点 (在 xip_list)：快照时仍在运行 → 不可见!</text>
+<text x="571" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#78350f">绿点 (不在 xip_list)：按已提交 / 已回滚判定</text>
+  <text x="942" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">快照之后才诞生</text>
+<text x="942" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">→ 绝对不可见!</text>
+
+  <!-- Hint Bits callout -->
+  <rect x="44" y="408" width="1032" height="120" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="425" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">放大镜：Hint Bits（提示位）—— 为什么 PG 里纯粹的 SELECT 也可能产生磁盘写？</text>
+<text x="56" y="445" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#92400e">① 某行 Tuple 的 tx=95 第一次被查询时，t_infomask 里还没写提示位 → PG 去查 pg_xact (CLOG) 确认 95 已提交。</text>
+<text x="56" y="461.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#92400e">② 顺手把结果（HEAP_XMIN_COMMITTED）缓存写回这条 Tuple 自己的 t_infomask 行头！</text>
+<text x="56" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#92400e">③ 这导致原本只读的数据页瞬间变“脏页（Dirty Page）”，稍后触发刷盘 → 所以纯 SELECT 压测也可能看到磁盘写流量！</text>
+
+  
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Prometheus 两大核心命门：Histogram 分桶合并与高基数爆炸</title>
+  <desc id="desc">全局分位数必须用 histogram_quantile 跨桶聚合；任何无界唯一值塞进 Label 都会瞬间引爆 TSDB 倒排索引</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="97" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="80.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Prometheus</text>
+  <text x="143" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Prometheus 两大核心命门：Histogram 分桶合并与高基数爆炸</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">全局分位数必须用 histogram_quantile 跨桶聚合；任何无界唯一值塞进 Label 都会瞬间引爆 TSDB 倒排索引</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left Card: Histogram P99 -->
+  <g filter="url(#sh)">
+  <rect x="46" y="112" width="500" height="428" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="46.7" y="112.7" width="498.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="46.7" y="134" width="498.6" height="12.7" fill="#e0f2fe"/>
+  <text x="296" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">左：全局 P99 计算真相（为什么不能直接平均？）</text>
+  <line x1="47" y1="146.5" x2="545" y2="146.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="66" y="162" width="215" height="64" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="173" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Pod A</text>
+  <text x="173" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#1e293b">990 次 × 10ms · P99 = 10ms</text>
+
+  <rect x="311" y="162" width="215" height="64" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="418" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">Pod B</text>
+  <text x="418" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">10 次 × 5000ms · P99 = 5000ms</text>
+
+  <!-- Wrong average -->
+  <line x1="173" y1="226" x2="245" y2="262" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <line x1="418" y1="226" x2="346" y2="262" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <rect x="66" y="264" width="460" height="50" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="296" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">❌ 错误做法：把两台 Pod 的 P99 直接取平均</text>
+  <text x="296" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#9f1239">(10ms + 5000ms) / 2 = 2505ms（纯属虚构，流量权重完全失真！）</text>
+
+  <!-- Correct Histogram Bucket Merge -->
+  <rect x="66" y="330" width="460" height="192" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="296" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 正确做法：Histogram 累加分桶（可跨 Pod 数学合并）</text>
+
+  <!-- 3 bucket bars -->
+  <rect x="92" y="378" width="110" height="84" rx="5" fill="#059669"/>
+  <text x="147" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">990 次</text>
+  <text x="147" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#ecfdf5">99% 流量</text>
+  <text x="147" y="477" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">le=50ms</text>
+
+  <rect x="241" y="454" width="110" height="8" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1"/>
+  <text x="296" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#64748b">0 次</text>
+  <text x="296" y="477" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">le=1000ms</text>
+
+  <rect x="390" y="440" width="110" height="22" rx="4" fill="#f59e0b"/>
+  <text x="445" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">10 次</text>
+  <text x="445" y="477" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">le=+Inf</text>
+
+  <g>
+  <rect x="86" y="490" width="420" height="26" rx="13" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="296" y="503" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">全局 1000 次请求中，第 990 个落在 10ms 桶（P99 ≈ 50ms 内）✅</text>
+</g>
+
+  <!-- Right Card: Cardinality Explosion -->
+  <g filter="url(#sh)">
+  <rect x="574" y="112" width="500" height="428" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="574.7" y="112.7" width="498.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="574.7" y="134" width="498.6" height="12.7" fill="#ffe4e6"/>
+  <text x="824" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">右：TSDB 高基数（Cardinality）序列爆炸现场</text>
+  <line x1="575" y1="146.5" x2="1073" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <text x="824" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">时间序列总数 = 指标名 × 各 Label 取值笛卡尔积</text>
+
+  <!-- Ceiling line -->
+  <line x1="600" y1="210" x2="1046" y2="210" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="604" y="199" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">单机内存天花板（~10M Series / OOMKilled 警戒线）</text>
+
+  <!-- Low cardinality bar -->
+  <rect x="646" y="408" width="110" height="22" rx="4" fill="#059669"/>
+  <text x="701" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">200 条序列</text>
+  <text x="701" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#047857">内存 ≈ 1 MB</text>
+  <text x="701" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">低基数标签（健康）</text>
+  <text x="701" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">10 服务 × 4 方法 × 5 状态</text>
+<text x="701" y="483" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">枚举有界，平稳可控</text>
+
+  <!-- High cardinality bar -->
+  <rect x="866" y="218" width="120" height="212" rx="5" fill="#e11d48"/>
+  <text x="926" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">2 亿条序列！</text>
+  <text x="926" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffe4e6">× 1,000,000</text>
+  <text x="926" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">OOMKilled</text>
+  <text x="926" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#ffe4e6">监控当场阵亡</text>
+  <text x="926" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">叠加 user_id / 原始 URL</text>
+  <text x="926" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">/orders/8819273 未归一化</text>
+<text x="926" y="483" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">新值无限膨胀炸穿索引</text>
+
+  <!-- Baseline -->
+  <line x1="600" y1="430" x2="1046" y2="430" stroke="#94a3b8" stroke-width="1.4"/>
+
+  <!-- Red rule strip -->
+  <rect x="594" y="492" width="460" height="36" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="606" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#881337">红线口诀：有界枚举进 Metrics，无界唯一 ID（user_id/订单号）进 Logs/Traces！</text>
+  
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">路由标签务必归一化为 /orders/{id}，严禁把 trace_id、user_id、IP 或原始请求路径放入 Prometheus Label。</text>
+</svg>

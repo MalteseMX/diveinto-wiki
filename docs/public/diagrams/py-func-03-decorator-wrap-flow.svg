@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">带参装饰器 @retry(max_attempts=3) 的调用包裹与 @functools.wraps 元信息传递</title>
+  <desc id="desc">把三层嵌套拆成「定义期改绑装配」与「运行期洋葱调用」两半，一眼彻底治好眩晕感</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双阶段时序图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">带参装饰器 @retry(max_attempts=3) 的调用包裹与 @functools.wraps 元信息传递</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把三层嵌套拆成「定义期改绑装配」与「运行期洋葱调用」两半，一眼彻底治好眩晕感</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: Define Time (import once) -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="492" height="400" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="34.9" y="102.9" width="490.2" height="40" rx="11" fill="#e0e7ff"/>
+  <rect x="34.9" y="130" width="490.2" height="12.9" fill="#e0e7ff"/>
+  <rect x="44" y="112" width="46" height="20" rx="5" fill="#4338ca"/>
+  <text x="67" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">BUILD</text>
+  <text x="304" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">阶段 A · 定义期（import 模块时只执行一次）</text>
+  <line x1="35" y1="142.5" x2="525" y2="142.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Step 1: retry(max_attempts=3) -->
+  <rect x="58" y="160" width="288" height="58" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="74" y="180" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">① retry(max_attempts=3)</text>
+  <text x="74" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">工厂函数：收配置参数，吐出 decorator</text>
+  <line x1="202" y1="218" x2="202" y2="244" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <!-- Step 2: decorator(flaky_rpc) -->
+  <rect x="58" y="246" width="288" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="74" y="266" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#4c1d95">② decorator(flaky_rpc)</text>
+  <text x="74" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#6d28d9">接收原函数，生成包裹壳子 wrapper</text>
+  <line x1="202" y1="304" x2="202" y2="330" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr-vi)"/>
+
+  <!-- Step 3: Rebind name -->
+  <rect x="58" y="332" width="288" height="66" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="74" y="354" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">③ 变量名偷偷被改绑！</text>
+  <text x="74" y="378" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0f172a">flaky_rpc  ──→  wrapper</text>
+
+  <!-- Side: @functools.wraps(fn) copy -->
+  <path d="M 346 275 L 382 275 Q 390 275 390 285 L 390 426 Q 390 436 380 436 L 348 436" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <rect x="360" y="306" width="148" height="86" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="434" y="325" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">@functools.wraps</text>
+  <text x="434" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">把原函数身份证抄给</text>
+  <text x="434" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#064e3b">wrapper：__name__</text>
+  <text x="434" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#064e3b">__doc__ / __wrapped__</text>
+
+  <rect x="58" y="416" width="288" height="44" rx="7" fill="#ffffff" stroke="#059669"/>
+  <text x="202" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">wrapper.__name__ == &quot;flaky_rpc&quot; ✓</text>
+
+  <!-- RIGHT: Runtime (every call) -->
+  <g filter="url(#sh)">
+  <rect x="548" y="102" width="538" height="400" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="548.9" y="102.9" width="536.2" height="40" rx="11" fill="#ccfbf1"/>
+  <rect x="548.9" y="130" width="536.2" height="12.9" fill="#ccfbf1"/>
+  <rect x="558" y="112" width="40" height="20" rx="5" fill="#0f766e"/>
+  <text x="578" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">CALL</text>
+  <text x="838" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">阶段 B · 运行期（每次调用 flaky_rpc() 走洋葱流）</text>
+  <line x1="549" y1="142.5" x2="1085" y2="142.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Caller -->
+  <rect x="572" y="164" width="120" height="60" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="632" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">调用方</text>
+  <text x="632" y="206" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#475569">flaky_rpc()</text>
+
+  <line x1="692" y1="194" x2="734" y2="194" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- Outer wrapper box (Onion) -->
+  <rect x="738" y="156" width="326" height="296" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <g>
+  <rect x="822" y="145.5" width="158" height="21" rx="10.5" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="901" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#ffffff">wrapper 洋葱外壳（重试控制）</text>
+</g>
+  <text x="901" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#134e4a">前置：for attempt in range(1, 4):</text>
+
+  <!-- Inner real flaky_rpc box -->
+  <rect x="766" y="206" width="270" height="162" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="901" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">原函数 flaky_rpc() 真实执行</text>
+
+  <!-- 3 attempts -->
+  <rect x="784" y="244" width="234" height="30" rx="6" fill="#fff1f2" stroke="#e11d48"/>
+  <text x="901" y="259" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#881337">第 1 次：抛 RuntimeError → 捕获重试!</text>
+
+  <rect x="784" y="282" width="234" height="30" rx="6" fill="#fff1f2" stroke="#e11d48"/>
+  <text x="901" y="297" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#881337">第 2 次：抛 RuntimeError → 捕获重试!</text>
+
+  <rect x="784" y="320" width="234" height="32" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+  <text x="901" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">第 3 次：成功返回 &quot;OK&quot; ✓</text>
+
+  <!-- Retry loop curve inside wrapper -->
+  <path d="M 766 259 Q 748 278 766 297" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+
+  <text x="901" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">后置：记录成功日志 / 若 3 次全挂则 re-raise</text>
+  <path d="M 766 428 L 632 428 L 632 228" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="599" y="325" width="66" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="632" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">返回 &quot;OK&quot;</text>
+</g>
+
+  <!-- Bottom Warning -->
+  <rect x="34" y="518" width="1052" height="58" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="46" y="535" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">致命疏忽警告：忘记写 @functools.wraps(fn) 会发生什么？</text>
+<text x="46" y="555" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">所有被装饰函数的 __name__ 都会变成 &quot;wrapper&quot;，导致日志追踪张冠李戴、FastAPI OpenAPI 路由文档/依赖反射失灵、pytest 诊断信息集体失明！</text>
+  
+  
+</svg>

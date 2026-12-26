@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">时间-吞吐曲线与 K8s 镜像体格：冷启动极速王 vs 稳态吞吐长跑王</title>
+  <desc id="desc">破除「Java 慢」或「Go 处处最快」的片面印象，把冷启动、预热、稳态 QPS 与云成本放在同一张表里算账</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">时间-吞吐曲线与 K8s 镜像体格：冷启动极速王 vs 稳态吞吐长跑王</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除「Java 慢」或「Go 处处最快」的片面印象，把冷启动、预热、稳态 QPS 与云成本放在同一张表里算账</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left Card: Startup vs Throughput Line Chart -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="582" height="422" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="34.75" y="102.75" width="580.5" height="36" rx="11" fill="#f8fafc"/>
+  <rect x="34.75" y="126" width="580.5" height="12.75" fill="#f8fafc"/>
+  <text x="325" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">运行时间 → 业务吞吐曲线（示意图）</text>
+  <line x1="35" y1="138.5" x2="615" y2="138.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Shaded Serverless Zone (0~10s) -->
+  <rect x="86" y="152" width="112" height="290" fill="#e0f2fe" fill-opacity="0.72"/>
+  <line x1="198" y1="152" x2="198" y2="442" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <g>
+  <rect x="102" y="160.5" width="80" height="19" rx="9.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="142" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">0~10s 冷启动区</text>
+</g>
+  <text x="142" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">Serverless / CLI</text>
+  <text x="142" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#0369a1">Go 主场绝杀</text>
+
+  <!-- Steady state zone note -->
+  <text x="404" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">长期常驻核心交易集群：Java JIT 稳态强悍</text>
+
+  <!-- Gridlines -->
+  <line x1="86" y1="375" x2="582" y2="375" stroke="#f1f5f9" stroke-width="1.2"/>
+  <line x1="86" y1="308" x2="582" y2="308" stroke="#f1f5f9" stroke-width="1.2"/>
+  <line x1="86" y1="241" x2="582" y2="241" stroke="#f1f5f9" stroke-width="1.2"/>
+  <line x1="86" y1="174" x2="582" y2="174" stroke="#f1f5f9" stroke-width="1.2"/>
+  <!-- Axes -->
+  <line x1="86" y1="442" x2="86" y2="144" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="86" y1="442" x2="590" y2="442" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="56" y="290" text-anchor="middle" transform="rotate(-90 56 290)" class="sans" font-size="10.5" font-weight="700" fill="#334155">业务吞吐 QPS</text>
+
+  <!-- X ticks -->
+  
+    <line x1="86" y1="442" x2="86" y2="447" stroke="#475569"/>
+    <text x="86" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">0s</text>
+    <line x1="118" y1="442" x2="118" y2="447" stroke="#475569"/>
+    <text x="118" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">1s</text>
+    <line x1="198" y1="442" x2="198" y2="447" stroke="#475569"/>
+    <text x="198" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">10s</text>
+    <line x1="306" y1="442" x2="306" y2="447" stroke="#475569"/>
+    <text x="306" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">1min</text>
+    <line x1="438" y1="442" x2="438" y2="447" stroke="#475569"/>
+    <text x="438" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">5min</text>
+    <line x1="566" y1="442" x2="566" y2="447" stroke="#475569"/>
+    <text x="566" y="460" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">10min</text>
+
+  <!-- Go Curve (blue): instant near top -->
+  <path d="M 86 442 L 92 236 Q 108 224 134 222 L 578 220" fill="none" stroke="#0284c7" stroke-width="3"/>
+  <circle cx="92" cy="236" r="4.5" fill="#0284c7"/>
+  <g>
+  <rect x="189" y="227.5" width="94" height="19" rx="9.5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="236" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">Go: 0.05s 直逼稳态</text>
+</g>
+
+  <!-- Java Curve (orange/amber): slow start then overtakes Go! -->
+  <path d="M 92 442 L 174 438 Q 214 414 264 288 Q 322 212 398 202 L 578 198" fill="none" stroke="#d97706" stroke-width="3"/>
+  <circle cx="174" cy="438" r="4" fill="#d97706"/>
+  <g>
+  <rect x="265" y="290.5" width="90" height="19" rx="9.5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="310" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">JIT C2 预热起飞！</text>
+</g>
+  <g>
+  <rect x="460.5" y="184.5" width="75" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="498" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">Java 稳态略胜</text>
+</g>
+
+  <!-- Python Curve (emerald): ~1s low plateau + CUDA vertical dashed arrow -->
+  <path d="M 90 442 L 114 370 L 578 366" fill="none" stroke="#059669" stroke-width="3"/>
+  <g>
+  <rect x="243" y="372.5" width="166" height="19" rx="9.5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="326" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">Python 纯解释执行平台期 (~1s 启动)</text>
+</g>
+  <!-- Dashed vertical jump for C/Rust/CUDA -->
+  <line x1="508" y1="364" x2="508" y2="252" stroke="#6d28d9" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="441" y="278.5" width="106" height="19" rx="9.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="494" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#4c1d95">热路径调 C/Rust/CUDA</text>
+</g>
+  <text x="494" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#4c1d95">跃升至硬件算力上限！</text>
+
+  <!-- Legend bar -->
+  <rect x="52" y="476" width="546" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="72" y1="492" x2="100" y2="492" stroke="#0284c7" stroke-width="3"/>
+  <text x="108" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">Go (毫秒起跑)</text>
+  <line x1="224" y1="492" x2="252" y2="492" stroke="#d97706" stroke-width="3"/>
+  <text x="260" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">Java (慢热后高巡航)</text>
+  <line x1="406" y1="492" x2="434" y2="492" stroke="#059669" stroke-width="3"/>
+  <text x="442" y="492" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">Python (可挂 C/CUDA)</text>
+
+  <!-- Right Card: Container Image & Idle RSS Bars -->
+  <g filter="url(#sh)">
+  <rect x="636" y="102" width="450" height="422" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="636.75" y="102.75" width="448.5" height="36" rx="11" fill="#f8fafc"/>
+  <rect x="636.75" y="126" width="448.5" height="12.75" fill="#f8fafc"/>
+  <text x="861" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0f172a">K8s 镜像大小 &amp; 空载 RSS 对比（典型量级参考）</text>
+  <line x1="637" y1="138.5" x2="1085" y2="138.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Group A: Image Size -->
+  <text x="658" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f172a">① 典型微服务容器镜像大小</text>
+  <text x="658" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">Go</text>
+  <rect x="748" y="182" width="18" height="24" rx="5" fill="#0284c7"/>
+  <text x="774" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">~20 MB（单静态二进制 scratch/distroless）</text>
+
+  <text x="658" y="234" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">Python Web</text>
+  <rect x="748" y="222" width="112" height="24" rx="5" fill="#059669"/>
+  <rect x="862" y="222" width="186" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-dasharray="4 3"/>
+  <text x="804" y="234" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">~200 MB</text>
+  <text x="955" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">带 AI 库 2~8 GB</text>
+
+  <text x="658" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">Java</text>
+  <rect x="748" y="262" width="138" height="24" rx="5" fill="#d97706"/>
+  <text x="817" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">~250 MB</text>
+  <text x="896" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">含精简 JRE + Spring 依赖</text>
+
+  <line x1="658" y1="312" x2="1064" y2="312" stroke="#e2e8f0"/>
+
+  <!-- Group B: Idle RSS -->
+  <text x="658" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f172a">② 空载常驻 RSS 物理内存（典型量级）</text>
+
+  <text x="658" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">Go</text>
+  <rect x="748" y="356" width="16" height="24" rx="5" fill="#0284c7"/>
+  <text x="772" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">~20 MB / 实例（极高密度混部省云账单）</text>
+
+  <text x="658" y="408" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">Python</text>
+  <rect x="748" y="396" width="44" height="24" rx="5" fill="#059669"/>
+  <text x="800" y="408" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">~60 MB / worker（多 worker 需乘进程数）</text>
+
+  <text x="658" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">Java</text>
+  <rect x="748" y="436" width="234" height="24" rx="5" fill="#d97706"/>
+  <text x="865" y="448" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">~300~512 MB+（JVM 基线）</text>
+
+  <rect x="658" y="478" width="406" height="36" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="670" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">注：以上为典型微服务量级参考，非绝对跑分（GraalVM/AOT 等另计）</text>
+
+  <!-- Footer bar -->
+  <rect x="34" y="538" width="1052" height="40" rx="10" fill="#0f172a"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#f8fafc">选型直觉：弹性扩缩 / Serverless / CLI 选 Go；长期常驻核心交易集群 Java 极稳；AI/算法层 Python 配合底层算子直达算力天花板</text>
+  
+  
+</svg>

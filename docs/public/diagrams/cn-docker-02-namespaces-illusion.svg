@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">Namespace 如何合谋制造“独占整机”的楚门世界：宿主机视角 vs 容器内视角</title>
+  <desc id="desc">容器里的 PID 1 和宿主机上的 PID 15420，是同一个 Linux 内核进程的两张面孔</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="91" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="77.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Namespace</text>
+  <text x="137" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Namespace 如何合谋制造“独占整机”的楚门世界：宿主机视角 vs 容器内视角</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">容器里的 PID 1 和宿主机上的 PID 15420，是同一个 Linux 内核进程的两张面孔</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g>
+  <rect x="330" y="104" width="460" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">宿主机执行 ps -ef 能直接看到并 kill -9 15420 杀掉容器 A 主进程 — 容器不是黑盒 VM！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="48" y="150" width="376" height="378" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="48.7" y="150.7" width="374.6" height="40" rx="9" fill="#e0f2fe"/>
+  <rect x="48.7" y="178" width="374.6" height="12.7" fill="#e0f2fe"/>
+  <text x="236" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.8" font-weight="700" fill="#0c4a6e">宿主机全局真实视角（Host）</text>
+  <line x1="49" y1="190.5" x2="423" y2="190.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="68" y="208" width="336" height="38" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="82" y="227" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">systemd</text>
+<text x="390" y="227" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#64748b">真实 PID 1</text>
+<rect x="68" y="258" width="336" height="38" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="82" y="277" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">dockerd / containerd</text>
+<text x="390" y="277" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#64748b">宿主守护进程</text>
+<rect x="68" y="308" width="336" height="38" rx="7" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+<text x="82" y="327" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">nginx_A</text>
+<text x="390" y="327" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#047857">真实 PID 15420</text>
+<rect x="68" y="358" width="336" height="38" rx="7" fill="#fff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="82" y="377" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#4c1d95">redis_B</text>
+<text x="390" y="377" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#6d28d9">真实 PID 15888</text>
+<rect x="68" y="408" width="336" height="38" rx="7" fill="#fff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="82" y="427" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">/</text>
+<text x="390" y="427" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#4338ca">/var/lib/containerd/...</text>
+<rect x="68" y="458" width="336" height="38" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="82" y="477" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">物理网卡 eth0</text>
+<text x="390" y="477" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#0369a1">+ 网桥 docker0 (172.17.0.1)</text>
+<rect x="466" y="150" width="188" height="378" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+<text x="560" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">Linux 内核</text>
+<text x="560" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#4338ca">Namespace 棱镜层</text>
+<g>
+  <rect x="484" y="216" width="54" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="511" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">PID</text>
+</g>
+<text x="546" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">进程号视图隔离</text>
+<g>
+  <rect x="484" y="260" width="54" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="511" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">NET</text>
+</g>
+<text x="546" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">网卡/IP/端口栈</text>
+<g>
+  <rect x="484" y="304" width="54" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="511" y="316" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">MNT</text>
+</g>
+<text x="546" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">挂载点根目录 /</text>
+<g>
+  <rect x="484" y="348" width="54" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="511" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">IPC</text>
+</g>
+<text x="546" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">信号量/共享内存</text>
+<g>
+  <rect x="484" y="392" width="54" height="24" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="511" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#134e4a">UTS</text>
+</g>
+<text x="546" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">独立主机名</text>
+<g>
+  <rect x="484" y="436" width="54" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="511" y="448" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">USER</text>
+</g>
+<text x="546" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">UID/GID 映射</text>
+<g>
+  <rect x="508" y="487" width="104" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="498" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#64748b">+ cgroup / time</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="696" y="150" width="376" height="178" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <rect x="696.7" y="150.7" width="374.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="696.7" y="174" width="374.6" height="12.7" fill="#d1fae5"/>
+  <text x="884" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">容器 A 视角（幻觉：以为独占整机）</text>
+  <line x1="697" y1="186.5" x2="1071" y2="186.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="716" y="206" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">PID 1      → nginx_A（实际 15420）</text>
+<text x="716" y="230" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#064e3b">根目录 /   → 仅见镜像 A 文件</text>
+<text x="716" y="254" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#064e3b">网卡 eth0  → 172.17.0.2:80</text>
+<text x="716" y="278" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#064e3b">主机名     → web-a（独立 IPC）</text>
+<g filter="url(#sh)">
+  <rect x="696" y="350" width="376" height="178" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <rect x="696.7" y="350.7" width="374.6" height="36" rx="9" fill="#ede9fe"/>
+  <rect x="696.7" y="374" width="374.6" height="12.7" fill="#ede9fe"/>
+  <text x="884" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">容器 B 视角（幻觉：以为独占整机）</text>
+  <line x1="697" y1="386.5" x2="1071" y2="386.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="716" y="406" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#4c1d95">PID 1      → redis_B（实际 15888）</text>
+<text x="716" y="430" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#4c1d95">根目录 /   → 仅见镜像 B 文件</text>
+<text x="716" y="454" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#4c1d95">网卡 eth0  → 172.17.0.3:6379</text>
+<text x="716" y="478" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#4c1d95">主机名     → cache-b（独立 IPC）</text>
+<path d="M 404 327 L 466 327" fill="none" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<path d="M 654 220 L 694 220" fill="none" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<path d="M 404 377 L 466 377" fill="none" stroke="#6d28d9" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-vi)"/>
+<path d="M 654 420 L 694 420" fill="none" stroke="#6d28d9" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-vi)"/>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话：Namespace 只改变“进程能看见什么”（隔离视图），不改变“它能用多少资源”（那是 Cgroups 的活）</text>
+</svg>

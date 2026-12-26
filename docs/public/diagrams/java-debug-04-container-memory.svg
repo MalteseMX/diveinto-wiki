@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 618" width="1120" height="618" role="img" aria-labelledby="t desc">
+  <title id="t">Java 进程真实内存账本：为什么设了 -Xmx2g 还是会被 K8s OOMKilled？</title>
+  <desc id="desc">破除「Java 内存 = -Xmx」致命误区：JVM 真实 RSS = 堆 + 元空间 + 线程栈 + DirectBuffer + CodeCache + GC 结构</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="618" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="616.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">堆叠柱状容器对比图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java 进程真实内存账本：为什么设了 -Xmx2g 还是会被 K8s OOMKilled？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除「Java 内存 = -Xmx」致命误区：JVM 真实 RSS = 堆 + 元空间 + 线程栈 + DirectBuffer + CodeCache + GC 结构</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <rect x="34" y="100" width="1052" height="432" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Y axis grid -->
+  <line x1="80" y1="506" x2="1064" y2="506" stroke="#e2e8f0" stroke-width="1" />
+    <text x="74" y="506" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">0M</text>
+  <line x1="80" y1="442" x2="1064" y2="442" stroke="#e2e8f0" stroke-width="1" />
+    <text x="74" y="442" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">512M</text>
+  <line x1="80" y1="378" x2="1064" y2="378" stroke="#e2e8f0" stroke-width="1" />
+    <text x="74" y="378" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">1024M</text>
+  <line x1="80" y1="314" x2="1064" y2="314" stroke="#e2e8f0" stroke-width="1" />
+    <text x="74" y="314" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">1536M</text>
+  <line x1="80" y1="250" x2="1064" y2="250" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="8 5"/>
+    <text x="74" y="250" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#be123c">2048M</text>
+  <line x1="80" y1="186" x2="1064" y2="186" stroke="#e2e8f0" stroke-width="1" />
+    <text x="74" y="186" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">2560M</text>
+  <line x1="80" y1="506" x2="1064" y2="506" stroke="#334155" stroke-width="1.8"/>
+
+  <!-- Red limit label -->
+  <g>
+  <rect x="415" y="238" width="210" height="24" rx="12" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="520" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">K8s Pod limits.memory = 2Gi (2048 MB)</text>
+</g>
+
+  <!-- LEFT BAR: Wrong -Xmx2g -->
+  <text x="209" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#881337">错误配置：-Xmx2g</text>
+  <g>
+  <rect x="115.5" y="133.5" width="187" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="209" y="144" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">ExitCode 137 · OOMKilled (无 hprof!)</text>
+</g>
+
+  <!-- Segments bottom-to-top -->
+  <rect x="104" y="250" width="210" height="256" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="209" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">Java Heap</text>
+  <text x="209" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0369a1">-Xmx 2048 MB（已顶满上限!）</text>
+
+  <rect x="104" y="228" width="210" height="22" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <rect x="104" y="200" width="210" height="28" fill="#fde68a" stroke="#d97706" stroke-width="1.3"/>
+  <rect x="104" y="178" width="210" height="22" fill="#fecdd3" stroke="#e11d48" stroke-width="1.3"/>
+  <rect x="104" y="156" width="210" height="22" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+
+  <!-- Left callout labels on right of left bar -->
+  <path d="M 314 167 L 332 167" stroke="#475569" stroke-width="1.2"/>
+  <text x="337" y="167" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">JIT CodeCache &amp; GC (~150MB)</text>
+
+  <path d="M 314 189 L 332 189" stroke="#e11d48" stroke-width="1.2"/>
+  <text x="337" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">DirectByteBuffer (~150MB)</text>
+
+  <path d="M 314 214 L 332 214" stroke="#d97706" stroke-width="1.2"/>
+  <text x="337" y="214" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">线程栈 (~200MB)</text>
+
+  <path d="M 314 239 L 332 239" stroke="#6d28d9" stroke-width="1.2"/>
+  <text x="337" y="239" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4c1d95">Metaspace (~150MB)</text>
+
+  <!-- Overflow bracket -->
+  <path d="M 92 156 L 84 156 L 84 250 L 92 250" fill="none" stroke="#be123c" stroke-width="1.8"/>
+  <rect x="46" y="191" width="35" height="24" rx="5" fill="#be123c"/>
+  <text x="63.5" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">超标</text>
+
+  <!-- Total label below left bar -->
+  <text x="209" y="521" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">总物理内存 ≈ 2,698 MB（冲破红线被强杀）</text>
+
+  <!-- RIGHT BAR: Correct -XX:MaxRAMPercentage=70.0 -->
+  <text x="707" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#064e3b">正确配置：MaxRAMPercentage=70.0</text>
+  <g>
+  <rect x="624" y="133.5" width="166" height="21" rx="10.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="707" y="144" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">稳稳落在 2Gi 红线下方 · 安全运行</text>
+</g>
+
+  <!-- Buffer headroom zone -->
+  <rect x="602" y="250" width="210" height="18" fill="#d1fae5" stroke="#059669" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="835" y="259" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">预留 ~118MB 安全缓冲余量</text>
+  <path d="M 812 259 L 830 259" stroke="#047857" stroke-width="1.2"/>
+
+  <!-- Off-heap total 62px (y=268..330) -->
+  <rect x="602" y="268" width="210" height="62" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="707" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4c1d95">堆外 / 线程栈 / 元空间 / GC</text>
+  <text x="707" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#6d28d9">合计 ~500 MB</text>
+
+  <rect x="602" y="330" width="210" height="176" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+  <text x="707" y="407" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#064e3b">Java Heap (70%)</text>
+  <text x="707" y="429" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#047857">≈ 1,430 MB</text>
+
+  <!-- Right side detail -->
+  <rect x="832" y="282" width="230" height="116" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <text x="844" y="302" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">为什么选 70%（小容器 60%~65%）？</text>
+  <text x="844" y="324" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">• 堆内存 + 堆外 + OS 缓存共享 cgroup</text>
+<text x="844" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">• Netty / gRPC 大量用 DirectBuffer</text>
+<text x="844" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">• 4Gi+ 大容器可放宽至 75%</text>
+<text x="844" y="372" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">• 同时设 -Xms = -Xmx 避免频繁扩缩</text>
+
+  <text x="707" y="521" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">总物理内存 ≈ 1,930 MB（距红线安全）</text>
+
+  <!-- Bottom dark NMT banner -->
+  <rect x="34" y="546" width="1052" height="50" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="559" width="58" height="24" rx="12" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="77" y="571" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f172a">堆外排障</text>
+</g>
+  <text x="130" y="571" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="400" fill="#f8fafc">怀疑堆外内存泄漏？启动加 -XX:NativeMemoryTracking=summary，排查跑 jcmd &lt;pid&gt; VM.native_memory summary</text>
+  
+  
+</svg>

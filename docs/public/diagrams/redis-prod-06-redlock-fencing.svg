@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Martin Kleppmann 痛批场景：GC 停顿击穿分布式锁 vs Fencing Token 存储端兜底</title>
+  <desc id="desc">即使锁服务本身完美无缺，客户端的 GC STW 暂停依然能让两个线程同时以为自己持有锁</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构视野</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Martin Kleppmann 痛批场景：GC 停顿击穿分布式锁 vs Fencing Token 存储端兜底</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">即使锁服务本身完美无缺，客户端的 GC STW 暂停依然能让两个线程同时以为自己持有锁</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="462" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<rect x="70" y="112" width="192" height="42" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+<text x="166" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">Client 1 (持旧锁)</text>
+<line x1="166" y1="154" x2="166" y2="458" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="328" y="112" width="192" height="42" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="424" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">Client 2 (新获锁)</text>
+<line x1="424" y1="154" x2="424" y2="458" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="582" y="112" width="192" height="42" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="678" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">锁服务 (Redlock/etcd)</text>
+<line x1="678" y1="154" x2="678" y2="458" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="842" y="112" width="192" height="42" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="938" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">下游 Storage / MySQL</text>
+<line x1="938" y1="154" x2="938" y2="458" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="166" y1="184" x2="678" y2="184" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="331.5" y="166" width="181" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="422" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">① 获取锁 + 递增令牌 token = 33</text>
+</g>
+<rect x="84" y="206" width="164" height="142" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="166" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">⏸ JVM GC STW</text>
+<text x="166" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#be123c">暂停 35 秒！</text>
+<text x="166" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">（连看门狗也睡死！）</text>
+<line x1="424" y1="238" x2="678" y2="238" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<g>
+  <rect x="472.5" y="218" width="157" height="20" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="551" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">② 30s 锁过期 → 获 token=34</text>
+</g>
+<line x1="424" y1="294" x2="938" y2="294" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="592" y="274" width="178" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="681" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">写入成功！更新 last_token = 34</text>
+</g>
+<line x1="166" y1="374" x2="938" y2="374" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="412.5" y="353" width="279" height="22" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="552" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">③ 35s Client 1 醒来，携旧数据 + token = 33 强写 MySQL！</text>
+</g>
+<rect x="604" y="398" width="220" height="52" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="714" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">无 Fencing 校验</text>
+<text x="714" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#be123c">✕ 旧数据静默覆盖新数据！</text>
+<rect x="842" y="398" width="228" height="52" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="956" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">🛡 有 Fencing Token 兜底</text>
+<text x="956" y="435" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#047857">33 &lt; 34 → REJECT 拒绝写入 ✓</text>
+<rect x="42" y="472" width="1036" height="72" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="54" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">5 年社招架构视野：Efficiency（效率锁）vs Correctness（正确性锁）</text>
+<text x="54" y="509" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">• 业务防重、避免重复算报表（Efficiency 锁）：普通 SET NX + Redisson 看门狗够用又香！</text>
+<text x="54" y="525.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">• 金融扣款、严格唯一性（Correctness 锁）：分布式锁的尽头不是 Redis，必须靠 DB 乐观锁 / 唯一索引 / etcd·ZK 强一致锁 + Fencing Token！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">金句：永远不要只依赖客户端内存里的「锁状态」，正确性的最后一道防线必须在下游存储端！</text>
+</svg>

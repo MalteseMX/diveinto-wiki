@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">大文件分片上传 + 断点续传 + 未完成碎片自动清理（Lifecycle GC）</title>
+  <desc id="desc">把 1.6GB 大文件拆成 8MB 并发片做到断网零重传，并用 Lifecycle 规则消灭看不见的“幽灵碎片账单”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">对象存储</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">大文件分片上传 + 断点续传 + 未完成碎片自动清理（Lifecycle GC）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 1.6GB 大文件拆成 8MB 并发片做到断网零重传，并用 Lifecycle 规则消灭看不见的“幽灵碎片账单”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="128" width="194" height="196" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="46.9" y="128.9" width="192.2" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="46.9" y="150" width="192.2" height="12.9" fill="#e0f2fe"/>
+  <text x="143" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">① Init 初始化</text>
+  <line x1="47" y1="162.5" x2="239" y2="162.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="143" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0c4a6e">CreateMultipartUpload</text>
+<text x="143" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0c4a6e">申请全局唯一 uploadId</text>
+<text x="143" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0c4a6e">本地 IndexedDB 持久化</text>
+<text x="143" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0c4a6e">（记录文件指纹 + ID）</text>
+<g>
+  <rect x="70" y="281" width="146" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="143" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">uploadId = u_98f2</text>
+</g>
+<line x1="240" y1="226" x2="268" y2="226" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="272" y="128" width="286" height="196" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="272.9" y="128.9" width="284.2" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="272.9" y="150" width="284.2" height="12.9" fill="#e0e7ff"/>
+  <text x="415" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">② 并行切片上传（每片 8MB · 4 路）</text>
+  <line x1="273" y1="162.5" x2="557" y2="162.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="292" y="178" width="58" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="321" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">Part 1</text>
+<rect x="358" y="178" width="58" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="387" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">Part 2</text>
+<rect x="424" y="178" width="58" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="453" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#64748b">...</text>
+<rect x="490" y="178" width="58" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="519" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">Part 86</text>
+<rect x="292" y="214" width="58" height="28" rx="4" fill="#e11d48" stroke="#be123c" stroke-width="1.2"/>
+<text x="321" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#fff">Part 87 ✗</text>
+<rect x="358" y="214" width="58" height="28" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="387" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">Part 88</text>
+<rect x="424" y="214" width="58" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="453" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#64748b">...</text>
+<rect x="490" y="214" width="58" height="28" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="519" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">Part 200</text>
+<g>
+  <rect x="293" y="254" width="244" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="415" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Part 87 断网失败 → 仅重试该片!</text>
+</g>
+<text x="415" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">每片成功返回唯一 ETag 校验值</text>
+<line x1="558" y1="226" x2="586" y2="226" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="590" y="128" width="236" height="196" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="590.9" y="128.9" width="234.2" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="590.9" y="150" width="234.2" height="12.9" fill="#ccfbf1"/>
+  <text x="708" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">③ 关机重开 · 断点续传</text>
+  <line x1="591" y1="162.5" x2="825" y2="162.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="708" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#134e4a">调用 ListParts(uploadId)</text>
+<text x="708" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#134e4a">服务端确认 1~86 已落盘</text>
+<text x="708" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#134e4a">✅ 直接跳过已传分片</text>
+<text x="708" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#134e4a">从 87~200 继续上传！</text>
+<g>
+  <rect x="620" y="281" width="176" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="708" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">省流量 · 不从头重传</text>
+</g>
+<line x1="826" y1="226" x2="854" y2="226" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+<g filter="url(#sh)">
+  <rect x="858" y="128" width="214" height="196" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="859" y="129" width="212" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="859" y="150" width="212" height="13" fill="#d1fae5"/>
+  <text x="965" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">④ Complete 瞬间合体</text>
+  <line x1="859" y1="162.5" x2="1071" y2="162.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="965" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#064e3b">CompleteMultipartUpload</text>
+<text x="965" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#064e3b">提交 [{partNum, ETag}...]</text>
+<text x="965" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#064e3b">云端原子拼接元数据</text>
+<text x="965" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#064e3b">生成最终完整对象！</text>
+<g>
+  <rect x="885" y="281" width="160" height="22" rx="11" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="965" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">1.6GB raw.mov 完成!</text>
+</g>
+<path d="M 415 324 L 415 362" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="422" y="331" width="236" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="540" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">用户传到 150 片 (1.2GB) 直接关网页走人!</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="46" y="368" width="632" height="164" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <rect x="46.9" y="368.9" width="630.2" height="32" rx="9" fill="#ffe4e6"/>
+  <rect x="46.9" y="388" width="630.2" height="12.9" fill="#ffe4e6"/>
+  <text x="362" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">🕳 隐形账单黑洞：未完成的孤儿分片（列表不可见，照样扣费！）</text>
+  <line x1="47" y1="400.5" x2="677" y2="400.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="66" y="424" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">• 前端崩溃 / 断网放弃后若未调 AbortMultipartUpload，已上传的 150 片 (1.2GB) 永久滞留云端！</text>
+<text x="66" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">• 控制台普通文件列表里完全看不见这些碎片，但云厂商每月照样实打实按存储容量扣钱！</text>
+<text x="66" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">• 大型 UGC 平台一年可能因此白白烧掉数万元“幽灵存储费”。</text>
+<line x1="678" y1="450" x2="714" y2="450" stroke="#047857" stroke-width="2.8" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="718" y="368" width="354" height="164" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="719" y="369" width="352" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="719" y="388" width="352" height="13" fill="#d1fae5"/>
+  <text x="895" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">🛡 必配护盾：Bucket Lifecycle 自动 GC</text>
+  <line x1="719" y1="400.5" x2="1071" y2="400.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="738" y="416" width="314" height="52" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="895" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">AbortIncompleteMultipartUpload</text>
+<text x="895" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">daysAfterInitiation: 3 ~ 7 天自动粉碎!</text>
+<g>
+  <rect x="755" y="485" width="280" height="26" rx="13" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="895" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">上线建桶第一天就必须顺手配好该规则!</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">小贴士：分片大小建议 5MB~16MB（S3 强制除末片外每片 ≥ 5MB），单文件最多支持 10,000 个分片</text>
+</svg>

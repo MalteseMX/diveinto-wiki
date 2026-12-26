@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 616" width="1120" height="616" role="img" aria-labelledby="t desc">
+  <title id="t">for range 值拷贝陷阱：改副本 u.Age 无效 vs 改原切片 users[i].Age</title>
+  <desc id="desc">分清「元素值拷贝陷阱」与「Go 1.22+ 循环变量作用域修复」这两件经常被混为一谈的事</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="616" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="614.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">range 陷阱</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">for range 值拷贝陷阱：改副本 u.Age 无效 vs 改原切片 users[i].Age</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分清「元素值拷贝陷阱」与「Go 1.22+ 循环变量作用域修复」这两件经常被混为一谈的事</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Value copy trap -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="514" height="386" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="32.8" y="98.8" width="512.4" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="32.8" y="126" width="512.4" height="12.8" fill="#ffe4e6"/>
+  <text x="289" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">错误写法：for _, u := range users（改了空气！）</text>
+  <line x1="33" y1="138.5" x2="545" y2="138.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="56" y="152" width="466" height="44" rx="7" fill="#0f172a"/>
+  <text x="74" y="174" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#fda4af">for _, u := range users {  u.Age = 99  }  // 无效！</text>
+
+  <!-- Original slice array -->
+  <text x="289" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#334155">原切片底层数组 users（纹丝不动！）</text>
+  <rect x="76" y="232" width="198" height="68" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="175" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">users[0]</text>
+  <text x="175" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0f172a">{Alice, Age: 20}</text>
+
+  <rect x="304" y="232" width="198" height="68" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="403" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">users[1]</text>
+  <text x="403" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0f172a">{Bob, Age: 22}</text>
+
+  <!-- Copy dashed arrow down -->
+  <line x1="175" y1="300" x2="175" y2="348" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="200.5" y="314.5" width="115" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="258" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#9f1239">整份值复印进临时变量 u</text>
+</g>
+
+  <!-- Temporary copy u -->
+  <rect x="76" y="352" width="224" height="72" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <g>
+  <circle cx="98" cy="372" r="8" fill="#e11d48"/>
+  <path d="M 94.96 368.96 L 101.04 375.04 M 101.04 368.96 L 94.96 375.04" fill="none" stroke="#ffffff" stroke-width="1.92" stroke-linecap="round"/>
+</g>
+  <text x="196" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">临时拷贝副本 u（另一块内存）</text>
+  <text x="188" y="402" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#be123c">{Alice, Age: 20 → 99}</text>
+
+  <rect x="322" y="352" width="180" height="72" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.2"/>
+  <text x="334" y="372" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">改完 u.Age = 99 后</text>
+<text x="334" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">下轮迭代直接被覆盖!</text>
+<text x="334" y="408" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">原数组依然是 20！</text>
+
+  <text x="289" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">结果打印 users[0].Age  ⇒  还是 20！（静默 bug，编译不报错！）</text>
+
+  <!-- Right: Direct index mutation -->
+  <g filter="url(#sh)">
+  <rect x="574" y="98" width="514" height="386" rx="10" fill="#f0fdfa" stroke="#059669" stroke-width="1.6"/>
+  <rect x="574.8" y="98.8" width="512.4" height="40" rx="9" fill="#d1fae5"/>
+  <rect x="574.8" y="126" width="512.4" height="12.8" fill="#d1fae5"/>
+  <text x="831" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">正确写法：for i := range users（直改原格！）</text>
+  <line x1="575" y1="138.5" x2="1087" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="598" y="152" width="466" height="44" rx="7" fill="#0f172a"/>
+  <text x="616" y="174" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#6ee7b7">for i := range users {  users[i].Age += 10  }  // 生效!</text>
+
+  <text x="831" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#065f46">原切片底层数组 users（直接就地改写！）</text>
+  <rect x="618" y="232" width="198" height="68" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+  <text x="717" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#065f46">users[0]（原地修改!）</text>
+  <text x="717" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#064e3b">{Alice, Age: 20 → 30}</text>
+
+  <rect x="846" y="232" width="198" height="68" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="945" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#065f46">users[1]（原地修改!）</text>
+  <text x="945" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#064e3b">{Bob, Age: 22 → 32}</text>
+
+  <!-- Index pointer directly up -->
+  <line x1="717" y1="356" x2="717" y2="304" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="618" y="362" width="198" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="717" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">i = 0 直接定位原内存格（零副本拷贝！）</text>
+</g>
+
+  <rect x="604" y="404" width="454" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="616" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">• 另一个正确姿势：把切片定义为指针切片 []*User（拷贝的只是 8B 地址）</text>
+<text x="616" y="438.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">• 大结构体切片遍历时，用下标 users[i] 还能顺便省下整块结构体的拷贝开销！</text>
+
+  <!-- Bottom Go 1.22+ version update box -->
+  <rect x="32" y="498" width="1056" height="72" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <g>
+  <rect x="48" y="512" width="98" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="97" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">Go 1.22+ 重要升级</text>
+</g>
+  <text x="186" y="516" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">Go 1.22 之前：循环变量 i 全局复用同一个内存格，闭包里捕获 i 会全打印 [3, 3, 3]！</text>
+<text x="186" y="534.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">从 Go 1.22 起（含本机 Go 1.27.5）：每次迭代创建独立新变量，闭包直接安全打印 [0, 1, 2]！</text>
+<text x="186" y="553" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#b45309">⚠ 但切记：值拷贝副本陷阱依然存在，要改原切片元素还是必须用 users[i] 或 []*User！</text>
+
+  <line x1="32" y1="574" x2="1088" y2="574" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">双保险记忆：Go 1.22+ 已修复闭包捕获同一个 i 的老 bug，但 range 出来的元素 u 依然是值拷贝副本！</text>
+</svg>

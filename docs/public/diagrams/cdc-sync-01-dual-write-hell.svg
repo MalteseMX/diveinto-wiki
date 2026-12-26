@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">业务代码“双写地狱”三大故障现场：超时丢失、宕机断链与并发乱序覆盖</title>
+  <desc id="desc">哪怕没有任何代码 Bug，应用层手写“先写 MySQL 再写 ES”在网络与并发下也必然永久劈叉</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">CDC 痛点篇</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">业务代码“双写地狱”三大故障现场：超时丢失、宕机断链与并发乱序覆盖</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">哪怕没有任何代码 Bug，应用层手写“先写 MySQL 再写 ES”在网络与并发下也必然永久劈叉</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="104" width="340" height="448" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="32.75" y="104.75" width="338.5" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="32.75" y="132" width="338.5" height="12.75" fill="#ffe4e6"/>
+  <text x="202" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.8" font-weight="700" fill="#881337">场景 ① 网络超时罗生门</text>
+  <line x1="33" y1="144.5" x2="371" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="56" y="166" width="96" height="42" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="104" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">业务 App</text>
+<text x="104" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#0369a1">stock: 100→99</text>
+<rect x="252" y="166" width="96" height="42" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="300" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">MySQL</text>
+<text x="300" y="197" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#115e59">主库存储</text>
+<line x1="152" y1="187" x2="250" y2="187" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="166" y="163" width="72" height="18" rx="9" fill="#ecfdf5" stroke="#86efac" stroke-width="1"/>
+  <text x="202" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">1. 写 99 成功</text>
+</g>
+<rect x="252" y="272" width="96" height="52" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="300" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">ES 搜索</text>
+<text x="300" y="309" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#be123c">终值 = 99</text>
+<path d="M 104 208 L 104 298 L 250 298" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="145.5" y="273" width="69" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="180" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">2. 请求超时!</text>
+</g>
+<text x="180" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#be123c">实际已抵达 ES 并落盘</text>
+<path d="M 132 208 C 167 244, 227 244, 267 210" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="153" y="231" width="94" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="200" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">3. 误判回滚至 100</text>
+</g>
+<rect x="54" y="362" width="296" height="112" rx="10" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4"/>
+<text x="202" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">最终数据状态对照</text>
+<g>
+  <rect x="74" y="403" width="112" height="26" rx="13" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="130" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#134e4a">MySQL = 100</text>
+</g>
+<g>
+  <rect x="218" y="403" width="112" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="274" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#881337">ES = 99</text>
+</g>
+<g>
+  <circle cx="202" cy="416" r="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="195.95" y1="409.95" x2="208.05" y2="422.05" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+  <line x1="208.05" y1="409.95" x2="195.95" y2="422.05" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="202" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">网络超时 ≠ 对端失败（幽灵写入）</text>
+<rect x="50" y="492" width="304" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="62" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">MySQL=100 vs ES=99 永久劈叉！</text>
+<g filter="url(#sh)">
+  <rect x="390" y="104" width="340" height="448" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="390.75" y="104.75" width="338.5" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="390.75" y="132" width="338.5" height="12.75" fill="#ffe4e6"/>
+  <text x="560" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.8" font-weight="700" fill="#881337">场景 ② 提交后进程猝死</text>
+  <line x1="391" y1="144.5" x2="729" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="414" y="166" width="100" height="46" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="464" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">业务 App</text>
+<text x="464" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">Pod 容器进程</text>
+<rect x="606" y="166" width="100" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="656" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">MySQL</text>
+<text x="656" y="200" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#047857">已 COMMIT ✓</text>
+<line x1="514" y1="189" x2="604" y2="189" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="517" y="163" width="84" height="18" rx="9" fill="#ecfdf5" stroke="#86efac" stroke-width="1"/>
+  <text x="559" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">1. COMMIT 成功</text>
+</g>
+<rect x="426" y="252" width="126" height="64" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+<path transform="translate(438,270) scale(1.25)" d="M 6 0 L -2 11 L 4 11 L 1 22 L 12 9 L 6 9 Z" fill="#e11d48" stroke="#ffffff" stroke-width="0.8"/>
+<text x="498" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">OOMKill</text>
+<text x="498" y="293" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">节点突然宕机</text>
+<line x1="464" y1="212" x2="464" y2="250" stroke="#be123c" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<line x1="552" y1="284" x2="602" y2="284" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+<g>
+  <circle cx="578" cy="284" r="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="572.5" y1="278.5" x2="583.5" y2="289.5" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+  <line x1="583.5" y1="278.5" x2="572.5" y2="289.5" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+</g>
+<rect x="606" y="254" width="100" height="60" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="656" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#64748b">ES / Kafka</text>
+<text x="656" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">永远没收到!</text>
+<rect x="412" y="362" width="296" height="112" rx="10" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4"/>
+<text x="560" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">为何 try/catch 与重试都救不了？</text>
+<text x="426" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">• 进程直接被杀，finally / catch 没机会执行</text>
+<text x="426" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">• 内存线程池 / Spring Event 队列瞬间清空</text>
+<text x="426" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">• 哪怕发版重启优雅停机，硬断电照样丢失</text>
+<rect x="408" y="492" width="304" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="420" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">内存里的异步同步任务蒸发，永久漏同步！</text>
+<g filter="url(#sh)">
+  <rect x="748" y="104" width="340" height="448" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="748.75" y="104.75" width="338.5" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="748.75" y="132" width="338.5" height="12.75" fill="#ffe4e6"/>
+  <text x="918" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">场景 ③ 并发乱序覆盖（最隐蔽）</text>
+  <line x1="749" y1="144.5" x2="1087" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="772" y="164" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">t = 0</text>
+<text x="916" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">时间推进 →</text>
+<text x="1064" y="164" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">t = 250ms</text>
+<line x1="772" y1="176" x2="1064" y2="176" stroke="#cbd5e1" stroke-width="1.2" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="768" y="196" width="97" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="816.5" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">线程 A（先写 99）</text>
+</g>
+<line x1="772" y1="230" x2="1060" y2="230" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="797" y="220" width="54" height="20" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1"/>
+  <text x="824" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">DB=99</text>
+</g>
+<rect x="876" y="215" width="114" height="30" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<path d="M 882 240 L 888 224 L 894 240 L 900 224 L 906 240" fill="none" stroke="#d97706" stroke-width="1.6"/>
+<text x="948" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">GC / 抖动</text>
+<text x="948" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#92400e">卡顿 200ms</text>
+<g>
+  <rect x="999" y="220" width="58" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="1028" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">ES=99!</text>
+</g>
+<g>
+  <rect x="768" y="266" width="97" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="816.5" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#0c4a6e">线程 B（后写 88）</text>
+</g>
+<line x1="772" y1="300" x2="1060" y2="300" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="835" y="290" width="54" height="20" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1"/>
+  <text x="862" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">DB=88</text>
+</g>
+<g>
+  <rect x="929" y="290" width="54" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="956" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#065f46">ES=88</text>
+</g>
+<path d="M 1014 244 L 968 288" fill="none" stroke="#be123c" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="1016" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">A 迟到覆写 B!</text>
+<text x="918" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#1e293b">DB 顺序: A(99)→B(88)  |  ES 顺序: B(88)→A(99)</text>
+<rect x="770" y="362" width="296" height="112" rx="10" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4"/>
+<text x="918" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">零报错 · 零宕机 · 却悄然脏数据</text>
+<g>
+  <rect x="790" y="403" width="112" height="26" rx="13" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="846" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#134e4a">MySQL = 88</text>
+</g>
+<g>
+  <rect x="934" y="403" width="112" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="990" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#881337">ES = 99</text>
+</g>
+<g>
+  <circle cx="918" cy="416" r="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="911.95" y1="409.95" x2="924.05" y2="422.05" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+  <line x1="924.05" y1="409.95" x2="911.95" y2="422.05" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="918" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">旧值覆盖新值，监控完全无感知</text>
+<rect x="766" y="492" width="304" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="778" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">MySQL=88 vs ES=99（旧值覆盖新值）！</text>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">本质根因：跨系统的两次写操作无法共享同一个本地 ACID 事务，且应用层丢失了统一的顺序真相源（Binlog / WAL）</text>
+</svg>

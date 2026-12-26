@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">多租户过滤三大策略：Post-filtering vs Pre-filtering vs 迭代扫描</title>
+  <desc id="desc">为什么旧版 pgvector 加上 WHERE tenant_id=... 后会悄无声息返回 0 条结果</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三泳道对比</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">多租户过滤三大策略：Post-filtering vs Pre-filtering vs 迭代扫描</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么旧版 pgvector 加上 WHERE tenant_id=... 后会悄无声息返回 0 条结果</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  
+    <g filter="url(#sh)">
+  <rect x="34" y="116" width="1052" height="126" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="34.7" y="116.7" width="1050.6" height="32" rx="11" fill="#ffe4e6"/>
+  <rect x="34.7" y="136" width="1050.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="44" y="122" width="33" height="20" rx="5" fill="#be123c"/>
+  <text x="60.5" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">OLD</text>
+  <text x="577.5" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">泳道 1：Post-filtering（旧版默认后过滤——惨案！）</text>
+  <line x1="35" y1="148.5" x2="1085" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="52" y="158" width="318" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><circle cx="84" cy="170" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="108" cy="184" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="132" cy="166" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="158" cy="180" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="184" cy="168" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="206" cy="188" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="120" cy="198" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="172" cy="200" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="96" cy="214" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="146" cy="216" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="196" cy="212" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="228" cy="176" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="244" cy="204" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="268" cy="174" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="288" cy="196" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="312" cy="180" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="260" cy="214" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="300" cy="216" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="280" cy="186" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="316" cy="206" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="334" cy="174" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="338" cy="210" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><ellipse cx="164" cy="192" rx="68" ry="26" fill="#ffe4e6" fill-opacity="0.4" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3"/><text x="164" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">ef=40 全灰点!</text>
+    <text x="392" y="172" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#881337">① HNSW 盲抓全库最近 40 个点</text>
+<text x="392" y="193" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#881337">   → 圈里全是 40 个灰点！红星 0 个！</text>
+<text x="392" y="214" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#881337">② 再执行 WHERE tenant_id = 999</text>
+    <line x1="816" y1="194" x2="842" y2="194" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <rect x="846" y="166" width="222" height="56" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="957" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">输出：0 rows!（明明有 100 篇!）</text>
+  
+
+    <g filter="url(#sh)">
+  <rect x="34" y="256" width="1052" height="126" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="34.7" y="256.7" width="1050.6" height="32" rx="11" fill="#fef3c7"/>
+  <rect x="34.7" y="276" width="1050.6" height="12.7" fill="#fef3c7"/>
+  <rect x="44" y="262" width="33" height="20" rx="5" fill="#d97706"/>
+  <text x="60.5" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">PRE</text>
+  <text x="577.5" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">泳道 2：Pre-filtering（先过滤再暴力扫——两极分化！）</text>
+  <line x1="35" y1="288.5" x2="1085" y2="288.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="52" y="298" width="318" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><circle cx="84" cy="310" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="108" cy="324" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="132" cy="306" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="158" cy="320" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="184" cy="308" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="206" cy="328" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="120" cy="338" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="172" cy="340" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="96" cy="354" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="146" cy="356" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="196" cy="352" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="228" cy="316" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="244" cy="344" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="268" cy="314" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="288" cy="336" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="312" cy="320" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="260" cy="354" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="300" cy="356" r="3.6" fill="#94a3b8" opacity="0.25"/><circle cx="280" cy="326" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="316" cy="346" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="334" cy="314" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="338" cy="350" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><rect x="260" y="304" width="98" height="60" rx="6" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3"/><g>
+  <rect x="274" y="349.5" width="70" height="17" rx="8.5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="309" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">仅扫红星子集</text>
+</g>
+    <text x="392" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">① 先用 B-Tree(tenant_id) 筛出该租户行</text>
+<text x="392" y="333" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">② 再对这些行逐一算距离</text>
+<text x="392" y="354" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#78350f">• 小租户 (100行) 极快；大租户 (50万行) 炸裂</text>
+    <line x1="816" y1="334" x2="842" y2="334" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+    <rect x="846" y="306" width="222" height="56" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="957" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">大租户退化 Exact KNN (500ms+)</text>
+  
+
+    <g filter="url(#sh)">
+  <rect x="34" y="396" width="1052" height="126" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="34.7" y="396.7" width="1050.6" height="32" rx="11" fill="#d1fae5"/>
+  <rect x="34.7" y="416" width="1050.6" height="12.7" fill="#d1fae5"/>
+  <rect x="44" y="402" width="40" height="20" rx="5" fill="#047857"/>
+  <text x="64" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">0.8+</text>
+  <text x="581" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">泳道 3：Iterative Index Scans（pgvector 0.8+ 迭代扫描——救星！）</text>
+  <line x1="35" y1="428.5" x2="1085" y2="428.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="52" y="438" width="318" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><circle cx="84" cy="450" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="108" cy="464" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="132" cy="446" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="158" cy="460" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="184" cy="448" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="206" cy="468" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="120" cy="478" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="172" cy="480" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="96" cy="494" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="146" cy="496" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="196" cy="492" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="228" cy="456" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="244" cy="484" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="268" cy="454" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="288" cy="476" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="312" cy="460" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="260" cy="494" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="300" cy="496" r="3.6" fill="#94a3b8" opacity="0.7"/><circle cx="280" cy="466" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="316" cy="486" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="334" cy="454" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><circle cx="338" cy="490" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1"/><ellipse cx="220" cy="472" rx="126" ry="30" fill="#d1fae5" fill-opacity="0.28" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3"/><ellipse cx="170" cy="472" rx="56" ry="20" fill="none" stroke="#047857" stroke-width="1.4" stroke-dasharray="3 2"/><g>
+  <rect x="216.5" y="439.5" width="79" height="17" rx="8.5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="256" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">动态扩张捞红星</text>
+</g>
+    <text x="392" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">① 第一批 40 个过滤后只剩 1 条红星？</text>
+<text x="392" y="473" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">② 不放弃！自动沿图边继续往外扩展</text>
+<text x="392" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">③ 边搜边过滤直到凑够 LIMIT 10 或触上限</text>
+    <line x1="816" y1="474" x2="842" y2="474" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+    <rect x="846" y="446" width="222" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="957" y="474" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">稳拿 Top-10（上限 max_scan_tuples）</text>
+  
+
+  <!-- Legend + mode note -->
+  <rect x="34" y="534" width="1052" height="36" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="560" y="552" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">灰点 = 其他大租户 (99.99%) ｜ 红星 = 目标小租户 (0.01%) ｜ 迭代扫描模式：strict_order（严格有序略慢） vs relaxed_order（更快，外层重排 Top-10 即可）</text>
+
+  
+</svg>

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 582" width="1120" height="582" role="img" aria-labelledby="t desc">
+  <title id="t">React 虚拟 DOM Diff 降至 O(n) 的三大启发式原则</title>
+  <desc id="desc">React 放弃了昂贵的 O(n³) 最小编辑距离，换来三条极其贴近真实 UI 规律的 O(n) 工程假设</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="582" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="580.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Diff 算法</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">React 虚拟 DOM Diff 降至 O(n) 的三大启发式原则</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">React 放弃了昂贵的 O(n³) 最小编辑距离，换来三条极其贴近真实 UI 规律的 O(n) 工程假设</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top banner -->
+  <g>
+  <rect x="256" y="98" width="608" height="30" rx="15" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="560" y="113" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">通用树 Diff 算法  O(n³)   →   三条工程启发式假设   →   线性时间  O(n)</text>
+</g>
+
+  <!-- Card 1: Same level only -->
+  <g filter="url(#sh)">
+  <rect x="32" y="146" width="334" height="382" rx="12" fill="#f8fafc" stroke="#fecdd3" stroke-width="1.5"/>
+  <rect x="32.75" y="146.75" width="332.5" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="32.75" y="170" width="332.5" height="12.75" fill="#ffe4e6"/>
+  <text x="199" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">① 只做同层比较（不跨层移动）</text>
+  <line x1="33" y1="182.5" x2="365" y2="182.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="199" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#64748b">旧树</text>
+  <g>
+  <rect x="152" y="214" width="94" height="26" rx="13" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="199" y="227" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">&lt;div&gt;</text>
+</g>
+  <line x1="199" y1="240" x2="199" y2="260" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="130" y="262" width="138" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="199" y="276" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#78350f">&lt;Counter /&gt;</text>
+</g>
+
+  <line x1="199" y1="298" x2="199" y2="332" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="110" y="304" width="178" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="199" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">跨层包裹变更</text>
+</g>
+
+  <text x="199" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#64748b">新树</text>
+  <g>
+  <rect x="144" y="360" width="110" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="199" y="373" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">&lt;section&gt;</text>
+</g>
+  <line x1="199" y1="386" x2="199" y2="406" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="120" y="408" width="158" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="199" y="422" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">+ 新建 &lt;Counter /&gt;</text>
+</g>
+
+  <rect x="50" y="452" width="298" height="60" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="62" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">✕ 直接卸载旧树再新建</text>
+<text x="62" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">不试图“搬运复用”，内部 state 归零！</text>
+
+  <!-- Card 2: Different type rebuild -->
+  <g filter="url(#sh)">
+  <rect x="393" y="146" width="334" height="382" rx="12" fill="#f8fafc" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="393.75" y="146.75" width="332.5" height="36" rx="11" fill="#fef3c7"/>
+  <rect x="393.75" y="170" width="332.5" height="12.75" fill="#fef3c7"/>
+  <text x="560" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#78350f">② 不同类型节点直接推倒重建</text>
+  <line x1="394" y1="182.5" x2="726" y2="182.5" stroke="#fde68a" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="560" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#64748b">旧树</text>
+  <g>
+  <rect x="513" y="214" width="94" height="26" rx="13" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="227" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">&lt;div&gt;</text>
+</g>
+  <line x1="540" y1="240" x2="510" y2="264" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+  <line x1="580" y1="240" x2="610" y2="264" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="454" y="264" width="96" height="26" rx="13" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="502" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">&lt;Header/&gt;</text>
+</g>
+  <g>
+  <rect x="570" y="264" width="96" height="26" rx="13" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="618" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">&lt;Content/&gt;</text>
+</g>
+
+  <line x1="560" y1="298" x2="560" y2="332" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="472" y="304" width="176" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">div → span 类型变了</text>
+</g>
+
+  <text x="560" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#64748b">新树</text>
+  <g>
+  <rect x="513" y="360" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="373" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#78350f">&lt;span&gt;</text>
+</g>
+  <line x1="540" y1="386" x2="510" y2="410" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-em)"/>
+  <line x1="580" y1="386" x2="610" y2="410" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="454" y="410" width="96" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="502" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">+ 新挂载</text>
+</g>
+  <g>
+  <rect x="570" y="410" width="96" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="618" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">+ 新挂载</text>
+</g>
+
+  <rect x="411" y="452" width="298" height="60" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="423" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">不再向下白费力气对比子节点</text>
+<text x="423" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">旧子树整棵卸载，新子树从零创建。</text>
+
+  <!-- Card 3: key for lists -->
+  <g filter="url(#sh)">
+  <rect x="754" y="146" width="334" height="382" rx="12" fill="#f8fafc" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="754.75" y="146.75" width="332.5" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="754.75" y="170" width="332.5" height="12.75" fill="#d1fae5"/>
+  <text x="921" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">③ 同层列表靠 key 精准识别</text>
+  <line x1="755" y1="182.5" x2="1087" y2="182.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="921" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#64748b">旧列表</text>
+  <g>
+  <rect x="792" y="218" width="120" height="30" rx="15" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="852" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">A  (key=&quot;id1&quot;)</text>
+</g>
+  <g>
+  <rect x="928" y="218" width="120" height="30" rx="15" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="988" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">B  (key=&quot;id2&quot;)</text>
+</g>
+
+  <line x1="852" y1="248" x2="922" y2="374" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <line x1="988" y1="248" x2="1020" y2="374" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="846" y="296" width="150" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="921" y="307" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">头部插入 C (key=&quot;id3&quot;)</text>
+</g>
+
+  <text x="921" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#64748b">新列表</text>
+  <g>
+  <rect x="774" y="376" width="92" height="32" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="820" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">+ 新建 C</text>
+</g>
+  <g>
+  <rect x="874" y="376" width="92" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="920" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">✓ 复用 A</text>
+</g>
+  <g>
+  <rect x="974" y="376" width="92" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="1020" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">✓ 复用 B</text>
+</g>
+
+  <rect x="772" y="452" width="298" height="60" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="784" y="469" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 有唯一稳定 key → O(n) 复用</text>
+<text x="784" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">无 key 或用 index 会退化成全量重刷错位！</text>
+  
+  <line x1="32" y1="540" x2="1088" y2="540" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">工程启示：不要在 render 中动态定义子组件函数（每次引用都是新类型，会导致整棵子树反复卸载重建！）。</text>
+</svg>

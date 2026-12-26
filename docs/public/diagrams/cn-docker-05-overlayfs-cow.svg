@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">OverlayFS 联合文件系统分层结构与写时复制（COW）/ Whiteout 删除全流程</title>
+  <desc id="desc">一眼看懂镜像多层如何共享省空间，以及修改大文件卡顿与删除遮盖的底层真相</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">OverlayFS</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">OverlayFS 联合文件系统分层结构与写时复制（COW）/ Whiteout 删除全流程</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一眼看懂镜像多层如何共享省空间，以及修改大文件卡顿与删除遮盖的底层真相</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="112" width="454" height="410" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="46.7" y="112.7" width="452.6" height="36" rx="9" fill="#f1f5f9"/>
+  <rect x="46.7" y="136" width="452.6" height="12.7" fill="#f1f5f9"/>
+  <text x="273" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#1e293b">OverlayFS 四层叠放结构</text>
+  <line x1="47" y1="148.5" x2="499" y2="148.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="68" y="168" width="320" height="52" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="228" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">merged（统一挂载视图）</text>
+<text x="228" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#0369a1">容器内看到的唯一目录：bin/app · 新 nginx.conf · run.pid</text>
+<rect x="68" y="238" width="320" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="228" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">upperdir（容器可写层）</text>
+<text x="228" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">tmp/run.pid  ·  新版 etc/nginx.conf  ·  char 0/0 old.log</text>
+<rect x="68" y="322" width="320" height="54" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="228" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">lowerdir L3（只读镜像层）</text>
+<text x="228" y="359" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#4338ca">etc/nginx.conf  ·  data/old.log（被遮盖）</text>
+<rect x="68" y="386" width="320" height="54" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="228" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">lowerdir L1/L2（只读基础层）</text>
+<text x="228" y="423" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#4338ca">bin/app  ·  libc  ·  alpine rootfs</text>
+<rect x="400" y="238" width="84" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="442" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">workdir</text>
+<text x="442" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">原子操作区</text>
+<path d="M 86 350 C 56 320, 56 290, 86 270" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<rect x="68" y="454" width="416" height="52" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="276" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">100 个容器物理共享同一份 lowerdir！</text>
+<text x="276" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">→ 容器 2 只需再新建一个极小的 upperdir 即可运行</text>
+<g filter="url(#sh)">
+  <rect x="526" y="112" width="546" height="122" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="526.7" y="112.7" width="544.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="526.7" y="134" width="544.6" height="12.7" fill="#d1fae5"/>
+  <rect x="536" y="119" width="32" height="20" rx="5" fill="#059669"/>
+  <text x="552" y="129" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">①</text>
+  <text x="577" y="129" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">新建文件（Create）：tmp/run.pid</text>
+  <line x1="527" y1="146.5" x2="1071" y2="146.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="544" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• 直接写入最上层可写层 upperdir，开销极小。</text>
+<text x="544" y="190" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• 不触碰任何下层 lowerdir 只读镜像。</text>
+<text x="544" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• merged 视图立刻可见新文件。</text>
+<g filter="url(#sh)">
+  <rect x="526" y="254" width="546" height="132" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="526.7" y="254.7" width="544.6" height="34" rx="9" fill="#fef3c7"/>
+  <rect x="526.7" y="276" width="544.6" height="12.7" fill="#fef3c7"/>
+  <rect x="536" y="261" width="32" height="20" rx="5" fill="#f59e0b"/>
+  <text x="552" y="271" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">②</text>
+  <text x="577" y="271" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">修改镜像文件（COW / copy_up）：etc/nginx.conf</text>
+  <line x1="527" y1="288.5" x2="1071" y2="288.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="544" y="310" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• 先触发 copy_up：把整个文件从 lowerdir 拷贝到 upperdir。</text>
+<text x="544" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• 再在 upperdir 副本上修改，下层原文件永远不变！</text>
+<text x="544" y="354" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">⚠ 警告：1GB 文件改 1 字节，也复制整整 1GB（写放大卡顿）！</text>
+<g filter="url(#sh)">
+  <rect x="526" y="406" width="546" height="116" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="526.7" y="406.7" width="544.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="526.7" y="428" width="544.6" height="12.7" fill="#ffe4e6"/>
+  <rect x="536" y="413" width="32" height="20" rx="5" fill="#e11d48"/>
+  <text x="552" y="423" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">③</text>
+  <text x="577" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">删除镜像文件（Whiteout）：data/old.log</text>
+  <line x1="527" y1="440.5" x2="1071" y2="440.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="544" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• lowerdir 只读删不掉！于是内核在 upperdir 写入</text>
+<text x="544" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">  特殊字符设备节点 char 0/0（whiteout“白障”）遮盖下层。</text>
+<text x="544" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#1e293b">• merged 从上往下穿透时被挡住，容器里“以为它已删除”。</text>
+<rect x="46" y="536" width="1026" height="42" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="58" y="553" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">最佳实践：高频写入的数据库/日志文件不要放在容器可写层，应挂载 Volume 直通宿主机，绕过 OverlayFS copy_up 开销！</text>
+  
+</svg>

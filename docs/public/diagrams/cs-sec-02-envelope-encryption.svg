@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 618" width="1120" height="618" role="img" aria-labelledby="t desc">
+  <title id="t">信封加密（Envelope Encryption）：把“大锁锁数据、主锁锁小锁”变成密钥轮换与加密碎纸机</title>
+  <desc id="desc">打通云原生 KMS / HSM 密钥管理核心设计，为跨国 GDPR 注销合规埋下关键基石</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="618" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="616.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">信封加密</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">信封加密（Envelope Encryption）：把“大锁锁数据、主锁锁小锁”变成密钥轮换与加密碎纸机</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通云原生 KMS / HSM 密钥管理核心设计，为跨国 GDPR 注销合规埋下关键基石</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT PANEL: Encryption Nesting -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="514" height="460" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="98.7" width="512.6" height="36" rx="9" fill="#e2e8f0"/>
+  <rect x="32.7" y="122" width="512.6" height="12.7" fill="#e2e8f0"/>
+  <text x="289" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0f172a">左侧 · 写入时两层嵌套封装</text>
+  <line x1="33" y1="134.5" x2="545" y2="134.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Outer Golden Vault: KEK -->
+  <rect x="54" y="148" width="470" height="106" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="7 4"/>
+  <g transform="translate(82,174) scale(1)">
+  <path d="M -4 -1 L -4 -5 A 4 4 0 0 1 4 -5 L 4 -1" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-1" width="14" height="10" rx="2.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>
+  <circle cx="0" cy="3.5" r="1.4" fill="#78350f"/>
+  <line x1="0" y1="4.5" x2="0" y2="6.8" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+  <text x="102" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">KEK 主密钥（Key Encryption Key）</text>
+  <g>
+  <rect x="360" y="162" width="106" height="20" rx="10" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="413" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">KMS / HSM 硬件保护</text>
+</g>
+  <text x="70" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">• 永远只留在 KMS / HSM 内部，绝不离开硬件边界！</text>
+<text x="70" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">• 应用内存与代码仓库永不接触明文主密钥；只负责加密几十字节 DEK</text>
+
+  <!-- Inner Envelope: DEK wrapping Data -->
+  <rect x="54" y="294" width="308" height="134" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="70" y="314" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">中间信封 · DEK（每个用户/文件独一把）</text>
+  <text x="70" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">极快 AES-256-GCM 本地加解密</text>
+  <rect x="74" y="346" width="268" height="66" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="208" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0f172a">业务敏感明文数据</text>
+  <text x="208" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">身份证 / 历史订单（MB ~ 几十 GB）</text>
+
+  <!-- Arrow DEK up to KEK and down as Cipher DEK -->
+  <line x1="362" y1="320" x2="430" y2="256" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="325.5" y="264.5" width="101" height="19" rx="9.5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="376" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">仅加密几十字节 DEK</text>
+</g>
+  <line x1="454" y1="256" x2="454" y2="456" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="424" y="355" width="60" height="22" rx="11" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="454" y="366" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">密文 DEK</text>
+</g>
+
+  <!-- DB Storage -->
+  <line x1="208" y1="428" x2="208" y2="456" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <rect x="54" y="460" width="470" height="78" rx="10" fill="#0f172a"/>
+  <text x="289" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#cbd5e1">落盘存储进数据库 / 对象存储（二者成对保存）</text>
+  <rect x="74" y="494" width="268" height="30" rx="6" fill="#0284c7"/>
+  <text x="208" y="509" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">业务数据密文（可能 100TB）</text>
+  <rect x="356" y="494" width="148" height="30" rx="6" fill="#d97706"/>
+  <text x="430" y="509" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">密文 DEK（数十 B）</text>
+
+  <!-- RIGHT PANEL: Two Superpowers -->
+  <g filter="url(#sh)">
+  <rect x="572" y="98" width="516" height="210" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="572.75" y="98.75" width="514.5" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="572.75" y="122" width="514.5" height="12.75" fill="#d1fae5"/>
+  <text x="830" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">超能力 1 · 零停机秒级轮换主密钥 (KEK)</text>
+  <line x1="573" y1="134.5" x2="1087" y2="134.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="598" y="162" width="96" height="28" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="646" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">密文 DEK</text>
+</g>
+  <line x1="696" y1="176" x2="742" y2="176" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="758" y="162" width="112" height="28" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="814" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#065f46">旧 KEK 解开</text>
+</g>
+  <line x1="872" y1="176" x2="916" y2="176" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="932" y="162" width="120" height="28" rx="14" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="992" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">新 KEK 重锁</text>
+</g>
+  <rect x="596" y="210" width="468" height="78" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="608" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">• 只需重加密那短短几十字节的「密文 DEK」即可完成全站换锁！</text>
+<text x="608" y="244.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">• 完全不用碰那 100TB 庞大的业务数据密文，零 IO 风暴、零停机！</text>
+<text x="608" y="261" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">• 轻松满足 PCI-DSS / 等保 / 金融行业每年强制密钥轮换合规。</text>
+
+  <g filter="url(#sh)">
+  <rect x="572" y="326" width="516" height="232" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="572.75" y="326.75" width="514.5" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="572.75" y="350" width="514.5" height="12.75" fill="#ffe4e6"/>
+  <text x="830" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">超能力 2 · GDPR 加密碎纸机 (Crypto-shredding)</text>
+  <line x1="573" y1="362.5" x2="1087" y2="362.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="600" y="382" width="156" height="28" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="678" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">用户张三申请注销</text>
+</g>
+  <line x1="758" y1="396" x2="816" y2="396" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <rect x="820" y="376" width="242" height="40" rx="8" fill="#e11d48"/>
+  <g>
+  <circle cx="846" cy="396" r="10" fill="#9f1239"/>
+  <path d="M 842.2 392.2 L 849.8 399.8 M 849.8 392.2 L 842.2 399.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+  <text x="952" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">永久销毁张三专属 DEK</text>
+
+  <!-- Fan-out to 4 storage systems -->
+  <line x1="941" y1="416" x2="638" y2="446" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><line x1="941" y1="416" x2="764" y2="446" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><line x1="941" y1="416" x2="890" y2="446" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><line x1="941" y1="416" x2="1016" y2="446" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+  <rect x="592" y="450" width="112" height="58" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="648" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">MySQL 主库</text>
+    <text x="648" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#be123c">行数据成乱码</text><rect x="716" y="450" width="112" height="58" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="772" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Elasticsearch</text>
+    <text x="772" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#be123c">索引成乱码</text><rect x="840" y="450" width="112" height="58" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="896" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Kafka 队列</text>
+    <text x="896" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#be123c">历史消息乱码</text><rect x="964" y="450" width="112" height="58" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="1020" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">3年冷备快照</text>
+    <text x="1020" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" fill="#be123c">离线也解不开</text>
+  <text x="830" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">瞬间让全链路（含不可变冷备份）里的密文变成宇宙大爆炸都解不开的永久乱码！</text>
+
+  <line x1="32" y1="576" x2="1088" y2="576" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="596" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">核心哲学：大体积业务数据交给本地极快 DEK，只有短短几十字节的 DEK 才劳烦 KMS 里的主密钥 KEK。</text>
+</svg>

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">对象存储私有桶安全分发与多层防盗链防线图</title>
+  <desc id="desc">Referer 只能挡住老实浏览器，真正防盗刷与保护付费私有资产靠“时效签名 + OAC 源站闭锁 + 动态水印”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">纵深防御</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">对象存储私有桶安全分发与多层防盗链防线图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Referer 只能挡住老实浏览器，真正防盗刷与保护付费私有资产靠“时效签名 + OAC 源站闭锁 + 动态水印”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="462" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="142" width="178" height="356" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="46.7" y="142.7" width="176.6" height="34" rx="9" fill="#f1f5f9"/>
+  <rect x="46.7" y="164" width="176.6" height="12.7" fill="#f1f5f9"/>
+  <text x="135" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">三类外部访问者</text>
+  <line x1="47" y1="176.5" x2="223" y2="176.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="196" width="142" height="72" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="135" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">✅ 正常会员浏览器</text>
+<text x="135" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">带合法时效签名</text>
+<rect x="64" y="292" width="142" height="72" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="135" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">⚠ 盗链小网站</text>
+<text x="135" y="341" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">非法外链 img src</text>
+<rect x="64" y="388" width="142" height="72" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="135" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">🚫 伪造 curl 爬虫</text>
+<text x="135" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">伪造 Referer 刷 500/s</text>
+<g filter="url(#sh)">
+  <rect x="264" y="142" width="146" height="356" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="264.8" y="142.8" width="144.4" height="52" rx="9" fill="#ffe4e6"/>
+  <rect x="264.8" y="182" width="144.4" height="12.8" fill="#ffe4e6"/>
+  <text x="337" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">边缘 WAF + IP 频控</text>
+  <line x1="265" y1="194.5" x2="409" y2="194.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="301" y="130" width="72" height="20" rx="10" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="337" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">防线 ①</text>
+</g>
+<text x="337" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">拦死每秒 500 次</text>
+<text x="337" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">的恶意爬虫刷量</text>
+<text x="337" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337"></text>
+<text x="337" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">挡住：curl 洪峰</text>
+<g filter="url(#sh)">
+  <rect x="432" y="142" width="146" height="356" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="432.8" y="142.8" width="144.4" height="52" rx="9" fill="#fef3c7"/>
+  <rect x="432.8" y="182" width="144.4" height="12.8" fill="#fef3c7"/>
+  <text x="505" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">Referer 白名单</text>
+  <line x1="433" y1="194.5" x2="577" y2="194.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="469" y="130" width="72" height="20" rx="10" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="505" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">防线 ②</text>
+</g>
+<text x="505" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#78350f">挡住盗链小网站</text>
+<text x="505" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#78350f"></text>
+<text x="505" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#78350f">⚠ 防君子不防小人!</text>
+<text x="505" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#78350f">curl 秒伪造 Referer</text>
+<text x="505" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#78350f">App 需放行空值</text>
+<g filter="url(#sh)">
+  <rect x="600" y="142" width="146" height="356" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="600.8" y="142.8" width="144.4" height="52" rx="9" fill="#e0f2fe"/>
+  <rect x="600.8" y="182" width="144.4" height="12.8" fill="#e0f2fe"/>
+  <text x="673" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">URL 时效签名</text>
+  <line x1="601" y1="194.5" x2="745" y2="194.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="637" y="130" width="72" height="20" rx="10" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="673" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">防线 ③</text>
+</g>
+<text x="673" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e">HMAC(path+exp+uid)</text>
+<text x="673" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e">过期/篡改直返 403</text>
+<text x="673" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e"></text>
+<text x="673" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e">视频用目录级签名</text>
+<text x="673" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e">放行整条 .m3u8/.ts</text>
+<g filter="url(#sh)">
+  <rect x="768" y="142" width="146" height="356" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="768.8" y="142.8" width="144.4" height="52" rx="9" fill="#e0e7ff"/>
+  <rect x="768.8" y="182" width="144.4" height="12.8" fill="#e0e7ff"/>
+  <text x="841" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">水印 + OAC 回源</text>
+  <line x1="769" y1="194.5" x2="913" y2="194.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="805" y="130" width="72" height="20" rx="10" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="841" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">防线 ④</text>
+</g>
+<text x="841" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">动态明/盲水印追责</text>
+<text x="841" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">禁止任何公网直连</text>
+<text x="841" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81"></text>
+<text x="841" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">只认 CDN 专用身份</text>
+<text x="841" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">(AWS OAC / OAI)</text>
+<g filter="url(#sh)">
+  <rect x="944" y="196" width="128" height="248" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+  <rect x="945.1" y="197.1" width="125.8" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="945.1" y="222" width="125.8" height="13.1" fill="#d1fae5"/>
+  <text x="1008" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">私有 Bucket</text>
+  <line x1="945" y1="234.5" x2="1071" y2="234.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="1008" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">Block Public</text>
+<text x="1008" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">Access = ON</text>
+<text x="1008" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">🔒 零公网裸奔</text>
+<text x="1008" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">仅 OAC 可读</text>
+<line x1="206" y1="232" x2="940" y2="232" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="459" y="221" width="234" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="576" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">合法会员全程绿灯通行 → 读取私有资源</text>
+</g>
+<line x1="206" y1="328" x2="428" y2="328" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="416" y="316" width="32" height="24" rx="12" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="432" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fff">✗</text>
+</g>
+<line x1="206" y1="424" x2="260" y2="424" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="248" y="412" width="32" height="24" rx="12" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="264" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fff">✗</text>
+</g>
+<rect x="46" y="510" width="1026" height="42" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="58" y="527" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">公开静态资源（Logo/公开商品图）：CDN + Referer/限频即可 ｜ 私有付费资源（课程视频/财报/私信图）：必须关闭公共读 + URL 时效签名 + OAC 回源！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全底线：所有业务私有桶务必开启 Block Public Access，绝不依赖“文件名是 UUID 别人猜不到”的侥幸心理</text>
+</svg>

@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 604" width="1120" height="604" role="img" aria-labelledby="t desc">
+  <title id="t">后端语言选型决策树：从「团队几个人」到「核心业务瓶颈」四问定乾坤</title>
+  <desc id="desc">把抽象的语言优缺点翻译成明天技术评审会上就能拍板落地的四步筛选路径</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="604" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="602.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">决策树拓扑图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">后端语言选型决策树：从「团队几个人」到「核心业务瓶颈」四问定乾坤</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把抽象的语言优缺点翻译成明天技术评审会上就能拍板落地的四步筛选路径</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Entry pill -->
+  <g>
+  <rect x="330" y="104" width="460" height="28" rx="14" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="560" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#f8fafc">技术评审会拍板入口：从团队规模与核心瓶颈依次过 4 道筛</text>
+</g>
+  <line x1="560" y1="132" x2="155" y2="158" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+
+  
+    <!-- Question Card -->
+    <g filter="url(#sh)">
+  <rect x="36" y="164" width="238" height="136" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <rect x="36.9" y="164.9" width="236.2" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="36.9" y="186" width="236.2" height="12.9" fill="#d1fae5"/>
+  <text x="155" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">问题 ①</text>
+  <line x1="37" y1="198.5" x2="273" y2="198.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="155" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">核心护城河是不是</text>
+<text x="155" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">AI / LLM / 数据科学</text>
+<text x="155" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">或重度算法服务？</text>
+
+    <!-- YES drop arrow -->
+    <line x1="155" y1="300" x2="155" y2="348" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+    <g>
+  <rect x="140" y="313" width="30" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="155" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">是</text>
+</g>
+
+    <!-- Answer Card -->
+    <g filter="url(#sh)">
+  <rect x="36" y="350" width="238" height="146" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+</g>
+    <g>
+  <rect x="107" y="362" width="96" height="28" rx="14" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="155" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">Python</text>
+</g>
+    <text x="155" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">FastAPI + 独立 Worker</text>
+    <line x1="54" y1="424" x2="256" y2="424" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="155" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">AI 生态不可替代，研发效率极高；</text>
+<text x="155" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">计算热路径按需下沉 Rust/C++/Go</text>
+
+    <line x1="276" y1="232" x2="303" y2="232" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+         <g>
+  <rect x="275.5" y="202.5" width="28" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="289.5" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">否</text>
+</g>
+
+    <!-- Question Card -->
+    <g filter="url(#sh)">
+  <rect x="305" y="164" width="238" height="136" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="305.9" y="164.9" width="236.2" height="34" rx="11" fill="#e0f2fe"/>
+  <rect x="305.9" y="186" width="236.2" height="12.9" fill="#e0f2fe"/>
+  <text x="424" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0c4a6e">问题 ②</text>
+  <line x1="306" y1="198.5" x2="542" y2="198.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="424" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">是不是云原生基建、</text>
+<text x="424" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">API 网关 / 高密度容器</text>
+<text x="424" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">长连接推送或 CLI？</text>
+
+    <!-- YES drop arrow -->
+    <line x1="424" y1="300" x2="424" y2="348" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+    <g>
+  <rect x="409" y="313" width="30" height="20" rx="10" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="424" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">是</text>
+</g>
+
+    <!-- Answer Card -->
+    <g filter="url(#sh)">
+  <rect x="305" y="350" width="238" height="146" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+</g>
+    <g>
+  <rect x="376" y="362" width="96" height="28" rx="14" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="424" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">Go</text>
+</g>
+    <text x="424" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">极简运维 · FinOps 降本</text>
+    <line x1="323" y1="424" x2="525" y2="424" stroke="#bae6fd" stroke-width="1"/>
+    <text x="424" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">20MB 镜像 + 毫秒冷启动 + 低内存；</text>
+<text x="424" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">高密度部署直接砍半云账单</text>
+
+    <line x1="545" y1="232" x2="572" y2="232" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+         <g>
+  <rect x="544.5" y="202.5" width="28" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="558.5" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">否</text>
+</g>
+
+    <!-- Question Card -->
+    <g filter="url(#sh)">
+  <rect x="574" y="164" width="238" height="136" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="574.9" y="164.9" width="236.2" height="34" rx="11" fill="#fef3c7"/>
+  <rect x="574.9" y="186" width="236.2" height="12.9" fill="#fef3c7"/>
+  <text x="693" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">问题 ③</text>
+  <line x1="575" y1="198.5" x2="811" y2="198.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="693" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">是不是复杂金融交易、</text>
+<text x="693" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">大型电商 / ERP，需要</text>
+<text x="693" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">百人协作与成熟框架？</text>
+
+    <!-- YES drop arrow -->
+    <line x1="693" y1="300" x2="693" y2="348" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+    <g>
+  <rect x="678" y="313" width="30" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="693" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">是</text>
+</g>
+
+    <!-- Answer Card -->
+    <g filter="url(#sh)">
+  <rect x="574" y="350" width="238" height="146" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+</g>
+    <g>
+  <rect x="640.5" y="362" width="105" height="28" rx="14" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="693" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">Java (JDK 25)</text>
+</g>
+    <text x="693" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">Spring Boot 3 + 稳健生态</text>
+    <line x1="592" y1="424" x2="794" y2="424" stroke="#fde68a" stroke-width="1"/>
+    <text x="693" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">强静态类型 + 分布式事务积淀；</text>
+<text x="693" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">大团队十年可维护性标杆</text>
+
+    <line x1="814" y1="232" x2="841" y2="232" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+         <g>
+  <rect x="813.5" y="202.5" width="28" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="827.5" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">否</text>
+</g>
+
+    <!-- Question Card -->
+    <g filter="url(#sh)">
+  <rect x="843" y="164" width="238" height="136" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="843.9" y="164.9" width="236.2" height="34" rx="11" fill="#ede9fe"/>
+  <rect x="843.9" y="186" width="236.2" height="12.9" fill="#ede9fe"/>
+  <text x="962" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#4c1d95">问题 ④</text>
+  <line x1="844" y1="198.5" x2="1080" y2="198.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="962" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">只是 3~5 人初创全栈</text>
+<text x="962" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">做普通 B/C 端 MVP，</text>
+<text x="962" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">以上极端全不占？</text>
+
+    <!-- YES drop arrow -->
+    <line x1="962" y1="300" x2="962" y2="348" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arr-vi)"/>
+    <g>
+  <rect x="941" y="313" width="42" height="20" rx="10" fill="#6d28d9" stroke="#6d28d9" stroke-width="1"/>
+  <text x="962" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">兜底</text>
+</g>
+
+    <!-- Answer Card -->
+    <g filter="url(#sh)">
+  <rect x="843" y="350" width="238" height="146" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+</g>
+    <g>
+  <rect x="903" y="362" width="118" height="28" rx="14" fill="#6d28d9" stroke="#6d28d9" stroke-width="1"/>
+  <text x="962" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">选最熟语言 / TS</text>
+</g>
+    <text x="962" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#4c1d95">切忌过早拆分多语言！</text>
+    <line x1="861" y1="424" x2="1063" y2="424" stroke="#ddd6fe" stroke-width="1"/>
+    <text x="962" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#6d28d9">先跑通商业闭环最值钱！可前后端</text>
+<text x="962" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#6d28d9">同源 Node/TS + 独立 Python AI</text>
+
+    
+
+  <!-- 5-year veteran rule banner -->
+  <rect x="36" y="518" width="1048" height="62" rx="11" fill="#0f172a"/>
+  <g>
+  <rect x="52" y="536" width="79" height="26" rx="13" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="91.5" y="549" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">5 年老兵铁律</text>
+</g>
+  <text x="168" y="539" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#f8fafc">多语言混搭是有「隐性税」的：三套 CI/CD、三套监控告警 SDK、三套值班招人与心智切换成本！</text>
+  <text x="168" y="562" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#cbd5e1">只有当某块核心业务的收益（如 AI 生态或云成本降半）远超多语言维护税时，才值得引入第二门后端语言。</text>
+  
+  
+</svg>

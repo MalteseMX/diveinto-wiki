@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Kafka 架构演进对比：旧 ZooKeeper 双系统痛点 vs KRaft 统一元数据日志</title>
+  <desc id="desc">消灭 ZooKeeper 外部依赖，并用 Standby 热备日志回放把百万分区切主从分钟级压到亚秒级</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构演进</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Kafka 架构演进对比：旧 ZooKeeper 双系统痛点 vs KRaft 统一元数据日志</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">消灭 ZooKeeper 外部依赖，并用 Standby 热备日志回放把百万分区切主从分钟级压到亚秒级</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="98" width="1056" height="204" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+<rect x="32.75" y="98.75" width="1054.5" height="36" rx="11" fill="#ffe4e6"/>
+<rect x="32.75" y="122" width="1054.5" height="12.75" fill="#ffe4e6"/>
+<text x="560" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#9f1239">传统模式：ZooKeeper 双系统架构（Kafka 2.x / 3.x，4.0 已彻底移除）</text>
+<line x1="33" y1="134.5" x2="1087" y2="134.5" stroke="#fda4af" stroke-opacity="0.35" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="56" y="158" width="138" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+</g>
+<text x="125" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0f172a">Broker 1</text>
+<text x="125" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#475569">Active Controller</text>
+<g filter="url(#sh)">
+  <rect x="214" y="158" width="138" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+</g>
+<text x="283" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0f172a">Broker 2</text>
+<text x="283" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#475569">数据节点</text>
+<g filter="url(#sh)">
+  <rect x="372" y="158" width="138" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+</g>
+<text x="441" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0f172a">Broker 3</text>
+<text x="441" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#475569">数据节点</text>
+<g filter="url(#sh)">
+  <rect x="566" y="148" width="196" height="86" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.7"/>
+  <rect x="566.85" y="148.85" width="194.3" height="26" rx="9" fill="#475569"/>
+  <rect x="566.85" y="162" width="194.3" height="12.85" fill="#475569"/>
+  <text x="664" y="161" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">ZooKeeper 集群（单独运维）</text>
+  <line x1="567" y1="174.5" x2="761" y2="174.5" stroke="#64748b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="664" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">ZK1 · ZK2 · ZK3</text>
+<text x="664" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">存元数据 &amp; 抢临时节点</text>
+<path d="M 125 224 L 125 256 L 664 256 L 664 236" fill="none" stroke="#e11d48" stroke-width="1.8" marker-start="url(#arr-ro)" marker-end="url(#arr-ro)"/>
+<text x="394" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#9f1239">全量拉取 100 万分区元数据（耗时数分钟！）</text>
+<rect x="786" y="148" width="282" height="134" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="798" y="165" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">切主故障链（双源易脑裂）</text>
+<text x="798" y="185" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">① Controller 宕机</text>
+<text x="798" y="201.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">② 众 Broker 抢 ZK 临时节点</text>
+<text x="798" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">③ 新 Controller 全量拉取百万分区</text>
+<text x="798" y="234.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">④ 异步全量推给所有 Broker</text>
+<text x="798" y="251" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">结果：数分钟不可用 + 双运维负担</text>
+<rect x="32" y="320" width="1056" height="218" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<rect x="32.75" y="320.75" width="1054.5" height="36" rx="11" fill="#dcfce7"/>
+<rect x="32.75" y="344" width="1054.5" height="12.75" fill="#dcfce7"/>
+<text x="560" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#065f46">现代模式：KRaft 统一控制面（独立 Controller Quorum + Raft 元数据日志）</text>
+<line x1="33" y1="356.5" x2="1087" y2="356.5" stroke="#86efac" stroke-opacity="0.35" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="56" y="374" width="256" height="144" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="56.8" y="374.8" width="254.4" height="28" rx="9" fill="#4f46e5"/>
+  <rect x="56.8" y="390" width="254.4" height="12.8" fill="#4f46e5"/>
+  <text x="184" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">KRaft Controller Quorum (3 节点)</text>
+  <line x1="57" y1="402.5" x2="311" y2="402.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="74" y="414" width="220" height="26" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="184" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">★ Active Controller（Leader）</text>
+</g>
+<g>
+  <rect x="74" y="448" width="220" height="24" rx="6" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="184" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">Standby 1（内存热备 · 实时回放）</text>
+</g>
+<g>
+  <rect x="74" y="478" width="220" height="24" rx="6" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="184" y="490" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">Standby 2（内存热备 · 实时回放）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="362" y="392" width="284" height="98" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="363" y="393" width="282" height="28" rx="9" fill="#f59e0b"/>
+  <rect x="363" y="408" width="282" height="13" fill="#f59e0b"/>
+  <text x="504" y="406" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">__cluster_metadata（单分区 Raft 日志）</text>
+  <line x1="363" y1="420.5" x2="645" y2="420.5" stroke="#d97706" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="378" y="434" width="44" height="24" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+<rect x="429" y="434" width="44" height="24" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+<rect x="480" y="434" width="44" height="24" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+<rect x="531" y="434" width="44" height="24" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+<rect x="582" y="434" width="44" height="24" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1"/>
+<text x="400" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">m10</text>
+<text x="451" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">m11</text>
+<text x="502" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">m12</text>
+<text x="553" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">m13</text>
+<text x="604" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">m14</text>
+<text x="504" y="475" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">定期 Snapshot 快照 + 增量追加写</text>
+<line x1="312" y1="441" x2="360" y2="441" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="726" y="374" width="342" height="100" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="726.8" y="374.8" width="340.4" height="28" rx="9" fill="#059669"/>
+  <rect x="726.8" y="390" width="340.4" height="12.8" fill="#059669"/>
+  <text x="897" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">Broker 数据面集群（纯读写业务数据）</text>
+  <line x1="727" y1="402.5" x2="1067" y2="402.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="744" y="418" width="94" height="36" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+  <text x="791" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#065f46">Broker 1</text>
+</g>
+<g>
+  <rect x="850" y="418" width="94" height="36" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+  <text x="897" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#065f46">Broker 2</text>
+</g>
+<g>
+  <rect x="956" y="418" width="94" height="36" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+  <text x="1003" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#065f46">Broker 3</text>
+</g>
+<line x1="724" y1="441" x2="648" y2="441" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<text x="686" y="423" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0369a1">Incremental Fetch</text>
+<text x="686" y="459" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0369a1">只拉最新差量！</text>
+<g>
+  <rect x="726" y="485" width="342" height="30" rx="8" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="897" y="500" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">去外部依赖 ｜ 单源真相 ｜ 切主亚秒级 ｜ 分区 20万→百万+</text>
+</g>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Kafka 4.0 已彻底移除 ZooKeeper 支持，KRaft 是现代 Kafka 集群的唯一控制面架构</text>
+</svg>

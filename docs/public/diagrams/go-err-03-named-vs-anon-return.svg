@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">return 不是原子操作：三步拆解彻底看透匿名返回值(10) vs 命名返回值(99)</title>
+  <desc id="desc">把 return 拆成「① 写返回值槽位 → ② 执行全部 defer → ③ 真正 RET 返回」，四类变体秒判对错</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">return 不是原子操作：三步拆解彻底看透匿名返回值(10) vs 命名返回值(99)</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 return 拆成「① 写返回值槽位 → ② 执行全部 defer → ③ 真正 RET 返回」，四类变体秒判对错</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: anonReturn -->
+  <g filter="url(#sh)">
+  <rect x="38" y="106" width="506" height="374" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="38.8" y="106.8" width="504.4" height="40" rx="11" fill="#f1f5f9"/>
+  <rect x="38.8" y="134" width="504.4" height="12.8" fill="#f1f5f9"/>
+  <text x="291" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#1e293b">func anonReturn() int（匿名返回值）</text>
+  <line x1="39" y1="146.5" x2="543" y2="146.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Stack frame visual showing TWO separated slots -->
+  <text x="291" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#475569">关键真相：函数栈帧上有 2 个彼此独立的格子！</text>
+
+  <!-- Step 1 -->
+  <rect x="56" y="178" width="470" height="86" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <g>
+  <rect x="61" y="189" width="50" height="20" rx="10" fill="#475569" stroke="#334155" stroke-width="1"/>
+  <text x="86" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">步骤 ①</text>
+</g>
+  <text x="120" y="199" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">return x（先拷贝进隐藏槽位 _ret）</text>
+  <rect x="76" y="218" width="150" height="36" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="151" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">局部 x = 10</text>
+  <line x1="230" y1="236" x2="296" y2="236" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="241" y="211.5" width="44" height="17" rx="8.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="263" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">值拷贝</text>
+</g>
+  <rect x="300" y="218" width="170" height="36" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="385" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">隐藏 _ret = 10</text>
+
+  <!-- Step 2 -->
+  <rect x="56" y="276" width="470" height="86" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <g>
+  <rect x="61" y="287" width="50" height="20" rx="10" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="86" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">步骤 ②</text>
+</g>
+  <text x="120" y="297" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">defer 执行 x = 99</text>
+  <rect x="76" y="316" width="140" height="36" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="146" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">局部 x = 99</text>
+  <text x="250" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">隔离无关</text>
+  <rect x="284" y="316" width="158" height="36" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="363" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">隐藏 _ret = 10</text>
+  <g>
+  <rect x="449" y="324.5" width="66" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="482" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#065f46">纹丝不动</text>
+</g>
+
+  <!-- Step 3 -->
+  <rect x="56" y="374" width="470" height="88" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <g>
+  <rect x="61" y="388" width="50" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="86" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">步骤 ③</text>
+</g>
+  <text x="120" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">真正 RET 指令返回调用方</text>
+  <text x="74" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">调用方读取隐藏返回值槽位 _ret → 得到：</text>
+  <g>
+  <rect x="390" y="417" width="116" height="30" rx="15" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="448" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#fff">return 10</text>
+</g>
+
+  <!-- RIGHT: namedReturn -->
+  <g filter="url(#sh)">
+  <rect x="576" y="106" width="506" height="374" rx="12" fill="#f8fafc" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="576.8" y="106.8" width="504.4" height="40" rx="11" fill="#ffe4e6"/>
+  <rect x="576.8" y="134" width="504.4" height="12.8" fill="#ffe4e6"/>
+  <text x="829" y="126" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#881337">func namedReturn() (x int)（命名返回值）</text>
+  <line x1="577" y1="146.5" x2="1081" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <text x="829" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">关键真相：签名里的 x 就是返回值槽位本身（无拷贝！）</text>
+
+  <!-- Step 1 -->
+  <rect x="594" y="178" width="470" height="86" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <g>
+  <rect x="599" y="189" width="50" height="20" rx="10" fill="#475569" stroke="#334155" stroke-width="1"/>
+  <text x="624" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">步骤 ①</text>
+</g>
+  <text x="658" y="199" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">return 10（直接写进返回值槽位 x）</text>
+  <rect x="660" y="218" width="338" height="36" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="829" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">唯一槽位  x（即返回值槽）= 10</text>
+
+  <!-- Step 2 -->
+  <rect x="594" y="276" width="470" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <g>
+  <rect x="599" y="287" width="50" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="624" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">步骤 ②</text>
+</g>
+  <text x="658" y="297" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">defer 执行 x = 99（直接改写同一格！）</text>
+  <rect x="620" y="316" width="344" height="36" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="792" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">唯一槽位  x（即返回值槽）= 10 → 99</text>
+  <g>
+  <rect x="979" y="324.5" width="66" height="19" rx="9.5" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="1012" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">原地改写</text>
+</g>
+
+  <!-- Step 3 -->
+  <rect x="594" y="374" width="470" height="88" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <g>
+  <rect x="599" y="388" width="50" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="624" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">步骤 ③</text>
+</g>
+  <text x="658" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">真正 RET 指令返回调用方</text>
+  <text x="612" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">调用方读同一槽位 x → 拿到改后的值：</text>
+  <g>
+  <rect x="928" y="417" width="116" height="30" rx="15" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="986" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#fff">return 99</text>
+</g>
+
+  <!-- Bonus Variants Strip -->
+  <rect x="38" y="498" width="506" height="92" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <g>
+  <rect x="53" y="509" width="86" height="20" rx="10" fill="#4f46e5" stroke="#4338ca" stroke-width="1"/>
+  <text x="96" y="519" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">彩蛋变体 A</text>
+</g>
+  <text x="148" y="519" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#312e81">namedReturnShadow() (x int)</text>
+  <text x="54" y="546" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="400" fill="#312e81">y := 10; defer func() { y = 99 }(); return y</text>
+<text x="54" y="563" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#4338ca">→ 返回 10（defer 改的是局部 y，没碰返回值槽位 x！）</text>
+
+  <rect x="576" y="498" width="506" height="92" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <g>
+  <rect x="591" y="509" width="86" height="20" rx="10" fill="#0f766e" stroke="#115e59" stroke-width="1"/>
+  <text x="634" y="519" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">彩蛋变体 B</text>
+</g>
+  <text x="686" y="519" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#134e4a">namedReturnPlusOne() (x int)</text>
+  <text x="592" y="546" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="400" fill="#134e4a">defer func() { x++ }(); return 0</text>
+<text x="592" y="563" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#0f766e">→ 返回 1（生产常用：defer 里统一包装 err 或塞回 recover 错误）</text>
+  
+  
+</svg>

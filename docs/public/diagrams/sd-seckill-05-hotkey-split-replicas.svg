@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 536" width="1120" height="536" role="img" aria-labelledby="t desc">
+  <title id="t">读热 Key 副本分片打散 vs 写热 Key 库存分桶拆分对比图</title>
+  <desc id="desc">同样是热 Key，“读爆”用多副本冗余读，“写爆”用总额度横向切桶分片扣，绝不能混用！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="536" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="534.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双栏分片图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">读热 Key 副本分片打散 vs 写热 Key 库存分桶拆分对比图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同样是热 Key，“读爆”用多副本冗余读，“写爆”用总额度横向切桶分片扣，绝不能混用！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="394" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Read Hot Key Replicas -->
+  <g filter="url(#sh)">
+  <rect x="44" y="116" width="506" height="368" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="116.7" width="504.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="44.7" y="140" width="504.6" height="12.7" fill="#e0f2fe"/>
+  <text x="297" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">读热 Key 破局：副本分片打散（1 份复制 16 份）</text>
+  <line x1="45" y1="152.5" x2="549" y2="152.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="137" y="163" width="320" height="34" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="297" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">读请求 rand(0, 15) 随机选后缀读</text>
+</g>
+  <line x1="200" y1="197" x2="140" y2="244" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <line x1="297" y1="197" x2="297" y2="244" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <line x1="394" y1="197" x2="454" y2="244" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  
+    <rect x="74" y="246" width="138" height="68" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="143" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">item:888#0</text>
+<text x="143" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">分片 0</text>
+<text x="143" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">完整副本值</text>
+  
+
+    <rect x="228" y="246" width="138" height="68" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="297" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">item:888#1</text>
+<text x="297" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">分片 1</text>
+<text x="297" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">完整副本值</text>
+  
+
+    <rect x="382" y="246" width="138" height="68" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="451" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">item:888#15</text>
+<text x="451" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">分片 15</text>
+<text x="451" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">完整副本值</text>
+  
+  <rect x="68" y="340" width="458" height="120" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="80" y="357" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">关键细节与代价</text>
+<text x="80" y="377" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#0369a1">• 务必去掉 {hash_tag}，否则 16 个副本还是挤在同一个分片！</text>
+<text x="80" y="393.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#0369a1">• 效果：单分片读压力直接降为原来的 1/16！</text>
+<text x="80" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#0369a1">• 代价：更新商品时需更新 16 份或设短 TTL 容忍秒级不一致。</text>
+
+  <!-- Right: Write Hot Key Stock Bucketing -->
+  <g filter="url(#sh)">
+  <rect x="570" y="116" width="506" height="368" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="570.7" y="116.7" width="504.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="570.7" y="140" width="504.6" height="12.7" fill="#d1fae5"/>
+  <text x="823" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">写热 Key 破局：库存横向分桶拆分（10万→16桶）</text>
+  <line x1="571" y1="152.5" x2="1075" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="653" y="163" width="340" height="34" rx="7" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="823" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">抢购请求随机落桶 (某桶空则自动换下一桶!)</text>
+</g>
+  <line x1="726" y1="197" x2="666" y2="244" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <line x1="823" y1="197" x2="823" y2="244" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <line x1="920" y1="197" x2="980" y2="244" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  
+    <rect x="600" y="246" width="138" height="68" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="669" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">stock:b0</text>
+<text x="669" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">分片 0 · 6,250 件</text>
+<text x="669" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">独立 Lua 扣减</text>
+  
+
+    <rect x="754" y="246" width="138" height="68" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="823" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">stock:b1</text>
+<text x="823" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">分片 1 · 6,250 件</text>
+<text x="823" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">独立 Lua 扣减</text>
+  
+
+    <rect x="908" y="246" width="138" height="68" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="977" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">stock:b15</text>
+<text x="977" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">分片 15 · 6,250 件</text>
+<text x="977" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">独立 Lua 扣减</text>
+  
+  <rect x="594" y="340" width="458" height="120" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="606" y="357" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">⚠ 防“部分桶提前售罄误报”</text>
+<text x="606" y="377" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#92400e">• 某桶扣到 0 时不能立刻返回售罄！需顺次尝试其他桶或触发汇总。</text>
+<text x="606" y="393.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#92400e">• 尾盘库存极少时，可将剩余桶归并回单一桶避免用户频繁重试失败。</text>
+<text x="606" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#92400e">• 写入并发能力同样线性放大 16 倍（16 分片同时吃满 CPU）！</text>
+  
+  <line x1="32" y1="494" x2="1088" y2="494" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">共同铁律：无论副本还是分桶，都必须去掉共享 {hash_tag} 才能真正分散到 Redis Cluster 的不同物理分片上。</text>
+</svg>

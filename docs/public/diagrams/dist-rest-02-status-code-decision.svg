@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t desc">
+  <title id="t">18 个高频 HTTP 状态码精确决策树</title>
+  <desc id="desc">写 return 语句前 3 秒内选对状态码，不再纠结 401 vs 403、400 vs 422、502 vs 504</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="640" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="638.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分支决策树</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">18 个高频 HTTP 状态码精确决策树</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">写 return 语句前 3 秒内选对状态码，不再纠结 401 vs 403、400 vs 422、502 vs 504</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="266" width="152" height="78" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1.4"/>
+</g><text x="110" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="600" fill="#94a3b8">处理一次</text>
+<text x="110" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14.5" font-weight="700" fill="#ffffff">HTTP 请求</text><path d="M 186 305 C 222 305, 204 145, 238 145" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/><g filter="url(#sh)">
+  <rect x="244" y="102" width="126" height="86" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+</g><text x="307" y="145" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">2xx 成功</text><line x1="370" y1="145" x2="396" y2="145" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/><g filter="url(#sh)">
+  <rect x="400" y="102" width="686" height="86" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+</g><rect x="414" y="114" width="212" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/><g>
+  <rect x="424" y="123" width="54" height="21" rx="10.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="451" y="133.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#fff">200 OK</text>
+</g><text x="424" y="157" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">通用成功 / 有响应体</text><rect x="638" y="114" width="212" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/><g>
+  <rect x="648" y="123" width="86" height="21" rx="10.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="691" y="133.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#fff">201 Created</text>
+</g><text x="648" y="157" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">POST 新建成功（带 Location 头）</text><rect x="862" y="114" width="212" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/><g>
+  <rect x="872" y="123" width="105" height="21" rx="10.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="924.5" y="133.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#fff">204 No Content</text>
+</g><text x="872" y="157" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">DELETE 成功且无 body</text><path d="M 186 305 C 222 305, 204 255, 238 255" fill="none" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/><g filter="url(#sh)">
+  <rect x="244" y="202" width="126" height="106" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+</g><text x="307" y="255" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">3xx 重定向/缓存</text><line x1="370" y1="255" x2="396" y2="255" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/><g filter="url(#sh)">
+  <rect x="400" y="202" width="686" height="106" rx="10" fill="#ffffff" stroke="#bae6fd" stroke-width="1.4"/>
+</g><rect x="414" y="213" width="324" height="36" rx="7" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/><g>
+  <rect x="422" y="220" width="46" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="445" y="231" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">301</text>
+</g><text x="476" y="231" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0c4a6e">永久搬家，浏览器长期缓存 / SEO 移权重</text><rect x="750" y="213" width="324" height="36" rx="7" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/><g>
+  <rect x="758" y="220" width="46" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="781" y="231" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">302</text>
+</g><text x="812" y="231" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0c4a6e">临时跳转，老客户端可能把 POST 变 GET</text><rect x="414" y="257" width="324" height="36" rx="7" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/><g>
+  <rect x="422" y="264" width="46" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="445" y="275" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">307</text>
+</g><text x="476" y="275" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0c4a6e">临时跳转且严禁改写 HTTP 方法</text><rect x="750" y="257" width="324" height="36" rx="7" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/><g>
+  <rect x="758" y="264" width="116" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="816" y="275" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">304 Not Modified</text>
+</g><text x="882" y="275" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0c4a6e">配合 ETag 命中协商缓存，省流量</text><path d="M 186 305 C 222 305, 204 403, 238 403" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/><g filter="url(#sh)">
+  <rect x="244" y="322" width="126" height="162" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+</g><text x="307" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">4xx 调用方问题</text><line x1="370" y1="403" x2="396" y2="403" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/><g filter="url(#sh)">
+  <rect x="400" y="322" width="686" height="162" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.4"/>
+</g><rect x="414" y="332" width="324" height="30" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/><g>
+  <rect x="420" y="337" width="122" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="481" y="347" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">400 Bad Request</text>
+</g><text x="549" y="347" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">JSON 语法坏 / 缺必填 / 类型不对</text><rect x="414" y="368" width="324" height="30" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/><g>
+  <rect x="420" y="373" width="122" height="20" rx="10" fill="#ea580c" stroke="#ea580c" stroke-width="1"/>
+  <text x="481" y="383" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">401 Unauthorized</text>
+</g><text x="549" y="383" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#9a3412">你是谁？没登录 / Token 失效 ★</text><rect x="414" y="404" width="324" height="30" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/><g>
+  <rect x="420" y="409" width="122" height="20" rx="10" fill="#ea580c" stroke="#ea580c" stroke-width="1"/>
+  <text x="481" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">403 Forbidden</text>
+</g><text x="549" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#9a3412">我知道你是谁，但你没权限！★</text><rect x="414" y="440" width="324" height="30" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/><g>
+  <rect x="420" y="445" width="122" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="481" y="455" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">404 Not Found</text>
+</g><text x="549" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">资源不存在，或防枚举故意隐藏</text><rect x="750" y="332" width="324" height="30" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/><g>
+  <rect x="756" y="337" width="122" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="817" y="347" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">409 Conflict</text>
+</g><text x="885" y="347" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">状态冲突 / 唯一键重复 / 乐观锁过期</text><rect x="750" y="368" width="324" height="30" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/><g>
+  <rect x="756" y="373" width="122" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="817" y="383" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">422 Unprocessable</text>
+</g><text x="885" y="383" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">格式合法但语义校验失败（结束&lt;开始）</text><rect x="750" y="404" width="324" height="30" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/><g>
+  <rect x="756" y="409" width="122" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="817" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">429 Too Many Req</text>
+</g><text x="885" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">触发限流，配 Retry-After 头</text><rect x="750" y="440" width="324" height="30" rx="6" fill="#fef2f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 2"/><text x="912" y="455" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#be123c">★ 面试高频对比：401(未认证) vs 403(未授权)</text><path d="M 186 305 C 222 305, 204 547, 238 547" fill="none" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="244" y="498" width="126" height="98" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+</g><text x="307" y="547" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">5xx 服务端故障</text><line x1="370" y1="547" x2="396" y2="547" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="400" y="498" width="686" height="98" rx="10" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4"/>
+</g><rect x="414" y="509" width="324" height="33" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/><g>
+  <rect x="420" y="515" width="128" height="21" rx="10.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="484" y="525.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">500 Internal Error</text>
+</g><text x="555" y="525.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">代码未捕获异常</text><rect x="750" y="509" width="324" height="33" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/><g>
+  <rect x="756" y="515" width="128" height="21" rx="10.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="820" y="525.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">502 Bad Gateway</text>
+</g><text x="891" y="525.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">网关收到上游脏响应 / 进程崩了 ★</text><rect x="414" y="549" width="324" height="33" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/><g>
+  <rect x="420" y="555" width="128" height="21" rx="10.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="484" y="565.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">503 Unavailable</text>
+</g><text x="555" y="565.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">主动过载保护 / 维护中</text><rect x="750" y="549" width="324" height="33" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/><g>
+  <rect x="756" y="555" width="128" height="21" rx="10.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="820" y="565.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">504 Gateway Timeout</text>
+</g><text x="891" y="565.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">上游响应太慢，网关等超时 ★</text><rect x="400" y="601" width="686" height="22" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/><text x="743" y="612" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#be123c">★ 面试官最高频对比点：401(没登录) vs 403(没权限)  ｜  502(上游回坏响应/崩溃) vs 504(上游响应太慢超时)</text>
+  
+</svg>

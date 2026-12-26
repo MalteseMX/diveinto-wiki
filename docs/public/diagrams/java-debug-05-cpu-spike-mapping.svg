@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">CPU 100% 精准点穴四步法：从 OS 线程 TID 到 Java 代码第 47 行</title>
+  <desc id="desc">打通操作系统视角与 JVM 堆栈视角：记住 14524 → 0x38bc → hot-spin-worker → 栈顶业务帧</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">四步映射追踪图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">CPU 100% 精准点穴四步法：从 OS 线程 TID 到 Java 代码第 47 行</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通操作系统视角与 JVM 堆栈视角：记住 14524 → 0x38bc → hot-spin-worker → 栈顶业务帧</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top callout: 3 real culprits -->
+  <rect x="34" y="100" width="1052" height="44" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <g>
+  <rect x="48" y="111" width="77" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="86.5" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">高频三大真凶</text>
+</g>
+  <text x="158" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">① 死循环 / HashMap 并发误用（JDK 7）    ② 灾难性正则回溯（ReDoS）    ③ 堆内存见底引发 GC 线程飙满</text>
+
+  <!-- 4 Cards -->
+  <!-- Card 1 -->
+  <g filter="url(#sh)">
+  <rect x="34" y="164" width="234" height="196" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="34.85" y="164.85" width="232.3" height="38" rx="11" fill="#fef3c7"/>
+  <rect x="34.85" y="190" width="232.3" height="12.85" fill="#fef3c7"/>
+  <rect x="44" y="173" width="32" height="20" rx="5" fill="#d97706"/>
+  <text x="60" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">OS</text>
+  <text x="168" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">① OS 监控抓线程</text>
+  <line x1="35" y1="202.5" x2="267" y2="202.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="48" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f172a">Linux 推荐：</text>
+<text x="48" y="239" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#78350f">top -Hp &lt;pid&gt;</text>
+<text x="48" y="256" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f172a">Windows PowerShell：</text>
+<text x="48" y="273" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#78350f">Get-Process.Threads</text>
+  <rect x="48" y="294" width="206" height="50" rx="8" fill="#0f172a"/>
+  <text x="151" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#fde047">TID = 14524</text>
+  <text x="151" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#cbd5e1">CPU 2.65s+ / 占满 91% 单核</text>
+
+  <line x1="270" y1="262" x2="304" y2="262" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+
+  <!-- Card 2 -->
+  <g filter="url(#sh)">
+  <rect x="306" y="164" width="234" height="196" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="306.85" y="164.85" width="232.3" height="38" rx="11" fill="#e0e7ff"/>
+  <rect x="306.85" y="190" width="232.3" height="12.85" fill="#e0e7ff"/>
+  <rect x="316" y="173" width="33" height="20" rx="5" fill="#4338ca"/>
+  <text x="332.5" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">HEX</text>
+  <text x="440.5" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">② 进制换算映射</text>
+  <line x1="307" y1="202.5" x2="539" y2="202.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="320" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f172a">Linux（16 进制 nid）：</text>
+<text x="320" y="239" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#312e81">printf &quot;%x\n&quot; 14524</text>
+<text x="320" y="256" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f172a">Windows JDK 25：</text>
+<text x="320" y="273" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#312e81">直接匹配十进制 nid=14524</text>
+  <rect x="320" y="294" width="206" height="50" rx="8" fill="#0f172a"/>
+  <text x="423" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#a5b4fc">0x38bc / 14524</text>
+  <text x="423" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#cbd5e1">打通 OS TID ↔ JVM nid</text>
+
+  <line x1="542" y1="262" x2="576" y2="262" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- Card 3 -->
+  <g filter="url(#sh)">
+  <rect x="578" y="164" width="234" height="196" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.7"/>
+  <rect x="578.85" y="164.85" width="232.3" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="578.85" y="190" width="232.3" height="12.85" fill="#ccfbf1"/>
+  <rect x="588" y="173" width="33" height="20" rx="5" fill="#0f766e"/>
+  <text x="604.5" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">STK</text>
+  <text x="712.5" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">③ jstack 定位栈</text>
+  <line x1="579" y1="202.5" x2="811" y2="202.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="592" y="222" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">命令：jstack &lt;pid&gt;</text>
+<text x="592" y="238.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#475569">grep -A 25 &quot;0x38bc&quot;</text>
+<text x="592" y="255" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0f172a">核对 cpu= 增量与线程状态：</text>
+<text x="592" y="271.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#115e59">#38 [14524] cpu=2906.25ms</text>
+  <rect x="592" y="294" width="206" height="50" rx="8" fill="#0f172a"/>
+  <text x="695" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#5eead4">hot-spin-worker</text>
+  <text x="695" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#cbd5e1">nid=14524  RUNNABLE</text>
+
+  <line x1="814" y1="262" x2="848" y2="262" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+
+  <!-- Card 4 -->
+  <g filter="url(#sh)">
+  <rect x="850" y="164" width="236" height="196" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="850.85" y="164.85" width="234.3" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="850.85" y="190" width="234.3" height="12.85" fill="#ffe4e6"/>
+  <rect x="860" y="173" width="33" height="20" rx="5" fill="#be123c"/>
+  <text x="876.5" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">HIT</text>
+  <text x="985.5" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">④ 读栈顶锁定行号</text>
+  <line x1="851" y1="202.5" x2="1085" y2="202.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="864" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0f172a">沿堆栈从上往下找第一行</text>
+<text x="864" y="238.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#475569">自己公司的业务包名帧：</text>
+<text x="864" y="255" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#be123c">calculateFraudScoreLoop</text>
+<text x="864" y="271.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">（跳过 JDK / Spring 底层帧）</text>
+  <rect x="864" y="294" width="208" height="50" rx="8" fill="#4c0519"/>
+  <text x="968" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fecdd3">CpuSpikeLab.java:47</text>
+  <text x="968" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#fda4af">30 秒精准点穴破案！</text>
+
+  <!-- Connecting chain ribbon -->
+  <rect x="34" y="382" width="1052" height="44" rx="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+  <g>
+  <rect x="91" y="391" width="120" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="151" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">14524</text>
+</g>
+  <line x1="215" y1="404" x2="344" y2="404" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="348" y="391" width="150" height="26" rx="13" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="423" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#312e81">0x38bc / 14524</text>
+</g>
+  <line x1="502" y1="404" x2="616" y2="404" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="620" y="391" width="150" height="26" rx="13" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="695" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">hot-spin-worker</text>
+</g>
+  <line x1="774" y1="404" x2="880" y2="404" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="884" y="391" width="168" height="26" rx="13" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="968" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#ffffff">CpuSpikeLab.java:47</text>
+</g>
+
+  <!-- Critical reminder note -->
+  <rect x="34" y="448" width="1052" height="64" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="46" y="465" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">关键分流提醒：如果吃满 CPU 的不是业务线程，而是 GC Thread#0..N 怎么办？</text>
+<text x="46" y="485" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">说明根本不是业务代码死循环，而是 Java 堆内存快爆了 → GC 线程疯狂自旋回收却回收不掉（Allocation Failure / Full GC 风暴）！此时立刻切到 jstat -gcutil 与 heap dump 路线。</text>
+  
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">进阶提醒：生产环境若想看热点占比全景（非单个线程瞬时点），可直接挂载 async-profiler 采 30s 生成 CPU 火焰图</text>
+</svg>

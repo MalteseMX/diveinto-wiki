@@ -1,0 +1,148 @@
+:root {
+  --vp-c-brand-1: #0f766e;
+  --vp-c-brand-2: #0d9488;
+  --vp-c-brand-3: #115e59;
+  --vp-c-brand-soft: rgba(15, 118, 110, 0.12);
+}
+
+.dark {
+  --vp-c-brand-1: #2dd4bf;
+  --vp-c-brand-2: #5eead4;
+  --vp-c-brand-3: #14b8a6;
+  --vp-c-brand-soft: rgba(45, 212, 191, 0.16);
+}
+
+.vp-doc h1 {
+  letter-spacing: -0.02em;
+}
+
+.vp-doc blockquote {
+  border-left-width: 3px;
+  border-left-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+  padding: 0.8rem 1rem;
+  border-radius: 0 8px 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.vp-doc blockquote p {
+  margin: 0.35rem 0;
+}
+
+/* Prevent long inline code/URLs (e.g. Java signatures, JVM flags) from overflowing */
+.vp-doc :not(pre) > code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.vp-doc div[class*='language-'] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Keep wide tables inside the article column with horizontal scrolling */
+.vp-doc table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vp-doc th {
+  font-weight: 700;
+}
+
+.vp-doc th,
+.vp-doc td {
+  min-width: 5.5rem;
+}
+
+/* Ensure headings/links never overlap the right-hand aside outline */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4,
+.vp-doc p,
+.vp-doc li {
+  overflow-wrap: anywhere;
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.roadmap-card {
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.roadmap-card-status {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+
+.roadmap-card-status.ready {
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.roadmap-card-status.planned {
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+}
+
+.roadmap-card h4 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 0.98rem;
+  color: var(--vp-c-text-1);
+}
+
+.roadmap-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+}
+
+/* PhotoSwipe SVG diagram canvas & caption */
+.pswp__img {
+  background: #ffffff;
+  border-radius: 0;
+}
+
+.pswp__custom-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: min(92vw, 960px);
+  padding: 0.35rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pswp__custom-caption:empty {
+  display: none;
+}
+
+/* Home hero right-side isometric SVG sizing */
+@media (min-width: 960px) {
+  .VPHero .image-src {
+    max-width: 480px;
+    max-height: 360px;
+  }
+}

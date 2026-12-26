@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Java 泛型类型擦除：源码世界 vs 编译后的字节码世界</title>
+  <desc id="desc">Java 泛型是「编译器障眼法」—— 编译完把尖括号抹成 Object/上界，并悄悄帮你补上强转指令 checkcast</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右转换对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java 泛型类型擦除：源码世界 vs 编译后的字节码世界</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Java 泛型是「编译器障眼法」—— 编译完把尖括号抹成 Object/上界，并悄悄帮你补上强转指令 checkcast</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="48" y="120" width="400" height="244" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="48.9" y="120.9" width="398.2" height="36" rx="11" fill="#e0f2fe"/>
+  <rect x="48.9" y="144" width="398.2" height="12.9" fill="#e0f2fe"/>
+  <text x="248" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">开发者源码世界 (.java)</text>
+  <line x1="49" y1="156.5" x2="447" y2="156.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="70" y="178" width="356" height="44" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+  
+  <text x="416" y="200" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">List&lt;String&gt; s = new ArrayList&lt;&gt;();</text>
+</g>
+<g>
+  <rect x="70" y="236" width="356" height="44" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  
+  <text x="416" y="258" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#134e4a">List&lt;Integer&gt; i = new ArrayList&lt;&gt;();</text>
+</g>
+<g>
+  <rect x="70" y="294" width="356" height="44" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+  
+  <text x="416" y="316" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">String x = s.get(0);</text>
+</g>
+<line x1="454" y1="242" x2="662" y2="242" stroke="#d97706" stroke-width="3" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="482" y="198" width="152" height="88" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+</g>
+<text x="558" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">javac 编译</text>
+<text x="558" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">① 类型安全检查</text>
+<text x="558" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">② 橡皮擦除 &lt;T&gt;</text>
+<g filter="url(#sh)">
+  <rect x="672" y="120" width="400" height="248" rx="12" fill="#fff" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="672.9" y="120.9" width="398.2" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="672.9" y="144" width="398.2" height="12.9" fill="#ffe4e6"/>
+  <text x="872" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">JVM 字节码与运行时 (.class)</text>
+  <line x1="673" y1="156.5" x2="1071" y2="156.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="694" y="176" width="356" height="42" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  
+  <text x="1040" y="197" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">List s = new ArrayList();</text>
+</g>
+<g>
+  <rect x="694" y="230" width="356" height="42" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  
+  <text x="1040" y="251" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">List i = new ArrayList();</text>
+</g>
+<rect x="694" y="284" width="356" height="42" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+<text x="872" y="305" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">String x = (String) s.get(0);</text>
+<g>
+  <rect x="722.5" y="336" width="299" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="872" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">编译器暗插 (String) 强转（堆污染读取时才爆 ClassCastException）</text>
+</g>
+<text x="50" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">由「类型擦除」直接衍生的 4 大运行期限制：</text>
+<rect x="48" y="406" width="500" height="52" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<g>
+  <rect x="59" y="420" width="26" height="24" rx="12" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="72" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">①</text>
+</g>
+<text x="94" y="424" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#312e81">s.getClass() == i.getClass() 恒为 true</text>
+<text x="94" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#4338ca">运行期两者都是同一个 java.util.ArrayList，泛型信息已擦净。</text>
+<rect x="572" y="406" width="500" height="52" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="583" y="420" width="26" height="24" rx="12" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="596" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">②</text>
+</g>
+<text x="618" y="424" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">不能写 new T() 或 new T[10]</text>
+<text x="618" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#9f1239">运行时压根不知道 T 是谁，必须显式传入 Class&lt;T&gt; clazz 反射构造。</text>
+<rect x="48" y="468" width="500" height="52" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<g>
+  <rect x="59" y="482" width="26" height="24" rx="12" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="72" y="494" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">③</text>
+</g>
+<text x="94" y="486" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#78350f">不能用基本类型 List&lt;int&gt;</text>
+<text x="94" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">擦除后容器装的是 Object，装不下原始 int，必须用包装类 Integer。</text>
+<rect x="572" y="468" width="500" height="52" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<g>
+  <rect x="583" y="482" width="26" height="24" rx="12" fill="#0d9488" stroke="#0d9488" stroke-width="1"/>
+  <text x="596" y="494" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">④</text>
+</g>
+<text x="618" y="486" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#134e4a">不能写 if (obj instanceof List&lt;String&gt;)</text>
+<text x="618" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#115e59">运行时没有 &lt;String&gt; 参数化类型，只能写 instanceof List&lt;?&gt;。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">同样原因：void f(List&lt;String&gt; a) 与 void f(List&lt;Integer&gt; b) 擦除后签名都是 f(List)，无法在同一类里重载共存！</text>
+</svg>

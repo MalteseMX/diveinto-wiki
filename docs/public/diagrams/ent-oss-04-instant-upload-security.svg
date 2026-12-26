@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">文件秒传（SHA-256）原理与致命安全漏洞：跨租户越权泄密攻防</title>
+  <desc id="desc">“哈希去重”是省钱利器，但如果只按哈希查重不验边界和所有权，就会变成全站私有文件的万能钥匙</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">存储安全</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">文件秒传（SHA-256）原理与致命安全漏洞：跨租户越权泄密攻防</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">“哈希去重”是省钱利器，但如果只按哈希查重不验边界和所有权，就会变成全站私有文件的万能钥匙</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="462" height="418" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="46.9" y="120.9" width="460.2" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="46.9" y="146" width="460.2" height="12.9" fill="#ffe4e6"/>
+  <text x="277" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 红灯漏洞：裸哈希秒传（只查 hash 不验权）</text>
+  <line x1="47" y1="158.5" x2="507" y2="158.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="74" y="178" width="406" height="56" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="277" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">① CEO 上传私有文件《绝密财报.pdf》</text>
+<text x="277" y="217" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">sha256 = 9a3f...e81c 存入全局单表</text>
+<line x1="277" y1="234" x2="277" y2="262" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="74" y="266" width="406" height="58" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="277" y="285" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">② 攻击者根本不持有真实文件!</text>
+<text x="277" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">仅提交猜到/泄露的哈希 9a3f... 给 /check-hash</text>
+<line x1="277" y1="324" x2="277" y2="352" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="74" y="356" width="406" height="54" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="277" y="383" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">③ 后端轻信哈希命中，直接绑定 object_key 给攻击者!</text>
+<line x1="277" y1="410" x2="277" y2="438" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="108" y="446" width="338" height="62" rx="10" fill="#e11d48" stroke="#881337" stroke-width="2.2" stroke-dasharray="6 3"/>
+<text x="277" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fff">④ 攻击者直接下载《绝密财报.pdf》</text>
+<text x="277" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffe4e6">🚨 跨租户越权数据泄露！</text>
+<g filter="url(#sh)">
+  <rect x="534" y="120" width="538" height="418" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="535" y="121" width="536" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="535" y="146" width="536" height="13" fill="#d1fae5"/>
+  <text x="803" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 绿灯安全架构：物理/逻辑解耦 + 三把安全锁</text>
+  <line x1="535" y1="158.5" x2="1071" y2="158.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="558" y="176" width="490" height="106" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<rect x="558.75" y="176.75" width="488.5" height="26" rx="9" fill="#e0f2fe"/>
+<rect x="558.75" y="190" width="488.5" height="12.75" fill="#e0f2fe"/>
+<text x="803" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">锁 ① 物理块与逻辑文件两表分离</text>
+<line x1="559" y1="202.5" x2="1047" y2="202.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="574" y="214" width="218" height="56" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="683" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">physical_blobs (内部只读)</text>
+<text x="683" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#64748b">blob_id | sha256 | key | ref_cnt</text>
+<line x1="814" y1="242" x2="792" y2="242" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+<rect x="816" y="214" width="218" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="925" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">user_files (租户权限)</text>
+<text x="925" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#047857">file_id | tenant_id | blob_id | acl</text>
+<rect x="558" y="298" width="490" height="98" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+<rect x="558.75" y="298.75" width="488.5" height="26" rx="9" fill="#e0e7ff"/>
+<rect x="558.75" y="312" width="488.5" height="12.75" fill="#e0e7ff"/>
+<text x="803" y="311" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">锁 ② 缩小去重信任边界 + 租户独立密钥</text>
+<line x1="559" y1="324.5" x2="1047" y2="324.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="576" y="344" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#312e81">• 绝不对跨企业租户的敏感私有文件盲目全局秒传！仅限同用户/同租户/公域去重。</text>
+<text x="576" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#312e81">• 高敏 SaaS 给每租户配独立 KMS 密钥（DEK）信封加密，物理上彻底隔绝哈希碰撞！</text>
+<rect x="558" y="412" width="490" height="108" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<rect x="558.75" y="412.75" width="488.5" height="26" rx="9" fill="#fef3c7"/>
+<rect x="558.75" y="426" width="488.5" height="12.75" fill="#fef3c7"/>
+<text x="803" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">锁 ③ 所有权证明（Proof of Ownership, PoW）</text>
+<line x1="559" y1="438.5" x2="1047" y2="438.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<text x="576" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">• 即使允许秒传，绝不能只交一个公开 SHA-256 就放行！</text>
+<text x="576" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">• 服务端随机抽查字节偏移区间（如 “请报出 1342~1344KB 与 8912~8914KB 拼接 HMAC”），证明本</text>
+<text x="576" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">地硬盘真的躺着完整字节，才允许秒传绑定！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全口诀：两表解耦 + 租户隔离（高敏上独立 DEK）+ 随机字节偏移挑战 Proof of Ownership</text>
+</svg>

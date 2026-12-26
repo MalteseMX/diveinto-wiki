@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Crossplane 控制平面：12 行简化 YAML 拉起合规云 RDS</title>
+  <desc id="desc">把 Terraform 的一次性命令升级为 7×24h 运行的 K8s 调谐循环，XRD + Composition 彻底解耦研发与云复杂度</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="91" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="77.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Crossplane</text>
+  <text x="137" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Crossplane 控制平面：12 行简化 YAML 拉起合规云 RDS</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 Terraform 的一次性命令升级为 7×24h 运行的 K8s 调谐循环，XRD + Composition 彻底解耦研发与云复杂度</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Layer 1: App Developer Claim -->
+  <rect x="46" y="114" width="844" height="106" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <g>
+  <rect x="64" y="128" width="180" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="154" y="139" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">① 业务研发（仅看 12 行）</text>
+</g>
+  <rect x="64" y="158" width="440" height="50" rx="7" fill="#0f172a"/>
+  <text x="78" y="175" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#7dd3fc">kind: PostgresClaim  # 只需填 3 个业务字段！</text>
+<text x="78" y="192" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#fde68a">spec: { size: medium, storageGB: 100, region: ap-se-1 }</text>
+  <text x="524" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">• 不用懂 VPC 子网、KMS 加密、安全组</text>
+<text x="524" y="185" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">• 和业务 Deployment YAML 放进同一个</text>
+<text x="524" y="202" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">  GitOps 仓库，ArgoCD 一键同步拉起！</text>
+
+  <line x1="468" y1="220" x2="468" y2="248" stroke="#6366f1" stroke-width="2.4" marker-end="url(#arr-in)"/>
+
+  <!-- Layer 2: Crossplane Abstraction (Platform Team) -->
+  <rect x="46" y="252" width="844" height="118" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <g>
+  <rect x="64" y="266" width="230" height="22" rx="11" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="179" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">② Crossplane 抽象映射层（平台维护）</text>
+</g>
+
+  <rect x="66" y="298" width="340" height="60" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="236" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">XRD（CompositeResourceDefinition）</text>
+  <text x="236" y="339" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">类似“API 接口签名”，定义合法字段与范围</text>
+
+  <line x1="406" y1="328" x2="438" y2="328" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <rect x="442" y="298" width="430" height="60" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="657" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#4c1d95">Composition（平台团队黄金模板）</text>
+  <text x="657" y="339" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#6d28d9">翻译为：磁盘加密 + 多 AZ 高可用 + 私有安全组 + 每日备份</text>
+
+  <line x1="468" y1="370" x2="468" y2="398" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+
+  <!-- Layer 3: Reconciliation Loop & Real Cloud -->
+  <rect x="46" y="402" width="844" height="126" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <g>
+  <rect x="64" y="416" width="256" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="192" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">③ 7×24h 调谐控制器 + 真实云端资源</text>
+</g>
+
+  
+    <rect x="66" y="448" width="186" height="64" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="159" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">AWS RDS Instance</text>
+    <text x="159" y="494" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" fill="#047857">Multi-AZ 加密实例</text>
+  
+    <rect x="266" y="448" width="150" height="64" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="341" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#134e4a">SubnetGroup</text>
+    <text x="341" y="494" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" fill="#115e59">私有子网隔离</text>
+  
+    <rect x="430" y="448" width="150" height="64" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="505" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#134e4a">SecurityGroup</text>
+    <text x="505" y="494" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" fill="#115e59">最小入站端口</text>
+  
+
+  <line x1="580" y1="480" x2="616" y2="480" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+  <rect x="620" y="448" width="252" height="64" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="746" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">自动写入 K8s Secret</text>
+  <text x="746" y="493" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">DB 地址 + 强密码直接注入业务 Pod！</text>
+
+  <!-- Right side Self-Heal loop arrow -->
+  <rect x="920" y="138" width="154" height="368" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="997" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#134e4a">🔄 持续防漂移</text>
+  <text x="997" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0f766e">Self-Heal</text>
+  <text x="997" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">哪怕有人半夜在</text>
+<text x="997" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">云控制台偷改了</text>
+<text x="997" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">安全组端口，</text>
+<text x="997" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59"></text>
+<text x="997" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">调谐循环几十秒内</text>
+<text x="997" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">自动把它拧回</text>
+<text x="997" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">合规终态！</text>
+  <path d="M 890 462 L 905 462 L 905 172 L 892 172" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Crossplane 并非替代 Terraform——很多团队用 Terraform 搭底层 K8s 与网络底座，再用 Crossplane 暴露自助云资源给业务。</text>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">redisObject 外壳与 String 三种编码（int / embstr / raw）内存布局拆解</title>
+  <desc id="desc">一眼算透 embstr 的 44 字节临界值是怎么来的，以及 int 如何复用指针零额外分配</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存布局</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">redisObject 外壳与 String 三种编码（int / embstr / raw）内存布局拆解</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一眼算透 embstr 的 44 字节临界值是怎么来的，以及 int 如何复用指针零额外分配</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="112" width="1036" height="122" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="42.75" y="112.75" width="1034.5" height="32" rx="9" fill="#e0e7ff"/>
+  <rect x="42.75" y="132" width="1034.5" height="12.75" fill="#e0e7ff"/>
+  <text x="560" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">① int 编码（存 64 位有符号整数，零额外堆内存分配！）</text>
+  <line x1="43" y1="144.5" x2="1077" y2="144.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="74" y="160" width="96" height="48" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="122" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">type</text>
+<text x="122" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">STRING (4b)</text>
+<rect x="170" y="160" width="96" height="48" rx="4" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="218" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">encoding</text>
+<text x="218" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">INT (4b)</text>
+<rect x="266" y="160" width="92" height="48" rx="4" fill="#f8fafc" stroke="#6366f1" stroke-width="1.2"/>
+<text x="312" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">lru</text>
+<text x="312" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">24 bit</text>
+<rect x="358" y="160" width="104" height="48" rx="4" fill="#f1f5f9" stroke="#6366f1" stroke-width="1.2"/>
+<text x="410" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">refcount</text>
+<text x="410" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">32 bit (4B)</text>
+<rect x="462" y="160" width="152" height="48" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="538" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">ptr (8B 复用)</text>
+<text x="538" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">直接存 12345</text>
+<g>
+  <rect x="642" y="170" width="400" height="28" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="842" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">✓ 仅 16B redisObject · 指针位直接放整数，省一次 malloc</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="42" y="252" width="1036" height="146" rx="10" fill="#fff" stroke="#059669" stroke-width="1.7"/>
+  <rect x="42.85" y="252.85" width="1034.3" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="42.85" y="272" width="1034.3" height="12.85" fill="#d1fae5"/>
+  <text x="560" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">② embstr 编码（短字符串 ≤ 44 字节）：连续内存 + CPU 缓存行亲和！</text>
+  <line x1="43" y1="284.5" x2="1077" y2="284.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="294" width="992" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" stroke-dasharray="6 3"/>
+<text x="78" y="306" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">jemalloc 整块申请 64 字节（仅 1 次 malloc，与 CPU Cache Line 对齐）</text>
+<rect x="84" y="318" width="210" height="34" rx="3" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="189" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">redisObject</text>
+<text x="189" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">16 Bytes</text>
+<rect x="294" y="318" width="58" height="34" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="323" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">len</text>
+<text x="323" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">1B</text>
+<rect x="352" y="318" width="58" height="34" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="381" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">alloc</text>
+<text x="381" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">1B</text>
+<rect x="410" y="318" width="58" height="34" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+<text x="439" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">flags</text>
+<text x="439" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">1B</text>
+<rect x="468" y="318" width="492" height="34" rx="3" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+<text x="714" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">buf 真实字符串数据</text>
+<text x="714" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">≤ 44 Bytes</text>
+<rect x="960" y="318" width="58" height="34" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="989" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">\0</text>
+<text x="989" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">1B</text>
+<g>
+  <rect x="74" y="368" width="326" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="237" y="379" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">阈值公式：64 - 16 - 3(sdshdr8) - 1(\0) = 44B</text>
+</g>
+<text x="418" y="379" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">历史彩蛋：Redis 3.2 前 sdshdr 占 8B，所以老教材写 39B；3.2+ 已改为 44B</text>
+<g filter="url(#sh)">
+  <rect x="42" y="416" width="1036" height="120" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="42.75" y="416.75" width="1034.5" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="42.75" y="436" width="1034.5" height="12.75" fill="#fef3c7"/>
+  <text x="560" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">③ raw 编码（长字符串 &gt; 44 字节，或 embstr 被 APPEND 修改后强制转 raw）</text>
+  <line x1="43" y1="448.5" x2="1077" y2="448.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="74" y="466" width="230" height="48" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="189" y="484" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">redisObject (16B)</text>
+<text x="189" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">ptr 指针 → 另申请堆内存</text>
+<path d="M 304 490 C 356 490, 356 462, 418 462 C 460 462, 466 490, 494 490" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<text x="400" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">2 次 malloc（内存不连续）</text>
+<rect x="498" y="466" width="540" height="48" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="586" y="490" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">sdshdr (len/alloc/flags)</text>
+<line x1="684" y1="466" x2="684" y2="514" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="840" y="490" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">buf 独立堆内存数据 (&gt; 44B) + \0</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：embstr 是只读编码，一旦执行 APPEND / SETRANGE 修改，无论最终是否超过 44B 都会转为 raw！</text>
+</svg>

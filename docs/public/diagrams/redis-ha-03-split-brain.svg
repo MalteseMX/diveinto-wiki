@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Redis 网络分区脑裂丢数据惨案 vs 配置 min-replicas-to-write 及时拒写止损</title>
+  <desc id="desc">亲眼看懂为什么旧主降级瞬间会清空孤岛数据，以及两行关键配置如何锁死数据损失窗口</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">脑裂止损</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Redis 网络分区脑裂丢数据惨案 vs 配置 min-replicas-to-write 及时拒写止损</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">亲眼看懂为什么旧主降级瞬间会清空孤岛数据，以及两行关键配置如何锁死数据损失窗口</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="112" width="506" height="356" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="42.85" y="112.85" width="504.3" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="42.85" y="140" width="504.3" height="12.85" fill="#ffe4e6"/>
+  <text x="295" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">❌ 未配置防脑裂：旧主孤岛写入全部蒸发！</text>
+  <line x1="43" y1="152.5" x2="547" y2="152.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="276" y="168" width="12" height="196" fill="#ffe4e6" stroke="#e11d48" stroke-dasharray="4 3"/>
+<text x="282" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">断</text>
+<text x="282" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">网</text>
+<text x="282" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">隔</text>
+<text x="282" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">墙</text>
+<g>
+  <rect x="64" y="186" width="86" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="107" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">App 1</text>
+</g>
+<line x1="150" y1="199" x2="186" y2="248" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="112" y="250" width="144" height="72" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="184" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">旧主 M1</text>
+<text x="184" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">持续返回 OK！</text>
+<text x="184" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#9f1239">攒下 30s 孤岛数据</text>
+<rect x="314" y="188" width="204" height="52" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="416" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">哨兵 S1 / S2 / S3</text>
+<line x1="416" y1="240" x2="416" y2="266" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="314" y="268" width="204" height="54" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="416" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">R1 晋升为新主 M2</text>
+<rect x="64" y="382" width="462" height="70" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+<text x="295" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">30 秒网络恢复 → M1 被强降为 M2 从库！</text>
+<text x="295" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#9f1239">触发全量清空旧数据 + 加载 M2 RDB → 30s 写入全部永久蒸发！✕</text>
+<g filter="url(#sh)">
+  <rect x="572" y="112" width="506" height="356" rx="10" fill="#fff" stroke="#059669" stroke-width="1.7"/>
+  <rect x="572.85" y="112.85" width="504.3" height="40" rx="9" fill="#d1fae5"/>
+  <rect x="572.85" y="140" width="504.3" height="12.85" fill="#d1fae5"/>
+  <text x="825" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✅ 防脑裂：min-replicas-to-write 1 / max-lag 10</text>
+  <line x1="573" y1="152.5" x2="1077" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="806" y="168" width="12" height="196" fill="#ffe4e6" stroke="#e11d48" stroke-dasharray="4 3"/>
+<text x="812" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">断</text>
+<text x="812" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">网</text>
+<text x="812" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">隔</text>
+<text x="812" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">墙</text>
+<g>
+  <rect x="594" y="186" width="86" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="637" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">App 1</text>
+</g>
+<line x1="680" y1="199" x2="716" y2="248" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="604" y="250" width="186" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="697" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">🛡 旧主 M1 主动拒写</text>
+<text x="697" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">健康从库=0，返回报错</text>
+<text x="697" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">NOREPLICAS</text>
+<rect x="844" y="188" width="204" height="52" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="946" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">哨兵 S1 / S2 / S3</text>
+<line x1="946" y1="240" x2="946" y2="266" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="844" y="268" width="204" height="54" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="946" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">R1 晋升为新主 M2</text>
+<rect x="594" y="382" width="462" height="70" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="825" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">App 收到 NOREPLICAS → 触发重试或本地降级！</text>
+<text x="825" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">等路由切换至新主 M2 后恢复，损失窗口强压至 ≤ 10 秒！✓</text>
+<rect x="42" y="484" width="1036" height="56" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="54" y="501" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">架构权衡（Trade-off）：防脑裂配置本质上是用「轻微写可用性」换取「杜绝灾难性数据丢失」</text>
+<text x="54" y="521" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">注意代价：如果极端情况下所有从库全部挂掉（即便主库本身健康），主库也会拒写报错 NOREPLICAS，所以至少应挂 2 个从库降低误拒概率。</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">两行救命配置：min-replicas-to-write 1  +  min-replicas-max-lag 10（两者需同时配合生效）</text>
+</svg>

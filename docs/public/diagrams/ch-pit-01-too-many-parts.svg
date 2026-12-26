@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 582" width="1120" height="582" role="img" aria-labelledby="t desc">
+  <title id="t">Too many parts 炸库雪崩 vs 攒批 / Kafka / async_insert 健康写入</title>
+  <desc id="desc">牢记 ClickHouse 写入肌肉记忆：少次大批，严禁高频小批单条 INSERT</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="582" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="580.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">写入铁律</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Too many parts 炸库雪崩 vs 攒批 / Kafka / async_insert 健康写入</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">牢记 ClickHouse 写入肌肉记忆：少次大批，严禁高频小批单条 INSERT</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="1048" height="184" rx="10" fill="#fff5f5" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="36.9" y="102.9" width="1046.2" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="36.9" y="126" width="1046.2" height="12.9" fill="#ffe4e6"/>
+  <text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">❌ 死亡链路：1000 QPS 单条 / 高频小批 INSERT</text>
+  <line x1="37" y1="138.5" x2="1083" y2="138.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="60" y1="158" x2="200" y2="208" stroke="#be123c" stroke-width="1.2" marker-end="url(#arr-ro)"/>
+<line x1="60" y1="177" x2="200" y2="208" stroke="#be123c" stroke-width="1.2" marker-end="url(#arr-ro)"/>
+<line x1="60" y1="196" x2="200" y2="208" stroke="#be123c" stroke-width="1.2" marker-end="url(#arr-ro)"/>
+<line x1="60" y1="215" x2="200" y2="208" stroke="#be123c" stroke-width="1.2" marker-end="url(#arr-ro)"/>
+<line x1="60" y1="234" x2="200" y2="208" stroke="#be123c" stroke-width="1.2" marker-end="url(#arr-ro)"/>
+<line x1="60" y1="253" x2="200" y2="208" stroke="#be123c" stroke-width="1.2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="61.5" y="151" width="97" height="22" rx="11" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="110" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">1000 QPS 散乱写入</text>
+</g>
+<rect x="206" y="152" width="392" height="118" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="402" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">分区 202601 堆满小 Part（#1, #2, ..., #300）</text>
+<rect x="222" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="237.5" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#1</text>
+<rect x="258.2" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="273.7" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#2</text>
+<rect x="294.4" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="309.9" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#3</text>
+<rect x="330.6" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="346.1" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#4</text>
+<rect x="366.8" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="382.3" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#5</text>
+<rect x="403" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="418.5" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#6</text>
+<rect x="439.20000000000005" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="454.70000000000005" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#7</text>
+<rect x="475.40000000000003" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="490.90000000000003" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#8</text>
+<rect x="511.6" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="527.1" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#9</text>
+<rect x="547.8" y="184" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="563.3" y="193.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#10</text>
+<rect x="222" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="237.5" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#11</text>
+<rect x="258.2" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="273.7" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#12</text>
+<rect x="294.4" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="309.9" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#13</text>
+<rect x="330.6" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="346.1" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#14</text>
+<rect x="366.8" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="382.3" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#15</text>
+<rect x="403" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="418.5" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#16</text>
+<rect x="439.20000000000005" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="454.70000000000005" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#17</text>
+<rect x="475.40000000000003" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="490.90000000000003" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#18</text>
+<rect x="511.6" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="527.1" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#19</text>
+<rect x="547.8" y="208" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="563.3" y="217.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#20</text>
+<rect x="222" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="237.5" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#21</text>
+<rect x="258.2" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="273.7" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#22</text>
+<rect x="294.4" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="309.9" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#23</text>
+<rect x="330.6" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="346.1" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#24</text>
+<rect x="366.8" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="382.3" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#25</text>
+<rect x="403" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="418.5" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#26</text>
+<rect x="439.20000000000005" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="454.70000000000005" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#27</text>
+<rect x="475.40000000000003" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="490.90000000000003" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#28</text>
+<rect x="511.6" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="527.1" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#29</text>
+<rect x="547.8" y="232" width="31" height="19" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="0.9"/>
+<text x="563.3" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#881337">#30</text>
+<text x="402" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#9f1239">… 后台 Merge 线程冒烟转不动，磁盘 IOPS 打满！</text>
+<line x1="600" y1="211" x2="656" y2="211" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="660" y="152" width="402" height="118" rx="8" fill="#be123c" stroke="#9f1239" stroke-width="2"/>
+<text x="861" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.6" font-weight="700" fill="#ffffff">🧱 拒写熔断！Too many parts</text>
+<text x="861" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#ffe4e6">parts_to_throw_insert (默认 300/分区)</text>
+<g>
+  <rect x="772.5" y="233" width="177" height="22" rx="11" fill="#881337" stroke="#fecdd3" stroke-width="1"/>
+  <text x="861" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">抛出 Code: 252 · 全业务写入雪崩！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="36" y="306" width="1048" height="184" rx="10" fill="#f0fdfa" stroke="#059669" stroke-width="1.8"/>
+  <rect x="36.9" y="306.9" width="1046.2" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="36.9" y="330" width="1046.2" height="12.9" fill="#d1fae5"/>
+  <text x="560" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✅ 健康链路：攒批缓冲 / Kafka + Flink / async_insert</text>
+  <line x1="37" y1="342.5" x2="1083" y2="342.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="60" y1="362" x2="196" y2="412" stroke="#0369a1" stroke-width="1.2" marker-end="url(#arr-sk)"/>
+<line x1="60" y1="381" x2="196" y2="412" stroke="#0369a1" stroke-width="1.2" marker-end="url(#arr-sk)"/>
+<line x1="60" y1="400" x2="196" y2="412" stroke="#0369a1" stroke-width="1.2" marker-end="url(#arr-sk)"/>
+<line x1="60" y1="419" x2="196" y2="412" stroke="#0369a1" stroke-width="1.2" marker-end="url(#arr-sk)"/>
+<line x1="60" y1="438" x2="196" y2="412" stroke="#0369a1" stroke-width="1.2" marker-end="url(#arr-sk)"/>
+<line x1="60" y1="457" x2="196" y2="412" stroke="#0369a1" stroke-width="1.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="60.5" y="355" width="99" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="110" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">同样 1000 QPS 流量</text>
+</g>
+<rect x="202" y="356" width="308" height="118" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="356" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">中间攒批缓冲池（三选一）</text>
+<g>
+  <rect x="242" y="397" width="64" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="274" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">SDK 缓冲池</text>
+</g>
+<g>
+  <rect x="320.5" y="397" width="71" height="22" rx="11" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="356" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">Kafka+Flink</text>
+</g>
+<g>
+  <rect x="396.5" y="397" width="95" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="444" y="408" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">async_insert=1</text>
+</g>
+<text x="356" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0369a1">每 3 ~ 5 秒吐出 1 块厚实的 50,000 行巨包！</text>
+<line x1="512" y1="415" x2="592" y2="415" stroke="#047857" stroke-width="3" marker-end="url(#arr-em)"/>
+<text x="552" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">少次大批</text>
+<rect x="598" y="356" width="464" height="118" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="830" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✓ 分区 202601 仅生成 1 个健康大 Part</text>
+<text x="830" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">后台 Merge 轻松从容 · 压缩率最大化</text>
+<g>
+  <rect x="739.5" y="435" width="181" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="830" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">写入吞吐稳定达 50 万 ~ 100 万行/秒</text>
+</g>
+<rect x="36" y="506" width="1048" height="42" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="524" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">隐藏炸雷：同样严禁单批横跨几百个历史分区！（例如 1 批写入包含 100 个不同日期，ClickHouse 照样会瞬间裂变出 100 个小 Part！）</text>
+  <line x1="32" y1="540" x2="1088" y2="540" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">推荐节奏：每秒写入不超过 1~5 次，单批 1 万 ~ 10 万行（或开启 async_insert 服务端自动攒批）</text>
+</svg>

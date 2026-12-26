@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">跨国 1% 丢包链路实测：TCP CUBIC“见丢包急刹” vs BBR“贴着物理极限匀速跑”</title>
+  <desc id="desc">把偶发无线/跨境随机丢包误判为“严重拥塞”是 CUBIC 的致命缺陷；BBR 通过实时测算瓶颈带宽与最小 RTT 破局</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">拥塞控制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">跨国 1% 丢包链路实测：TCP CUBIC“见丢包急刹” vs BBR“贴着物理极限匀速跑”</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把偶发无线/跨境随机丢包误判为“严重拥塞”是 CUBIC 的致命缺陷；BBR 通过实时测算瓶颈带宽与最小 RTT 破局</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<line x1="104" y1="468" x2="1024" y2="468" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="94" y="468" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">0</text>
+<line x1="104" y1="415.27272727272725" x2="1024" y2="415.27272727272725" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="94" y="415.27272727272725" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">20</text>
+<line x1="104" y1="362.54545454545456" x2="1024" y2="362.54545454545456" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="94" y="362.54545454545456" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">40</text>
+<line x1="104" y1="309.81818181818187" x2="1024" y2="309.81818181818187" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="94" y="309.81818181818187" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">60</text>
+<line x1="104" y1="257.0909090909091" x2="1024" y2="257.0909090909091" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="94" y="257.0909090909091" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">80</text>
+<line x1="104" y1="204.36363636363637" x2="1024" y2="204.36363636363637" stroke="#059669" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="94" y="204.36363636363637" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">100</text>
+<text x="112" y="191.36363636363637" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">物理瓶颈带宽上限 = 100 Mbps</text>
+<text x="52" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#64748b">Mbps</text>
+<line x1="104" y1="158" x2="104" y2="468" stroke="#64748b" stroke-width="1.5"/>
+<line x1="104" y1="468" x2="1024" y2="468" stroke="#64748b" stroke-width="1.5"/>
+<line x1="257.3333333333333" y1="176" x2="257.3333333333333" y2="468" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 4"/>
+<g>
+  <rect x="206.3" y="147" width="102" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="257.3" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">⚡ 1% 偶发丢包</text>
+</g>
+<line x1="487.33333333333337" y1="176" x2="487.33333333333337" y2="468" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 4"/>
+<g>
+  <rect x="436.3" y="147" width="102" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="487.3" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">⚡ 1% 偶发丢包</text>
+</g>
+<line x1="717.3333333333333" y1="176" x2="717.3333333333333" y2="468" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 4"/>
+<g>
+  <rect x="666.3" y="147" width="102" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="717.3" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">⚡ 1% 偶发丢包</text>
+</g>
+<text x="104" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">0s</text>
+<text x="257.3333333333333" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">10s</text>
+<text x="410.66666666666663" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">20s</text>
+<text x="487.33333333333337" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">25s</text>
+<text x="564" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">30s</text>
+<text x="717.3333333333333" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">40s</text>
+<text x="870.6666666666667" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">50s</text>
+<text x="1024" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">60s</text>
+<path d="M 104 446.90909090909093 L 150 230.72727272727272 L 196 217.54545454545453 L 257.3333333333333 228.0909090909091 L 303.33333333333337 220.1818181818182 L 364.6666666666667 236 L 426 217.54545454545453 L 487.33333333333337 225.45454545454547 L 548.6666666666667 217.54545454545453 L 610 233.36363636363637 L 671.3333333333334 220.1818181818182 L 717.3333333333333 228.0909090909091 L 778.6666666666666 217.54545454545453 L 855.3333333333334 230.72727272727272 L 932 220.1818181818182 L 1024 225.45454545454547" fill="none" stroke="#059669" stroke-width="3.2"/>
+<path d="M 104 457.45454545454544 L 257.3333333333333 404.72727272727275 L 261.9333333333334 436.3636363636364 L 380 417.9090909090909 L 487.33333333333337 410 L 491.93333333333334 441.6363636363636 L 610 425.8181818181818 L 717.3333333333333 412.6363636363636 L 721.9333333333333 444.27272727272725 L 870.6666666666667 425.8181818181818 L 1024 420.54545454545456" fill="none" stroke="#e11d48" stroke-width="2.8"/>
+<rect x="642" y="266" width="356" height="66" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="658" y="288" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">TCP BBR：BtlBw × RTprop 精准控速，不填爆队列</text>
+<text x="658" y="306" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✅ 吞吐量提升 5x~10x · 尾延迟大幅下降!</text>
+<line x1="790" y1="266" x2="790" y2="229.45454545454547" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="244" y="352" width="332" height="56" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<text x="260" y="372" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">传统 CUBIC：见 1% 丢包就猛砍窗口 30~50%</text>
+<text x="260" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">长期趴在 5~18 Mbps，“长肥管道”利用率惨淡！</text>
+<g>
+  <rect x="215" y="504" width="690" height="28" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">Linux 两行启用：sysctl -w net.core.default_qdisc=fq &amp;&amp; sysctl -w net.ipv4.tcp_congestion_control=bbr</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">适用场景：跨境跨海传输、高丢包移动弱网、视频点播与 API 网关出口（Linux 4.9+ 内核原生支持）</text>
+</svg>

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 586" width="1120" height="586" role="img" aria-labelledby="t desc">
+  <title id="t">一个 ES 分片（Lucene 索引）内部的多个不可变 Segment 与无锁并发读</title>
+  <desc id="desc">打破“一个索引只有一个大倒排表”的误区：不可变性带来了零锁并发与极致 PageCache 命中率</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="586" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="584.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="119" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="91.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Lucene 分段架构</text>
+  <text x="165" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一个 ES 分片（Lucene 索引）内部的多个不可变 Segment 与无锁并发读</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打破“一个索引只有一个大倒排表”的误区：不可变性带来了零锁并发与极致 PageCache 命中率</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="240" y="98" width="640" height="46" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="560" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">多个并发查询线程：扇形穿透读取所有 Segment（零锁竞争 + 结果归并！）</text>
+<rect x="36" y="168" width="1048" height="238" rx="14" fill="#f8fafc" stroke="#0d9488" stroke-width="2" stroke-dasharray="8 5"/>
+<g>
+  <rect x="56" y="156" width="233" height="22" rx="11" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="172.5" y="167" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">ES Shard（本质 = 1 个完整的 Lucene Index）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="58" y="196" width="238" height="186" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="58.75" y="196.75" width="236.5" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="58.75" y="220" width="236.5" height="12.75" fill="#e0e7ff"/>
+  <text x="177" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">Segment_0</text>
+  <line x1="59" y1="232.5" x2="295" y2="232.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="113" y="237" width="128" height="22" rx="11" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="177" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">🔒 Read-Only / Immutable</text>
+</g>
+<rect x="72" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="122" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">FST + TermDict</text>
+<rect x="180" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="230" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">PostingList</text>
+<rect x="72" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="122" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">DocValues</text>
+<rect x="180" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="230" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">_source</text>
+<text x="177" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">完整独立的一套迷你倒排索引</text>
+<line x1="420" y1="144" x2="177" y2="194" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<line x1="177" y1="382" x2="177" y2="430" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="312" y="196" width="238" height="186" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="312.75" y="196.75" width="236.5" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="312.75" y="220" width="236.5" height="12.75" fill="#e0e7ff"/>
+  <text x="431" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">Segment_1</text>
+  <line x1="313" y1="232.5" x2="549" y2="232.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="367" y="237" width="128" height="22" rx="11" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="431" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">🔒 Read-Only / Immutable</text>
+</g>
+<rect x="326" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="376" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">FST + TermDict</text>
+<rect x="434" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="484" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">PostingList</text>
+<rect x="326" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="376" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">DocValues</text>
+<rect x="434" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="484" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">_source</text>
+<text x="431" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">完整独立的一套迷你倒排索引</text>
+<line x1="560" y1="144" x2="431" y2="194" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<line x1="431" y1="382" x2="431" y2="430" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="566" y="196" width="238" height="186" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="566.75" y="196.75" width="236.5" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="566.75" y="220" width="236.5" height="12.75" fill="#e0e7ff"/>
+  <text x="685" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">Segment_2</text>
+  <line x1="567" y1="232.5" x2="803" y2="232.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="621" y="237" width="128" height="22" rx="11" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="685" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">🔒 Read-Only / Immutable</text>
+</g>
+<rect x="580" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="630" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">FST + TermDict</text>
+<rect x="688" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="738" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">PostingList</text>
+<rect x="580" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="630" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">DocValues</text>
+<rect x="688" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.1"/>
+<text x="738" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">_source</text>
+<text x="685" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">完整独立的一套迷你倒排索引</text>
+<line x1="700" y1="144" x2="685" y2="194" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<line x1="685" y1="382" x2="685" y2="430" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="820" y="196" width="238" height="186" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="821" y="197" width="236" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="821" y="220" width="236" height="13" fill="#d1fae5"/>
+  <text x="939" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">Segment_3 [NEW]</text>
+  <line x1="821" y1="232.5" x2="1057" y2="232.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="872.5" y="237" width="133" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="939" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">✨ 新写独立生成，不碰老段！</text>
+</g>
+<rect x="834" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="884" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">FST + TermDict</text>
+<rect x="942" y="272" width="100" height="34" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="992" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">PostingList</text>
+<rect x="834" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="884" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">DocValues</text>
+<rect x="942" y="316" width="100" height="34" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="992" y="333" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">_source</text>
+<text x="939" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">完整独立的一套迷你倒排索引</text>
+<line x1="939" y1="382" x2="939" y2="430" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+<rect x="36" y="432" width="720" height="66" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="396" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">OS PageCache（热 Segment 文件常驻内存直接命中）</text>
+<text x="396" y="477" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">因为 Segment 永不修改，操作系统缓存绝不会频繁失效！</text>
+<rect x="774" y="432" width="310" height="66" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="929" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">磁盘（NVMe / SSD）</text>
+<text x="929" y="477" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">持久化存储 · 后台异步 Merge 合并小段</text>
+<rect x="36" y="512" width="1048" height="38" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="48" y="530" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">关键推论：每个 Segment 都是一套独立的迷你索引 → 每次查询必须扫过分片里的所有 Segment！所以 Segment 数量过多会显著拖慢查询，需合理 Merge。</text>
+  <line x1="32" y1="544" x2="1088" y2="544" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">不可变 Segment + 独立新写 + 后台异步 Merge = 现代搜索引擎高并发读写的基石设计</text>
+</svg>

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 578" width="1120" height="578" role="img" aria-labelledby="t desc">
+  <title id="t">左右对比：100 亿行表下 MySQL 稠密 B+ 树（160GB+）vs ClickHouse 稀疏索引（~20MB）</title>
+  <desc id="desc">把索引粒度放宽 8192 倍，换来索引体积暴降 8000 倍，让百亿表索引轻松常驻内存</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="578" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="576.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">索引数量级</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">左右对比：100 亿行表下 MySQL 稠密 B+ 树（160GB+）vs ClickHouse 稀疏索引（~20MB）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把索引粒度放宽 8192 倍，换来索引体积暴降 8000 倍，让百亿表索引轻松常驻内存</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="508" height="382" rx="10" fill="#fff5f5" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="36.85" y="104.85" width="506.3" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="36.85" y="132" width="506.3" height="12.85" fill="#ffe4e6"/>
+  <text x="290" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">稠密索引：MySQL B+ 树（每 1 行 1 个指针）</text>
+  <line x1="37" y1="144.5" x2="543" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<polygon points="290,162 110,318 470,318" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="290" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.4" font-weight="700" fill="#881337">100 亿个索引指针节点</text>
+<g>
+  <rect x="225" y="255" width="130" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="290" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">索引体积：~160 GB+</text>
+</g>
+<text x="290" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">远超单机内存 · 被迫高频磁盘随机找页！</text>
+<line x1="80" y1="318" x2="80" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="68" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="107.8" y1="318" x2="107.8" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="95.8" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="135.6" y1="318" x2="135.6" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="123.6" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="163.4" y1="318" x2="163.4" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="151.4" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="191.2" y1="318" x2="191.2" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="179.2" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="219" y1="318" x2="219" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="207" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="246.8" y1="318" x2="246.8" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="234.8" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="274.6" y1="318" x2="274.6" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="262.6" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="302.4" y1="318" x2="302.4" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="290.4" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="330.20000000000005" y1="318" x2="330.20000000000005" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="318.20000000000005" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="358" y1="318" x2="358" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="346" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="385.8" y1="318" x2="385.8" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="373.8" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="413.6" y1="318" x2="413.6" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="401.6" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="441.40000000000003" y1="318" x2="441.40000000000003" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="429.40000000000003" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="469.2" y1="318" x2="469.2" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="457.2" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<line x1="497" y1="318" x2="497" y2="346" stroke="#e11d48" stroke-width="1"/>
+<rect x="485" y="346" width="24" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<text x="290" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">100 亿行数据（每写入 1 行都要改树、频繁页分裂）</text>
+<rect x="64" y="416" width="452" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="290" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">优势：极高并发单行 1ms 精准点查（OLTP 王者）</text>
+<text x="290" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">代价：海量数据下索引自身臃肿庞大、写放大严重</text>
+<g filter="url(#sh)">
+  <rect x="576" y="104" width="508" height="382" rx="10" fill="#f0fdfa" stroke="#059669" stroke-width="1.8"/>
+  <rect x="576.9" y="104.9" width="506.2" height="40" rx="9" fill="#d1fae5"/>
+  <rect x="576.9" y="132" width="506.2" height="12.9" fill="#d1fae5"/>
+  <text x="830" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">稀疏索引：ClickHouse（每 8192 行 1 个路标）</text>
+  <line x1="577" y1="144.5" x2="1083" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="614" y="196" width="432" height="44" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="830" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">primary.idx  ·  仅 122 万个路标  ·  ~19.5 MB !</text>
+<g>
+  <rect x="710" y="255" width="240" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="830" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#ffffff">体积缩小 8,000 倍！全量常驻内存零磁盘 I/O！</text>
+</g>
+<line x1="646" y1="240" x2="646" y2="312" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="612" y="316" width="68" height="62" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="646" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">颗粒 #0</text>
+<text x="646" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">8192 行</text>
+<line x1="719.5" y1="240" x2="719.5" y2="312" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="685.5" y="316" width="68" height="62" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="719.5" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">颗粒 #1</text>
+<text x="719.5" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">8192 行</text>
+<line x1="793" y1="240" x2="793" y2="312" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="759" y="316" width="68" height="62" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="793" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">颗粒 #2</text>
+<text x="793" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">8192 行</text>
+<line x1="866.5" y1="240" x2="866.5" y2="312" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="832.5" y="316" width="68" height="62" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="866.5" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">颗粒 #3</text>
+<text x="866.5" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">8192 行</text>
+<line x1="940" y1="240" x2="940" y2="312" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="906" y="316" width="68" height="62" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="940" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">颗粒 #4</text>
+<text x="940" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">8192 行</text>
+<line x1="1013.5" y1="240" x2="1013.5" y2="312" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="979.5" y="316" width="68" height="62" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="1013.5" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">颗粒 #5</text>
+<text x="1013.5" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">8192 行</text>
+<text x="830" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">100 亿行被切分为 122 万个连续有序小方块（Granule）</text>
+<rect x="604" y="416" width="452" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="830" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">优势：索引极小常驻内存 + 顺序写入极快无页分裂</text>
+<text x="830" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#78350f">代价：最多精确到 8192 行颗粒，命中后仍需扫完过滤</text>
+<rect x="36" y="502" width="1048" height="38" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="520" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">诚信 Trade-off：稀疏索引天然适合范围扫描与批量聚合分析（OLAP），不如 B+ 树适合高并发“单行 1ms 精准点查”（OLTP）。</text>
+  <line x1="32" y1="536" x2="1088" y2="536" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">没有银弹：稠密索引保单行点查精度，稀疏索引换海量分析与写入吞吐</text>
+</svg>

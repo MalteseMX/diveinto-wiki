@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Pod 出事三分钟排查决策流：get → describe → logs --previous</title>
+  <desc id="desc">遇到异常状态不再盲目重启或瞎猜，按这张决策树 3 条命令就能精准锁定 95% 的常见故障根因</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三分钟排障</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Pod 出事三分钟排查决策流：get → describe → logs --previous</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">遇到异常状态不再盲目重启或瞎猜，按这张决策树 3 条命令就能精准锁定 95% 的常见故障根因</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Start Box -->
+  <rect x="46" y="242" width="184" height="92" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="138" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">kubectl get pods</text>
+  <text x="138" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#be123c">发现异常 STATUS！</text>
+
+  <!-- Branch arrows -->
+  <path d="M 230 264 L 274 264 L 274 162 L 310 162" fill="none" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+  <path d="M 230 278 L 282 278 L 282 252 L 310 252" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <path d="M 230 294 L 282 294 L 282 342 L 310 342" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <path d="M 230 310 L 274 310 L 274 432 L 310 432" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+
+  <!-- 4 Status Cards -->
+  
+    <!-- Status -->
+    <rect x="314" y="124" width="194" height="74" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+    <text x="411" y="150" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">Pending</text>
+    <text x="411" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#92400e">卡在调度 / 排队</text>
+
+    <line x1="508" y1="161" x2="540" y2="161" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+
+    <!-- Command -->
+    <rect x="544" y="124" width="248" height="74" rx="9" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="668" y="151" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#7dd3fc">kubectl describe pod &lt;p&gt;</text>
+    <text x="668" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fde68a">看底部 Events</text>
+
+    <line x1="792" y1="161" x2="822" y2="161" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+
+    <!-- Root causes -->
+    <rect x="826" y="124" width="248" height="74" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="950" y="161" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#1e293b"><tspan x="950" dy="0">CPU/内存不足 · 无匹配节点 · PVC 挂不上</tspan></text>
+  
+    <!-- Status -->
+    <rect x="314" y="214" width="194" height="74" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+    <text x="411" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">ImagePullBackOff</text>
+    <text x="411" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#9f1239">拉取镜像失败</text>
+
+    <line x1="508" y1="251" x2="540" y2="251" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+    <!-- Command -->
+    <rect x="544" y="214" width="248" height="74" rx="9" fill="#0f172a" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="668" y="241" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#7dd3fc">kubectl describe pod &lt;p&gt;</text>
+    <text x="668" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fde68a">看底部 Events</text>
+
+    <line x1="792" y1="251" x2="822" y2="251" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+    <!-- Root causes -->
+    <rect x="826" y="214" width="248" height="74" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="950" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#1e293b"><tspan x="950" dy="0">镜像名/Tag 拼错 · 缺 imagePullSecrets 密钥</tspan></text>
+  
+    <!-- Status -->
+    <rect x="314" y="304" width="194" height="74" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+    <text x="411" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#4c1d95">CrashLoopBackOff</text>
+    <text x="411" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#6d28d9">启完又崩溃重启</text>
+
+    <line x1="508" y1="341" x2="540" y2="341" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+
+    <!-- Command -->
+    <rect x="544" y="304" width="248" height="74" rx="9" fill="#0f172a" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="668" y="331" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#7dd3fc">kubectl logs &lt;p&gt; --previous</text>
+    <text x="668" y="355" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fde68a">看上一条遗言</text>
+
+    <line x1="792" y1="341" x2="822" y2="341" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+
+    <!-- Root causes -->
+    <rect x="826" y="304" width="248" height="74" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="950" y="341" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#1e293b"><tspan x="950" dy="0">代码抛异常 · 漏配 Env · OOMKilled (退出码 137)</tspan></text>
+  
+    <!-- Status -->
+    <rect x="314" y="394" width="194" height="74" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="411" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">Running 但访问不通</text>
+    <text x="411" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#0369a1">Pod 活但连不上</text>
+
+    <line x1="508" y1="431" x2="540" y2="431" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+    <!-- Command -->
+    <rect x="544" y="394" width="248" height="74" rx="9" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="668" y="421" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#7dd3fc">kubectl describe svc order-svc</text>
+    <text x="668" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fde68a">检查 Endpoints</text>
+
+    <line x1="792" y1="431" x2="822" y2="431" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+    <!-- Root causes -->
+    <rect x="826" y="394" width="248" height="74" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="950" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#1e293b"><tspan x="950" dy="-8.5">若 Endpoints 为 &lt;none&gt; → selector</tspan><tspan x="950" dy="17">标签没对上 Pod！</tspan></text>
+  
+
+  <!-- Bottom mantra -->
+  <rect x="46" y="488" width="1028" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="560" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">✅ 排障三步口诀：看状态用 kubectl get  →  查死因看 describe Events  →  看遗言加 logs --previous！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">进阶提醒：若 Pod 里装有多个容器（如 Istio Sidecar），记得加 -c &lt;container-name&gt; 指定具体要看哪个容器的日志。</text>
+</svg>

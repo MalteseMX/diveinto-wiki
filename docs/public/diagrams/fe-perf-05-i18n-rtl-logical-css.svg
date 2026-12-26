@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">物理 CSS 属性踩坑（左）vs CSS Logical Properties 自动适配 LTR 与 RTL 镜像（右）</title>
+  <desc id="desc">一套 CSS 样式通吃中英（LTR）与阿拉伯语（RTL）：告别写死 left / right，全面拥抱 start / end</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">i18n 出海</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">物理 CSS 属性踩坑（左）vs CSS Logical Properties 自动适配 LTR 与 RTL 镜像（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一套 CSS 样式通吃中英（LTR）与阿拉伯语（RTL）：告别写死 left / right，全面拥抱 start / end</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Column Headers -->
+  <g>
+  <rect x="32" y="98" width="512" height="32" rx="16" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="288" y="114" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">✕ 物理属性 (margin-left / text-align: left / right: 8px)</text>
+</g>
+  <g>
+  <rect x="576" y="98" width="512" height="32" rx="16" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="832" y="114" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">✓ 逻辑属性 (margin-inline-start / text-align: start / inset-inline-end)</text>
+</g>
+
+  <!-- Row 1: LTR -->
+  <text x="56" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">dir=&quot;ltr&quot;（中文 / 英文 · 从左向右阅读）</text>
+
+  <!-- LTR Bad (looks ok by luck) -->
+  <rect x="32" y="168" width="512" height="118" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="60" y="192" width="66" height="66" rx="33" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="93" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">头像</text>
+  <rect x="126" y="196" width="18" height="58" fill="#fef3c7" stroke="#f59e0b" stroke-dasharray="3 2"/>
+  <text x="158" y="210" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#1e293b">订单发货通知</text>
+  <text x="158" y="236" dominant-baseline="central" class="sans" font-size="11" fill="#64748b">您的包裹已发出，预计明日送达。</text>
+  <circle cx="514" cy="194" r="10" fill="#e11d48"/>
+  <text x="514" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">3</text>
+  <g>
+  <rect x="382" y="254" width="146" height="20" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="455" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#64748b">LTR 下碰巧正常</text>
+</g>
+
+  <!-- LTR Good -->
+  <rect x="576" y="168" width="512" height="118" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"/>
+  <rect x="604" y="192" width="66" height="66" rx="33" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="637" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">头像</text>
+  <rect x="670" y="196" width="18" height="58" fill="#d1fae5" stroke="#059669" stroke-dasharray="3 2"/>
+  <text x="702" y="210" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#1e293b">订单发货通知</text>
+  <text x="702" y="236" dominant-baseline="central" class="sans" font-size="11" fill="#64748b">您的包裹已发出，预计明日送达。</text>
+  <circle cx="1058" cy="194" r="10" fill="#e11d48"/>
+  <text x="1058" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">3</text>
+  <g>
+  <rect x="896" y="254" width="176" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="984" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">起点=左 · 终点=右</text>
+</g>
+
+  <!-- Row 2: RTL -->
+  <text x="56" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">dir=&quot;rtl&quot;（阿拉伯语 / 希伯来语 · 从右向左镜像阅读）</text>
+
+  <!-- RTL Bad (collision disaster!) -->
+  <rect x="32" y="328" width="512" height="132" rx="11" fill="#fff8f8" stroke="#e11d48" stroke-width="1.8"/>
+  <!-- Avatar on right -->
+  <rect x="456" y="352" width="66" height="66" rx="33" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="489" y="385" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">头像</text>
+  <!-- Wrong margin locked on left! -->
+  <rect x="48" y="362" width="18" height="54" fill="#ffe4e6" stroke="#e11d48" stroke-dasharray="3 2"/>
+  <text x="52" y="348" class="sans" font-size="9.2" font-weight="700" fill="#881337">间距死锁在左!</text>
+  <!-- Text jammed into avatar -->
+  <text x="452" y="372" text-anchor="end" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#881337">إشعار شحن الطلب</text>
+  <text x="452" y="398" text-anchor="end" dominant-baseline="central" class="sans" font-size="10.8" fill="#9f1239">تم شحن طردك وسيصل غداً.</text>
+  <!-- Red dot colliding with avatar/text! -->
+  <circle cx="514" cy="354" r="11" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>
+  <text x="514" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">3</text>
+  <g>
+  <rect x="52" y="428" width="320" height="22" rx="11" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="212" y="439" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">✕ 文字撞上头像无间距 · 红点压在右边错位!</text>
+</g>
+
+  <!-- RTL Good (perfect mirror!) -->
+  <rect x="576" y="328" width="512" height="132" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="996" y="352" width="66" height="66" rx="33" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="1029" y="385" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">头像</text>
+  <!-- Margin automatically flipped! -->
+  <rect x="974" y="358" width="18" height="58" fill="#d1fae5" stroke="#059669" stroke-dasharray="3 2"/>
+  <text x="960" y="372" text-anchor="end" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#1e293b">إشعار شحن الطلب</text>
+  <text x="960" y="398" text-anchor="end" dominant-baseline="central" class="sans" font-size="10.8" fill="#64748b">تم شحن طردك وسيصل غداً.</text>
+  <!-- Red dot nicely mirrored to left (inline-end) -->
+  <circle cx="606" cy="354" r="10" fill="#e11d48"/>
+  <text x="606" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">3</text>
+  <g>
+  <rect x="750" y="428" width="322" height="22" rx="11" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="911" y="439" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">✓ 自动完美对称镜像：起点=右 · 终点=左！</text>
+</g>
+
+  <!-- Footer icon tip -->
+  <rect x="32" y="486" width="1056" height="54" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="503" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">出海前端小贴士：哪些图标要镜像翻转，哪些绝对不能翻？</text>
+<text x="44" y="523" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">方向性图标（返回箭头 ←、步骤条前进图标）需加 rtl:scale-x-[-1] 镜像翻转；但时钟 🕒、视频播放键 ▶、勾选号 ✓ 绝不要翻转！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Tailwind 速查：用 ms-/me- 替代 ml-/mr-，用 ps-/pe- 替代 pl-/pr-，用 text-start/text-end 替代 text-left/text-right。</text>
+</svg>

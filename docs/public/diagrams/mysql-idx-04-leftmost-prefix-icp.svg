@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">联合索引 (a, b, c) 最左前缀排序与索引下推（ICP）大幅削减回表对比</title>
+  <desc id="desc">遇到范围查询中断了联合索引？只要后续列在索引里，ICP 就能把无效回表直接砍掉 99% 以上</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">优化器黑科技</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">联合索引 (a, b, c) 最左前缀排序与索引下推（ICP）大幅削减回表对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">遇到范围查询中断了联合索引？只要后续列在索引里，ICP 就能把无效回表直接砍掉 99% 以上</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="98" width="1048" height="40" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="560" y="118" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.3" font-weight="700" fill="#312e81">联合索引 idx(tenant_id, status, created_at) · SELECT * FROM orders WHERE tenant_id=1 AND status&gt;1 AND created_at=&#39;2026-01-09&#39;</text>
+<g filter="url(#sh)">
+  <rect x="36" y="154" width="510" height="326" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="36.75" y="154.75" width="508.5" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="36.75" y="178" width="508.5" height="12.75" fill="#ffe4e6"/>
+  <text x="291" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">✗ 无 ICP（MySQL 5.5 以前）</text>
+  <line x1="37" y1="190.5" x2="545" y2="190.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="60" y="206" width="462" height="52" rx="8" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="291" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">InnoDB 引擎层：只按 tenant_id=1 AND status&gt;1</text>
+<text x="291" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#be123c">定位 1,000 条二级索引项（看都不看旁边的 created_at!）</text>
+<line x1="291" y1="258" x2="291" y2="306" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="204" y="271" width="174" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="291" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">拿着 1,000 个主键回表 1,000 次！</text>
+</g>
+<rect x="60" y="310" width="462" height="56" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.3"/>
+<text x="291" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">Server 层：收到 1,000 条完整数据行</text>
+<text x="291" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">再过滤 created_at=&#39;2026-01-09&#39; → 扔掉 997 条垃圾!</text>
+<line x1="291" y1="366" x2="291" y2="404" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<rect x="171" y="408" width="240" height="48" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="291" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">返回 3 条结果</text>
+<text x="291" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#9f1239">浪费了 997 次随机磁盘 I/O！</text>
+<g filter="url(#sh)">
+  <rect x="574" y="154" width="510" height="326" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="574.75" y="154.75" width="508.5" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="574.75" y="178" width="508.5" height="12.75" fill="#d1fae5"/>
+  <text x="829" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✓ 开启 ICP 索引下推（MySQL 5.6~8.0 默认）</text>
+  <line x1="575" y1="190.5" x2="1083" y2="190.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="598" y="206" width="462" height="68" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="829" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">Server 层把 created_at=&#39;2026-01-09&#39; 下推给 InnoDB</text>
+<text x="829" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#334155">遍历二级索引叶子时，顺眼检查索引里已有的 created_at：</text>
+<text x="829" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">997 条不匹配当场直接丢弃！</text>
+<line x1="829" y1="274" x2="829" y2="314" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="747.5" y="283" width="163" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="829" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">只拿命中的 3 个主键回表 3 次！</text>
+</g>
+<rect x="598" y="318" width="462" height="48" rx="8" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+<text x="829" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">Server 层：收到 3 条完整行，零浪费！</text>
+<line x1="829" y1="366" x2="829" y2="404" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="679" y="408" width="300" height="48" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="829" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">EXPLAIN 识别徽章</text>
+<text x="829" y="443" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Extra: Using index condition</text>
+<rect x="36" y="498" width="1048" height="62" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.5"/>
+<text x="560" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="17" font-weight="700" fill="#064e3b">回表次数对比：1,000 次  →  3 次（暴降 99.7%！）</text>
+<text x="560" y="545" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">核心原理：范围条件 status&gt;1 虽让 created_at 无法参与树定位，但它的值就在索引叶子里，ICP 让引擎提前过滤再回表</text>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：ICP 只对二级索引需要回表时生效（聚簇索引已有整行，覆盖索引根本不回表）</text>
+</svg>

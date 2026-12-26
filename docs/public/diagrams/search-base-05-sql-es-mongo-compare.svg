@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">同一套查询需求在 MySQL、Elasticsearch 与 MongoDB 三大引擎的思维同构对照</title>
+  <desc id="desc">把脑海里的 SELECT / WHERE / GROUP BY 一秒翻译成 ES DSL 与 Mongo 聚合管道</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">思维同构</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">同一套查询需求在 MySQL、Elasticsearch 与 MongoDB 三大引擎的思维同构对照</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把脑海里的 SELECT / WHERE / GROUP BY 一秒翻译成 ES DSL 与 Mongo 聚合管道</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="176" y="104" width="284" height="52" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<text x="318" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">MySQL (SQL)</text>
+<text x="318" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">关系型 · 强事务 &amp; 原生 JOIN</text>
+<rect x="488" y="104" width="284" height="52" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="630" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">Elasticsearch (DSL)</text>
+<text x="630" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">搜索引擎 · 倒排索引 &amp; 打分</text>
+<rect x="800" y="104" width="284" height="52" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="942" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">MongoDB (Pipeline)</text>
+<text x="942" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">文档库 · JSON 嵌套 &amp; 聚合流</text>
+<rect x="36" y="172" width="126" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="99" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">① 精确筛选</text>
+<rect x="176" y="172" width="284" height="54" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="318" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">WHERE status = &#39;PAID&#39;</text>
+<text x="318" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0369a1">走 B+ 树等值索引</text>
+<rect x="488" y="172" width="284" height="54" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="630" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">bool.filter.term</text>
+<text x="630" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#047857">不算分 + BitSet 缓存</text>
+<rect x="800" y="172" width="284" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="942" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">{ $match: { status: &quot;PAID&quot; } }</text>
+<text x="942" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">放最前可吃索引</text>
+<rect x="36" y="238" width="126" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="99" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">② 文本搜索</text>
+<rect x="176" y="238" width="284" height="54" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+<text x="318" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">LIKE &#39;%手机%&#39;</text>
+<text x="318" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">× 前导通配扫全表！</text>
+<rect x="488" y="238" width="284" height="54" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="630" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">{ match: { title: &quot;手机&quot; } }</text>
+<text x="630" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#047857">✓ 倒排分词毫秒级！</text>
+<rect x="800" y="238" width="284" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="942" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">{ $regex: &quot;手机&quot; }</text>
+<text x="942" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⚠ 谨慎，难吃索引</text>
+<rect x="36" y="304" width="126" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="99" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">③ 排序分页</text>
+<rect x="176" y="304" width="284" height="54" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="318" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">ORDER BY ... LIMIT 20</text>
+<text x="318" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0369a1">深分页改游标分页</text>
+<rect x="488" y="304" width="284" height="54" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="630" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">sort + from / size</text>
+<text x="630" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#047857">超 1 万用 search_after</text>
+<rect x="800" y="304" width="284" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="942" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">$sort + $skip / $limit</text>
+<text x="942" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">深翻页防内存扫描</text>
+<rect x="36" y="370" width="126" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="99" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">④ 分组求和</text>
+<rect x="176" y="370" width="284" height="54" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="318" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">GROUP BY cat, SUM(amt)</text>
+<text x="318" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0369a1">中小规模直接算</text>
+<rect x="488" y="370" width="284" height="54" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="630" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">aggs.terms + sum (size:0)</text>
+<text x="630" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#047857">走 DocValues 列存</text>
+<rect x="800" y="370" width="284" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="942" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">$group + $sum</text>
+<text x="942" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">管道内流式汇总</text>
+<rect x="36" y="436" width="126" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="99" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">⑤ 表关联</text>
+<rect x="176" y="436" width="284" height="54" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="318" y="456" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">LEFT JOIN</text>
+<text x="318" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#047857">✓ 原生强项！</text>
+<rect x="488" y="436" width="284" height="54" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+<text x="630" y="456" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">无原生 JOIN</text>
+<text x="630" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">靠宽表冗余打平！</text>
+<rect x="800" y="436" width="284" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="942" y="456" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">$lookup</text>
+<text x="942" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">弱于 SQL，优先内嵌</text>
+<rect x="36" y="514" width="1048" height="38" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="48" y="532" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">本质心法：三套语法看起来迥异，其实都在描述同样的四个动作 —— 过滤、重塑、分组、排序！掌握“思维同构翻译器”，学新引擎事半功倍。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">各引擎强项边界清晰：SQL 管事务关联，ES 管全文检索打分，Mongo 管灵活嵌套文档</text>
+</svg>

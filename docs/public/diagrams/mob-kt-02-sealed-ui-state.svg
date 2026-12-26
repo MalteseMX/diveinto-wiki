@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">松散多字段 Boolean 组合灾难（左）vs sealed interface 穷尽状态机（右）</title>
+  <desc id="desc">为什么现代 Compose / 移动端全员都在用 sealed 建模 UI 状态？因为编译器会帮你堵死所有矛盾状态</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态建模</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">松散多字段 Boolean 组合灾难（左）vs sealed interface 穷尽状态机（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么现代 Compose / 移动端全员都在用 sealed 建模 UI 状态？因为编译器会帮你堵死所有矛盾状态</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Loose booleans disaster -->
+  <g filter="url(#sh)">
+  <rect x="32" y="100" width="512" height="382" rx="12" fill="#fff8f8" stroke="#fecdd3" stroke-width="1.4"/>
+  <rect x="32.7" y="100.7" width="510.6" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="32.7" y="126" width="510.6" height="12.7" fill="#ffe4e6"/>
+  <text x="288" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">✕ 松散多字段 Boolean（3 字段 → 2³ = 8 种组合）</text>
+  <line x1="33" y1="138.5" x2="543" y2="138.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <text x="54" y="158" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">data class BadState(isLoading: Boolean, data: User?, error: String?)</text>
+
+  <!-- Truth table rows -->
+  
+    <rect x="52" y="178" width="472" height="27" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="86" y="191.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">T</text>
+    <text x="150" y="191.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="220" y="191.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="274" y="191.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 加载中</text>
+    
+    <rect x="52" y="210" width="472" height="27" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="86" y="223.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">F</text>
+    <text x="150" y="223.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">User</text>
+    <text x="220" y="223.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="274" y="223.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 成功态</text>
+    
+    <rect x="52" y="242" width="472" height="27" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="86" y="255.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">F</text>
+    <text x="150" y="255.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="220" y="255.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">"500"</text>
+    <text x="274" y="255.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 错误态</text>
+    
+    <rect x="52" y="274" width="472" height="27" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+    <text x="86" y="287.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">T</text>
+    <text x="150" y="287.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">User</text>
+    <text x="220" y="287.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="274" y="287.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">✕ 加载中又有旧数据？</text>
+    
+    <rect x="52" y="306" width="472" height="27" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+    <text x="86" y="319.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">T</text>
+    <text x="150" y="319.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="220" y="319.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">"500"</text>
+    <text x="274" y="319.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">✕ 加载中还是报错了？</text>
+    
+    <rect x="52" y="338" width="472" height="27" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+    <text x="86" y="351.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">F</text>
+    <text x="150" y="351.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">User</text>
+    <text x="220" y="351.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">"500"</text>
+    <text x="274" y="351.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">✕ 成功了却还带错误！</text>
+    
+    <rect x="52" y="370" width="472" height="27" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+    <text x="86" y="383.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">T</text>
+    <text x="150" y="383.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">User</text>
+    <text x="220" y="383.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">"500"</text>
+    <text x="274" y="383.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">✕ 矛盾脏状态全亮！</text>
+    
+    <rect x="52" y="402" width="472" height="27" rx="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+    <text x="86" y="415.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">F</text>
+    <text x="150" y="415.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="220" y="415.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" fill="#1e293b">null</text>
+    <text x="274" y="415.5" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">✕ 空白无任何提示！</text>
+    
+
+  <text x="288" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">8 种组合里有 5 种是非法/矛盾状态，UI if/else 永远写漏！</text>
+
+  <!-- Right: sealed interface -->
+  <g filter="url(#sh)">
+  <rect x="576" y="100" width="512" height="382" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <rect x="576.7" y="100.7" width="510.6" height="38" rx="11" fill="#ccfbf1"/>
+  <rect x="576.7" y="126" width="510.6" height="12.7" fill="#ccfbf1"/>
+  <text x="832" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#134e4a">✓ sealed interface 穷尽状态机（仅 3 种合法状态）</text>
+  <line x1="577" y1="138.5" x2="1087" y2="138.5" stroke="#99f6e4" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Closed boundary -->
+  <rect x="602" y="158" width="234" height="258" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <g>
+  <rect x="626" y="146" width="186" height="24" rx="12" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="719" y="158" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">sealed interface UiState</text>
+</g>
+
+  <rect x="622" y="192" width="194" height="56" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="719" y="212" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#78350f">Loading</text>
+  <text x="719" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">data object（无多余字段）</text>
+
+  <rect x="622" y="266" width="194" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="719" y="286" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Success(user: User)</text>
+  <text x="719" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">一定有数据，不可能为 null</text>
+
+  <rect x="622" y="340" width="194" height="56" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="719" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">Error(message: String)</text>
+  <text x="719" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">一定有错误文案</text>
+
+  <!-- Arrows to when (state) -->
+  <line x1="836" y1="220" x2="882" y2="268" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <line x1="836" y1="294" x2="882" y2="294" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <line x1="836" y1="368" x2="882" y2="320" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+
+  <g filter="url(#sh)">
+  <rect x="886" y="214" width="178" height="162" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="886.8" y="214.8" width="176.4" height="30" rx="9" fill="#e0e7ff"/>
+  <rect x="886.8" y="232" width="176.4" height="12.8" fill="#e0e7ff"/>
+  <text x="975" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">when (state)</text>
+  <line x1="887" y1="244.5" x2="1063" y2="244.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="900" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">✓ 编译期穷尽检查</text>
+<text x="900" y="281.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">  (漏写一个分支直接报错)</text>
+<text x="900" y="299" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b"></text>
+<text x="900" y="316.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">✓ 智能转换 Smart Cast</text>
+<text x="900" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">  is Success → 直接用</text>
+<text x="900" y="351.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">  state.user 无需强转！</text>
+
+  <text x="832" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">「让非法状态在类型系统里根本无法被表达出来！」</text>
+
+  <!-- Footer analogy -->
+  <rect x="32" y="496" width="1056" height="52" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="513" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">跨语言等价心智：</text>
+<text x="44" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">Kotlin sealed interface ≈ Rust 的带负载 enum ≈ TypeScript 的可辨识联合类型 ≈ Java 21+ 的 sealed interface + switch 模式匹配！</text>
+  
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">新增第四种状态 Empty 时，编译器会立刻标红所有未处理的 when (state) 界面，重构安全感拉满。</text>
+</svg>

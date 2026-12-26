@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">公网账单防爆阀门设计：按量计费一夜刷爆 vs 多层封顶与零出网费分流</title>
+  <desc id="desc">绝不让公网源站裸奔按量计费：把流量挡在边缘、把大文件剥离到 R2、用安全组藏住源站 IP</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">成本防线</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">公网账单防爆阀门设计：按量计费一夜刷爆 vs 多层封顶与零出网费分流</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">绝不让公网源站裸奔按量计费：把流量挡在边缘、把大文件剥离到 R2、用安全组藏住源站 IP</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="48" y="122" width="460" height="404" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="48.9" y="122.9" width="458.2" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="48.9" y="148" width="458.2" height="12.9" fill="#ffe4e6"/>
+  <text x="278" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 危险：裸奔按量计费源站（一夜破产模型）</text>
+  <line x1="49" y1="160.5" x2="507" y2="160.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="78" y="184" width="146" height="68" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="151" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">公网爬虫 / 攻击者</text>
+<text x="151" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">高频刷图片/视频</text>
+<rect x="294" y="184" width="186" height="68" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.8"/>
+<text x="387" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">源站 EIP (公网裸奔)</text>
+<text x="387" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#9f1239">峰值 100Mbps · ¥0.8/GB</text>
+<line x1="224" y1="218" x2="290" y2="218" stroke="#be123c" stroke-width="2.8" marker-end="url(#arr-ro)"/>
+<text x="257" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#881337">直击!</text>
+<rect x="78" y="288" width="402" height="162" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="279" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">💥 账单仪表盘爆表</text>
+<path d="M 189 396 A 90 90 0 0 1 369 396" fill="none" stroke="#fecdd3" stroke-width="18" stroke-linecap="round"/>
+<path d="M 189 396 A 90 90 0 0 1 356 346" fill="none" stroke="#e11d48" stroke-width="18" stroke-linecap="round"/>
+<line x1="279" y1="396" x2="352" y2="338" stroke="#881337" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="279" cy="396" r="6" fill="#881337"/>
+<g>
+  <rect x="107" y="410" width="344" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="279" y="424" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">一夜 5TB = ¥4,000  ｜  AWS 100TB = $9,000</text>
+</g>
+<text x="279" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">无流量封顶、无边缘缓存、无来源 IP 白名单</text>
+<g filter="url(#sh)">
+  <rect x="534" y="122" width="538" height="404" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="534.9" y="122.9" width="536.2" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="534.9" y="148" width="536.2" height="12.9" fill="#d1fae5"/>
+  <text x="803" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 安全：多层物理防爆账单与零出网费分流</text>
+  <line x1="535" y1="160.5" x2="1071" y2="160.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="560" y="180" width="486" height="72" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+<g>
+  <rect x="576" y="192" width="45" height="22" rx="11" fill="#0d9488" stroke="#0d9488" stroke-width="1"/>
+  <text x="598.5" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">防线 ①</text>
+</g>
+<text x="642" y="203" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">CDN / Cloudflare 边缘缓存 + WAF 限频盾</text>
+<text x="576" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">95% 静态请求与恶意刷量在边缘被拦截，根本不碰源站带宽！</text>
+<rect x="560" y="268" width="236" height="96" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+<g>
+  <rect x="574" y="280" width="45" height="22" rx="11" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="596.5" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">防线 ②</text>
+</g>
+<text x="640" y="291" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">零出网费分流</text>
+<text x="574" y="319" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">大文件 / 视频 / 下载包</text>
+<text x="574" y="335" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">直走 Cloudflare R2（$0 流量费）</text>
+<rect x="810" y="268" width="236" height="96" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+<g>
+  <rect x="824" y="280" width="45" height="22" rx="11" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="846.5" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">防线 ③</text>
+</g>
+<text x="890" y="291" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">源站隐身锁门</text>
+<text x="824" y="319" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">云安全组仅放行 CDN 回源 IP</text>
+<text x="824" y="335" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">防黑客绕过 CDN 直打源站！</text>
+<rect x="560" y="382" width="486" height="74" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+<g>
+  <rect x="576" y="394" width="45" height="22" rx="11" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="598.5" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">防线 ④</text>
+</g>
+<text x="642" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">云监控费用 / 流量告警 + API 自动调低带宽熔断</text>
+<text x="576" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">达阈值自动发告警并调用 OpenAPI 降速至 1Mbps 或切换封顶模式</text>
+<g>
+  <rect x="583" y="472" width="440" height="28" rx="14" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="803" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">静态走缓存 · 大文件走 R2 · 源站隐身 · 阈值自动熔断 = 睡觉安稳</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产铁律：上线第一天就必须配齐「预算告警 + WAF 限频 + CDN 源站 IP 白名单」三件套</text>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="t desc">
+  <title id="t">PostgreSQL 8KB 堆表数据页内部结构（Slotted Page 槽位寻址）</title>
+  <desc id="desc">Block 12 物理字节排布：头在最左，槽位向右长，Tuple 向左长，中间空闲区两头夹击</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="575" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="573.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">页布局解剖</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">PostgreSQL 8KB 堆表数据页内部结构（Slotted Page 槽位寻址）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Block 12 物理字节排布：头在最左，槽位向右长，Tuple 向左长，中间空闲区两头夹击</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Magnifier callout for ctid -->
+  <rect x="330" y="106" width="460" height="72" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text x="560" y="129" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#312e81">放大镜：ctid = (12, 3)（仅占 6 字节！）</text>
+  <text x="560" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">12 = 文件里第 12 个 8KB 页 (BlockNumber) ｜ 3 = 页内第 3 号槽位 (OffsetNumber, 2B)</text>
+  <line x1="420" y1="180" x2="332" y2="244" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <!-- Main 8KB Page rectangle -->
+  <text x="40" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">物理地址 0</text>
+  <text x="1080" y="204" text-anchor="end" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">物理地址 8192 (8KB)</text>
+  <rect x="40" y="216" width="1040" height="196" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+
+  <!-- PageHeaderData -->
+  <rect x="44" y="220" width="150" height="188" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="119" y="246" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">PageHeaderData</text>
+  <g>
+  <rect x="94" y="259" width="50" height="22" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="119" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#64748b">24 字节</text>
+</g>
+  <text x="58" y="306" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">pd_lsn</text>
+<text x="58" y="324" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">  WAL 最新位置</text>
+<text x="58" y="342" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">pd_lower →</text>
+<text x="58" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">  空闲区左边界</text>
+<text x="58" y="378" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">pd_upper ←</text>
+<text x="58" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">  空闲区右边界</text>
+
+  <!-- Line Pointers (ItemIdData) growing right -->
+  <rect x="200" y="220" width="238" height="188" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="319" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">Line Pointers (槽位数组 · 4B/槽) →</text>
+  
+    <rect x="210" y="262" width="218" height="27" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.1"/>
+    <text x="220" y="275.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0c4a6e">#1  off=8050, len=142</text>
+  
+    <rect x="210" y="296" width="218" height="27" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.1"/>
+    <text x="220" y="309.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#78350f">#2  LP_REDIRECT → #4</text>
+  
+    <rect x="210" y="330" width="218" height="27" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+    <text x="220" y="343.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">#3  off=7880, len=170 ★</text>
+  
+    <rect x="210" y="364" width="218" height="27" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.1"/>
+    <text x="220" y="377.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#0c4a6e">#4  off=7720, len=160</text>
+  
+
+  <!-- Free space -->
+  <rect x="444" y="220" width="268" height="188" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="578" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#94a3b8">Free Space</text>
+  <text x="578" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#94a3b8">连续空闲空间</text>
+  <text x="578" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#94a3b8">槽位向右 ↔ 行数据向左共同蚕食</text>
+
+  <!-- Tuples growing left -->
+  <rect x="718" y="220" width="358" height="188" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="897" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">← Tuples 真实行数据区（从右向左生长）</text>
+  
+    <rect x="730" y="274" width="104" height="114" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3"/>
+    <text x="782" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Tuple 4</text>
+    <text x="782" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">xmin/xmax/ctid</text>
+    <text x="782" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">23B+ 头</text>
+  
+    <rect x="844" y="274" width="108" height="114" rx="7" fill="#d1fae5" stroke="#047857" stroke-width="2"/>
+    <text x="898" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Tuple 3 ★</text>
+    <text x="898" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">行头+列数据</text>
+    <text x="898" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">23B+ 头</text>
+  
+    <rect x="962" y="274" width="102" height="114" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3"/>
+    <text x="1013" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Tuple 1</text>
+    <text x="1013" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">xmin/xmax/ctid</text>
+    <text x="1013" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">23B+ 头</text>
+  
+
+  <!-- Pointer curves from slots to tuples -->
+  <path d="M 428 275 C 570 256 955 256 1012 272" fill="none" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+  <path d="M 428 344 C 580 398 780 412 898 390" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <!-- Bottom takeaway -->
+  <rect x="40" y="450" width="1040" height="84" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="64" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 为什么需要中间这一层 Line Pointers 槽位间接寻址？</text>
+  <text x="64" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#064e3b">页内整理碎片、搬移 Tuple 压缩空洞时，外部所有索引里的 ctid = (12, 3) 完全不用改——只需要原地改写槽位 #3 的 lp_off 偏移地址即可！</text>
+
+  
+</svg>

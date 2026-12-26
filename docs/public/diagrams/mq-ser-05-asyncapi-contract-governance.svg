@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">AsyncAPI 事件驱动契约治理全景：连接代码、文档、CI 门禁与 Schema Registry</title>
+  <desc id="desc">以 Git 中的契约文件为单一真相源，自动驱动检查、注册、多语言代码生成与可视化血缘文档</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">契约治理全景</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">AsyncAPI 事件驱动契约治理全景：连接代码、文档、CI 门禁与 Schema Registry</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">以 Git 中的契约文件为单一真相源，自动驱动检查、注册、多语言代码生成与可视化血缘文档</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="386" y="242" width="348" height="146" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+</g>
+<g>
+  <rect x="477" y="230" width="166" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="560" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">🛡 Contract-First（契约先行）</text>
+</g>
+<text x="560" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.8" font-weight="700" fill="#064e3b">Git 单一真相源</text>
+<g>
+  <rect x="455" y="309" width="210" height="26" rx="13" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">asyncapi.yaml + .avsc / .proto</text>
+</g>
+<text x="560" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">像 OpenAPI 管理 HTTP 一样管理异步事件</text>
+<line x1="560" y1="230" x2="560" y2="192" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+<rect x="316" y="102" width="488" height="88" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<g>
+  <circle cx="340" cy="126" r="9.5" fill="#be123c"/>
+  <text x="340" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="360" y="126" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">CI/CD 门禁（GitHub Actions / GitLab CI）</text>
+<text x="560" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#9f1239">自动执行 compatibility check / buf breaking</text>
+<text x="560" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">不兼容变更 → 直接 PR 标红拦截，禁止合并！</text>
+<line x1="734" y1="315" x2="786" y2="315" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-am)"/>
+<rect x="788" y="248" width="300" height="134" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+<g>
+  <circle cx="812" cy="274" r="9.5" fill="#d97706"/>
+  <text x="812" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="832" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">自动同步 Schema Registry</text>
+<text x="810" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 合并主干自动推送新版本</text>
+<text x="810" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 生成全局唯一 schema_id</text>
+<text x="810" y="348" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 杜绝人工在控制台点错配置</text>
+<line x1="560" y1="388" x2="560" y2="416" stroke="#0369a1" stroke-width="2.4" marker-end="url(#arr-sk)"/>
+<rect x="256" y="418" width="608" height="86" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+<g>
+  <circle cx="280" cy="442" r="9.5" fill="#0369a1"/>
+  <text x="280" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="300" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">多语言代码生成（Codegen）— 杜绝手敲字段名拼错！</text>
+<g>
+  <rect x="294" y="466" width="108" height="24" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="348" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">Java POJO</text>
+</g>
+<g>
+  <rect x="432" y="466" width="108" height="24" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="486" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">Go struct</text>
+</g>
+<g>
+  <rect x="560" y="466" width="132" height="24" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="626" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">Python Pydantic</text>
+</g>
+<g>
+  <rect x="723" y="466" width="102" height="24" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="774" y="478" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">TS Types</text>
+</g>
+<line x1="386" y1="315" x2="334" y2="315" stroke="#6d28d9" stroke-width="2.4" marker-end="url(#arr-vi)"/>
+<rect x="32" y="248" width="300" height="134" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/>
+<g>
+  <circle cx="56" cy="274" r="9.5" fill="#6d28d9"/>
+  <text x="56" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">4</text>
+</g>
+<text x="76" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">实时交互式文档门户</text>
+<text x="54" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#6d28d9">• 自动渲染谁发谁收血缘拓扑</text>
+<text x="54" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#6d28d9">• 展示每个 Topic 的字段与示例</text>
+<text x="54" y="348" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#6d28d9">• 彻底告别永远过期的 Wiki 文档</text>
+<text x="560" y="526" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">核心收益：把数据契约事故扼杀在 PR 评审阶段，而不是周五晚上 11 点线上告警！</text>
+  
+</svg>

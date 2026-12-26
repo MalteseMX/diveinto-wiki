@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Partition Segment 物理文件布局与「两步二分 + 顺扫 4KB」定位 Offset 实战</title>
+  <desc id="desc">以查找 Offset = 368776 为例，看懂 .index 稀疏索引如何用极小内存实现毫秒级精确查找</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">磁盘索引</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Partition Segment 物理文件布局与「两步二分 + 顺扫 4KB」定位 Offset 实战</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">以查找 Offset = 368776 为例，看懂 .index 稀疏索引如何用极小内存实现毫秒级精确查找</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="100" width="1056" height="120" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="32.75" y="100.75" width="1054.5" height="32" rx="11" fill="#e2e8f0"/>
+<rect x="32.75" y="120" width="1054.5" height="12.75" fill="#e2e8f0"/>
+<text x="560" y="116" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0f172a">目录：order-created-0/（3 组 Segment，文件名 = 本组起始 Offset）</text>
+<line x1="33" y1="132.5" x2="1087" y2="132.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="60" y="148" width="310" height="56" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="215" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#334155">000000...000000.log / .index</text>
+<text x="215" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">Offset 0 ~ 368768</text>
+<g filter="url(#sh)">
+  <rect x="400" y="148" width="310" height="56" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+</g>
+<text x="555" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">000000...000368769.log / .index</text>
+<text x="555" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">Offset 368769 ~ 740119</text>
+<rect x="740" y="148" width="310" height="56" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="895" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#334155">000000...000740120.log / .index</text>
+<text x="895" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">Offset 740120 ~ 最新</text>
+<g>
+  <rect x="352" y="229" width="416" height="30" rx="8" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#ffffff">查找目标：Offset = 368776  →  相对 Offset = 368776 − 368769 = 7</text>
+</g>
+<g>
+  <circle cx="328" cy="244" r="11" fill="#0284c7"/>
+  <text x="328" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<line x1="555" y1="206" x2="555" y2="226" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="32" y="274" width="1056" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<g>
+  <circle cx="66" cy="326" r="11" fill="#d97706"/>
+  <text x="66" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="86" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#92400e">.index 稀疏索引（定长 8B：4B 相对 Offset + 4B 物理位置）</text>
+<text x="86" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#b45309">每隔 ~4KB 才记一条（非全量索引！），mmap 映射极省内存</text>
+<rect x="506" y="302" width="122" height="40" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="567" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#475569">(1, 0)</text>
+<rect x="644" y="302" width="122" height="40" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+<text x="705" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">(5, 1408)</text>
+<rect x="782" y="302" width="122" height="40" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="843" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#475569">(12, 5532)</text>
+<rect x="920" y="302" width="122" height="40" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="981" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#475569">(19, 9824)</text>
+<text x="705" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#b45309">二分查找相对 Offset ≤ 7 的最大条目 → 命中 (5, 1408)</text>
+<path d="M 705 344 L 705 372 L 298 372 L 298 392" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <circle cx="66" cy="418" r="11" fill="#059669"/>
+  <text x="66" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="86" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#065f46">.log 变长消息</text>
+<text x="86" y="427" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">(按序追加存放)</text>
+<rect x="194" y="394" width="96" height="46" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="242" y="411" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#334155">Offset 368770..73</text>
+<text x="242" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">pos=0</text>
+<rect x="298" y="394" width="120" height="46" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+<text x="358" y="411" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#334155">Offset 368774</text>
+<text x="358" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">pos=1408</text>
+<rect x="426" y="394" width="120" height="46" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="486" y="411" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#334155">Offset 368775</text>
+<text x="486" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">pos=1760</text>
+<rect x="554" y="394" width="146" height="46" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="2.4"/>
+<text x="627" y="411" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">Offset 368776 ✓</text>
+<text x="627" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">pos=2112</text>
+<rect x="708" y="394" width="120" height="46" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="768" y="411" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#334155">Offset 368777..</text>
+<text x="768" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">pos=2490</text>
+<line x1="358" y1="454" x2="616" y2="454" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="486" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#065f46">直接 seek(1408) → 向右顺序扫过 374, 375 → 命中 368776！</text>
+<text x="86" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#4338ca">.timeindex（时间戳 → 相对 Offset）</text>
+<g>
+  <rect x="320" y="494" width="112" height="24" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="376" y="506" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">(ts1 → 1)</text>
+</g>
+<g>
+  <rect x="444" y="494" width="112" height="24" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="500" y="506" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">(ts2 → 5)</text>
+</g>
+<g>
+  <rect x="568" y="494" width="112" height="24" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="624" y="506" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#312e81">(ts3 → 12)</text>
+</g>
+<rect x="710" y="480" width="356" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="722" y="498" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">顺便删过期数据：整组 Segment 超 7 天直接 rm，零碎片！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">附带福利：删除过期数据时，只要整个 Segment 最后一条超过 7 天，直接 rm 整组文件，极速无碎片</text>
+</svg>

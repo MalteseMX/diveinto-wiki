@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Alertmanager 告警降噪漏斗：500 条风暴收敛成 1 条根因</title>
+  <desc id="desc">依次经过 Grouping 分组、Inhibition 抑制、Silence 静默、Route 路由四道闸门，彻底终结“狼来了”报警疲劳</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">告警降噪</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Alertmanager 告警降噪漏斗：500 条风暴收敛成 1 条根因</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">依次经过 Grouping 分组、Inhibition 抑制、Silence 静默、Route 路由四道闸门，彻底终结“狼来了”报警疲劳</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Alert Storm -->
+  <rect x="44" y="138" width="184" height="316" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="136" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">500 条告警暴雨</text>
+  <g>
+  <rect x="57" y="182" width="158" height="28" rx="14" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="136" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#ffffff">1× DCNetworkDown</text>
+</g>
+  <g>
+  <rect x="57" y="229" width="158" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="136" y="242" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">480× PodDown</text>
+</g>
+  <g>
+  <rect x="57" y="265" width="158" height="26" rx="13" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="136" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">19× HighLatency</text>
+</g>
+  <!-- stacked mini cards visual -->
+  <rect x="64" y="314" width="144" height="58" rx="6" fill="#fecdd3" stroke="#e11d48" stroke-width="1" opacity="0.8"/>
+  <rect x="58" y="320" width="144" height="58" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1" opacity="0.9"/>
+  <rect x="52" y="326" width="144" height="58" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.2"/>
+  <text x="124" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">半夜叮叮当当响</text>
+  <text x="124" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">值班人直接报警疲劳</text>
+  <text x="136" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">级联风暴源头 ↑</text>
+
+  <!-- Gate 1 -->
+  <line x1="228" y1="296" x2="248" y2="296" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g filter="url(#sh)">
+  <rect x="252" y="152" width="148" height="288" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="252.75" y="152.75" width="146.5" height="36" rx="8" fill="#e0f2fe"/>
+  <rect x="252.75" y="176" width="146.5" height="12.75" fill="#e0f2fe"/>
+  <text x="326" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">① Grouping</text>
+  <line x1="253" y1="188.5" x2="399" y2="188.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="264" y="208" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">分组合并同类卡片</text>
+<text x="264" y="226" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">group_by:</text>
+<text x="264" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">alertname, cluster,</text>
+<text x="264" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">service</text>
+<text x="264" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b"></text>
+<text x="264" y="298" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">group_wait: 30s</text>
+<text x="264" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">等 30 秒凑同批兄弟</text>
+<text x="264" y="334" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">group_interval: 5m</text>
+<text x="264" y="352" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">repeat_interval: 4h</text>
+<text x="264" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">别每分钟刷屏！</text>
+  <g>
+  <rect x="264" y="409" width="124" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="326" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">500 条 → 3 组</text>
+</g>
+
+  <!-- Gate 2 -->
+  <line x1="400" y1="296" x2="420" y2="296" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g filter="url(#sh)">
+  <rect x="424" y="152" width="156" height="288" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="424.9" y="152.9" width="154.2" height="36" rx="8" fill="#d1fae5"/>
+  <rect x="424.9" y="176" width="154.2" height="12.9" fill="#d1fae5"/>
+  <text x="502" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">② Inhibition</text>
+  <line x1="425" y1="188.5" x2="579" y2="188.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="436" y="208" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">抑制规则（杀手锏）</text>
+<text x="436" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">发现同集群已存在：</text>
+<text x="436" y="244" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#be123c">critical:</text>
+<text x="436" y="262" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">DCNetworkDown</text>
+<text x="436" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b"></text>
+<text x="436" y="298" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">自动压制下游全部：</text>
+<text x="436" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">• 480× PodDown</text>
+<text x="436" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">• 19× HighLatency</text>
+<text x="436" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b"></text>
+<text x="436" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">彻底消灭症状风暴！</text>
+  <g>
+  <rect x="436" y="409" width="132" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="502" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">3 组 → 1 条根因</text>
+</g>
+
+  <!-- Gate 3 -->
+  <line x1="580" y1="296" x2="600" y2="296" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+  <rect x="604" y="152" width="140" height="288" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="604.75" y="152.75" width="138.5" height="36" rx="8" fill="#ede9fe"/>
+  <rect x="604.75" y="176" width="138.5" height="12.75" fill="#ede9fe"/>
+  <text x="674" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">③ Silences</text>
+  <line x1="605" y1="188.5" x2="743" y2="188.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="616" y="208" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">静默维护窗口</text>
+<text x="616" y="226.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b"></text>
+<text x="616" y="245" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">02:00~03:00 计划</text>
+<text x="616" y="263.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">升级数据库期间：</text>
+<text x="616" y="282" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">创建临时静音规则</text>
+<text x="616" y="300.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">（带审批人与原因）</text>
+<text x="616" y="319" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b"></text>
+<text x="616" y="337.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">• 不中断指标采集</text>
+<text x="616" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">• 到期自动恢复</text>
+
+  <!-- Gate 4 -->
+  <line x1="744" y1="296" x2="764" y2="296" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <g filter="url(#sh)">
+  <rect x="768" y="152" width="114" height="288" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="768.75" y="152.75" width="112.5" height="36" rx="8" fill="#e0e7ff"/>
+  <rect x="768.75" y="176" width="112.5" height="12.75" fill="#e0e7ff"/>
+  <text x="825" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">④ Route</text>
+  <line x1="769" y1="188.5" x2="881" y2="188.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="780" y="208" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">升级路由树</text>
+<text x="780" y="227" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">按 severity</text>
+<text x="780" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">精准分发至</text>
+<text x="780" y="265" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">对应值班通道</text>
+
+  <!-- Right: 3 On-call channels -->
+  <line x1="882" y1="240" x2="912" y2="204" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <line x1="882" y1="296" x2="912" y2="296" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#arr-am)"/>
+  <line x1="882" y1="350" x2="912" y2="388" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+
+  <rect x="916" y="162" width="158" height="82" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="995" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">☎ critical 电话</text>
+  <text x="995" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">PagerDuty On-Call</text>
+  <text x="995" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#be123c">5m 未确认自动升级主管</text>
+
+  <rect x="916" y="260" width="158" height="72" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="995" y="285" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">💬 warning 群消息</text>
+  <text x="995" y="309" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">异步发飞书 / Slack 群</text>
+
+  <rect x="916" y="348" width="158" height="72" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="995" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">🎫 info 工单邮件</text>
+  <text x="995" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">仅落工单，第二天处理</text>
+
+  <!-- Final crisp result banner -->
+  <rect x="44" y="476" width="1030" height="54" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="560" y="503" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 最终仅输出 1 条精准根因电话：AZ-B 核心网络中断（已自动抑制 499 条下游连锁告警）</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">黄金原则：按用户受影响的症状（SLO Burn Rate / 5xx）发电话，把下游连带症状交给 inhibit_rules 自动压制。</text>
+</svg>

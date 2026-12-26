@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">五大消息武器全景分工拓扑：从百万 IoT 边缘到云端流计算与交易闭环</title>
+  <desc id="desc">跳出非此即彼的单选误区——现代大型分布式系统里，五类消息协议各守一层边界、完美协同</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">五武器全景分工</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">五大消息武器全景分工拓扑：从百万 IoT 边缘到云端流计算与交易闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">跳出非此即彼的单选误区——现代大型分布式系统里，五类消息协议各守一层边界、完美协同</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="104" width="220" height="382" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="104.7" width="218.6" height="36" rx="9" fill="#f1f5f9"/>
+  <rect x="32.7" y="128" width="218.6" height="12.7" fill="#f1f5f9"/>
+  <text x="142" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">① 终端与边缘层</text>
+  <line x1="33" y1="140.5" x2="251" y2="140.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="280" y="104" width="244" height="382" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="280.7" y="104.7" width="242.6" height="36" rx="9" fill="#ccfbf1"/>
+  <rect x="280.7" y="128" width="242.6" height="12.7" fill="#ccfbf1"/>
+  <text x="402" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">② 接入与轻总线层</text>
+  <line x1="281" y1="140.5" x2="523" y2="140.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="552" y="104" width="266" height="382" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="552.7" y="104.7" width="264.6" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="552.7" y="128" width="264.6" height="12.7" fill="#e0e7ff"/>
+  <text x="685" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">③ 云端核心消息枢纽</text>
+  <line x1="553" y1="140.5" x2="817" y2="140.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="846" y="104" width="242" height="382" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.4"/>
+  <rect x="846.7" y="104.7" width="240.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="846.7" y="128" width="240.6" height="12.7" fill="#d1fae5"/>
+  <text x="967" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">④ 下游业务与数仓</text>
+  <line x1="847" y1="140.5" x2="1087" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="48" y="162" width="188" height="72" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="142" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">智能家居 / 车联网</text>
+<text x="142" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#115e59">百万弱网传感器</text>
+<rect x="48" y="266" width="188" height="72" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="142" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">边缘工厂 K8s</text>
+<text x="142" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">低延迟微服务集群</text>
+<rect x="48" y="374" width="188" height="72" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="142" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#4c1d95">中小业务 / Celery</text>
+<text x="142" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#6d28d9">灵活路由任务队列</text>
+<rect x="296" y="162" width="212" height="78" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/>
+<text x="402" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#134e4a">MQTT / EMQX</text>
+<text x="402" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#115e59">2B 报头 / LWT / QoS</text>
+<text x="402" y="222" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0f766e">Rule Engine 桥接</text>
+<rect x="296" y="266" width="212" height="72" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="402" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">NATS Leaf Node</text>
+<text x="402" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">20MB · 微秒延迟 · 自治</text>
+<rect x="296" y="374" width="212" height="72" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="402" y="399" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#4c1d95">RabbitMQ</text>
+<text x="402" y="421" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#6d28d9">Exchange 路由 / Quorum</text>
+<line x1="236" y1="198" x2="294" y2="198" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<line x1="236" y1="302" x2="294" y2="302" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="236" y1="410" x2="294" y2="410" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr-vi)"/>
+<rect x="574" y="176" width="222" height="114" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+<text x="685" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">RocketMQ 5.0</text>
+<text x="685" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#d97706">核心交易闭环</text>
+<text x="685" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">事务 Half 消息</text>
+<text x="685" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">任意时间轮延迟关单</text>
+<rect x="574" y="318" width="222" height="122" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+<text x="685" y="348" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#0c4a6e">Apache Kafka</text>
+<text x="685" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0369a1">海量日志与数据管道</text>
+<text x="685" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">CDC Binlog 同步</text>
+<text x="685" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">Flink 实时数仓底座</text>
+<line x1="508" y1="201" x2="572" y2="356" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<line x1="508" y1="302" x2="572" y2="242" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<line x1="508" y1="314" x2="572" y2="378" stroke="#047857" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<rect x="866" y="176" width="202" height="86" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="967" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">订单 / 支付 / 库存</text>
+<text x="967" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#92400e">核心交易微服务</text>
+<rect x="866" y="286" width="202" height="86" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="967" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#0c4a6e">Flink / ClickHouse</text>
+<text x="967" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#0369a1">实时大屏与数据湖</text>
+<rect x="866" y="396" width="202" height="66" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="967" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">运维告警大屏</text>
+<text x="967" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">异常断连 / DLQ 监控</text>
+<line x1="796" y1="224" x2="864" y2="219" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<line x1="796" y1="368" x2="864" y2="332" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<line x1="796" y1="400" x2="864" y2="426" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+<rect x="32" y="502" width="1056" height="40" rx="9" fill="#4338ca"/>
+<text x="560" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">黄金口诀：终端接入找 MQTT · 云边极速找 NATS · 复杂路由找 RabbitMQ · 交易闭环找 RocketMQ · 流式数仓找 Kafka！</text>
+  
+</svg>

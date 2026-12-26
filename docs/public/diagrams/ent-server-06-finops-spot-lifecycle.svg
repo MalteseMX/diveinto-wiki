@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">大厂 FinOps 混部架构：稳态底座保底 + Spot 抢占式弹性 + 2 分钟优雅撤离闭环</title>
+  <desc id="desc">既白嫖 Spot 实例高达 70% 的巨大折扣，又做到实例被回收时用户零报错、数据零丢失</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="92" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="78" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">FinOps 实战</text>
+  <text x="138" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">大厂 FinOps 混部架构：稳态底座保底 + Spot 抢占式弹性 + 2 分钟优雅撤离闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">既白嫖 Spot 实例高达 70% 的巨大折扣，又做到实例被回收时用户零报错、数据零丢失</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="48" y="120" width="432" height="416" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="48.8" y="120.8" width="430.4" height="36" rx="9" fill="#f1f5f9"/>
+  <rect x="48.8" y="144" width="430.4" height="12.8" fill="#f1f5f9"/>
+  <text x="264" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">K8s 集群混部算力池（成本直降 ~50%+）</text>
+  <line x1="49" y1="156.5" x2="479" y2="156.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="70" y="174" width="388" height="128" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+<rect x="70.9" y="174.9" width="386.2" height="28" rx="9" fill="#e0e7ff"/>
+<rect x="70.9" y="190" width="386.2" height="12.9" fill="#e0e7ff"/>
+<text x="264" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">40% 稳态底座（按量 / RI / Savings Plans）</text>
+<line x1="71" y1="202.5" x2="457" y2="202.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="86" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#312e81">• 承接有状态组件、核心保底副本、关键网关</text>
+<text x="86" y="240" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#312e81">• 永不被云平台主动回收，兜住 SLA 底线</text>
+<g>
+  <rect x="156" y="267" width="216" height="22" rx="11" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="264" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">折扣 ~30~40% · 绝对稳定</text>
+</g>
+<rect x="70" y="320" width="388" height="192" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="70.9" y="320.9" width="386.2" height="28" rx="9" fill="#d1fae5"/>
+<rect x="70.9" y="336" width="386.2" height="12.9" fill="#d1fae5"/>
+<text x="264" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">60% 多实例族混选 Spot 弹性池（低至 3 折!）</text>
+<line x1="71" y1="348.5" x2="457" y2="348.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<text x="86" y="364" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">分散跨族混选，大幅降低同时被回收概率：</text>
+<g>
+  <rect x="82" y="382" width="108" height="28" rx="14" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="136" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">c7i.2xlarge</text>
+</g>
+<g>
+  <rect x="210" y="382" width="108" height="28" rx="14" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="264" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">c6i.2xlarge</text>
+</g>
+<g>
+  <rect x="338" y="382" width="108" height="28" rx="14" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="392" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">c7a.2xlarge</text>
+</g>
+<text x="86" y="438" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• 无状态 API / 异步 Worker / AI 训练 / 批处理 ETL</text>
+<text x="86" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• 兜底策略：若全市场 Spot 紧缺，Karpenter 自动拉起 On-Demand</text>
+<g filter="url(#sh)">
+  <rect x="506" y="120" width="566" height="416" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="506.8" y="120.8" width="564.4" height="36" rx="9" fill="#ccfbf1"/>
+  <rect x="506.8" y="144" width="564.4" height="12.8" fill="#ccfbf1"/>
+  <text x="789" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">2 分钟优雅回收闭环时序（T=0s → T=120s）</text>
+  <line x1="507" y1="156.5" x2="1071" y2="156.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="600" y1="184" x2="600" y2="500" stroke="#0d9488" stroke-width="3" stroke-dasharray="6 4"/>
+<g>
+  <rect x="512" y="172" width="72" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="548" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">T = 0s</text>
+</g>
+<circle cx="600" cy="184" r="11" fill="#f59e0b"/>
+<text x="600" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">①</text>
+<rect x="626" y="158" width="424" height="52" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="640" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">回收预警触发</text>
+<text x="640" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#92400e">云平台通过 IMDS 元数据端点 (169.254.169.254/.../spot) 或 EventBridge 发出 2 分钟预警</text>
+<g>
+  <rect x="512" y="248" width="72" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="548" y="260" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">T = 5s</text>
+</g>
+<circle cx="600" cy="260" r="11" fill="#0284c7"/>
+<text x="600" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">②</text>
+<rect x="626" y="234" width="424" height="52" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="640" y="250" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">Node Termination Handler 介入</text>
+<text x="640" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">立即 cordon 禁止新 Pod 调度，向旧 Pod 发送 SIGTERM + 执行 PreStop 优雅停机钩子</text>
+<g>
+  <rect x="512" y="324" width="72" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="548" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">T = 10~60s</text>
+</g>
+<circle cx="600" cy="336" r="11" fill="#6366f1"/>
+<text x="600" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">③</text>
+<rect x="626" y="310" width="424" height="52" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="640" y="326" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">流量摘除 + 状态持久化</text>
+<text x="640" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#4338ca">Ingress 摘流处理完存量请求；批处理 / AI 训练立即将 Checkpoint 存入对象存储 S3/R2</text>
+<g>
+  <rect x="512" y="400" width="72" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="548" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">T = 60s</text>
+</g>
+<circle cx="600" cy="412" r="11" fill="#059669"/>
+<text x="600" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">④</text>
+<rect x="626" y="386" width="424" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="640" y="402" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">Karpenter 提前补位新节点</text>
+<text x="640" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">拉起备用规格 Spot 节点；若全市场紧缺，自动兜底拉起 On-Demand 按量节点顶上</text>
+<g>
+  <rect x="512" y="476" width="72" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="548" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">T = 120s</text>
+</g>
+<circle cx="600" cy="488" r="11" fill="#94a3b8"/>
+<text x="600" y="488" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">⑤</text>
+<rect x="626" y="462" width="424" height="52" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="640" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">旧实例断电释放 · 0 报错闭环</text>
+<text x="640" y="498" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">云厂商强制回收旧机器，全部请求已平滑迁移至新节点，线上用户 0 感知</text>
+<line x1="480" y1="396" x2="504" y2="396" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">关键前提：应用必须无状态、可幂等重试、实现 SIGTERM 优雅停机，并至少跨 2~3 个实例族分散 Spot 容量池</text>
+</svg>

@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Java 现代演进里程碑全景：JDK 8 → 11 → 17 → 21 → 25 LTS</title>
+  <desc id="desc">帮新手建立清晰的 JDK 版本坐标感：面试官提到的每个现代特性究竟诞生在哪一代、解决什么生产痛点</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">横向时间轴演进图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java 现代演进里程碑全景：JDK 8 → 11 → 17 → 21 → 25 LTS</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">帮新手建立清晰的 JDK 版本坐标感：面试官提到的每个现代特性究竟诞生在哪一代、解决什么生产痛点</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<line x1="78" y1="226" x2="1042" y2="226" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+<line x1="1020" y1="226" x2="1066" y2="226" stroke="#0284c7" stroke-width="4" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="72" y="132" width="120" height="28" rx="14" fill="#94a3b8" stroke="#94a3b8" stroke-width="1"/>
+  <text x="132" y="146" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">JDK 8</text>
+</g>
+<text x="132" y="173" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">2014 LTS</text>
+<g>
+  <rect x="100" y="185" width="64" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="132" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">函数式破冰</text>
+</g>
+<circle cx="132" cy="226" r="11" fill="#fff" stroke="#94a3b8" stroke-width="4"/>
+<circle cx="132" cy="226" r="4.5" fill="#94a3b8"/>
+<line x1="132" y1="237" x2="132" y2="258" stroke="#94a3b8" stroke-width="2"/>
+<g filter="url(#sh)">
+  <rect x="35" y="260" width="194" height="190" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+</g>
+<rect x="36" y="261" width="192" height="8" rx="4" fill="#f1f5f9"/>
+<text x="47" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• Lambda 表达式</text>
+<text x="47" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• 方法引用 ::</text>
+<text x="47" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• Stream API 流水线</text>
+<text x="47" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• Optional 防 NPE</text>
+<text x="47" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">• 全新 java.time</text>
+<text x="47" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">  (告别 SimpleDateFormat)</text>
+<g>
+  <rect x="284" y="132" width="120" height="28" rx="14" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="344" y="146" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">JDK 9~11</text>
+</g>
+<text x="344" y="173" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">2018 (11 LTS)</text>
+<g>
+  <rect x="312" y="185" width="64" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="344" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">省内存提速</text>
+</g>
+<circle cx="344" cy="226" r="11" fill="#fff" stroke="#0284c7" stroke-width="4"/>
+<circle cx="344" cy="226" r="4.5" fill="#0284c7"/>
+<line x1="344" y1="237" x2="344" y2="258" stroke="#0284c7" stroke-width="2"/>
+<g filter="url(#sh)">
+  <rect x="247" y="260" width="194" height="190" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+</g>
+<rect x="248" y="261" width="192" height="8" rx="4" fill="#e0f2fe"/>
+<text x="259" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">• Compact Strings (9)</text>
+<text x="259" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">• var 局部变量推断 (10)</text>
+<text x="259" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">• 内置 HttpClient (11)</text>
+<text x="259" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">• ZGC 引入实验 (11)</text>
+<text x="259" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">• 字符串拼接改走</text>
+<text x="259" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">  invokedynamic 工厂</text>
+<g>
+  <rect x="496" y="132" width="120" height="28" rx="14" fill="#0d9488" stroke="#0d9488" stroke-width="1"/>
+  <text x="556" y="146" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">JDK 17</text>
+</g>
+<text x="556" y="173" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#134e4a">2021 LTS</text>
+<g>
+  <rect x="521" y="185" width="70" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="556" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">Boot 3 基线!</text>
+</g>
+<circle cx="556" cy="226" r="11" fill="#fff" stroke="#0d9488" stroke-width="4"/>
+<circle cx="556" cy="226" r="4.5" fill="#0d9488"/>
+<line x1="556" y1="237" x2="556" y2="258" stroke="#0d9488" stroke-width="2"/>
+<g filter="url(#sh)">
+  <rect x="459" y="260" width="194" height="190" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+</g>
+<rect x="460" y="261" width="192" height="8" rx="4" fill="#ccfbf1"/>
+<text x="471" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#134e4a">• record 数据载体 (16)</text>
+<text x="471" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#134e4a">• sealed 密封类 (17)</text>
+<text x="471" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#134e4a">• Text Blocks 三引号</text>
+<text x="471" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#134e4a">• instanceof 模式匹配</text>
+<text x="471" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#134e4a">• 默认强封装内部 API</text>
+<text x="471" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#134e4a">• Spring Boot 3 强制基线</text>
+<g>
+  <rect x="708" y="132" width="120" height="28" rx="14" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="768" y="146" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">JDK 21</text>
+</g>
+<text x="768" y="173" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">2023 LTS</text>
+<g>
+  <rect x="734.5" y="185" width="67" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="768" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">并发大跃迁!</text>
+</g>
+<circle cx="768" cy="226" r="11" fill="#fff" stroke="#6366f1" stroke-width="4"/>
+<circle cx="768" cy="226" r="4.5" fill="#6366f1"/>
+<line x1="768" y1="237" x2="768" y2="258" stroke="#6366f1" stroke-width="2"/>
+<g filter="url(#sh)">
+  <rect x="671" y="260" width="194" height="190" rx="10" fill="#fff" stroke="#6366f1" stroke-width="2"/>
+</g>
+<rect x="672" y="261" width="192" height="8" rx="4" fill="#e0e7ff"/>
+<text x="683" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">• Virtual Threads 正式</text>
+<text x="683" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">  转正（百万轻量协程）</text>
+<text x="683" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">• switch 模式匹配 +</text>
+<text x="683" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">  record 解构模式</text>
+<text x="683" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">• SequencedCollection</text>
+<text x="683" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#312e81">• 分代 ZGC 引入</text>
+<g>
+  <rect x="920" y="132" width="120" height="28" rx="14" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="980" y="146" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">JDK 25</text>
+</g>
+<text x="980" y="173" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">2025 LTS</text>
+<g>
+  <rect x="946.5" y="185" width="67" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="980" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">本机实验版!</text>
+</g>
+<circle cx="980" cy="226" r="11" fill="#fff" stroke="#059669" stroke-width="4"/>
+<circle cx="980" cy="226" r="4.5" fill="#059669"/>
+<line x1="980" y1="237" x2="980" y2="258" stroke="#059669" stroke-width="2"/>
+<g filter="url(#sh)">
+  <rect x="883" y="260" width="194" height="190" rx="10" fill="#fff" stroke="#059669" stroke-width="2"/>
+</g>
+<rect x="884" y="261" width="192" height="8" rx="4" fill="#d1fae5"/>
+<text x="895" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">• 紧凑对象头正式转正</text>
+<text x="895" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">  JEP 519 (12B → 8B!)</text>
+<text x="895" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">• Scoped Values 转正</text>
+<text x="895" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">  JEP 506 (替 ThreadLocal)</text>
+<text x="895" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">• 柔性构造体等语言打磨</text>
+<text x="895" y="405" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">• 更强 AOT / 启动优化</text>
+<path d="M 768 450 L 768 474 L 304 474 L 304 486" fill="none" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-in)"/>
+<path d="M 980 450 L 980 474 L 820 474 L 820 486" fill="none" stroke="#047857" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+<rect x="48" y="488" width="500" height="48" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="60" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">深水区衔接：JDK 21/25 虚拟线程</text>
+<text x="60" y="525" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">→ 详见《AQS 源码、线程池与虚拟线程》实跑压测对比</text>
+<rect x="572" y="488" width="500" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="584" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">深水区衔接：JDK 25 紧凑对象头 (JEP 519)</text>
+<text x="584" y="525" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">→ 详见《JVM 内存与对象布局》12B vs 8B 逐字节解剖</text>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">建议：新项目基线选 JDK 17/21/25 LTS；掌握每代标志性特性比死背 JDK 版本号更重要。</text>
+</svg>

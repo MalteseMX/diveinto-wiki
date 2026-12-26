@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 542" width="1120" height="542" role="img" aria-labelledby="t desc">
+  <title id="t">在线改表双雄解剖：pt-osc 触发器同步写放大 vs gh-ost 无触发器消费 Binlog</title>
+  <desc id="desc">一秒看懂为什么大厂高并发核心表改结构，几乎都从 pt-osc 切换到了 gh-ost</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="542" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="540.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右架构对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">在线改表双雄解剖：pt-osc 触发器同步写放大 vs gh-ost 无触发器消费 Binlog</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一秒看懂为什么大厂高并发核心表改结构，几乎都从 pt-osc 切换到了 gh-ost</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="400" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: pt-osc -->
+  <g filter="url(#sh)">
+  <rect x="44" y="114" width="504" height="374" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="44.7" y="114.7" width="502.6" height="36" rx="9" fill="#fef3c7"/>
+  <rect x="44.7" y="138" width="502.6" height="12.7" fill="#fef3c7"/>
+  <text x="296" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">pt-osc：触发器驱动（耦合在业务写路径里）</text>
+  <line x1="45" y1="150.5" x2="547" y2="150.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="184" y="162" width="224" height="32" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="296" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#1e293b">业务 INSERT / UPDATE / DELETE</text>
+</g>
+  <line x1="296" y1="194" x2="296" y2="224" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <rect x="74" y="226" width="444" height="72" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="296" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">同一事务内同步触发 3 个 MySQL 触发器 (Trigger)!</text>
+<text x="296" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">主表写 + 影子表同步双写 + 后台拷贝线程抢同一把行锁</text>
+  <line x1="296" y1="298" x2="296" y2="326" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="184" y="328" width="224" height="32" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="296" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">影子表 _orders_new</text>
+</g>
+  <rect x="66" y="382" width="460" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="78" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">✕ 高并发核心表三大死穴</text>
+<text x="78" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">1. 写放大翻倍，主库 TPS 直接暴跌；</text>
+<text x="78" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">2. 拷贝线程与触发器抢行锁，极易锁等待/死锁报错；</text>
+<text x="78" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">3. 高峰期触发器没法一键暂停（只能删触发器重来）!</text>
+
+  <!-- Right: gh-ost -->
+  <g filter="url(#sh)">
+  <rect x="572" y="114" width="504" height="374" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="572.7" y="114.7" width="502.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="572.7" y="138" width="502.6" height="12.7" fill="#d1fae5"/>
+  <text x="824" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ gh-ost：无触发器消费 Binlog（彻底异步解耦!）</text>
+  <line x1="573" y1="150.5" x2="1075" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="604" y="162" width="204" height="32" rx="6" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="706" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">业务写只写主表 (0 触发器!)</text>
+</g>
+  <line x1="706" y1="194" x2="706" y2="224" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="614" y="226" width="184" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="706" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">主库 / 从库 Binlog 流</text>
+</g>
+  <line x1="798" y1="242" x2="846" y2="242" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <rect x="848" y="214" width="206" height="56" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="951" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#134e4a">gh-ost 伪装从库进程</text>
+<text x="951" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">内存队列 + 单线程按 Chunk 拷</text>
+  <line x1="951" y1="270" x2="951" y2="326" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="849" y="328" width="204" height="32" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="951" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">影子表 _orders_gho</text>
+</g>
+  <rect x="594" y="382" width="460" height="86" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="606" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 大厂无脑选 gh-ost 的三大理由</text>
+<text x="606" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">1. 主表零触发器、零锁竞争，业务写路径完全无侵入；</text>
+<text x="606" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">2. 随时 throttle 一键暂停/限速（盯主从延迟自动降速）；</text>
+<text x="606" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">3. 切表前可人工挂起核验，低峰期毫秒级原子 RENAME 切换！</text>
+  
+  <line x1="32" y1="500" x2="1088" y2="500" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话分胜负：pt-osc 把成本塞进主事务触发器；gh-ost 伪装从库异步追 Binlog，可随时一键暂停保命。</text>
+</svg>

@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">网约车/外卖实时位置与派单系统全景架构</title>
+  <desc id="desc">高频 GPS 写热路径直进分片内存索引，冷轨迹异步落盘；派单靠 H3 召回 → 路网 ETA → 状态机 CAS 锁防重</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">网约车/外卖实时位置与派单系统全景架构</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">高频 GPS 写热路径直进分片内存索引，冷轨迹异步落盘；派单靠 H3 召回 → 路网 ETA → 状态机 CAS 锁防重</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="120" width="186" height="118" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="42.7" y="120.7" width="184.6" height="30" rx="9" fill="#e0f2fe"/>
+  <rect x="42.7" y="138" width="184.6" height="12.7" fill="#e0f2fe"/>
+  <text x="135" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">司机端 App</text>
+  <line x1="43" y1="150.5" x2="227" y2="150.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="56" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">• 每 3~5 秒上报 GPS</text>
+<text x="56" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">• 仅写内存态索引</text>
+<text x="56" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">• 绝不直接砸穿 MySQL!</text>
+
+  <g filter="url(#sh)">
+  <rect x="266" y="120" width="206" height="118" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="266.7" y="120.7" width="204.6" height="30" rx="9" fill="#ccfbf1"/>
+  <rect x="266.7" y="138" width="204.6" height="12.7" fill="#ccfbf1"/>
+  <text x="369" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">位置接入与过滤网关</text>
+  <line x1="267" y1="150.5" x2="471" y2="150.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="280" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#115e59">• 鉴权 + 漂移点纠偏</text>
+<text x="280" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#115e59">• 计算 H3 Cell ID</text>
+<text x="280" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#115e59">• 异步推 Kafka 留轨迹</text>
+
+  <g filter="url(#sh)">
+  <rect x="512" y="112" width="256" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="513" y="113" width="254" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="513" y="132" width="254" height="13" fill="#d1fae5"/>
+  <text x="640" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">实时位置内存引擎 (分片)</text>
+  <line x1="513" y1="144.5" x2="767" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="535" y="162" width="210" height="28" rx="14" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="640" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">Redis GEO / 内存 H3 Map</text>
+</g>
+  <text x="640" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">仅存最近 30s 活跃空闲司机</text>
+  <text x="640" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">按城市/区域分片避免单点热 Key</text>
+
+  <g filter="url(#sh)">
+  <rect x="816" y="112" width="260" height="150" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="816.7" y="112.7" width="258.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="816.7" y="132" width="258.6" height="12.7" fill="#fef3c7"/>
+  <text x="946" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">轨迹归档 (冷路径)</text>
+  <line x1="817" y1="144.5" x2="1075" y2="144.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="834" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#92400e">• Kafka 批量缓冲削峰</text>
+<text x="834" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#92400e">• 落 ClickHouse / HBase</text>
+<text x="834" y="208" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#92400e">• 供客服回放与 ETA 训练</text>
+
+  <g filter="url(#sh)">
+  <rect x="42" y="318" width="186" height="164" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="42.7" y="318.7" width="184.6" height="30" rx="9" fill="#e0e7ff"/>
+  <rect x="42.7" y="336" width="184.6" height="12.7" fill="#e0e7ff"/>
+  <text x="135" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">乘客叫车请求</text>
+  <line x1="43" y1="348.5" x2="227" y2="348.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="56" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">1. 发起下单(起终点)</text>
+<text x="56" y="394" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">2. 拿到预估价/ETA</text>
+<text x="56" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#4338ca">3. 等待最优司机接单</text>
+
+  <g filter="url(#sh)">
+  <rect x="266" y="318" width="246" height="164" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="266.7" y="318.7" width="244.6" height="30" rx="9" fill="#ede9fe"/>
+  <rect x="266.7" y="336" width="244.6" height="12.7" fill="#ede9fe"/>
+  <text x="389" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">派单引擎（3 步漏斗）</text>
+  <line x1="267" y1="348.5" x2="511" y2="348.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="282" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#6d28d9">① H3 k-ring 召回 3km 司机</text>
+<text x="282" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#6d28d9">② 路网 ETA 服务精排真实耗时</text>
+<text x="282" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#6d28d9">③ 批量二分图匹配全局最优</text>
+
+  <g filter="url(#sh)">
+  <rect x="552" y="318" width="248" height="164" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="552.7" y="318.7" width="246.6" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="552.7" y="336" width="246.6" height="12.7" fill="#ffe4e6"/>
+  <text x="676" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">抢单互斥锁（防一车两单）</text>
+  <line x1="553" y1="348.5" x2="799" y2="348.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="568" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">• Redis Lua / 状态机 CAS</text>
+<text x="568" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">• driver_status: IDLE → LOCKED</text>
+<text x="568" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">• 15s 超时未确认自动释放重派</text>
+
+  <g filter="url(#sh)">
+  <rect x="836" y="318" width="240" height="164" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="836.7" y="318.7" width="238.6" height="30" rx="9" fill="#f1f5f9"/>
+  <rect x="836.7" y="336" width="238.6" height="12.7" fill="#f1f5f9"/>
+  <text x="956" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">Push 触达 &amp; 订单库</text>
+  <line x1="837" y1="348.5" x2="1075" y2="348.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="852" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#64748b">• 长连接/APNs/FCM 推司机</text>
+<text x="852" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#64748b">• 订单状态落 MySQL/PG 主库</text>
+<text x="852" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#64748b">• WebSocket 推司机实时轨迹</text>
+
+  <line x1="228" y1="179" x2="266" y2="179" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="472" y1="179" x2="512" y2="179" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <line x1="768" y1="179" x2="816" y2="179" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <line x1="228" y1="400" x2="266" y2="400" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <line x1="600" y1="262" x2="430" y2="318" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <line x1="512" y1="400" x2="552" y2="400" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <line x1="800" y1="400" x2="836" y2="400" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">千万别只算直线距离！一江两岸的司机直线 300 米，开车过桥可能要 20 分钟，必须接真实路网 ETA 精排。</text>
+</svg>

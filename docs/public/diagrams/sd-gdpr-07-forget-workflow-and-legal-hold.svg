@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 544" width="1120" height="544" role="img" aria-labelledby="t desc">
+  <title id="t">GDPR「被遗忘权」30 天端到端编排：Temporal 工作流 + 财务法律例外 + 审计回执</title>
+  <desc id="desc">一次注销请求如何可靠驱动 8 个内部存储与外部供应商，不破税务账单、且留存无 PII 的合规凭证</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="544" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="542.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">纵向编排泳道图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">GDPR「被遗忘权」30 天端到端编排：Temporal 工作流 + 财务法律例外 + 审计回执</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一次注销请求如何可靠驱动 8 个内部存储与外部供应商，不破税务账单、且留存无 PII 的合规凭证</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="402" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top: Request & Pre-check -->
+  <g>
+  <rect x="270" y="110" width="580" height="32" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">用户发起 GDPR 注销请求 → 前置强身份二次核验（防盗号恶意碎纸）+ 检查未结纠纷</text>
+</g>
+  <line x1="560" y1="142" x2="560" y2="168" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <!-- Middle: Temporal Workflow Orchestrator -->
+  <rect x="130" y="170" width="860" height="46" rx="9" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="560" y="193" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">Temporal GDPR-Forget Workflow（持久化状态机 · 幂等重试 · SLA &lt; 30 天，目标 24h 主链路完成！）</text>
+
+  <!-- 4 Parallel Activity Lanes -->
+  
+    <line x1="167" y1="216" x2="167" y2="248" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <g filter="url(#sh)">
+  <rect x="44" y="250" width="246" height="162" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="250.7" width="244.6" height="32" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="270" width="244.6" height="12.7" fill="#ffe4e6"/>
+  <text x="167" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">泳道 A · 身份与密钥碎纸</text>
+  <line x1="45" y1="282.5" x2="289" y2="282.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="58" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 吊销全部 JWT / Session</text>
+<text x="58" y="323" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 删盲索引路由行</text>
+<text x="58" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 写 Tombstone 墓碑</text>
+<text x="58" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 销毁 DEK_alice + 清缓存</text>
+    <line x1="167" y1="412" x2="167" y2="438" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  
+
+    <line x1="429" y1="216" x2="429" y2="248" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+    <g filter="url(#sh)">
+  <rect x="306" y="250" width="246" height="162" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="306.7" y="250.7" width="244.6" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="306.7" y="270" width="244.6" height="12.7" fill="#e0f2fe"/>
+  <text x="429" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">泳道 B · 在线多存储擦除</text>
+  <line x1="307" y1="282.5" x2="551" y2="282.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="320" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• MySQL/PG 字段物理擦除</text>
+<text x="320" y="323" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• Redis 批量删 Key</text>
+<text x="320" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• ES _delete_by_query</text>
+<text x="320" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• ClickHouse 异步 Mutation</text>
+    <line x1="429" y1="412" x2="429" y2="438" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  
+
+    <line x1="691" y1="216" x2="691" y2="248" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <g filter="url(#sh)">
+  <rect x="568" y="250" width="246" height="162" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="568.7" y="250.7" width="244.6" height="32" rx="9" fill="#ccfbf1"/>
+  <rect x="568.7" y="270" width="244.6" height="12.7" fill="#ccfbf1"/>
+  <text x="691" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">泳道 C · 外部供应商通知</text>
+  <line x1="569" y1="282.5" x2="813" y2="282.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="582" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 调邮件商/CRM 删档 API</text>
+<text x="582" y="323" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 通知分析/客服 SaaS</text>
+<text x="582" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 幂等重试直至 ACK</text>
+<text x="582" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 归档供应商确认凭证</text>
+    <line x1="691" y1="412" x2="691" y2="438" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  
+
+    <line x1="953" y1="216" x2="953" y2="248" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+    <g filter="url(#sh)">
+  <rect x="830" y="250" width="246" height="162" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="830.7" y="250.7" width="244.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="830.7" y="270" width="244.6" height="12.7" fill="#fef3c7"/>
+  <text x="953" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">泳道 D · 财务法律例外</text>
+  <line x1="831" y1="282.5" x2="1075" y2="282.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="844" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 税务账单依法保留 7 年!</text>
+<text x="844" y="323" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 剥离姓名邮箱等明文 PII</text>
+<text x="844" y="346" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 仅保留 user_id 匿名外键</text>
+<text x="844" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">• 打 Legal Hold 标记冻结</text>
+    <line x1="953" y1="412" x2="953" y2="438" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  
+
+  <!-- Bottom: Compliance Receipt -->
+  <rect x="44" y="440" width="1032" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="560" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">✓ 完成签发「无 PII 合规审计回执」：request_id + 完成时间戳 + 各泳道状态哈希</text>
+<text x="560" y="477" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#047857">防回弹：回执与 Tombstone 墓碑均不含明文姓名/邮箱，避免今后从备份恢复时“把已删除用户意外复活”！</text>
+  
+  <line x1="32" y1="502" x2="1088" y2="502" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">容易被面试官追问的细节：税务发票/交易流水不能删（Legal Hold），正确做法是「去 PII 化保留匿名账单」。</text>
+</svg>

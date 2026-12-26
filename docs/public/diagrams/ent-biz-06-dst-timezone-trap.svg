@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">夏令时（DST）“消失的 1 小时”与“重复的 1 小时”时间轴陷阱</title>
+  <desc id="desc">UTC 永远单调匀速递增；未来当地重复日程必须存“本地墙上时间 + IANA 时区名”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时区陷阱</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">夏令时（DST）“消失的 1 小时”与“重复的 1 小时”时间轴陷阱</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">UTC 永远单调匀速递增；未来当地重复日程必须存“本地墙上时间 + IANA 时区名”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="668" height="196" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="46.8" y="120.8" width="666.4" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="46.8" y="138" width="666.4" height="12.8" fill="#ffe4e6"/>
+  <text x="380" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">上图：2026-03-08 春季夏令时（Spring Forward）· 消失的 1 小时</text>
+  <line x1="47" y1="150.5" x2="713" y2="150.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="64" y="176" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">UTC 匀速轴</text>
+<line x1="146" y1="176" x2="686" y2="176" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<circle cx="194" cy="176" r="5" fill="#059669"/>
+<text x="194" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">06:59</text>
+<circle cx="338" cy="176" r="5" fill="#059669"/>
+<text x="338" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">07:00</text>
+<circle cx="482" cy="176" r="5" fill="#059669"/>
+<text x="482" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">07:30</text>
+<circle cx="626" cy="176" r="5" fill="#059669"/>
+<text x="626" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">08:00</text>
+<text x="64" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">纽约本地时间</text>
+<line x1="146" y1="248" x2="210" y2="248" stroke="#0284c7" stroke-width="2.6"/>
+<rect x="210" y="232" width="234" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="327" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">02:00~02:59 不存在 (Gap)!</text>
+<line x1="444" y1="248" x2="686" y2="248" stroke="#0369a1" stroke-width="2.6" marker-end="url(#arr-sk)"/>
+<text x="194" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#1e293b">01:59 EST</text>
+<text x="482" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">03:00 EDT</text>
+<text x="626" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#1e293b">03:30 EDT</text>
+<text x="380" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#881337">瞬间从 01:59 跳到 03:00！定时任务定在 02:30 会直接跳过漏跑！</text>
+<g filter="url(#sh)">
+  <rect x="46" y="334" width="668" height="202" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="46.8" y="334.8" width="666.4" height="30" rx="9" fill="#fef3c7"/>
+  <rect x="46.8" y="352" width="666.4" height="12.8" fill="#fef3c7"/>
+  <text x="380" y="349" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">下图：2026-11-01 秋季冬令时（Fall Back）· 重复的 1 小时</text>
+  <line x1="47" y1="364.5" x2="713" y2="364.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="64" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">UTC 匀速轴</text>
+<line x1="146" y1="390" x2="686" y2="390" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<circle cx="176" cy="390" r="5" fill="#059669"/>
+<text x="176" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">04:59</text>
+<circle cx="270" cy="390" r="5" fill="#059669"/>
+<text x="270" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">05:00</text>
+<circle cx="364" cy="390" r="5" fill="#059669"/>
+<text x="364" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">05:30</text>
+<circle cx="458" cy="390" r="5" fill="#059669"/>
+<text x="458" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">06:00</text>
+<circle cx="552" cy="390" r="5" fill="#059669"/>
+<text x="552" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">06:30</text>
+<circle cx="646" cy="390" r="5" fill="#059669"/>
+<text x="646" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">07:00</text>
+<text x="64" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">纽约本地时间</text>
+<rect x="242" y="444" width="234" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 3"/>
+<line x1="146" y1="462" x2="686" y2="462" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-am)"/>
+<text x="176" y="492" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="400" fill="#1e293b">00:59</text>
+<text x="270" y="492" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#78350f">01:00 EDT</text>
+<text x="356" y="492" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="700" fill="#881337">01:30①</text>
+<text x="452" y="492" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#881337">01:30② EST</text>
+<text x="646" y="492" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="400" fill="#1e293b">02:00</text>
+<text x="360" y="516" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#78350f">01:30 出现两次 (Ambiguous)！扣费/账单/定时任务可能执行两遍！</text>
+<g filter="url(#sh)">
+  <rect x="738" y="120" width="336" height="416" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="739" y="121" width="334" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="739" y="142" width="334" height="13" fill="#d1fae5"/>
+  <text x="906" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 双轨存储黄金法则</text>
+  <line x1="739" y1="154.5" x2="1073" y2="154.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="758" y="176" width="296" height="152" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<rect x="758.7" y="176.7" width="294.6" height="26" rx="9" fill="#d1fae5"/>
+<rect x="758.7" y="190" width="294.6" height="12.7" fill="#d1fae5"/>
+<text x="906" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">① 已发生的历史瞬间 / 绝对倒计时</text>
+<line x1="759" y1="202.5" x2="1053" y2="202.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<text x="774" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">场景：下单时间、登录日志、过期时间。</text>
+<text x="774" y="240" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">存法：后端与 DB 一律只存 UTC 或 Unix 毫秒时间戳。</text>
+<text x="774" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">展示：按用户浏览器时区实时转换。</text>
+<rect x="758" y="348" width="296" height="166" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<rect x="758.7" y="348.7" width="294.6" height="26" rx="9" fill="#e0f2fe"/>
+<rect x="758.7" y="362" width="294.6" height="12.7" fill="#e0f2fe"/>
+<text x="906" y="361" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">② 未来重复的当地墙上日程</text>
+<line x1="759" y1="374.5" x2="1053" y2="374.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<text x="774" y="394" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">场景：“每天纽约早上 9 点响闹钟”</text>
+<text x="774" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">存 local_time (09:00) + iana_tz (America/New_York)</text>
+<text x="774" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">绝不能提前算死固定 UTC 小时，否则冬夏切换那天闹钟会歪</text>
+<text x="774" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">1 小时！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">避坑提醒：严禁在业务代码里写死 UTC+8 或 UTC-5 偏移量，因为同一地区在夏/冬令时的偏移量会变化</text>
+</svg>

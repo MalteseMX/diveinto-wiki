@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">pprof 解剖泄漏协程：为什么 flat 停在 runtime.gopark，真正凶手却在 cum 列？</title>
+  <desc id="desc">彻底打通 pprof top 视图里 flat 与 cum 的区别，新手看到满屏 runtime 函数再也不懵逼</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存布局图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">pprof 解剖泄漏协程：为什么 flat 停在 runtime.gopark，真正凶手却在 cum 列？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底打通 pprof top 视图里 flat 与 cum 的区别，新手看到满屏 runtime 函数再也不懵逼</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left CUM Spanning Bracket (x=152) -->
+  <path d="M 192 146 L 152 146 L 152 462 L 192 462" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round"/>
+  <g>
+  <rect x="48" y="290" width="104" height="28" rx="14" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="100" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#fff">cum = 200</text>
+</g>
+  <text x="100" y="330" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0369a1">(99.50%)</text>
+  <text x="100" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">全程穿透累计账</text>
+
+  <!-- Frame 1: main.leakyWorker (REAL CULPRIT - RED HIGHLIGHT!) -->
+  <g filter="url(#sh)">
+  <rect x="210" y="122" width="620" height="86" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+</g>
+  <g>
+  <rect x="234" y="137" width="104" height="22" rx="11" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="286" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">🔥 真正凶手!</text>
+</g>
+  <text x="352" y="148" text-anchor="start" dominant-baseline="central" class="mono" font-size="13.4" font-weight="700" fill="#881337">main.leakyWorker (业务函数)</text>
+  <text x="230" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">代码现场：v := &lt;-ch  （ch 无人写入也永不关闭，200 个协程永久卡死在此！）</text>
+  <g>
+  <rect x="684" y="136" width="136" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="752" y="148" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">flat=0  |  cum=200</text>
+</g>
+
+  <line x1="520" y1="208" x2="520" y2="232" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Frame 2: runtime.chanrecv1 -->
+  <rect x="210" y="234" width="620" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="234" y="266" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#334155">runtime.chanrecv1</text>
+  <text x="452" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">Go 运行时标准库中转</text>
+  <g>
+  <rect x="684" y="254" width="136" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="752" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#334155">flat=0  |  cum=200</text>
+</g>
+
+  <line x1="520" y1="298" x2="520" y2="322" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- Frame 3: runtime.chanrecv -->
+  <rect x="210" y="324" width="620" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="234" y="356" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#334155">runtime.chanrecv</text>
+  <text x="452" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">发现 qcount == 0 准备挂起</text>
+  <g>
+  <rect x="684" y="344" width="136" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="752" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#334155">flat=0  |  cum=200</text>
+</g>
+
+  <line x1="520" y1="388" x2="520" y2="412" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+
+  <!-- Frame 4: runtime.gopark (STOPPED FRAME - flat = 200) -->
+  <g filter="url(#sh)">
+  <rect x="210" y="414" width="620" height="74" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+</g>
+  <text x="234" y="440" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#78350f">runtime.gopark (当前真正停住的位置)</text>
+  <text x="234" y="466" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">⚠ 它只是老实执行“挂起协程”的底层工具函数，不代表 gopark 有 Bug！</text>
+  <g>
+  <rect x="684" y="428" width="136" height="24" rx="12" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="752" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">flat=200 | cum=200</text>
+</g>
+
+  <!-- Right FLAT Bracket only pointing at gopark! -->
+  <path d="M 850 418 L 882 418 L 882 484 L 850 484" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+  <g>
+  <rect x="901" y="427" width="146" height="26" rx="13" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="974" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">flat = 200 (99.5%)</text>
+</g>
+  <text x="974" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">只算停在自己这里的!</text>
+
+  <!-- Callout top-right explaining flat vs cum -->
+  <rect x="866" y="126" width="214" height="178" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="878" y="143" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">秒懂 flat vs cum：</text>
+<text x="878" y="163" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• flat：只算函数自己干活/停住的账（不</text>
+<text x="878" y="179.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">含调用子函数）。</text>
+<text x="878" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• cum：算它连带下面所有子孙调用的总账</text>
+<text x="878" y="212.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">！</text>
+<text x="878" y="229" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">排查铁律：先 -cum 排序，一路顺藤摸瓜</text>
+<text x="878" y="245.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">找到你自己写的业务函数名！</text>
+
+  <!-- Bottom mantra -->
+  <rect x="42" y="512" width="1036" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="54" y="529" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">白话口诀：</text>
+<text x="54" y="549" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#115e59">「flat 停在 runtime.gopark 就像法医报告写“死者死于呼吸停止”，真正有价值的破案线索在 cum 列——往上翻调用链找到 main.leakyWorker，才是那个把大家卡死在 &lt;-ch 上的真凶！」</text>
+  
+  
+</svg>

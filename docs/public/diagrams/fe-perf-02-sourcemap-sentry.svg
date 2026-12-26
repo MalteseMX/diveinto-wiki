@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 596" width="1120" height="596" role="img" aria-labelledby="t desc">
+  <title id="t">Sentry 线上异常捕获与 SourceMap 安全隔离还原全链路</title>
+  <desc id="desc">既要精准定位生产压缩代码报错到第几行，又要死守「绝不把 .map 暴露给公网 CDN」的安全底线</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="596" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="594.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">可观测性</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Sentry 线上异常捕获与 SourceMap 安全隔离还原全链路</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">既要精准定位生产压缩代码报错到第几行，又要死守「绝不把 .map 暴露给公网 CDN」的安全底线</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Upper lane: CI/CD Trusted -->
+  <g filter="url(#sh)">
+  <rect x="32" y="104" width="726" height="184" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="32.75" y="104.75" width="724.5" height="32" rx="11" fill="#e0e7ff"/>
+  <rect x="32.75" y="124" width="724.5" height="12.75" fill="#e0e7ff"/>
+  <text x="395" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">CI/CD 构建发布流水线（内网可信环境）</text>
+  <line x1="33" y1="136.5" x2="757" y2="136.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="52" y="154" width="196" height="114" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="150" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">构建产物</text>
+  <g>
+  <rect x="66" y="192" width="168" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="150" y="203" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">app.9f2c1.js</text>
+</g>
+  <g>
+  <rect x="66" y="220" width="168" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="150" y="231" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">app.9f2c1.js.map</text>
+</g>
+  <text x="150" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">release: web@sha7a</text>
+
+  <!-- Step 1: Private upload .map to Sentry -->
+  <line x1="248" y1="214" x2="786" y2="214" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="318" y="160" width="280" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="458" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">① HTTPS 私密上传 .map + 绑定 release</text>
+</g>
+
+  <!-- Step 2: Delete .map -->
+  <rect x="318" y="228" width="204" height="46" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="420" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">② ✂ 立刻删除 .map 文件!</text>
+  <text x="420" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">严禁上传公网 CDN</text>
+
+  <!-- Step 3: Push JS only to CDN -->
+  <line x1="522" y1="251" x2="564" y2="251" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="568" y="226" width="170" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="653" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">③ 公网 CDN (🛡 安全)</text>
+  <text x="653" y="263" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">仅含压缩 app.9f2c1.js</text>
+
+  <!-- Lower lane: User Browser (untrusted) -->
+  <g filter="url(#sh)">
+  <rect x="32" y="316" width="726" height="162" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="32.75" y="316.75" width="724.5" height="32" rx="11" fill="#e0f2fe"/>
+  <rect x="32.75" y="336" width="724.5" height="12.75" fill="#e0f2fe"/>
+  <text x="395" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">线上用户浏览器（公网不可信环境）</text>
+  <line x1="33" y1="348.5" x2="757" y2="348.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <line x1="653" y1="276" x2="653" y2="356" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="550" y="294" width="196" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="648" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">用户下不到 .map 文件</text>
+</g>
+
+  <rect x="52" y="360" width="288" height="98" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="196" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">④ 全局异常捕获</text>
+  <text x="66" y="404" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">window.onerror / unhandledrejection</text>
+<text x="66" y="421" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">React ErrorBoundary 兜底上报</text>
+<text x="66" y="438" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">堆栈: a.9f2c1.js:1:48291 (混淆)</text>
+
+  <rect x="380" y="360" width="356" height="98" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="558" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">⑤ 上报轻量 JSON 给 Sentry</text>
+  <text x="396" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• 混淆堆栈 + release: &quot;web@sha7a&quot;</text>
+<text x="396" y="421" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• 面包屑轨迹 (点击 / 路由 / API 状态码)</text>
+<text x="396" y="438" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• 脱敏后的环境信息 (浏览器/OS/用户ID)</text>
+
+  <line x1="340" y1="409" x2="376" y2="409" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="736" y1="409" x2="786" y2="409" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+
+  <!-- Right: Sentry Platform -->
+  <g filter="url(#sh)">
+  <rect x="790" y="104" width="298" height="374" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="790.9" y="104.9" width="296.2" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="790.9" y="126" width="296.2" height="12.9" fill="#d1fae5"/>
+  <text x="939" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">Sentry 平台 (私有 / 云端)</text>
+  <line x1="791" y1="138.5" x2="1087" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="810" y="158" width="258" height="74" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="939" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">私密 SourceMap 仓库</text>
+  <text x="939" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">按 release=web@sha7a 隔离存储</text>
+
+  <line x1="939" y1="232" x2="939" y2="268" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <rect x="810" y="272" width="258" height="112" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="939" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">⑥ VLQ 源码还原引擎</text>
+  <g>
+  <rect x="824" y="310" width="230" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="939" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">src/pages/Order.tsx : 42</text>
+</g>
+  <text x="939" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">精准还原原始 TS 源码与</text>
+  <text x="939" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">报错行上下 5 行上下文！</text>
+
+  <line x1="939" y1="384" x2="939" y2="408" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="810" y="412" width="258" height="42" rx="21" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="939" y="433" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">Fingerprint 聚合去重 → 飞书/Slack 告警</text>
+</g>
+
+  <!-- Bottom warning -->
+  <rect x="32" y="494" width="1056" height="52" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="511" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">安全红线：忘记删除 CDN 上的 .map 文件 = 前端全部源码裸奔！</text>
+<text x="44" y="531" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">任何人在 Chrome DevTools 里都能一键还原你的完整未混淆业务代码与注释。务必在 CI 脚本中加一道断言检查：发布目录绝不能存在 *.map！</text>
+  
+  <line x1="32" y1="554" x2="1088" y2="554" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="574" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">后端类比：前端的 SourceMap 上传与还原，等价于后端 Go/C++ 的 debug symbols 或 Android 的 ProGuard mapping.txt。</text>
+</svg>

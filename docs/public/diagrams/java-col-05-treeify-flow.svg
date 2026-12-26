@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">HashMap 桶形态状态机：为什么必须凑齐「第 9 个节点 + 容量 ≥ 64」才树化？</title>
+  <desc id="desc">彻底破除“链表到 8 个就一定转红黑树”的经典面试误区，顺便看懂 6 ↔ 8 迟滞缓冲带的防抖智慧</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">HashMap 桶形态状态机：为什么必须凑齐「第 9 个节点 + 容量 ≥ 64」才树化？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底破除“链表到 8 个就一定转红黑树”的经典面试误区，顺便看懂 6 ↔ 8 迟滞缓冲带的防抖智慧</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<rect x="272" y="218" width="234" height="196" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g>
+  <rect x="283" y="389" width="212" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="389" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">6 ~ 8 迟滞防抖带：避免频繁增删疯狂树/链互转</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="52" y="256" width="144" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+</g>
+<text x="124" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#1e293b">空桶</text>
+<text x="124" y="316" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">table[i] == null</text>
+<line x1="196" y1="301" x2="284" y2="301" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="215" y="268" width="50" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="240" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">put #1</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="286" y="244" width="206" height="114" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+</g>
+<text x="389" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">普通单向链表</text>
+<text x="389" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0369a1">节点数 1 ~ 8</text>
+<text x="389" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">尾插法追加 Node</text>
+<line x1="492" y1="301" x2="576" y2="301" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="502.5" y="261" width="63" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="534" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">第 9 个节点</text>
+</g>
+<g>
+  <rect x="497" y="317" width="74" height="22" rx="11" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="534" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="700" fill="#78350f">binCount==7</text>
+</g>
+<polygon points="668,236 758,301 668,366 578,301" fill="#e0e7ff" stroke="#6366f1" stroke-width="2.2"/>
+<text x="668" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#312e81">table.length</text>
+<text x="668" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">&gt;= 64 ?</text>
+<path d="M 668 236 L 668 158 L 389 158 L 389 242" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="383" y="147" width="290" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="528" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">否 (&lt; 64，如 16→32、32→64)：优先执行 resize() 扩容打散！</text>
+</g>
+<line x1="758" y1="301" x2="856" y2="301" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="780.5" y="267" width="53" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="807" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">是 (≥ 64)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="858" y="244" width="210" height="114" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+</g>
+<text x="963" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#064e3b">红黑树 TreeNode</text>
+<text x="963" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#047857">双向链 → treeifyBin()</text>
+<text x="963" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">最坏查找 O(log n)</text>
+<path d="M 963 358 L 963 458 L 389 458 L 389 360" fill="none" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="452" y="447" width="448" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="676" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">退化 untreeify() 两条路径：① 扩容拆分后单桶 ≤ 6（UNTREEIFY_THRESHOLD）；② remove 时树极小</text>
+</g>
+<text x="963" y="488" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">remove() 看 root/right/left/left.left 是否 null</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">源码常量：TREEIFY_THRESHOLD = 8（binCount &gt;= 7 即插入第 9 个触发）、MIN_TREEIFY_CAPACITY = 64、UNTREEIFY_THRESHOLD = 6。</text>
+</svg>

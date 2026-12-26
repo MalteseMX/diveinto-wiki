@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" width="1120" height="670" role="img" aria-labelledby="t desc">
+  <title id="t">Spring @Transactional 事务失效 8 大暗坑全景地图</title>
+  <desc id="desc">线上遇到「接口明明报错了，数据库却没回滚」，别瞎猜 —— 顺着「没走代理 / 异常被吞 / 线程越界 / 底层不支持」立刻抓凶</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="670" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="668.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分类辐射排查图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Spring @Transactional 事务失效 8 大暗坑全景地图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">线上遇到「接口明明报错了，数据库却没回滚」，别瞎猜 —— 顺着「没走代理 / 异常被吞 / 线程越界 / 底层不支持」立刻抓凶</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="108" width="386" height="206" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="36.85" y="108.85" width="384.3" height="34" rx="12" fill="#ffe4e6"/>
+  <rect x="36.85" y="130" width="384.3" height="12.85" fill="#ffe4e6"/>
+  <text x="229" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">象限 A · 根本没进代理！（最高频）</text>
+  <line x1="37" y1="142.5" x2="421" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="50" y="156" width="358" height="64" rx="9" fill="#ffffff" stroke="#fecdd3" stroke-width="1.3"/>
+<g>
+  <rect x="60" y="164" width="24" height="20" rx="10" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="72" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">①</text>
+</g>
+<text x="92" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">同类 this 自调用</text>
+<text x="62" y="198" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">placeOrder() 内部调 this.recordPoints()，直接穿透代理外套，事务根本没开</text>
+<text x="62" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">启！</text>
+<rect x="50" y="230" width="358" height="64" rx="9" fill="#ffffff" stroke="#fecdd3" stroke-width="1.3"/>
+<g>
+  <rect x="60" y="238" width="24" height="20" rx="10" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="72" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">②</text>
+</g>
+<text x="92" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">private / final / static 方法</text>
+<text x="62" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">CGLIB 无法重写、接口代理无法覆盖，Spring 直接静默忽略注解！</text>
+<g filter="url(#sh)">
+  <rect x="698" y="108" width="386" height="206" rx="13" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="698.85" y="108.85" width="384.3" height="34" rx="12" fill="#fef3c7"/>
+  <rect x="698.85" y="130" width="384.3" height="12.85" fill="#fef3c7"/>
+  <text x="891" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">象限 B · 异常规则踩雷！</text>
+  <line x1="699" y1="142.5" x2="1083" y2="142.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="712" y="156" width="358" height="64" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+<g>
+  <rect x="722" y="164" width="24" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="734" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">③</text>
+</g>
+<text x="754" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">try-catch 吞掉异常未重抛</text>
+<text x="724" y="198" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">拦截器根本没感知到报错，开心把前半段脏数据 commit 提交了！</text>
+<rect x="712" y="230" width="358" height="64" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+<g>
+  <rect x="722" y="238" width="24" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="734" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">④</text>
+</g>
+<text x="754" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">抛出受检异常（如 IOException）</text>
+<text x="724" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">默认只回滚 RuntimeException / Error → 铁律写 rollbackFor =</text>
+<text x="724" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">Exception.class！</text>
+<g filter="url(#sh)">
+  <rect x="36" y="350" width="386" height="206" rx="13" fill="#eef2ff" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="36.85" y="350.85" width="384.3" height="34" rx="12" fill="#e0e7ff"/>
+  <rect x="36.85" y="372" width="384.3" height="12.85" fill="#e0e7ff"/>
+  <text x="229" y="367" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">象限 C · 容器 / 线程脱离！</text>
+  <line x1="37" y1="384.5" x2="421" y2="384.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="50" y="398" width="358" height="64" rx="9" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.3"/>
+<g>
+  <rect x="60" y="406" width="24" height="20" rx="10" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="72" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">⑤</text>
+</g>
+<text x="92" y="416" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">类没有交给 Spring 容器管理</text>
+<text x="62" y="440" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">忘记加 @Service 或自己手写 new OrderService()，连代理对象都没有。</text>
+<rect x="50" y="472" width="358" height="64" rx="9" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.3"/>
+<g>
+  <rect x="60" y="480" width="24" height="20" rx="10" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="72" y="490" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">⑥</text>
+</g>
+<text x="92" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">方法内另开新线程异步写库</text>
+<text x="62" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">JDBC 连接绑在 ThreadLocal 上不跨线程共享！子线程完全不在当前事务里。</text>
+<g filter="url(#sh)">
+  <rect x="698" y="350" width="386" height="206" rx="13" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+  <rect x="698.85" y="350.85" width="384.3" height="34" rx="12" fill="#f1f5f9"/>
+  <rect x="698.85" y="372" width="384.3" height="12.85" fill="#f1f5f9"/>
+  <text x="891" y="367" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">象限 D · 事务属性 / 引擎不支持！</text>
+  <line x1="699" y1="384.5" x2="1083" y2="384.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="712" y="398" width="358" height="64" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<g>
+  <rect x="722" y="406" width="24" height="20" rx="10" fill="#475569" stroke="#475569" stroke-width="1"/>
+  <text x="734" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">⑦</text>
+</g>
+<text x="754" y="416" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">错用传播行为或 readOnly=true</text>
+<text x="724" y="440" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">错设 NOT_SUPPORTED / NEVER 会挂起或抛错，不参与事务回滚。</text>
+<rect x="712" y="472" width="358" height="64" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<g>
+  <rect x="722" y="480" width="24" height="20" rx="10" fill="#475569" stroke="#475569" stroke-width="1"/>
+  <text x="734" y="490" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">⑧</text>
+</g>
+<text x="754" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">数据库表引擎不支持事务</text>
+<text x="724" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">如古老的 MySQL MyISAM 引擎根本无 Undo Log（生产务必用 InnoDB）。</text>
+<path d="M 464 306 L 424 268" fill="none" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<path d="M 656 306 L 696 268" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<path d="M 464 358 L 424 396" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<path d="M 656 358 L 696 396" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="454" y="274" width="212" height="114" rx="18" fill="#0f172a" stroke="#be123c" stroke-width="2.5"/>
+</g>
+<text x="560" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#ffffff">@Transactional</text>
+<text x="560" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#fda4af">事务失效 8 大暗坑</text>
+<g>
+  <rect x="511" y="356.5" width="98" height="19" rx="9.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="560" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">按 4 象限 10 秒定位</text>
+</g>
+<g>
+  <rect x="790" y="304" width="202" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="891" y="314" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#ffffff">铁律：rollbackFor = Exception.class</text>
+</g>
+<rect x="36" y="572" width="1048" height="48" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="560" y="590" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">排障绝招：加一行 DEBUG 日志  logging.level.org.springframework.jdbc.support.JdbcTransactionManager=DEBUG</text>
+<text x="560" y="609" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">→ 如果控制台压根没打印 &quot;Creating new transaction&quot;，说明代码根本就没走进事务代理！</text>
+  <line x1="32" y1="628" x2="1088" y2="628" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="648" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">补充防坑：还要避免大事务（事务里绝不发 RPC / MQ / 查慢接口），否则数据库连接池瞬间被拖死</text>
+</svg>

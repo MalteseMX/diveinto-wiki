@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">毒消息（Poison Pill）防阻塞方案：主分区放行 + 退避重试队列 + 死信 DLT 闭环</title>
+  <desc id="desc">Kafka 没有原生死信队列，必须主动构建三轨分流防线，避免 1 条脏消息堵死几百万正常订单</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">容错分流</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">毒消息（Poison Pill）防阻塞方案：主分区放行 + 退避重试队列 + 死信 DLT 闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Kafka 没有原生死信队列，必须主动构建三轨分流防线，避免 1 条脏消息堵死几百万正常订单</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="158" width="222" height="294" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+<rect x="32.8" y="158.8" width="220.4" height="34" rx="11" fill="#334155"/>
+<rect x="32.8" y="180" width="220.4" height="12.8" fill="#334155"/>
+<text x="143" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#ffffff">主 Topic Partition</text>
+<line x1="33" y1="192.5" x2="253" y2="192.5" stroke="#64748b" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="56" y="212" width="174" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="143" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">订单 #101（正常）</text>
+</g>
+<g>
+  <rect x="56" y="254" width="174" height="34" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="143" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">☠ Poison Pill 脏消息</text>
+</g>
+<g>
+  <rect x="56" y="300" width="174" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="143" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">订单 #103（正常）</text>
+</g>
+<g>
+  <rect x="56" y="342" width="174" height="30" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="143" y="357" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">订单 #104（正常）</text>
+</g>
+<rect x="48" y="386" width="190" height="52" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="60" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">不拦截后果：原地无限重</text>
+<text x="60" y="420.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">试 → 红灯堵死整条分区！</text>
+<line x1="254" y1="305" x2="308" y2="305" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="310" y="198" width="204" height="214" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+  <rect x="310.9" y="198.9" width="202.2" height="36" rx="11" fill="#4f46e5"/>
+  <rect x="310.9" y="222" width="202.2" height="12.9" fill="#4f46e5"/>
+  <text x="412" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">Consumer 异常分类路由</text>
+  <line x1="311" y1="234.5" x2="513" y2="234.5" stroke="#4f46e5" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="412" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#312e81">① 正常落库？</text>
+<text x="412" y="293" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#312e81">② 瞬态抖动？</text>
+<text x="412" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#312e81">   (DB 超时 / 503)</text>
+<text x="412" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#312e81">③ 反序列化 / 字段非法？</text>
+<g>
+  <rect x="326" y="363" width="172" height="26" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="412" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">主分区统一 Commit 放行</text>
+</g>
+<path d="M 514 248 L 570 248 L 570 156 L 604 156" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<rect x="606" y="108" width="482" height="98" rx="11" fill="#f0fdf4" stroke="#059669" stroke-width="1.6"/>
+<rect x="606.8" y="108.8" width="480.4" height="30" rx="10" fill="#d1fae5"/>
+<rect x="606.8" y="126" width="480.4" height="12.8" fill="#d1fae5"/>
+<text x="847" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#065f46">正常轨道：业务写 DB 成功</text>
+<line x1="607" y1="138.5" x2="1087" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<text x="626" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">① 落库成功  →  ② 手动 Commit Offset  →  ③ 继续消费 #103、#104</text>
+<text x="626" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">主流程零停顿、吞吐满速运转</text>
+<line x1="514" y1="305" x2="604" y2="305" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<rect x="606" y="244" width="482" height="122" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+<rect x="606.8" y="244.8" width="480.4" height="30" rx="10" fill="#fef3c7"/>
+<rect x="606.8" y="262" width="480.4" height="12.8" fill="#fef3c7"/>
+<text x="847" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#78350f">瞬态抖动轨道：retry-topic（阶梯退避重试）</text>
+<line x1="607" y1="274.5" x2="1087" y2="274.5" stroke="#d97706" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="626" y="290" width="94" height="28" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1"/>
+  <text x="673" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#92400e">10s 后重试</text>
+</g>
+<line x1="720" y1="304" x2="744" y2="304" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="746" y="290" width="94" height="28" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1"/>
+  <text x="793" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#92400e">1m 后重试</text>
+</g>
+<line x1="840" y1="304" x2="864" y2="304" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="866" y="290" width="196" height="28" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="964" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">超 N 次仍失败 → 降级入 DLT</text>
+</g>
+<text x="626" y="342" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#92400e">✓ 主分区先 commit 放行不堵死！抖动恢复后自动消化成功</text>
+<path d="M 514 362 L 570 362 L 570 462 L 604 462" fill="none" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="606" y="404" width="482" height="126" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+<rect x="606.9" y="404.9" width="480.2" height="30" rx="10" fill="#ffe4e6"/>
+<rect x="606.9" y="422" width="480.2" height="12.9" fill="#ffe4e6"/>
+<text x="847" y="419" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#9f1239">毒消息轨道：order-created.DLT（死信队列）</text>
+<line x1="607" y1="434.5" x2="1087" y2="434.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<text x="626" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#881337">① 附带 Header：异常堆栈 / 原 Partition / 原 Offset / 时间戳</text>
+<text x="626" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#881337">② 主分区立即 Commit Offset，放行后面几百万正常订单！</text>
+<text x="626" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#881337">③ 触发告警 → 人工 / 修复脚本排查 Bug 后按需重放</text>
+<line x1="964" y1="366" x2="964" y2="402" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">核心原则：不可重试的毒消息先带着完整上下文进 DLT 告警隔离，主分区 commit 放行后续正常消息</text>
+</svg>

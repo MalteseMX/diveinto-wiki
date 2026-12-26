@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">突发性能型 CPU 积分耗尽的“断崖卡死”曲线 vs 独享通用型稳定基线</title>
+  <desc id="desc">为什么突发实例平时很丝滑、一遇持续高峰却突然像被拔网线？因为积分池归零瞬间算力被强制锁回基准线</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">服务器选型</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">突发性能型 CPU 积分耗尽的“断崖卡死”曲线 vs 独享通用型稳定基线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么突发实例平时很丝滑、一遇持续高峰却突然像被拔网线？因为积分池归零瞬间算力被强制锁回基准线</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<rect x="100" y="122" width="417.7777777777778" height="408" fill="#f1f5f9" opacity="0.65"/>
+<rect x="517.7777777777778" y="122" width="313.33333333333326" height="408" fill="#e0f2fe" opacity="0.45"/>
+<rect x="831.1111111111111" y="122" width="208.8888888888889" height="408" fill="#ffe4e6" opacity="0.45"/>
+<text x="308.8888888888889" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#64748b">夜间低谷（攒积分）</text>
+<text x="674.4444444444445" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">白天正常流量</text>
+<text x="935.5555555555555" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">14:00 持续大促 / 编译高峰</text>
+<rect x="100" y="152" width="940" height="150" fill="#fff" fill-opacity="0.7" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+<text x="112" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">上图：突发性能型（如 t6 / t3）· CPU 积分耗尽触发“垂直断崖卡死”</text>
+<line x1="100" y1="278.25" x2="1040" y2="278.25" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="92" y="278.25" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">15%</text>
+<text x="92" y="227.5" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">50%</text>
+<text x="92" y="162.25" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">95%</text>
+<text x="112" y="268.25" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">基准 CPU 线 15%</text>
+<path d="M 100 268.1 L 308.8888888888889 224.6 L 517.7777777777778 181.10000000000002 L 726.6666666666666 172.4 L 831.1111111111111 178.2 L 866.0999999999999 295.65 L 1040 297.1" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="7 4"/>
+<path d="M 100 288.4 L 517.7777777777778 285.5 L 622.2222222222223 259.4 L 726.6666666666666 253.6 L 831.1111111111111 162.25 L 866.0999999999999 162.25 L 867.6666666666666 278.25 L 1040 278.25" fill="none" stroke="#e11d48" stroke-width="2.8"/>
+<circle cx="866.0999999999999" cy="162.25" r="5" fill="#e11d48"/>
+<circle cx="866.0999999999999" cy="278.25" r="5" fill="#e11d48"/>
+<rect x="642" y="184" width="236" height="60" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<text x="654" y="202" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">💥 14:40 积分归零，算力断崖暴跌!</text>
+<text x="654" y="216.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">SSH 超时 · 延迟 20ms → 5000ms</text>
+<text x="654" y="231" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">K8s 探针失败引发重启循环</text>
+<line x1="866" y1="244" x2="866.6222222222223" y2="220.25" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<text x="1032" y="268.25" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#78350f">Unlimited 模式：不跌但触发超额账单</text>
+<rect x="100" y="366" width="940" height="150" fill="#fff" fill-opacity="0.7" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+<text x="112" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">下图：独享通用型（如 c7 / g8i）· 稳态持续满载输出，无积分限制</text>
+<text x="92" y="489" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">20%</text>
+<text x="92" y="437" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">60%</text>
+<text x="92" y="391.5" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">95%</text>
+<path d="M 100 504.6 L 517.7777777777778 502 L 622.2222222222223 478.6 L 726.6666666666666 473.4 L 831.1111111111111 391.5 L 1040 391.5" fill="none" stroke="#059669" stroke-width="2.8"/>
+<g>
+  <rect x="861.1" y="415.6" width="149" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="935.6" y="426.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">延迟稳在 20ms · 无邻居抢占</text>
+</g>
+<text x="100" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">00:00</text>
+<text x="308.8888888888889" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">04:00</text>
+<text x="517.7777777777778" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">08:00</text>
+<text x="726.6666666666666" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">12:00</text>
+<text x="831.1111111111111" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">14:00</text>
+<text x="935.5555555555555" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">16:00</text>
+<text x="1040" y="536" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">18:00</text>
+<line x1="250" y1="334" x2="290" y2="334" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="6 3"/>
+<text x="298" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0c4a6e">CPU 积分余额</text>
+<line x1="420" y1="334" x2="460" y2="334" stroke="#e11d48" stroke-width="2.8"/>
+<text x="468" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">突发实例实际可用 CPU%</text>
+<line x1="650" y1="334" x2="690" y2="334" stroke="#059669" stroke-width="2.8"/>
+<text x="698" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">独享通用型实际可用 CPU%</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产铁律：突发性能型仅限开发测试 / 低频定时任务；核心 API、数据库、编译 CI 必须上独享计算/通用型实例</text>
+</svg>

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 586" width="1120" height="586" role="img" aria-labelledby="t desc">
+  <title id="t">MergeTree 的后台归并生命周期：小 Part 不断生成、异步合并成有序大 Part</title>
+  <desc id="desc">写入只管顺序追加小目录，后台多路归并负责排序、压缩与去重，全程无锁并发读</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="586" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="584.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="118" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="91" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">MergeTree 核心</text>
+  <text x="164" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">MergeTree 的后台归并生命周期：小 Part 不断生成、异步合并成有序大 Part</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">写入只管顺序追加小目录，后台多路归并负责排序、压缩与去重，全程无锁并发读</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="98" width="1048" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="560" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">全程不可变（Immutable）：新写入只生成新 Part，并发读老 Part 完全无需加锁！</text>
+<text x="184" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">① 写入阶段：每批 INSERT 生成独立小 Part</text>
+<rect x="46" y="178" width="276" height="78" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+<g>
+  <rect x="60" y="190" width="45" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="82.5" y="201" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">Part 1</text>
+</g>
+<text x="126" y="201" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">202601_1_1_0</text>
+<text x="60" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">内部已按 ORDER BY 有序 [1, 8, 15]</text>
+<text x="310" y="244" text-anchor="end" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#94a3b8">Merge 后无活跃读 → 物理删除</text>
+<line x1="324" y1="217" x2="416" y2="310" stroke="#4338ca" stroke-width="1.9" marker-end="url(#arr-in)"/>
+<rect x="46" y="274" width="276" height="78" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+<g>
+  <rect x="60" y="286" width="45" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="82.5" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">Part 2</text>
+</g>
+<text x="126" y="297" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">202601_2_2_0</text>
+<text x="60" y="324" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">内部已按 ORDER BY 有序 [2, 9, 20]</text>
+<text x="310" y="340" text-anchor="end" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#94a3b8">Merge 后无活跃读 → 物理删除</text>
+<line x1="324" y1="313" x2="416" y2="310" stroke="#4338ca" stroke-width="1.9" marker-end="url(#arr-in)"/>
+<rect x="46" y="370" width="276" height="78" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/>
+<g>
+  <rect x="60" y="382" width="45" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="82.5" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">Part 3</text>
+</g>
+<text x="126" y="393" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">202601_3_3_0</text>
+<text x="60" y="420" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">内部已按 ORDER BY 有序 [3, 8, 18]</text>
+<text x="310" y="436" text-anchor="end" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#94a3b8">Merge 后无活跃读 → 物理删除</text>
+<line x1="324" y1="409" x2="416" y2="310" stroke="#4338ca" stroke-width="1.9" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="420" y="228" width="228" height="164" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+</g>
+<g>
+  <rect x="501.5" y="243" width="65" height="22" rx="11" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="534" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">② 后台异步</text>
+</g>
+<text x="534" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.2" font-weight="700" fill="#312e81">Background Merge</text>
+<text x="534" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4338ca">多路归并排序</text>
+<text x="534" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">重排保持全局有序</text>
+<text x="534" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">Replacing 顺便去重！</text>
+<text x="534" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">Summing 顺便预求和！</text>
+<line x1="650" y1="310" x2="716" y2="310" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<text x="896" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">③ 合并结果：紧凑有序大 Part</text>
+<g filter="url(#sh)">
+  <rect x="720" y="196" width="364" height="228" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="721" y="197" width="362" height="42" rx="9" fill="#d1fae5"/>
+  <rect x="721" y="226" width="362" height="13" fill="#d1fae5"/>
+  <text x="902" y="217" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#064e3b">202601_1_3_1</text>
+  <line x1="721" y1="238.5" x2="1083" y2="238.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="902" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">所有数据全局按 ORDER BY 紧密排布：</text>
+<rect x="744" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="761.5" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">1</text>
+<rect x="783.5" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="801" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">2</text>
+<rect x="823" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="840.5" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">3</text>
+<rect x="862.5" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="880" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">8</text>
+<rect x="902" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="919.5" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">9</text>
+<rect x="941.5" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="959" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">15</text>
+<rect x="981" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="998.5" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">18</text>
+<rect x="1020.5" y="280" width="35" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="1038" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">20</text>
+<g>
+  <rect x="820.5" y="329" width="163" height="22" rx="11" fill="#a7f3d0" stroke="#059669" stroke-width="1"/>
+  <text x="902" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">重复键 (8) 已在归并时顺手合并！</text>
+</g>
+<text x="902" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">压缩率更高 · 查询扫描的 Part 数锐减 · 稀疏索引更紧凑</text>
+<text x="902" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">层级 Level 从 0 升级为 1（后续可继续合成为 Level 2/3...）</text>
+<rect x="36" y="472" width="1048" height="78" rx="10" fill="#f8fafc" stroke="#f59e0b" stroke-width="1.4"/>
+<g>
+  <rect x="52" y="486" width="77" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="90.5" y="497" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">命名规则拆解</text>
+</g>
+<text x="204" y="512" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#0c4a6e">202601</text>
+<text x="262" y="512" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#94a3b8">_</text>
+<text x="316" y="512" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#312e81">1_3</text>
+<text x="368" y="512" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#94a3b8">_</text>
+<text x="408" y="512" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#064e3b">1</text>
+<text x="520" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">• 202601：分区 ID（PARTITION BY）</text>
+<text x="520" y="514" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">• 1_3：覆盖的最小~最大数据块编号（Block Number）</text>
+<text x="520" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">• 1：合并层级 Level（新写为 0，每合并一次递增）</text>
+  <line x1="32" y1="544" x2="1088" y2="544" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">这就是“MergeTree”名字的由来：先快写（小 Part），后整理（后台异步 Merge）</text>
+</svg>

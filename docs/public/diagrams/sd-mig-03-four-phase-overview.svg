@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">5 亿行核心大表零停机跨库迁移四阶段闭环全景图</title>
+  <desc id="desc">牢记“双写铺路 → 快照追平 → 对账清零 → 灰度切读切写”的铁律顺序，每一步都能无痛回滚</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">横向四阶段进度总览图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">5 亿行核心大表零停机跨库迁移四阶段闭环全景图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">牢记“双写铺路 → 快照追平 → 对账清零 → 灰度切读切写”的铁律顺序，每一步都能无痛回滚</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="400" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  
+    <g>
+  <rect x="133" y="118" width="66" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="166" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">真相源: 旧库</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="44" y="152" width="244" height="248" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="152.7" width="242.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="44.7" y="176" width="242.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="54" y="160" width="32" height="20" rx="5" fill="#0369a1"/>
+  <text x="70" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">P1</text>
+  <text x="95" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">准备 &amp; 双写开关</text>
+  <line x1="45" y1="188.5" x2="287" y2="188.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="60" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 评估结构差异</text>
+<text x="60" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 上线 DAO 路由开关</text>
+<text x="60" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 可选业务双写</text>
+<text x="60" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">  (新库副写失败忽略)</text>
+    <rect x="56" y="416" width="220" height="34" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-dasharray="4 2"/>
+    <text x="166" y="433" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">回滚: 关双写开关</text>
+    <line x1="288" y1="276" x2="306" y2="276" stroke="#0369a1" stroke-width="2.4" marker-end="url(#arr-sk)"/>
+    
+
+    <g>
+  <rect x="395" y="118" width="66" height="20" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="428" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">真相源: 旧库</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="306" y="152" width="244" height="248" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="306.7" y="152.7" width="242.6" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="306.7" y="176" width="242.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="316" y="160" width="32" height="20" rx="5" fill="#4338ca"/>
+  <text x="332" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">P2</text>
+  <text x="357" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">全量快照 + CDC</text>
+  <line x1="307" y1="188.5" x2="549" y2="188.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="322" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 先记旧库 Binlog 位点</text>
+<text x="322" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 导一致历史快照至新库</text>
+<text x="322" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• CDC 从位点追平增量</text>
+<text x="322" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 拉高新库自增序列水位</text>
+    <rect x="318" y="416" width="220" height="34" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-dasharray="4 2"/>
+    <text x="428" y="433" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">回滚: 停任务清空重来</text>
+    <line x1="550" y1="276" x2="568" y2="276" stroke="#4338ca" stroke-width="2.4" marker-end="url(#arr-in)"/>
+    
+
+    <g>
+  <rect x="657" y="118" width="66" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="690" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">真相源: 旧库</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="568" y="152" width="244" height="248" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="568.7" y="152.7" width="242.6" height="36" rx="9" fill="#fef3c7"/>
+  <rect x="568.7" y="176" width="242.6" height="12.7" fill="#fef3c7"/>
+  <rect x="578" y="160" width="32" height="20" rx="5" fill="#d97706"/>
+  <text x="594" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">P3</text>
+  <text x="619" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">自动对账清零</text>
+  <line x1="569" y1="188.5" x2="811" y2="188.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="584" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 分片哈希 + 金额求和</text>
+<text x="584" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 增量实时抽样比对</text>
+<text x="584" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 消抖重查主库修复</text>
+<text x="584" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 硬门禁: 连续 72h=0 差!</text>
+    <rect x="580" y="416" width="220" height="34" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="4 2"/>
+    <text x="690" y="433" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">回滚: 继续修差禁切流</text>
+    <line x1="812" y1="276" x2="830" y2="276" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-am)"/>
+    
+
+    <g>
+  <rect x="913" y="118" width="78" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="952" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">真相源: 切新库!</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="830" y="152" width="244" height="248" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="830.7" y="152.7" width="242.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="830.7" y="176" width="242.6" height="12.7" fill="#d1fae5"/>
+  <rect x="840" y="160" width="32" height="20" rx="5" fill="#047857"/>
+  <text x="856" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">P4</text>
+  <text x="881" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">灰度切读切写</text>
+  <line x1="831" y1="188.5" x2="1073" y2="188.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="846" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 影子读 → 灰度切读</text>
+<text x="846" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 挂反向 CDC 保旧库同步</text>
+<text x="846" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 毫秒级原子切写新库</text>
+<text x="846" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">• 观察 1 周安全下线旧库</text>
+    <rect x="842" y="416" width="220" height="34" rx="7" fill="#ecfdf5" stroke="#059669" stroke-dasharray="4 2"/>
+    <text x="952" y="433" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">回滚: 开关秒切回旧库</text>
+    
+    
+
+  <g>
+  <rect x="343" y="462" width="434" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="474" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">铁律：任何阶段未达到 0 差异门禁绝不进入下一步；切写新库后必挂「反向 CDC」才能随时无损回滚！</text>
+</g>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">完整迁移周期可能跨越数周，但对线上用户的真正写冻结切换窗口通常只有毫秒~秒级！</text>
+</svg>

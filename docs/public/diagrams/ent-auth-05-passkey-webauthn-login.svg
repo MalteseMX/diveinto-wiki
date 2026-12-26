@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">Passkey 登录签名验签与“彻底免疫钓鱼网站”对比图</title>
+  <desc id="desc">浏览器内核绑定真实域名 origin，从密码学与协议栈层面彻底掐死中间人钓鱼</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比时序图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Passkey 登录签名验签与“彻底免疫钓鱼网站”对比图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">浏览器内核绑定真实域名 origin，从密码学与协议栈层面彻底掐死中间人钓鱼</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="418" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Normal Login -->
+  <g filter="url(#sh)">
+  <rect x="44" y="112" width="504" height="320" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="44.7" y="112.7" width="502.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="44.7" y="136" width="502.6" height="12.7" fill="#d1fae5"/>
+  <text x="296" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">✓ 正常登录：bank.example.com（匹配 rpId）</text>
+  <line x1="45" y1="148.5" x2="547" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="98" y="164" width="396" height="32" rx="6" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="296" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">① 后端下发一次性随机 challenge + rpId=&quot;example.com&quot;</text>
+</g>
+  <line x1="296" y1="196" x2="296" y2="224" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="84" y="226" width="424" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="296" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">② 浏览器硬核对地址栏：bank.example.com ∈ example.com ✓</text>
+</g>
+  <line x1="296" y1="262" x2="296" y2="290" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="84" y="292" width="424" height="36" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="296" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#4c1d95">③ 安全芯片刷脸：私钥签名 (challenge, rpIdHash, origin, signCount)</text>
+</g>
+  <line x1="296" y1="328" x2="296" y2="356" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="84" y="361" width="424" height="42" rx="7" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="296" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">④ 后端用公钥验签 + 核销 challenge + signCount 递增 → 登录成功 ✓</text>
+</g>
+
+  <!-- Right: Phishing Blocked -->
+  <g filter="url(#sh)">
+  <rect x="572" y="112" width="504" height="320" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="572.7" y="112.7" width="502.6" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="572.7" y="136" width="502.6" height="12.7" fill="#ffe4e6"/>
+  <text x="824" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">✕ 高仿钓鱼站：bank-examp1e.com（物理死刑阻断!）</text>
+  <line x1="573" y1="148.5" x2="1075" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="614" y="164" width="420" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="824" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">① 钓鱼站当中间人从真站讨来合法 challenge 转给用户</text>
+</g>
+  <line x1="824" y1="196" x2="824" y2="224" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="605" y="226" width="438" height="36" rx="6" fill="#ffe4e6" stroke="#be123c" stroke-width="1"/>
+  <text x="824" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">② 浏览器硬核对地址栏：bank-examp1e.com ≠ example.com ✕</text>
+</g>
+
+  <!-- Two dead ends -->
+  <line x1="720" y1="262" x2="696" y2="296" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <line x1="928" y1="262" x2="952" y2="296" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <rect x="592" y="298" width="222" height="114" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.3"/>
+  <text x="703" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">死路 A：硬填 rpId=&quot;example.com&quot;</text>
+<text x="703" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">浏览器内核当场报错</text>
+<text x="703" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#be123c">SecurityError!</text>
+<text x="703" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">根本不唤醒设备钥匙</text>
+<text x="703" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">零签名产出！</text>
+  <rect x="834" y="298" width="222" height="114" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.3"/>
+  <text x="945" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">死路 B：改填假域名 rpId</text>
+<text x="945" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">安全芯片根本找不到</text>
+<text x="945" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">匹配假域名的私钥！</text>
+<text x="945" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">就算签出，origin/rpIdHash</text>
+<text x="945" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">发回真站验签必然失败！</text>
+
+  <rect x="44" y="450" width="1032" height="52" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="467" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">🛡 彻底免疫钓鱼的本质真相</text>
+<text x="56" y="487" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#4338ca">哪怕高仿钓鱼站把界面像素级复刻 100%，哪怕用户想主动把通行密钥送给假网站，浏览器协议栈和硬件安全芯片都会物理拒绝签名！</text>
+  
+  <line x1="32" y1="518" x2="1088" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">传统密码和短信验证码都能被高仿钓鱼站骗走，唯有绑定域名 origin 的 Passkey / WebAuthn 能从根源免疫钓鱼。</text>
+</svg>

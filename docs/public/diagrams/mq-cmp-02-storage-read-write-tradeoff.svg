@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">存储与尾延迟真相对比：Topic 数量飙升时的吞吐/延迟拐点曲线</title>
+  <desc id="desc">两张曲线图讲清最关键的架构分水岭：没有永远快的产品，只有不同读写模式下的物理规律</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">量化曲线对比</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">存储与尾延迟真相对比：Topic 数量飙升时的吞吐/延迟拐点曲线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">两张曲线图讲清最关键的架构分水岭：没有永远快的产品，只有不同读写模式下的物理规律</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="106" width="516" height="382" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="32.75" y="106.75" width="514.5" height="40" rx="9" fill="#f1f5f9"/>
+  <rect x="32.75" y="134" width="514.5" height="12.75" fill="#f1f5f9"/>
+  <text x="290" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#1e293b">左图：写入吞吐 / P99 稳定性 vs 活跃 Topic 规模</text>
+  <line x1="33" y1="146.5" x2="547" y2="146.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="92" y1="416" x2="508" y2="416" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="92" y1="416" x2="92" y2="172" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="92" y1="220" x2="500" y2="220" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="92" y1="286" x2="500" y2="286" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="92" y1="352" x2="500" y2="352" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="82" y="178" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">吞吐</text>
+<text x="82" y="220" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">高</text>
+<text x="82" y="352" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">低</text>
+<text x="132" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">10</text>
+<text x="230" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">100</text>
+<text x="330" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">1,000</text>
+<text x="446" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">10,000</text>
+<text x="298" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">单集群活跃 Topic / 分区规模</text>
+<path d="M 104 202 C 180 202, 260 208, 326 232 C 362 246, 386 312, 472 376" fill="none" stroke="#0369a1" stroke-width="3.2" stroke-linecap="round"/>
+<g>
+  <rect x="137" y="172" width="98" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="186" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">Kafka（领先区间）</text>
+</g>
+<text x="438" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0369a1">多文件退化为随机写!</text>
+<path d="M 104 276 L 472 280" fill="none" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
+<g>
+  <rect x="380" y="246" width="84" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="422" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">RocketMQ 反超!</text>
+</g>
+<text x="196" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">单 CommitLog 恒定顺序写</text>
+<polygon points="363,266 373,278 363,290 353,278" fill="#facc15" stroke="#a16207" stroke-width="1.6"/>
+<text x="363" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#a16207">选型拐点</text>
+<g filter="url(#sh)">
+  <rect x="572" y="106" width="516" height="382" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="572.75" y="106.75" width="514.5" height="40" rx="9" fill="#f1f5f9"/>
+  <rect x="572.75" y="134" width="514.5" height="12.75" fill="#f1f5f9"/>
+  <text x="830" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#1e293b">右图：读取速度 vs 消费数据距今时间</text>
+  <line x1="573" y1="146.5" x2="1087" y2="146.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="632" y1="416" x2="1048" y2="416" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="632" y1="416" x2="632" y2="172" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="632" y1="220" x2="1040" y2="220" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="632" y1="286" x2="1040" y2="286" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="632" y1="352" x2="1040" y2="352" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="622" y="178" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">读速</text>
+<text x="622" y="220" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">快</text>
+<text x="622" y="352" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">慢</text>
+<text x="678" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">实时 0s</text>
+<text x="796" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">10m</text>
+<text x="912" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">1天</text>
+<text x="1012" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">3天冷数据</text>
+<text x="838" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">消费数据距今时间（热内存 → 冷磁盘）</text>
+<rect x="634" y="188" width="184" height="226" fill="#ecfdf5" fill-opacity="0.42"/>
+<text x="726" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">PageCache 热区</text>
+<path d="M 644 220 L 796 226 C 858 232, 922 246, 1022 258" fill="none" stroke="#0369a1" stroke-width="3.2" stroke-linecap="round"/>
+<g>
+  <rect x="862.5" y="218" width="151" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="938" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">Kafka 独立文件顺序读 + sendfile</text>
+</g>
+<path d="M 644 234 L 796 244 C 852 278, 922 332, 1022 368" fill="none" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
+<text x="934" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">RocketMQ 跳读 CommitLog 随机 I/O</text>
+<polygon points="810,235 820,247 810,259 800,247" fill="#facc15" stroke="#a16207" stroke-width="1.6"/>
+<text x="810" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#a16207">冷读拐点</text>
+<rect x="32" y="502" width="1056" height="38" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="560" y="521" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">量化选型总结：Topic 数上千选 RocketMQ（写稳不掉速）· 海量冷数据回溯与流计算选 Kafka（顺序读 + sendfile 极速）！</text>
+  
+</svg>

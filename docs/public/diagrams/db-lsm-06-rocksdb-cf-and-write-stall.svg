@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">RocksDB 共享 WAL 多列族架构、BlobDB 大值分离与 Write Stall 雪崩传导链</title>
+  <desc id="desc">理解 TiKV / Kafka Streams 底层引擎如何用 CF 共享日志保证原子性，以及为何后台跟不上会炸出锯齿状停写毛刺</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">RocksDB 共享 WAL 多列族架构、BlobDB 大值分离与 Write Stall 雪崩传导链</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">理解 TiKV / Kafka Streams 底层引擎如何用 CF 共享日志保证原子性，以及为何后台跟不上会炸出锯齿状停写毛刺</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="100" width="1040" height="224" rx="10" fill="#fff" stroke="#bae6fd" stroke-width="1.5"/>
+  <rect x="40.75" y="100.75" width="1038.5" height="30" rx="9" fill="#f0f9ff"/>
+  <rect x="40.75" y="118" width="1038.5" height="12.75" fill="#f0f9ff"/>
+  <text x="52" y="115" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">上半区：RocksDB 共享 WAL 多列族（Column Family）+ BlobDB 大值分离</text>
+  <line x1="41" y1="130.5" x2="1079" y2="130.5" stroke="#bae6fd" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="146" width="210" height="100" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="169" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#0c4a6e">cf_default</text>
+<text x="169" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">业务真实大值 / KV</text>
+<g>
+  <rect x="98.5" y="212" width="141" height="20" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="169" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">独立 MemTable + Compaction</text>
+</g>
+<line x1="169" y1="246" x2="169" y2="266" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+<rect x="296" y="146" width="210" height="100" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="401" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#78350f">cf_lock</text>
+<text x="401" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">分布式事务锁标记</text>
+<g>
+  <rect x="330.5" y="212" width="141" height="20" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="401" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">独立 MemTable + Compaction</text>
+</g>
+<line x1="401" y1="246" x2="401" y2="266" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+<rect x="528" y="146" width="210" height="100" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="633" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#064e3b">cf_write</text>
+<text x="633" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">MVCC 提交版本指针</text>
+<g>
+  <rect x="562.5" y="212" width="141" height="20" rx="10" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="633" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">独立 MemTable + Compaction</text>
+</g>
+<line x1="633" y1="246" x2="633" y2="266" stroke="#475569" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+<rect x="64" y="268" width="674" height="36" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="401" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">Shared WAL（共享预写日志）→ 保证跨 CF 原子 WriteBatch 事务一致！</text>
+<path d="M 738 196 L 800 196" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="737" y="169" width="64" height="18" rx="9" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="769" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#134e4a">Value&gt;4KB</text>
+</g>
+<rect x="804" y="146" width="254" height="158" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="931" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">Blob Files（BlobDB）</text>
+<g>
+  <rect x="872.5" y="191" width="117" height="22" rx="11" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="931" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">Append-Only 大值文件</text>
+</g>
+<text x="820" y="236" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">• LSM 内仅存轻量指针，不随层重写</text>
+<text x="820" y="254" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">• 大 Value 场景大幅砍掉写放大！</text>
+<text x="820" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">• 垃圾比例超阈值再触发 GC</text>
+<g filter="url(#sh)">
+  <rect x="40" y="344" width="1040" height="224" rx="10" fill="#fff" stroke="#fecdd3" stroke-width="1.5"/>
+  <rect x="40.75" y="344.75" width="1038.5" height="30" rx="9" fill="#fff1f2"/>
+  <rect x="40.75" y="362" width="1038.5" height="12.75" fill="#fff1f2"/>
+  <text x="52" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">下半区：Write Stall 雪崩传导链与四味工程解药</text>
+  <line x1="41" y1="374.5" x2="1079" y2="374.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="58" y="392" width="238" height="72" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="177" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">① 突发灌数</text>
+<text x="177" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">批量导入 / 大值重写</text>
+<line x1="296" y1="428" x2="310" y2="428" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="312" y="392" width="238" height="72" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="431" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">② 后台追不上</text>
+<text x="431" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">Flush/Compaction 跑满</text>
+<line x1="550" y1="428" x2="564" y2="428" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="566" y="392" width="238" height="72" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<text x="685" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">③ L0 堆积阈值</text>
+<text x="685" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">15→20 限速 / 36 停写!</text>
+<line x1="804" y1="428" x2="818" y2="428" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="820" y="392" width="238" height="72" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<text x="939" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">④ 恶性雪崩</text>
+<text x="939" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">上游爆满 → 超时重试</text>
+<text x="58" y="488" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ 四味生产解药：</text>
+<g>
+  <rect x="58" y="508" width="492" height="22" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="304" y="519" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">① 调高 max_background_jobs + subcompactions</text>
+</g>
+<g>
+  <rect x="568" y="508" width="492" height="22" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="814" y="519" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">② 开启 BlobDB 分离大 Value（&gt;4KB）</text>
+</g>
+<g>
+  <rect x="58" y="534" width="492" height="22" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="304" y="545" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">③ 避免短时巨量灌数 + 开 Rate Limiter</text>
+</g>
+<g>
+  <rect x="568" y="534" width="492" height="22" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="814" y="545" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">④ 合理匹配 L0 与 L1 容量（防陡增）</text>
+</g>
+  
+</svg>

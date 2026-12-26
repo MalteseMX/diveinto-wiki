@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 614" width="1120" height="614" role="img" aria-labelledby="t desc">
+  <title id="t">栈 LIFO 单口操作 vs 循环队列 Ring Buffer 取模复用</title>
+  <desc id="desc">为什么普通数组出队要 O(n) 搬迁，加上一对 head/tail 取模指针就降维成了真 O(1)？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="614" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="612.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">栈 LIFO 单口操作 vs 循环队列 Ring Buffer 取模复用</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么普通数组出队要 O(n) 搬迁，加上一对 head/tail 取模指针就降维成了真 O(1)？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Stack -->
+  <g filter="url(#sh)">
+  <rect x="34" y="104" width="486" height="400" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="34.7" y="104.7" width="484.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="34.7" y="128" width="484.6" height="12.7" fill="#e0f2fe"/>
+  <text x="277" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">栈 (Stack · LIFO 后进先出)</text>
+  <line x1="35" y1="140.5" x2="519" y2="140.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- Open-top bucket -->
+  <path d="M 190 222 L 190 426 L 362 426 L 362 222" fill="#f8fafc" stroke="#0284c7" stroke-width="3"/>
+  
+    <rect x="204" y="374" width="144" height="44" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="276" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0c4a6e">A (栈底)</text>
+  
+    <rect x="204" y="320" width="144" height="44" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="276" y="342" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0c4a6e">B</text>
+  
+    <rect x="204" y="266" width="144" height="44" rx="7" fill="#0284c7" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="276" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#fff">C (栈顶)</text>
+  
+
+  <!-- top pointer -->
+  <line x1="118" y1="288" x2="198" y2="288" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="66" y="277" width="36" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="84" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#134e4a">top</text>
+</g>
+
+  <!-- push / pop arrows -->
+  <line x1="244" y1="176" x2="244" y2="246" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="168" y="151" width="88" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="212" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">push(D) O(1)</text>
+</g>
+  <line x1="310" y1="246" x2="310" y2="176" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="306" y="151" width="76" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="344" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#9f1239">pop() O(1)</text>
+</g>
+
+  <rect x="56" y="444" width="442" height="46" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="68" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">高频场景：括号匹配 · 单调栈 · 浏览器前进后退 · 函数调用栈帧</text>
+
+  <!-- Right: Circular Queue (Ring Buffer) -->
+  <g filter="url(#sh)">
+  <rect x="544" y="104" width="542" height="400" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="544.7" y="104.7" width="540.6" height="36" rx="9" fill="#ccfbf1"/>
+  <rect x="544.7" y="128" width="540.6" height="12.7" fill="#ccfbf1"/>
+  <text x="815" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">循环队列 (Ring Buffer · FIFO 先进先出)</text>
+  <line x1="545" y1="140.5" x2="1085" y2="140.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- 6-slot circle -->
+  <circle cx="766" cy="274" r="102" fill="none" stroke="#99f6e4" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="766.0" cy="172.0" r="28" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+      <text x="766.0" y="167.0" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#64748b">空</text>
+      <text x="766.0" y="184.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">[0]</text><circle cx="854.3" cy="223.0" r="28" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+      <text x="854.3" y="218.0" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#64748b">空</text>
+      <text x="854.3" y="235.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">[1]</text><circle cx="854.3" cy="325.0" r="28" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+      <text x="854.3" y="320.0" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">X</text>
+      <text x="854.3" y="337.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">[2]</text><circle cx="766.0" cy="376.0" r="28" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+      <text x="766.0" y="371.0" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">Y</text>
+      <text x="766.0" y="388.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">[3]</text><circle cx="677.7" cy="325.0" r="28" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+      <text x="677.7" y="320.0" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">Z</text>
+      <text x="677.7" y="337.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">[4]</text><circle cx="677.7" cy="223.0" r="28" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+      <text x="677.7" y="218.0" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">写!</text>
+      <text x="677.7" y="235.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">[5]</text>
+  <text x="766" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">取模绕回</text>
+  <text x="766" y="284" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#115e59">(i + 1) % 6</text>
+
+  <g>
+  <rect x="908.5" y="314" width="115" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="966" y="325" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">head=2 (出队 O(1))</text>
+</g>
+  <line x1="896" y1="325" x2="882" y2="325" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="568.5" y="159" width="127" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="632" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">tail=5 (下步绕回[0]!)</text>
+</g>
+  <line x1="654" y1="182" x2="670" y2="199" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+
+  <!-- Underlying array strip -->
+  <text x="564" y="408" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">物理底层其实就是一维数组 [0..5]：</text>
+  
+    <rect x="564" y="422" width="48" height="32" rx="5" fill="#f1f5f9" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="588" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">空</text>
+  
+    <rect x="616" y="422" width="48" height="32" rx="5" fill="#f1f5f9" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="640" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">空</text>
+  
+    <rect x="668" y="422" width="48" height="32" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="692" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">X</text>
+  
+    <rect x="720" y="422" width="48" height="32" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="744" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">Y</text>
+  
+    <rect x="772" y="422" width="48" height="32" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="796" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">Z</text>
+  
+    <rect x="824" y="422" width="48" height="32" rx="5" fill="#d1fae5" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="848" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">_</text>
+  
+  <text x="984" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#059669">不用前移搬运!</text>
+  <text x="564" y="472" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#115e59">出队只需 head = (head + 1) % cap；入队只需 tail = (tail + 1) % cap！</text>
+
+  <!-- Java iron rule banner -->
+  <rect x="34" y="520" width="1052" height="38" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="560" y="539" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">工程铁律：Java 需要栈或队列时，统一用 ArrayDeque（循环数组），告别远古同步类 Stack 与慢吞吞的 LinkedList！</text>
+
+  <line x1="32" y1="572" x2="1088" y2="572" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="592" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">延伸思考：Kafka/Disruptor 高性能无锁队列底层也大量借用了这种连续数组 Ring Buffer 思路。</text>
+</svg>

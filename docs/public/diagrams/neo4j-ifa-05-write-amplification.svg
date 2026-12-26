@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">插一条关注边要改 5 个地方？免索引邻接的写放大代价与并发锁热点</title>
+  <desc id="desc">双链表头插带来极速 O(1) 读取，但也带来 5 处原地写修改与超级节点链头锁竞争</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">写放大代价</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">插一条关注边要改 5 个地方？免索引邻接的写放大代价与并发锁热点</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">双链表头插带来极速 O(1) 读取，但也带来 5 处原地写修改与超级节点链头锁竞争</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="420" height="294" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="36.75" y="104.75" width="418.5" height="34" rx="11" fill="#f1f5f9"/>
+  <rect x="36.75" y="126" width="418.5" height="12.75" fill="#f1f5f9"/>
+  <text x="246" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">插入 Rel 99 (张三 → 李四) 之前</text>
+  <line x1="37" y1="138.5" x2="455" y2="138.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="64" y="162" width="132" height="60" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+<text x="130" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">张三 (id=1)</text>
+<text x="130" y="206" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#0369a1">firstRelId = 42</text>
+<g filter="url(#sh)">
+  <rect x="64" y="280" width="132" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+</g>
+<text x="130" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">李四 (id=2)</text>
+<text x="130" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#92400e">firstRelId = 42</text>
+<g filter="url(#sh)">
+  <rect x="264" y="204" width="162" height="98" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+</g>
+<text x="345" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">Rel 42（原链头）</text>
+<text x="345" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">firstPrev = -1</text>
+<text x="345" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">secondPrev = -1</text>
+<line x1="196" y1="192" x2="260" y2="234" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<line x1="196" y1="310" x2="260" y2="274" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<line x1="456" y1="251" x2="492" y2="251" stroke="#e11d48" stroke-width="2.8" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="496" y="104" width="588" height="294" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="496.8" y="104.8" width="586.4" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="496.8" y="126" width="586.4" height="12.8" fill="#ffe4e6"/>
+  <text x="790" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">插入后：原地修改 5 个写入点！（5 倍写放大）</text>
+  <line x1="497" y1="138.5" x2="1083" y2="138.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="522" y="158" width="146" height="66" rx="8" fill="#e0f2fe" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 2"/>
+</g>
+<text x="595" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">张三 (id=1)</text>
+<text x="595" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">firstRelId = 99</text>
+<g>
+  <circle cx="526" cy="160" r="10" fill="#e11d48"/>
+  <text x="526" y="160" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">2</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="522" y="280" width="146" height="66" rx="8" fill="#fef3c7" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 2"/>
+</g>
+<text x="595" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">李四 (id=2)</text>
+<text x="595" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">firstRelId = 99</text>
+<g>
+  <circle cx="526" cy="282" r="10" fill="#e11d48"/>
+  <text x="526" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">4</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="716" y="196" width="146" height="112" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+</g>
+<text x="789" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">新 Rel 99</text>
+<text x="789" y="242" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">firstNext = 42</text>
+<text x="789" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">secondNext = 42</text>
+<text x="789" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#047857">头插进两条链!</text>
+<g>
+  <circle cx="720" cy="198" r="10" fill="#059669"/>
+  <text x="720" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">1</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="904" y="196" width="158" height="112" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 2"/>
+</g>
+<text x="983" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">旧 Rel 42</text>
+<g>
+  <rect x="916" y="239" width="134" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="983" y="250" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">firstPrev = 99</text>
+</g>
+<g>
+  <circle cx="910" cy="250" r="9.5" fill="#e11d48"/>
+  <text x="910" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">3</text>
+</g>
+<g>
+  <rect x="916" y="271" width="134" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="983" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">secondPrev = 99</text>
+</g>
+<g>
+  <circle cx="910" cy="282" r="9.5" fill="#e11d48"/>
+  <text x="910" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">5</text>
+</g>
+<line x1="668" y1="192" x2="712" y2="226" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<line x1="668" y1="312" x2="712" y2="276" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<line x1="862" y1="252" x2="900" y2="252" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="36" y="416" width="508" height="116" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+<rect x="36.75" y="416.75" width="506.5" height="30" rx="10" fill="#fef3c7"/>
+<rect x="36.75" y="434" width="506.5" height="12.75" fill="#fef3c7"/>
+<text x="290" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">🔐 并发互关防死锁：严格按 ID 升序加锁</text>
+<line x1="37" y1="446.5" x2="543" y2="446.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<text x="56" y="468" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">线程 1（1 → 2）与 线程 2（2 → 1）同时关注对方：</text>
+<text x="56" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">统一先锁 min(id)=1，再锁 max(id)=2，杜绝循环等待死锁！</text>
+<rect x="576" y="416" width="508" height="116" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+<rect x="576.9" y="416.9" width="506.2" height="30" rx="10" fill="#ffe4e6"/>
+<rect x="576.9" y="434" width="506.2" height="12.9" fill="#ffe4e6"/>
+<text x="830" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">🔥 顶流明星写入热点：链头串行写锁瓶颈！</text>
+<line x1="577" y1="446.5" x2="1083" y2="446.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="608" y="472" width="196" height="28" rx="14" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="706" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">10,000 并发关注箭头 ━━▶</text>
+</g>
+<rect x="830" y="462" width="230" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+<text x="945" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">顶流明星 (id=888)</text>
+<text x="945" y="499" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#be123c">排队抢 firstRelId 写锁!</text>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">工程结论：图数据库擅长“读多跳极快”，但不适合做高并发疯狂写关系边的主账本（先落 MySQL/Kafka 再异步同步）。</text>
+</svg>

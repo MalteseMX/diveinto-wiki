@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">正确拆分 vs 错误拆分：数据隔离与绞杀者渐进迁移</title>
+  <desc id="desc">一眼避开“共用数据库假拆分（分布式单体）”与“同步长链雪崩”两大高频架构翻车点</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">拆分避坑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">正确拆分 vs 错误拆分：数据隔离与绞杀者渐进迁移</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一眼避开“共用数据库假拆分（分布式单体）”与“同步长链雪崩”两大高频架构翻车点</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="100" width="510" height="424" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+<rect x="32.9" y="100.9" width="508.2" height="38" rx="11" fill="#ffe4e6"/>
+<rect x="32.9" y="126" width="508.2" height="12.9" fill="#ffe4e6"/>
+<text x="287" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#9f1239">✗ 反面教材：分布式单体（最惨的假拆分！）</text>
+<line x1="33" y1="138.5" x2="541" y2="138.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="56" y="158" width="462" height="90" rx="9" fill="#ffffff" stroke="#fda4af" stroke-width="1.4"/>
+<text x="287" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#9f1239">同步串行长链（雪崩放大器）</text>
+<g>
+  <rect x="88" y="202" width="54" height="28" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="115" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">A</text>
+</g>
+<line x1="142" y1="216" x2="172" y2="216" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="174" y="202" width="54" height="28" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="201" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">B</text>
+</g>
+<line x1="228" y1="216" x2="258" y2="216" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="260" y="202" width="54" height="28" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="287" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">C</text>
+</g>
+<line x1="314" y1="216" x2="344" y2="216" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="346" y="202" width="54" height="28" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="373" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">D</text>
+</g>
+<line x1="400" y1="216" x2="430" y2="216" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="432" y="202" width="54" height="28" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="459" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">E</text>
+</g>
+
+<text x="287" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">可用性 0.999⁵ ≈ 99.5% · P99 延迟层层叠加雪崩！</text>
+<rect x="76" y="286" width="122" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+<text x="137" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">订单服务</text>
+<line x1="137" y1="338" x2="235" y2="396" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="226" y="286" width="122" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+<text x="287" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">用户服务</text>
+<line x1="287" y1="338" x2="287" y2="396" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="376" y="286" width="122" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+<text x="437" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">库存服务</text>
+<line x1="437" y1="338" x2="339" y2="396" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g>
+    <path d="M 162 406 L 162 464 A 125 8 0 0 0 412 464 L 412 406 Z" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+    <ellipse cx="287" cy="406" rx="125" ry="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="287" y="438.48" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">同一个巨大共用 DB！</text>
+  </g>
+<text x="287" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#be123c">跨库 JOIN 纠缠、改一张表全站一起炸！</text>
+<rect x="578" y="100" width="510" height="424" rx="12" fill="#f0fdf4" stroke="#059669" stroke-width="1.8"/>
+<rect x="578.9" y="100.9" width="508.2" height="38" rx="11" fill="#dcfce7"/>
+<rect x="578.9" y="126" width="508.2" height="12.9" fill="#dcfce7"/>
+<text x="833" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#065f46">✓ 工业级演进：清晰边界 + 绞杀者渐进迁移</text>
+<line x1="579" y1="138.5" x2="1087" y2="138.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="646" y="158" width="374" height="52" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+</g>
+<text x="833" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">API 网关（按路径灰度切流）</text>
+<path d="M 730 210 L 700 264" fill="none" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="640" y="226" width="72" height="20" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="676" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#334155">90% 老路径</text>
+</g>
+<path d="M 860 210 L 856 264" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<path d="M 950 210 L 992 264" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="904" y="226" width="80" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="944" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#065f46">10% 新切流</text>
+</g>
+<rect x="604" y="266" width="170" height="114" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="689" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#475569">缩小中的</text>
+<text x="689" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0f172a">模块化单体</text>
+<g>
+    <path d="M 633 404 L 633 442 A 56 8 0 0 0 745 442 L 745 404 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>
+    <ellipse cx="689" cy="404" rx="56" ry="8" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/>
+    <text x="689" y="425.28" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">老 DB</text>
+  </g>
+<line x1="689" y1="380" x2="689" y2="394" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<rect x="804" y="266" width="120" height="114" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="864" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">订单服务</text>
+<text x="864" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">(新摘出)</text>
+<g>
+    <path d="M 817 404 L 817 442 A 47 8 0 0 0 911 442 L 911 404 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="864" cy="404" rx="47" ry="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="864" y="425.28" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">专属 DB</text>
+  </g>
+<line x1="864" y1="380" x2="864" y2="394" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="944" y="266" width="120" height="114" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="1004" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">通知服务</text>
+<text x="1004" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">(新摘出)</text>
+<g>
+    <path d="M 957 404 L 957 442 A 47 8 0 0 0 1051 442 L 1051 404 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="1004" cy="404" rx="47" ry="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="1004" y="425.28" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">专属 DB</text>
+  </g>
+<line x1="1004" y1="380" x2="1004" y2="394" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<line x1="924" y1="323" x2="942" y2="323" stroke="#0284c7" stroke-width="1.8" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="617" y="464" width="432" height="28" rx="7" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="833" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">✓ 仅通过 API / MQ 通信 · 严禁直连对方数据库！</text>
+</g>
+<rect x="32" y="536" width="1056" height="36" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="44" y="554" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">好架构是「演进出来的」，不是第一天在白板上一次性「画出来的」。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">演进铁律：好架构是“演进出来的”，不是第一天在白板上一次性“画出来的”</text>
+</svg>

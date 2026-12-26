@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Node.js Stream 背压（Backpressure）防 OOM 机制</title>
+  <desc id="desc">上游读得比下游写得快时，通过 highWaterMark → false → pause() → drain → resume() 稳住恒定内存</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Node.js Stream 背压（Backpressure）防 OOM 机制</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">上游读得比下游写得快时，通过 highWaterMark → false → pause() → drain → resume() 稳住恒定内存</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="112" width="1036" height="186" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="42.7" y="112.7" width="1034.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="42.7" y="134" width="1034.6" height="12.7" fill="#ffe4e6"/>
+  <text x="560" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 反面教材：无背压管道（读 200MB/s &gt; 写 15MB/s）→ 内存瞬间爆仓</text>
+  <line x1="43" y1="146.5" x2="1077" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="76" y="174" width="196" height="92" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="174" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">高速 Readable 流</text>
+  <text x="174" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#0369a1">磁盘 / S3 下载 200MB/s</text>
+  <line x1="272" y1="220" x2="368" y2="220" stroke="#be123c" stroke-width="3" marker-end="url(#arr-ro)"/>
+  <text x="320" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">疯狂 push</text>
+  <rect x="370" y="168" width="360" height="104" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="550" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">V8 堆内存缓冲区暴涨 (GB 级)</text>
+  <rect x="392" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="432" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="472" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="512" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="552" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="592" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="632" y="212" width="34" height="44" rx="4" fill="#fb7185"/><rect x="672" y="212" width="34" height="44" rx="4" fill="#e11d48"/>
+  <g>
+  <rect x="432" y="222" width="236" height="24" rx="12" fill="#be123c" stroke="#ffffff" stroke-width="1"/>
+  <text x="550" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">未消化 Chunk 持续堆积 → OOM!</text>
+</g>
+  <line x1="730" y1="220" x2="826" y2="220" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <rect x="828" y="174" width="214" height="92" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="935" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">慢速 Writable 流</text>
+  <text x="935" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#64748b">弱网 HTTP 响应 15MB/s</text>
+
+  <g filter="url(#sh)">
+  <rect x="42" y="326" width="1036" height="196" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="42.7" y="326.7" width="1034.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="42.7" y="348" width="1034.6" height="12.7" fill="#d1fae5"/>
+  <text x="560" y="343" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 正确姿势：pipeline() + highWaterMark 背压闭环（恒定 64KB 内存跑完 10GB）</text>
+  <line x1="43" y1="360.5" x2="1077" y2="360.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="76" y="386" width="196" height="92" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="174" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Readable 流</text>
+  <g>
+  <rect x="102" y="435" width="144" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="174" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">③ pause() 暂停读</text>
+</g>
+
+  <line x1="272" y1="420" x2="368" y2="420" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <text x="320" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">① write()</text>
+
+  <rect x="370" y="382" width="360" height="98" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="550" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">Writable 缓冲区 (highWaterMark = 64KB)</text>
+  <rect x="396" y="422" width="308" height="32" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+  <rect x="398" y="424" width="218" height="28" rx="4" fill="#10b981"/>
+  <text x="507" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">水位已满 → 返回 false</text>
+  <line x1="616" y1="418" x2="616" y2="458" stroke="#d97706" stroke-width="2" stroke-dasharray="3 2"/>
+  <line x1="730" y1="420" x2="826" y2="420" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <text x="778" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">消化写出</text>
+
+  <rect x="828" y="386" width="214" height="92" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="935" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">慢速 Writable 流</text>
+  <g>
+  <rect x="854" y="435" width="162" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="935" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">④ 触发 drain 事件</text>
+</g>
+
+  <path d="M 420 480 L 420 499 L 174 499 L 174 478" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <text x="298" y="509" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">② write() === false 立即背压刹车</text>
+  <path d="M 935 478 L 935 508 L 550 508 L 550 480" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <text x="742" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">⑤ drain 通知 resume() 恢复读取</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产铁律：永远优先使用 stream/promises 的 pipeline() 而非老式 .pipe()，避免错误吞没与句柄泄漏。</text>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 634" width="1120" height="634" role="img" aria-labelledby="t desc">
+  <title id="t">传统 read() + write() 发文件：触目惊心的 4 次数据拷贝与 4 次上下文切换</title>
+  <desc id="desc">把每一步谁干的活（DMA 还是 CPU）摊开在三条泳道里——你立刻明白为什么必须发明零拷贝（Zero-Copy）</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="634" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="632.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">泳道数据流图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">传统 read() + write() 发文件：触目惊心的 4 次数据拷贝与 4 次上下文切换</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把每一步谁干的活（DMA 还是 CPU）摊开在三条泳道里——你立刻明白为什么必须发明零拷贝（Zero-Copy）</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="494" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top Red Stat Banner -->
+  <rect x="48" y="106" width="1024" height="32" rx="16" fill="#e11d48"/>
+  <text x="560" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">触目惊心的账单：4 次数据拷贝（含 2 次纯浪费 CPU 拷贝!） +  4 次用户态/内核态上下文切换</text>
+
+  <!-- 3 Horizontal Swimlanes -->
+  <rect x="48" y="152" width="1024" height="114" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <g>
+  <rect x="60" y="159" width="108" height="22" rx="11" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="114" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">用户态应用</text>
+</g>
+
+  <rect x="48" y="280" width="1024" height="130" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <g>
+  <rect x="60" y="287" width="108" height="22" rx="11" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="114" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">内核态 OS</text>
+</g>
+
+  <rect x="48" y="424" width="1024" height="104" rx="11" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <g>
+  <rect x="60" y="431" width="108" height="22" rx="11" fill="#475569" stroke="#334155" stroke-width="1"/>
+  <text x="114" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">硬件层 HW</text>
+</g>
+
+  <!-- 4 Steps boxes -->
+  <!-- Hardware Disk -->
+  <rect x="130" y="458" width="166" height="54" rx="8" fill="#0f172a"/>
+  <text x="213" y="485" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#f8fafc">💾 磁盘文件 (1GB)</text>
+
+  <!-- Kernel PageCache -->
+  <rect x="220" y="330" width="194" height="62" rx="9" fill="#0d9488"/>
+  <text x="317" y="355" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fff">PageCache 缓冲区</text>
+  <text x="317" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#ccfbf1">（内核页缓存）</text>
+
+  <!-- User Buffer -->
+  <rect x="436" y="186" width="234" height="64" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="2.2"/>
+  <text x="553" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">用户态 buf (字节原封未动!)</text>
+  <text x="553" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">凭什么白白搬进搬出两趟？</text>
+
+  <!-- Kernel Socket Buffer -->
+  <rect x="692" y="330" width="194" height="62" rx="9" fill="#4f46e5"/>
+  <text x="789" y="355" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fff">Socket 发送缓冲区</text>
+  <text x="789" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#e0e7ff">（TCP 发送队列）</text>
+
+  <!-- Hardware NIC -->
+  <rect x="810" y="458" width="184" height="54" rx="8" fill="#0f172a"/>
+  <text x="902" y="485" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#38bdf8">🌐 网卡 NIC 发送队列</text>
+
+  <!-- Copy 1: DMA Disk -> PageCache -->
+  <path d="M 213 456 L 213 361 L 218 361" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="134" y="406" width="140" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="204" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#065f46">拷贝1: DMA (不耗CPU)</text>
+</g>
+
+  <!-- Copy 2: CPU PageCache -> User Buf (RED X!) -->
+  <path d="M 366 328 L 366 218 L 432 218" fill="none" stroke="#e11d48" stroke-width="3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="300" y="263" width="148" height="22" rx="11" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="374" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">✕ 拷贝2: CPU 纯浪费!</text>
+</g>
+
+  <!-- Copy 3: CPU User Buf -> Socket Buf (RED X!) -->
+  <path d="M 672 218 L 740 218 L 740 326" fill="none" stroke="#e11d48" stroke-width="3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="660" y="263" width="148" height="22" rx="11" fill="#e11d48" stroke="#881337" stroke-width="1"/>
+  <text x="734" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">✕ 拷贝3: CPU 双重浪费!</text>
+</g>
+
+  <!-- Copy 4: DMA Socket Buf -> NIC -->
+  <path d="M 888 361 L 902 361 L 902 454" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="826" y="406" width="140" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="896" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#065f46">拷贝4: DMA (不耗CPU)</text>
+</g>
+
+  <!-- 4 Context Switch markers -->
+  <g>
+  <rect x="220" y="164" width="120" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="280" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">① read() 切1+切2</text>
+</g>
+  <g>
+  <rect x="778" y="164" width="124" height="20" rx="10" fill="#ede9fe" stroke="#4f46e5" stroke-width="1"/>
+  <text x="840" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#312e81">③ write() 切3+切4</text>
+</g>
+
+  <!-- Bottom note -->
+  <rect x="48" y="542" width="1024" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="560" y="562" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">痛点直觉：只是把磁盘里的 1GB 视频/消息原样发上网卡，CPU 却像傻瓜搬运工一样亲手倒腾了 2GB 数据 + 跨了 4 次用户/内核高墙！</text>
+
+  <line x1="32" y1="592" x2="1088" y2="592" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="612" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：「零拷贝（Zero-Copy）」不是 0 次硬件拷贝，而是指「0 次 CPU 参与的冗余内存拷贝」——DMA 硬件搬运依然存在。</text>
+</svg>

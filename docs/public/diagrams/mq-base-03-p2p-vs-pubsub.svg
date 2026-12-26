@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 570" width="1120" height="570" role="img" aria-labelledby="t desc">
+  <title id="t">消息消费两大模式：点对点（Queue）vs 发布订阅（Pub/Sub）</title>
+  <desc id="desc">本质区别只有一句话：一条消息到底是被“抢着干一次”，还是被“复印多份各干各的”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="570" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="568.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">消费模式对比</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">消息消费两大模式：点对点（Queue）vs 发布订阅（Pub/Sub）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">本质区别只有一句话：一条消息到底是被“抢着干一次”，还是被“复印多份各干各的”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="104" width="1056" height="196" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <rect x="32.75" y="104.75" width="1054.5" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="32.75" y="128" width="1054.5" height="12.75" fill="#d1fae5"/>
+  <text x="44" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">模式 ① 点对点（Queue / 同一个 Consumer Group）— 并发分摊重活</text>
+  <line x1="33" y1="140.5" x2="1087" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="178" width="140" height="72" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="134" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">Producer</text>
+<text x="134" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">投入 M1, M2, M3</text>
+<line x1="204" y1="214" x2="294" y2="214" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="296" y="184" width="280" height="60" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="436" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">单队列（worker-group）</text>
+<g>
+  <rect x="323" y="200" width="66" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="356" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">M1</text>
+</g>
+<g>
+  <rect x="403" y="200" width="66" height="28" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="436" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#134e4a">M2</text>
+</g>
+<g>
+  <rect x="483" y="200" width="66" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="516" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">M3</text>
+</g>
+<line x1="576" y1="214" x2="676" y2="176" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="678" y="158" width="176" height="36" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="728" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">Worker 1</text>
+<g>
+  <rect x="787" y="166" width="58" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="816" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">仅收 M1</text>
+</g>
+<line x1="576" y1="214" x2="676" y2="220" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<rect x="678" y="202" width="176" height="36" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+<text x="728" y="220" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#134e4a">Worker 2</text>
+<g>
+  <rect x="787" y="210" width="58" height="20" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="816" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">仅收 M2</text>
+</g>
+<line x1="576" y1="214" x2="676" y2="264" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<rect x="678" y="246" width="176" height="36" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="728" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">Worker 3</text>
+<g>
+  <rect x="787" y="254" width="58" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="816" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">仅收 M3</text>
+</g>
+<rect x="878" y="172" width="186" height="92" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="890" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">特点</text>
+<text x="890" y="209" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">一条消息仅被处理 1 次</text>
+<text x="890" y="225.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">横向加 Worker 即可线性扩容吞吐</text>
+<g filter="url(#sh)">
+  <rect x="32" y="318" width="1056" height="196" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="32.75" y="318.75" width="1054.5" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="32.75" y="342" width="1054.5" height="12.75" fill="#e0f2fe"/>
+  <text x="44" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">模式 ② 发布订阅（Pub/Sub / 多个不同 Consumer Group）— 一份消息多处订阅</text>
+  <line x1="33" y1="354.5" x2="1087" y2="354.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="392" width="140" height="72" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="134" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">Producer</text>
+<text x="134" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">M1（订单已支付）</text>
+<line x1="204" y1="428" x2="294" y2="428" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="296" y="398" width="280" height="60" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+<text x="436" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">Topic: order-paid</text>
+<g>
+  <rect x="350" y="414" width="172" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="436" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">M1（保留在队列，各组独立游标）</text>
+</g>
+<line x1="576" y1="428" x2="676" y2="388" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="678" y="370" width="210" height="36" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="750" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#312e81">Group A: 积分服务</text>
+<g>
+  <rect x="829" y="378" width="50" height="20" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="854" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">收 M1</text>
+</g>
+<line x1="576" y1="428" x2="676" y2="432" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="678" y="414" width="210" height="36" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="750" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#064e3b">Group B: 短信服务</text>
+<g>
+  <rect x="829" y="422" width="50" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="854" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">收 M1</text>
+</g>
+<line x1="576" y1="428" x2="676" y2="476" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="678" y="458" width="210" height="36" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="750" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="700" fill="#78350f">Group C: 风控系统</text>
+<g>
+  <rect x="829" y="466" width="50" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="854" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">收 M1</text>
+</g>
+<rect x="906" y="374" width="162" height="108" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="918" y="391" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">特点</text>
+<text x="918" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">各组各自维护消费进度 Offset</text>
+<text x="918" y="427.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">新下游随时接入，不改上游一行</text>
+<text x="918" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">代码</text>
+<g>
+  <rect x="344.5" y="521" width="431" height="26" rx="13" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="560" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#ffffff">现代 MQ（Kafka / RocketMQ）统一范式：组间 Pub/Sub 广播，组内点对点负载均衡！</text>
+</g>
+  
+</svg>

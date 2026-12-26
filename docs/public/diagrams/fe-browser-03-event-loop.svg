@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 562" width="1120" height="562" role="img" aria-labelledby="t desc">
+  <title id="t">浏览器单线程 Event Loop 调度模型（宏任务 vs 微任务清空机制）</title>
+  <desc id="desc">背熟这四步，所有 async/await、Promise 与 setTimeout 执行顺序题全部迎刃而解</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="562" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="560.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="91" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="77.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Event Loop</text>
+  <text x="137" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">浏览器单线程 Event Loop 调度模型（宏任务 vs 微任务清空机制）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">背熟这四步，所有 async/await、Promise 与 setTimeout 执行顺序题全部迎刃而解</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="112" width="320" height="370" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.7"/>
+<rect x="36.85" y="112.85" width="318.3" height="34" rx="11" fill="#e0e7ff"/>
+<rect x="36.85" y="134" width="318.3" height="12.85" fill="#e0e7ff"/>
+<text x="196" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">JS 引擎（单线程主线）</text>
+<line x1="37" y1="146.5" x2="355" y2="146.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="58" y="164" width="146" height="254" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+<rect x="58.75" y="164.75" width="144.5" height="26" rx="8" fill="#e0e7ff"/>
+<rect x="58.75" y="178" width="144.5" height="12.75" fill="#e0e7ff"/>
+<text x="131" y="177" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">Call Stack 调用栈</text>
+<line x1="59" y1="190.5" x2="203" y2="190.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="70" y="204" width="122" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="131" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">① 当前宏任务</text>
+<rect x="70" y="254" width="122" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="131" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">foo()</text>
+<rect x="70" y="304" width="122" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2"/>
+<text x="131" y="322" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">bar()</text>
+<rect x="70" y="354" width="122" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="131" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">栈空 → 切微任务</text>
+<rect x="222" y="164" width="116" height="254" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="280" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">Heap</text>
+<text x="280" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">对象堆内存</text>
+<text x="196" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">① 执行同步代码直至调用栈完全清空</text>
+<rect x="416" y="112" width="668" height="126" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<rect x="416.8" y="112.8" width="666.4" height="30" rx="11" fill="#e0f2fe"/>
+<rect x="416.8" y="130" width="666.4" height="12.8" fill="#e0f2fe"/>
+<text x="750" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0c4a6e">Web APIs（浏览器后台线程托管异步等待）</text>
+<line x1="417" y1="142.5" x2="1083" y2="142.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="438" y="158" width="178" height="62" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="527" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">setTimeout / setInterval</text>
+<text x="527" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#0369a1">倒计时完推入宏任务队列</text>
+<rect x="662" y="158" width="178" height="62" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="751" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">fetch() / 网络请求</text>
+<text x="751" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#0369a1">响应完推入微任务（Promise）</text>
+<rect x="886" y="158" width="178" height="62" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="975" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">DOM 点击 / 滚动事件</text>
+<text x="975" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#0369a1">触发后推入宏任务队列</text>
+<line x1="356" y1="182" x2="416" y2="182" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="416" y="256" width="668" height="102" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+<rect x="416.9" y="256.9" width="666.2" height="28" rx="11" fill="#fef3c7"/>
+<rect x="416.9" y="272" width="666.2" height="12.9" fill="#fef3c7"/>
+<text x="750" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">② 微任务队列 Microtask Queue（VIP 优先！while 循环全部清空！）</text>
+<line x1="417" y1="284.5" x2="1083" y2="284.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="438" y="298" width="146" height="28" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="511" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">Promise.then</text>
+</g>
+<g>
+  <rect x="596" y="298" width="146" height="28" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="669" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">async/await 后续</text>
+</g>
+<g>
+  <rect x="754" y="298" width="146" height="28" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="827" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">queueMicrotask</text>
+</g>
+<g>
+  <rect x="912" y="298" width="146" height="28" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="985" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">MutationObserver</text>
+</g>
+<text x="750" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#be123c">⚠ 警告：微任务执行期间产生的新微任务也会在本轮清完！无限递归会饿死渲染与宏任务！</text>
+<rect x="416" y="376" width="230" height="106" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="531" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">③ 渲染检查（约 16.6ms）</text>
+<text x="531" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">若到达屏幕刷新点：</text>
+<text x="531" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">执行 rAF → Layout</text>
+<text x="531" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">→ Paint → Composite</text>
+<rect x="666" y="376" width="418" height="106" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<rect x="666.8" y="376.8" width="416.4" height="28" rx="11" fill="#e0f2fe"/>
+<rect x="666.8" y="392" width="416.4" height="12.8" fill="#e0f2fe"/>
+<text x="875" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">④ 宏任务队列 Macrotask（每次只取 1 个！）</text>
+<line x1="667" y1="404.5" x2="1083" y2="404.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="688" y="424" width="118" height="30" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="747" y="439" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">script 整体</text>
+</g>
+<g>
+  <rect x="818" y="424" width="118" height="30" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="877" y="439" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">setTimeout</text>
+</g>
+<g>
+  <rect x="948" y="424" width="118" height="30" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="1007" y="439" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">I/O 事件</text>
+</g>
+<path d="M 416 306 L 356 306" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<path d="M 875 482 L 875 504 L 196 504 L 196 482" fill="none" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="383" y="493" width="306" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="536" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">Event Loop 循环：只取队头 1 个宏任务压入调用栈 → 回到步骤 ①</text>
+</g>
+  <line x1="32" y1="520" x2="1088" y2="520" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="540" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">口诀：先跑光当前同步栈 → while 清空全部微任务 → 看情况渲染一帧（rAF/Layout/Paint） → 取 1 个宏任务进入下轮</text>
+</svg>

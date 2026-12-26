@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">经典惨案：[[]] * 3 共享同一个内层列表 vs 列表推导式各自独立</title>
+  <desc id="desc">一张图永久根治二维矩阵初始化 [[0] * n] * m 的连坐修改 Bug</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">经典惨案：[[]] * 3 共享同一个内层列表 vs 列表推导式各自独立</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一张图永久根治二维矩阵初始化 [[0] * n] * m 的连坐修改 Bug</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: Wrong [[]] * 3 -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="516" height="374" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <rect x="35" y="103" width="514" height="42" rx="11" fill="#ffe4e6"/>
+  <rect x="35" y="132" width="514" height="13" fill="#ffe4e6"/>
+  <rect x="44" y="113" width="32" height="20" rx="5" fill="#be123c"/>
+  <text x="60" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✗</text>
+  <text x="309" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#881337">错误示范：bad_grid = [[]] * 3</text>
+  <line x1="35" y1="144.5" x2="549" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Outer list bad_grid -->
+  <text x="64" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">外层 bad_grid（3 个槽位）</text>
+  
+    <rect x="64" y="194" width="110" height="42" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+    <text x="119" y="215" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">bad_grid[0]</text>
+    <rect x="64" y="248" width="110" height="42" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+    <text x="119" y="269" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">bad_grid[1]</text>
+    <rect x="64" y="302" width="110" height="42" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+    <text x="119" y="323" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">bad_grid[2]</text>
+
+  <!-- ALL THREE ARROWS CONVERGE TO 0x3000! -->
+  <path d="M 174 215 Q 246 215 296 260" fill="none" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <line x1="174" y1="269" x2="294" y2="269" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <path d="M 174 323 Q 246 323 296 278" fill="none" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="205.5" y="184.5" width="57" height="19" rx="9.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="234" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">同一地址!</text>
+</g>
+
+  <!-- Single shared inner list -->
+  <rect x="298" y="228" width="222" height="86" rx="10" fill="#4c0519" stroke="#be123c" stroke-width="2.2"/>
+  <text x="409" y="249" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#fecdd3">唯一共享 list @ 0x3000</text>
+  <text x="409" y="277" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#fde047">[ ]  →  [&quot;X&quot;]</text>
+  <text x="409" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fda4af">refcnt = 3（改一处，三处齐爆）</text>
+
+  <!-- Result bar -->
+  <rect x="64" y="376" width="456" height="78" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="82" y="400" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#0f172a">&gt;&gt;&gt; bad_grid[0].append(&quot;X&quot;)</text>
+  <text x="82" y="429" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#be123c">&gt;&gt;&gt; bad_grid   →   [[&#39;X&#39;], [&#39;X&#39;], [&#39;X&#39;]]   # 全被改写!</text>
+
+  <!-- RIGHT: Correct [[] for _ in range(3)] -->
+  <g filter="url(#sh)">
+  <rect x="570" y="102" width="516" height="374" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="571" y="103" width="514" height="42" rx="11" fill="#d1fae5"/>
+  <rect x="571" y="132" width="514" height="13" fill="#d1fae5"/>
+  <rect x="580" y="113" width="32" height="20" rx="5" fill="#047857"/>
+  <text x="596" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✓</text>
+  <text x="845" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#064e3b">正确示范：[[] for _ in range(3)]</text>
+  <line x1="571" y1="144.5" x2="1085" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <text x="600" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">外层 good_grid（3 个独立指针）</text>
+  
+    <rect x="600" y="194" width="118" height="42" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+    <text x="659" y="215" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">good_grid[0]</text>
+    <rect x="600" y="248" width="118" height="42" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+    <text x="659" y="269" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">good_grid[1]</text>
+    <rect x="600" y="302" width="118" height="42" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+    <text x="659" y="323" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">good_grid[2]</text>
+
+  <line x1="718" y1="215" x2="816" y2="215" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <line x1="718" y1="269" x2="816" y2="269" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <line x1="718" y1="323" x2="816" y2="323" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  
+    <rect x="820" y="194" width="236" height="42" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+    <text x="834" y="207" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#047857">list @ 0x4000</text>
+    <text x="834" y="223" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">[&quot;X&quot;]  ✓ 仅改此处</text>
+    <rect x="820" y="248" width="236" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="834" y="261" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#047857">list @ 0x4100</text>
+    <text x="834" y="277" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#475569">[ ]  （安然无恙）</text>
+    <rect x="820" y="302" width="236" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="834" y="315" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#047857">list @ 0x4200</text>
+    <text x="834" y="331" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#475569">[ ]  （安然无恙）</text>
+
+  <rect x="600" y="376" width="456" height="78" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="618" y="400" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#0f172a">&gt;&gt;&gt; good_grid[0].append(&quot;X&quot;)</text>
+  <text x="618" y="429" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#047857">&gt;&gt;&gt; good_grid  →   [[&#39;X&#39;], [], []]     # 各自独立!</text>
+
+  <!-- Root cause banner -->
+  <rect x="34" y="498" width="1052" height="54" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="513" width="58" height="24" rx="12" fill="#fde047" stroke="#fde047" stroke-width="1"/>
+  <text x="77" y="525" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f172a">本质原因</text>
+</g>
+  <text x="140" y="517" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#f8fafc">序列乘法 * 只复制「外层引用指针」，绝不反复执行 [ ] 构造器！而列表推导式每次循环都会重新求值 [ ] 造新盒子。</text>
+  <text x="140" y="538" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#cbd5e1">同理：二维矩阵初始化必须写 [[0] * n for _ in range(m)]，不可变 int 用 * 没问题，可变 list 外层必须用推导式！</text>
+  
+  
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 558" width="1120" height="558" role="img" aria-labelledby="t desc">
+  <title id="t">kube-scheduler 调度流水线：Filter 预选淘汰 → Score 打分优选 → Bind 绑定落锤</title>
+  <desc id="desc">调度器只看 requests（不看 limits 也不看实时使用率），经三步把 Pod 稳稳放到最优宿主机</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="558" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="556.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">调度机制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">kube-scheduler 调度流水线：Filter 预选淘汰 → Score 打分优选 → Bind 绑定落锤</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">调度器只看 requests（不看 limits 也不看实时使用率），经三步把 Pod 稳稳放到最优宿主机</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="170" width="158" height="172" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+<text x="115" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">待调度 Pod</text>
+<g>
+  <rect x="70.5" y="213" width="89" height="22" rx="11" fill="#ffffff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="115" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4338ca">nodeName: &quot;&quot;</text>
+</g>
+<text x="50" y="254" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">候选节点池：</text>
+<text x="50" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">Node 1 ~ Node 5</text>
+<text x="50" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• req: 1C / 2Gi</text>
+<text x="50" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• 反亲和 order-api</text>
+<line x1="194" y1="256" x2="226" y2="256" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<rect x="230" y="114" width="342" height="288" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<rect x="230.85" y="114.85" width="340.3" height="34" rx="11" fill="#ffe4e6"/>
+<rect x="230.85" y="136" width="340.3" height="12.85" fill="#ffe4e6"/>
+<text x="401" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">① Filter 预选（硬淘汰不符合条件节点）</text>
+<line x1="231" y1="148.5" x2="571" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="248" y="166" width="306" height="44" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="258" y="176" width="68" height="24" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="292" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✗ Node 1</text>
+</g>
+<text x="334" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">内存 requests 不足（不看 limits/实时）</text>
+<rect x="248" y="222" width="306" height="44" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="258" y="232" width="68" height="24" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="292" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✗ Node 2</text>
+</g>
+<text x="334" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">有污点 gpu=true:NoSchedule 无容忍</text>
+<rect x="248" y="278" width="306" height="44" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="258" y="288" width="68" height="24" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="292" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✗ Node 3</text>
+</g>
+<text x="334" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">违背 podAntiAffinity（已有同副本）</text>
+<rect x="248" y="334" width="306" height="44" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<g>
+  <rect x="258" y="344" width="112" height="24" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="314" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">Node 4 &amp; Node 5</text>
+</g>
+<text x="378" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">✓ 通过所有硬约束，进入打分阶段</text>
+<line x1="572" y1="256" x2="604" y2="256" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<rect x="608" y="114" width="264" height="288" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+<rect x="608.85" y="114.85" width="262.3" height="34" rx="11" fill="#fef3c7"/>
+<rect x="608.85" y="136" width="262.3" height="12.85" fill="#fef3c7"/>
+<text x="740" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">② Score 打分优选</text>
+<line x1="609" y1="148.5" x2="871" y2="148.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="626" y="170" width="228" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="640" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#1e293b">Node 4</text>
+<text x="840" y="192" text-anchor="end" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#64748b">68 分</text>
+<rect x="640" y="210" width="200" height="12" rx="6" fill="#f1f5f9"/>
+<rect x="640" y="210" width="136" height="12" rx="6" fill="#94a3b8"/>
+<text x="640" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">无本地镜像缓存，分布一般</text>
+<rect x="626" y="274" width="228" height="108" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="640" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">★ Node 5（胜出）</text>
+<text x="840" y="296" text-anchor="end" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#047857">92 分</text>
+<rect x="640" y="314" width="200" height="12" rx="6" fill="#d1fae5"/>
+<rect x="640" y="314" width="184" height="12" rx="6" fill="#059669"/>
+<text x="640" y="342" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">资源均衡 + 本地已有镜像缓存</text>
+<text x="640" y="357" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#047857">满足软亲和 &amp; 跨可用区打散</text>
+<line x1="872" y1="256" x2="904" y2="256" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<rect x="908" y="156" width="176" height="204" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="908.9" y="156.9" width="174.2" height="34" rx="11" fill="#d1fae5"/>
+<rect x="908.9" y="178" width="174.2" height="12.9" fill="#d1fae5"/>
+<text x="996" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">③ Bind 落锤</text>
+<line x1="909" y1="190.5" x2="1083" y2="190.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="924" y="210" width="144" height="52" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="996" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">写回 apiserver</text>
+<text x="996" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">nodeName: node-5</text>
+<line x1="996" y1="262" x2="996" y2="290" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="924" y="292" width="144" height="50" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="996" y="311" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">唤醒 kubelet</text>
+<text x="996" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">拉镜像并启动容器</text>
+<rect x="36" y="428" width="244" height="80" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="50" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">亲和性 Affinity</text>
+<text x="50" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">Pod 主动挑选 Node 标签</text>
+<rect x="304" y="428" width="244" height="80" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="318" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">反亲和 / 拓扑分布</text>
+<text x="318" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">副本跨机跨可用区打散防团灭</text>
+<rect x="572" y="428" width="244" height="80" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="586" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">污点与容忍 Taint/Toleration</text>
+<text x="586" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">Node 主动嫌弃/驱离 Pod</text>
+<rect x="840" y="428" width="244" height="80" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="854" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">PDB 预算保护</text>
+<text x="854" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#115e59">运维腾挪时保证至少活几个</text>
+  <line x1="32" y1="516" x2="1088" y2="516" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="536" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查 Pending 第一步：kubectl describe pod 看 Events，通常会直接告诉你卡在了 Filter 阶段的哪条约束</text>
+</svg>

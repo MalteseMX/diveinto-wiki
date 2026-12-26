@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">M:N 协作调度真相：10 万个协程如何优雅地骑在 8 个 OS 线程上狂奔？</title>
+  <desc id="desc">Go goroutine 与 Java 21+ 虚拟线程同宗同源：遇到 I/O 立刻让出 OS 线程去服务别人，等回包后再无缝接回</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构调度拓扑图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">M:N 协作调度真相：10 万个协程如何优雅地骑在 8 个 OS 线程上狂奔？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Go goroutine 与 Java 21+ 虚拟线程同宗同源：遇到 I/O 立刻让出 OS 线程去服务别人，等回包后再无缝接回</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="470" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Layer 1: User Coroutines -->
+  <rect x="44" y="108" width="1032" height="120" rx="12" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+  <g>
+  <rect x="60" y="115" width="288" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="204" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">第 1 层 · 用户代码层（100,000 个协程 · 栈仅几 KB）</text>
+</g>
+
+  <!-- Legend pills top right -->
+  <g>
+  <rect x="720" y="116.5" width="80" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="760" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#065f46">● 运行中</text>
+</g>
+  <g>
+  <rect x="814" y="116.5" width="80" height="19" rx="9.5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="854" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#92400e">● 就绪排队</text>
+</g>
+  <g>
+  <rect x="906" y="116.5" width="108" height="19" rx="9.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <text x="960" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#334155">● 等 I/O (不占线程)</text>
+</g>
+
+  
+    <rect x="64" y="154" width="84" height="58" rx="9" fill="#059669"/>
+    <text x="106" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G1</text>
+    <text x="106" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">发起HTTP</text>
+  
+    <rect x="162" y="154" width="84" height="58" rx="9" fill="#d97706"/>
+    <text x="204" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G2</text>
+    <text x="204" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">就绪</text>
+  
+    <rect x="260" y="154" width="84" height="58" rx="9" fill="#059669"/>
+    <text x="302" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G3</text>
+    <text x="302" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">算JSON</text>
+  
+    <rect x="358" y="154" width="84" height="58" rx="9" fill="#059669"/>
+    <text x="400" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G4</text>
+    <text x="400" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">校验</text>
+  
+    <rect x="456" y="154" width="84" height="58" rx="9" fill="#d97706"/>
+    <text x="498" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G5</text>
+    <text x="498" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">就绪</text>
+  
+    <rect x="554" y="154" width="84" height="58" rx="9" fill="#059669"/>
+    <text x="596" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G6</text>
+    <text x="596" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">写回包</text>
+  
+    <rect x="652" y="154" width="84" height="58" rx="9" fill="#64748b"/>
+    <text x="694" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G7</text>
+    <text x="694" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">等DB</text>
+  
+    <rect x="750" y="154" width="84" height="58" rx="9" fill="#64748b"/>
+    <text x="792" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G8</text>
+    <text x="792" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">等Redis</text>
+  
+    <rect x="848" y="154" width="84" height="58" rx="9" fill="#64748b"/>
+    <text x="890" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#fff">G9</text>
+    <text x="890" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fff">等RPC</text>
+  
+    <rect x="946" y="154" width="84" height="58" rx="9" fill="#cbd5e1"/>
+    <text x="988" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#334155">…10万</text>
+    <text x="988" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#334155">挂起</text>
+  
+
+  <!-- Layer 2: User-space Runtime Scheduler + Netpoller -->
+  <rect x="44" y="256" width="1032" height="148" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+  <g>
+  <rect x="60" y="263" width="316" height="22" rx="11" fill="#4f46e5" stroke="#3730a3" stroke-width="1"/>
+  <text x="218" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">第 2 层 · 语言运行时调度器层（用户态 M:N 引擎）</text>
+</g>
+
+  <rect x="70" y="302" width="440" height="84" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="290" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">运行时就绪队列 + 用户态调度器（Runqueue）</text>
+  <g>
+  <rect x="113" y="345" width="66" height="26" rx="13" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="146" y="358" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#92400e">G2</text>
+</g>
+  <g>
+  <rect x="195" y="345" width="66" height="26" rx="13" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="228" y="358" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#92400e">G5</text>
+</g>
+  <g>
+  <rect x="278" y="345" width="96" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="326" y="358" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#065f46">G1 (被唤醒!)</text>
+</g>
+  <text x="444" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="400" fill="#64748b">…</text>
+
+  <rect x="576" y="302" width="474" height="84" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <text x="813" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">网络轮询器（Netpoller · 底层封装 Linux epoll）</text>
+  <g>
+  <rect x="624" y="345" width="80" height="26" rx="13" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <text x="664" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">G7 (等DB)</text>
+</g>
+  <g>
+  <rect x="714" y="345" width="88" height="26" rx="13" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <text x="758" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">G8 (等Redis)</text>
+</g>
+  <g>
+  <rect x="817" y="345" width="86" height="26" rx="13" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <text x="860" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">G9 (等RPC)</text>
+</g>
+  <g>
+  <rect x="916" y="345" width="96" height="26" rx="13" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="964" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#fff">不占 OS 线程!</text>
+</g>
+
+  <!-- Arrows relaying 1 -> 2 -> 3 -> 4 -> 5 -->
+  <path d="M 106 214 L 106 244 L 642 244 L 642 300" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="299" y="234.5" width="202" height="19" rx="9.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <text x="400" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#1e293b">①② G1 等 I/O → 变灰停进 Netpoller</text>
+</g>
+
+  <line x1="574" y1="344" x2="514" y2="344" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="483" y="310.5" width="122" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="544" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#065f46">④ epoll 唤醒 G1!</text>
+</g>
+
+  <!-- Layer 3: OS Kernel Threads & CPU Cores -->
+  <rect x="44" y="432" width="1032" height="122" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <g>
+  <rect x="59" y="439" width="290" height="22" rx="11" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="204" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">第 3 层 · 操作系统内核层（少量 OS 线程 ↔ CPU 核）</text>
+</g>
+
+  
+    <rect x="68" y="472" width="224" height="66" rx="9" fill="#0284c7"/>
+    <text x="180" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">OS 线程 M1  ⇄  CPU 核 1</text>
+    <g>
+  <rect x="88" y="507.5" width="184" height="21" rx="10.5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="180" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">③ 立刻切 G2 接力跑!</text>
+</g>
+    
+    <rect x="320" y="472" width="224" height="66" rx="9" fill="#0284c7"/>
+    <text x="432" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">OS 线程 M2  ⇄  CPU 核 2</text>
+    <g>
+  <rect x="340" y="507.5" width="184" height="21" rx="10.5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1"/>
+  <text x="432" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">跑 G3（满载）</text>
+</g>
+    
+    <rect x="572" y="472" width="224" height="66" rx="9" fill="#0284c7"/>
+    <text x="684" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">OS 线程 M3  ⇄  CPU 核 3</text>
+    <g>
+  <rect x="592" y="507.5" width="184" height="21" rx="10.5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1"/>
+  <text x="684" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">跑 G4（满载）</text>
+</g>
+    
+    <rect x="824" y="472" width="224" height="66" rx="9" fill="#0284c7"/>
+    <text x="936" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">OS 线程 M4  ⇄  CPU 核 4</text>
+    <g>
+  <rect x="844" y="507.5" width="184" height="21" rx="10.5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1"/>
+  <text x="936" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">跑 G6（满载）</text>
+</g>
+    
+
+  <!-- Connect scheduler to threads -->
+  <line x1="180" y1="388" x2="180" y2="468" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="115" y="406.5" width="130" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="180" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#065f46">③⑤ 派发就绪协程</text>
+</g>
+  <line x1="432" y1="388" x2="432" y2="468" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <line x1="812" y1="468" x2="812" y2="388" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="731" y="406.5" width="162" height="19" rx="9.5" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="812" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#334155">网卡回包触发 epoll 就绪</text>
+</g>
+
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">对开发者的魔法：你写的代码依然像「同步阻塞」一样从上往下读，底层却自动享受到 epoll 异步高并发的全部吞吐！</text>
+</svg>

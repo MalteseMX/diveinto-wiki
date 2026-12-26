@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 584" width="1120" height="584" role="img" aria-labelledby="t desc">
+  <title id="t">生产鬼畜事故：ArgoCD selfHeal 与 HPA 的「副本数无限拉锯战」</title>
+  <desc id="desc">GitOps 落地第一周最容易中招的“动态控制器 vs 静态声明源”冲突与正确解法</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="584" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="582.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="92" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="78" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">GitOps 避坑</text>
+  <text x="138" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">生产鬼畜事故：ArgoCD selfHeal 与 HPA 的「副本数无限拉锯战」</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">GitOps 落地第一周最容易中招的“动态控制器 vs 静态声明源”冲突与正确解法</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="114" width="494" height="382" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="46.7" y="114.7" width="492.6" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="46.7" y="142" width="492.6" height="12.7" fill="#ffe4e6"/>
+  <text x="293" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">× 错误配置：无限拉锯死斗（CPU 锯齿暴走）</text>
+  <line x1="47" y1="154.5" x2="539" y2="154.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="74" y="174" width="204" height="66" rx="9" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="176" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">GitOps 仓库</text>
+<text x="176" y="220" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">replicas: 4 (写死!)</text>
+<rect x="310" y="174" width="204" height="66" rx="9" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="412" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">K8s HPA 控制器</text>
+<text x="412" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">QPS 飙升 → 算出 12 副本</text>
+<rect x="164" y="310" width="260" height="74" rx="10" fill="#fecdd3" stroke="#e11d48" stroke-width="1.8"/>
+<text x="294" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#881337">Deployment</text>
+<text x="294" y="362" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">replicas:  4  ⇄  12  ⇄  4  ⇄  12</text>
+<path d="M 412 242 L 412 290 L 348 308" fill="none" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="404.5" y="265" width="55" height="18" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="432" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">① 拉到 12</text>
+</g>
+<path d="M 240 308 L 176 290 L 176 242" fill="none" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="110" y="265" width="72" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="146" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">② OutOfSync!</text>
+</g>
+<path d="M 196 242 L 266 308" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="269" y="265" width="50" height="18" rx="9" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="294" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">③ 拍回 4</text>
+</g>
+<g>
+  <rect x="169" y="416" width="250" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="294" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">④ 流量瞬间压爆 CPU → HPA 又拉到 12 → 线上 502 暴走！</text>
+</g>
+<text x="294" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#9f1239">根因：动态控制器 与 静态声明源 同时抢写同一个字段</text>
+<g filter="url(#sh)">
+  <rect x="580" y="114" width="494" height="382" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="580.7" y="114.7" width="492.6" height="40" rx="9" fill="#d1fae5"/>
+  <rect x="580.7" y="142" width="492.6" height="12.7" fill="#d1fae5"/>
+  <text x="827" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✓ 正确解法：各司其职，互不踩脚（绿色双赢）</text>
+  <line x1="581" y1="154.5" x2="1073" y2="154.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="608" y="174" width="208" height="110" rx="9" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+<text x="712" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">ArgoCD + Helm 模板</text>
+<text x="712" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">省略 replicas 字段</text>
+<text x="712" y="242" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">或 ignoreDifferences:</text>
+<text x="712" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">/spec/replicas</text>
+<rect x="842" y="174" width="206" height="110" rx="9" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="945" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">K8s HPA 控制器</text>
+<text x="945" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">全权独占 replicas</text>
+<text x="945" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">按 QPS / CPU 自由伸缩</text>
+<line x1="712" y1="286" x2="774" y2="334" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="945" y1="286" x2="882" y2="334" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<rect x="654" y="338" width="348" height="80" rx="10" fill="#fff" stroke="#059669" stroke-width="1.8"/>
+<text x="828" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">Deployment（和平共处）</text>
+<text x="828" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">镜像/环境变量归 Git  ·  replicas 归 HPA</text>
+<g>
+  <rect x="718" y="440" width="220" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="828" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 零冲突、零锯齿，ArgoCD 始终绿色 Synced！</text>
+</g>
+<rect x="46" y="512" width="1028" height="44" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="58" y="529" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">黄金口诀：谁管动态字段，Git 就必须放手！（在 Helm 模板中省略 replicas 或配置 ArgoCD ignoreDifferences）</text>
+  
+</svg>

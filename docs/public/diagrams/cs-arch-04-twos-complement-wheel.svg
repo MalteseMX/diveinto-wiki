@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 644" width="1120" height="644" role="img" aria-labelledby="t desc">
+  <title id="t">8 位补码环形表盘：为什么 -1 是 1111 1111、且 -128 取负还是 -128？</title>
+  <desc id="desc">丢掉死背「取反加一」口诀——把固定位宽二进制当成 256 格的时钟表盘，减法、负数和溢出瞬间全通</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="644" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="642.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">环形模运算图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">8 位补码环形表盘：为什么 -1 是 1111 1111、且 -128 取负还是 -128？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">丢掉死背「取反加一」口诀——把固定位宽二进制当成 256 格的时钟表盘，减法、负数和溢出瞬间全通</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="500" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Main ring track -->
+  <circle cx="378" cy="354" r="132" fill="none" stroke="#e2e8f0" stroke-width="40"/>
+  <circle cx="378" cy="354" r="152" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="378" cy="354" r="112" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+
+  <!-- Positive right arc tint / Negative left arc tint -->
+  <path d="M 378 222 A 132 132 0 0 1 471 447" fill="none" stroke="#bae6fd" stroke-width="24" stroke-opacity="0.5"/>
+  <path d="M 378 486 A 132 132 0 0 1 285 261" fill="none" stroke="#ddd6fe" stroke-width="24" stroke-opacity="0.5"/>
+
+  <!-- Red cliff boundary between +127 and -128 -->
+  <line x1="416.3" y1="446.4" x2="445.4" y2="516.6" stroke="#e11d48" stroke-width="4" stroke-dasharray="6 4"/>
+  <path d="M 500 472 A 170 170 0 0 1 396 523" fill="none" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="432" y="529" width="120" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="492" y="540" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">⚡ +1 悬崖回绕!</text>
+</g>
+
+  <!-- Green dashed subtraction-as-addition arc: +1 -> -1 going clockwise vs back 1 -->
+  <path d="M 424 308 A 65 65 0 1 1 332 308" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <text x="378" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#065f46">mod 256</text>
+  <text x="378" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#047857">顺时针 +255 格</text>
+  <text x="378" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">= 倒退 1 格！</text>
+
+  <!-- Labels for outer/inner ring -->
+  <g>
+  <rect x="276" y="107" width="204" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="378" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">外圈：二进制补码 · 内圈：十进制</text>
+</g>
+  <text x="540" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0369a1">正数区 (0~+127)</text>
+  <text x="214" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#6d28d9">负数区 (-128~-1)</text>
+
+  
+    <line x1="378.0" y1="242.0" x2="378.0" y2="202.0" stroke="#0f766e" stroke-width="3"/>
+    <circle cx="378.0" cy="202.0" r="5" fill="#0f766e"/>
+    <text x="378.0" y="266.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0f766e">0</text>
+    <rect x="332" y="142" width="92" height="32" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="378" y="158" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f766e">0000 0000</text>
+    
+    <line x1="457.2" y1="274.8" x2="485.5" y2="246.5" stroke="#0284c7" stroke-width="3"/>
+    <circle cx="485.5" cy="246.5" r="5" fill="#0284c7"/>
+    <text x="440.2" y="291.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0284c7">+1</text>
+    <rect x="510" y="188" width="92" height="32" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+    <text x="556" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0284c7">0000 0001</text>
+    
+    <line x1="490.0" y1="354.0" x2="530.0" y2="354.0" stroke="#0284c7" stroke-width="3"/>
+    <circle cx="530.0" cy="354.0" r="5" fill="#0284c7"/>
+    <text x="466.0" y="354.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0284c7">+126</text>
+    <rect x="558" y="338" width="92" height="32" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+    <text x="604" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0284c7">0111 1110</text>
+    
+    <line x1="457.2" y1="433.2" x2="485.5" y2="461.5" stroke="#d97706" stroke-width="3"/>
+    <circle cx="485.5" cy="461.5" r="5" fill="#d97706"/>
+    <text x="440.2" y="416.2" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#d97706">+127</text>
+    <rect x="516" y="488" width="92" height="32" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+    <text x="562" y="504" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#d97706">0111 1111</text>
+    
+    <line x1="378.0" y1="466.0" x2="378.0" y2="506.0" stroke="#e11d48" stroke-width="3"/>
+    <circle cx="378.0" cy="506.0" r="5" fill="#e11d48"/>
+    <text x="378.0" y="442.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#e11d48">-128</text>
+    <rect x="332" y="538" width="92" height="32" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="378" y="554" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#e11d48">1000 0000</text>
+    
+    <line x1="298.8" y1="433.2" x2="270.5" y2="461.5" stroke="#7c3aed" stroke-width="3"/>
+    <circle cx="270.5" cy="461.5" r="5" fill="#7c3aed"/>
+    <text x="315.8" y="416.2" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#7c3aed">-127</text>
+    <rect x="148" y="488" width="92" height="32" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3"/>
+    <text x="194" y="504" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#7c3aed">1000 0001</text>
+    
+    <line x1="266.0" y1="354.0" x2="226.0" y2="354.0" stroke="#6366f1" stroke-width="3"/>
+    <circle cx="226.0" cy="354.0" r="5" fill="#6366f1"/>
+    <text x="290.0" y="354.0" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#6366f1">-2</text>
+    <rect x="100" y="338" width="92" height="32" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+    <text x="146" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#6366f1">1111 1110</text>
+    
+    <line x1="298.8" y1="274.8" x2="270.5" y2="246.5" stroke="#059669" stroke-width="3"/>
+    <circle cx="270.5" cy="246.5" r="5" fill="#059669"/>
+    <text x="315.8" y="291.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#059669">-1</text>
+    <rect x="152" y="188" width="92" height="32" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+    <text x="198" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#059669">1111 1111</text>
+    
+
+  <!-- Small green shortcut arrow from 0 to -1 -->
+  <path d="M 326 164 Q 268 158 242 184" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="238" y="140.5" width="72" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="274" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">减 1 格</text>
+</g>
+
+  <!-- Right Column: 3 crystal-clear cards -->
+  <g filter="url(#sh)">
+  <rect x="700" y="120" width="374" height="136" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <rect x="700.75" y="120.75" width="372.5" height="30" rx="9" fill="#d1fae5"/>
+  <rect x="700.75" y="138" width="372.5" height="12.75" fill="#d1fae5"/>
+  <text x="887" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">① 为什么 -1 是 1111 1111？</text>
+  <line x1="701" y1="150.5" x2="1073" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="716" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">钟表 8 位总共 256 个刻度（mod 256）。</text>
+<text x="716" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">从 +1 倒退 2 格 = 顺时针转 254 格。</text>
+<text x="716" y="206" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#065f46">(-1) ≡ 256 - 1 = 255 = 1111 1111</text>
+<text x="716" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">硬件不用造减法器，只需复用加法器！</text>
+<text x="716" y="242" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#047857">1 + (-1) = 0000 0001 + 1111 1111 = 0</text>
+
+  <g filter="url(#sh)">
+  <rect x="700" y="276" width="374" height="136" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="700.75" y="276.75" width="372.5" height="30" rx="9" fill="#ffe4e6"/>
+  <rect x="700.75" y="294" width="372.5" height="12.75" fill="#ffe4e6"/>
+  <text x="887" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">② 为什么 MAX_VALUE + 1 变负数？</text>
+  <line x1="701" y1="306.5" x2="1073" y2="306.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="716" y="326" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">0111 1111 (+127) 再往前走 1 格，</text>
+<text x="716" y="344" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">直接掉过悬崖变成 1000 0000 (-128)！</text>
+<text x="716" y="362" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#be123c">Integer.MAX_VALUE + 1 == MIN_VALUE</text>
+<text x="716" y="380" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">这就是经典「整型溢出回绕」事故：</text>
+<text x="716" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">订单金额/积分/时间戳计数器警惕 int32！</text>
+
+  <g filter="url(#sh)">
+  <rect x="700" y="432" width="374" height="146" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="700.75" y="432.75" width="372.5" height="30" rx="9" fill="#e0e7ff"/>
+  <rect x="700.75" y="450" width="372.5" height="12.75" fill="#e0e7ff"/>
+  <text x="887" y="447" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">③ 为什么 Math.abs(-128) 还是 -128？</text>
+  <line x1="701" y1="462.5" x2="1073" y2="462.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="716" y="482" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#1e293b">补码正负不对称：正数 127 个，负数 128 个。</text>
+<text x="716" y="499.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#1e293b">对 1000 0000 取反加一：</text>
+<text x="716" y="517" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#3730a3">~(1000 0000) + 1 = 0111 1111 + 1</text>
+<text x="716" y="534.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#be123c">                 = 1000 0000 (-128!)</text>
+<text x="716" y="552" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#1e293b">Java 面试大坑：Math.abs(Integer.MIN_VALUE)</text>
+<text x="716" y="569.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#1e293b">仍然返回负数！算哈希取模务必用 &amp; 0x7fffffff。</text>
+
+  <line x1="32" y1="602" x2="1088" y2="602" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="622" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话本质：补码让「只有 1 个 0」且「减法直接等价于顺时针加法」，代价是 +127 与 -128 之间藏着一道溢出悬崖。</text>
+</svg>

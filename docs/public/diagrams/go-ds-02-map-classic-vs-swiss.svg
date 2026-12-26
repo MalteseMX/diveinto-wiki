@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t desc">
+  <title id="t">Go Map 跨时代架构对比：旧版 hmap/bmap 拉链法 vs Go 1.24+/1.27 Swiss Tables</title>
+  <desc id="desc">同时掌握老八股经典结构与 Go 1.27.5 internal/runtime/maps 真实源码，面试打出碾压级区分度</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="648.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Go Map 跨时代架构对比：旧版 hmap/bmap 拉链法 vs Go 1.24+/1.27 Swiss Tables</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同时掌握老八股经典结构与 Go 1.27.5 internal/runtime/maps 真实源码，面试打出碾压级区分度</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: Classic Go <= 1.23 hmap + bmap chaining -->
+  <g filter="url(#sh)">
+  <rect x="38" y="106" width="504" height="480" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+  <rect x="38.85" y="106.85" width="502.3" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="38.85" y="132" width="502.3" height="12.85" fill="#f1f5f9"/>
+  <text x="290" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">Go 1.23 及以前：hmap + bmap 拉链溢出桶</text>
+  <line x1="39" y1="144.5" x2="541" y2="144.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- hmap header struct -->
+  <g filter="url(#sh)">
+  <rect x="64" y="162" width="186" height="112" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="64.7" y="162.7" width="184.6" height="26" rx="8" fill="#e2e8f0"/>
+  <rect x="64.7" y="176" width="184.6" height="12.7" fill="#e2e8f0"/>
+  <text x="157" y="175" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0f172a">hmap</text>
+  <line x1="65" y1="188.5" x2="249" y2="188.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="76" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#334155">count: 25</text>
+<text x="76" y="221" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#334155">B: 2 (共 2^2 = 4 桶)</text>
+<text x="76" y="238" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#334155">buckets *bmap ──►</text>
+<text x="76" y="255" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#334155">oldbuckets *bmap</text>
+
+  <!-- Bucket array -->
+  <line x1="250" y1="234" x2="292" y2="234" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <g filter="url(#sh)">
+  <rect x="294" y="162" width="224" height="158" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="294.75" y="162.75" width="222.5" height="26" rx="8" fill="#f1f5f9"/>
+  <rect x="294.75" y="176" width="222.5" height="12.75" fill="#f1f5f9"/>
+  <text x="406" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0f172a">bmap[1]（每桶固定 8 槽）</text>
+  <line x1="295" y1="188.5" x2="517" y2="188.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="310" y="198" width="192" height="24" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="406" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">tophash[8]  (高 8 位)</text>
+  <rect x="310" y="226" width="192" height="24" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="406" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">keys[8]  |  values[8]</text>
+  <rect x="310" y="254" width="192" height="24" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="406" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">K/V 分开紧排减少 padding</text>
+  <rect x="310" y="284" width="192" height="26" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="406" y="297" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">overflow *bmap ──►</text>
+
+  <!-- Overflow chain -->
+  <line x1="406" y1="310" x2="406" y2="344" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <rect x="294" y="346" width="102" height="48" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="345" y="366.16" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">overflow #1</text>
+<text x="345" y="381.52" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">堆上新分配</text>
+  <line x1="396" y1="370" x2="422" y2="370" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+  <rect x="424" y="346" width="94" height="48" rx="5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="471" y="366.16" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">overflow #2</text>
+<text x="471" y="381.52" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">指针跳跃</text>
+
+  <!-- Old pain summary -->
+  <rect x="58" y="420" width="464" height="146" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="70" y="437" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">经典拉链法三大痛点（高冲突 / 大表时暴露）：</text>
+<text x="70" y="457" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">• 哈希冲突多时，顺着 overflow 链表反复指针跳跃 → 频繁 CPU Cache Miss！</text>
+<text x="70" y="473.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">• 逐槽扫描 tophash[8] 效率低，无法利用 SIMD / SWAR 位运算一次并行比 8 个指纹。</text>
+<text x="70" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">• 单个桶溢出或负载因子 &gt; 6.5 时触发整表翻倍渐进搬迁（oldbuckets），内存瞬间峰值翻倍！</text>
+
+  <!-- RIGHT: Go 1.24+ / 1.27.5 Swiss Tables -->
+  <g filter="url(#sh)">
+  <rect x="568" y="106" width="514" height="480" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="568.9" y="106.9" width="512.2" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="568.9" y="132" width="512.2" height="12.9" fill="#d1fae5"/>
+  <text x="825" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">Go 1.24~1.27.5 默认：Swiss Tables (internal/runtime/maps)</text>
+  <line x1="569" y1="144.5" x2="1081" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Top Map struct -->
+  <g filter="url(#sh)">
+  <rect x="586" y="158" width="170" height="100" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="586.75" y="158.75" width="168.5" height="24" rx="8" fill="#d1fae5"/>
+  <rect x="586.75" y="170" width="168.5" height="12.75" fill="#d1fae5"/>
+  <text x="671" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0f172a">maps.Map</text>
+  <line x1="587" y1="182.5" x2="755" y2="182.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="598" y="196" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="400" fill="#065f46">used: 42</text>
+<text x="598" y="212.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="400" fill="#065f46">seed: uintptr</text>
+<text x="598" y="229" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="400" fill="#065f46">dirPtr: *table</text>
+<text x="598" y="245.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="400" fill="#065f46">globalDepth: 2</text>
+
+  <!-- Directory 4 slots -->
+  <line x1="756" y1="214" x2="786" y2="214" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <text x="834" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">directory (2^globalDepth)</text>
+  <rect x="788" y="172" width="80" height="24" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="828" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">[00]</text>
+  <rect x="788" y="198" width="80" height="24" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="828" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">[01]</text>
+  <rect x="788" y="224" width="80" height="24" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="828" y="236" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">[10]</text>
+  <rect x="788" y="250" width="80" height="24" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="828" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">[11]</text>
+
+  <!-- Extendible hashing tables -->
+  <line x1="868" y1="196" x2="904" y2="196" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+  <line x1="868" y1="210" x2="904" y2="204" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arr-sk)"/>
+  <rect x="906" y="174" width="156" height="42" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="984" y="191.64" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">tableA</text>
+<text x="984" y="205.07999999999998" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">localDepth = 1 (共享)</text>
+
+  <line x1="868" y1="236" x2="904" y2="236" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+  <rect x="906" y="222" width="156" height="32" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="984" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#78350f">tableB (满→单表分裂)</text>
+
+  <line x1="868" y1="264" x2="904" y2="264" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <rect x="906" y="259" width="156" height="28" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="984" y="273" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#134e4a">tableC (localDepth=2)</text>
+
+  <!-- Zoomed Group inside table -->
+  <g filter="url(#sh)">
+  <rect x="586" y="300" width="478" height="170" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+  <rect x="586.85" y="300.85" width="476.3" height="26" rx="9" fill="#d1fae5"/>
+  <rect x="586.85" y="314" width="476.3" height="12.85" fill="#d1fae5"/>
+  <text x="825" y="313" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">放大 1 个 group：顶部 8B 控制字 ctrlGroup + 下方 8 个 KV 槽</text>
+  <line x1="587" y1="326.5" x2="1063" y2="326.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Green scan beam band across ctrlGroup! -->
+  <rect x="600" y="336" width="450" height="40" rx="6" fill="#10b981" fill-opacity="0.2" stroke="#059669" stroke-width="1.6"/>
+  <rect x="606" y="341" width="50" height="30" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="631" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">E</text>
+<rect x="661" y="341" width="50" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="686" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">F:h2</text>
+<rect x="716" y="341" width="50" height="30" rx="4" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+<text x="741" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">D</text>
+<rect x="771" y="341" width="50" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="796" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">F:h2</text>
+<rect x="826" y="341" width="50" height="30" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="851" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">E</text>
+<rect x="881" y="341" width="50" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="906" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">F:h2</text>
+<rect x="936" y="341" width="50" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<text x="961" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">F:h2</text>
+<rect x="991" y="341" width="50" height="30" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1016" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">E</text>
+  <g>
+  <rect x="722.5" y="388" width="205" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="825" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">⚡ 一次位运算 / SIMD 并行匹配 8 槽 H2 指纹！</text>
+</g>
+
+  <!-- 8 KV slots below -->
+  <rect x="606" y="424" width="50" height="32" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="631" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">KV0</text>
+<rect x="661" y="424" width="50" height="32" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.1"/>
+<text x="686" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">KV1</text>
+<rect x="716" y="424" width="50" height="32" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="741" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">KV2</text>
+<rect x="771" y="424" width="50" height="32" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.1"/>
+<text x="796" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">KV3</text>
+<rect x="826" y="424" width="50" height="32" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="851" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">KV4</text>
+<rect x="881" y="424" width="50" height="32" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.1"/>
+<text x="906" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">KV5</text>
+<rect x="936" y="424" width="50" height="32" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.1"/>
+<text x="961" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">KV6</text>
+<rect x="991" y="424" width="50" height="32" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="1016" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">KV7</text>
+
+  <!-- ctrlGroup legend -->
+  <text x="588" y="492" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#064e3b">• ctrl 字节编码：E (Empty=10000000) ｜ D (Deleted=11111110) ｜ F (Full=0+H2 7bit)</text>
+<text x="588" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="700" fill="#047857">• 开放寻址 + 可扩展哈希（Extendible Hashing）：tableB 满了只分裂自己，避免整表 Rehash 抖动！</text>
+<text x="588" y="528" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#065f46">• 收益：缓存命中率大幅提高，查询/插入/迭代内存开销显著优于旧版拉链法。</text>
+
+  <!-- Bottom interview tip -->
+  <rect x="38" y="600" width="1044" height="38" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="50" y="618" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f766e">面试降维打击：先答 classic hmap/bmap（tophash + overflow 链）证明懂历史，再补 Go 1.24+/1.27 默认 Swiss Tables（ctrlGroup 8B 并行探测 + 单表分裂）！</text>
+  
+  
+</svg>

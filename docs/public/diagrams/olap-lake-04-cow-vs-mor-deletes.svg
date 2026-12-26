@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Iceberg 行级更新/删除两大模式对比：Copy-on-Write vs Merge-on-Read</title>
+  <desc id="desc">批处理宽表用 CoW 保极致读速，Flink CDC 实时入湖用 MoR 抗高并发写入与低延迟删除</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">读写权衡</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Iceberg 行级更新/删除两大模式对比：Copy-on-Write vs Merge-on-Read</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">批处理宽表用 CoW 保极致读速，Flink CDC 实时入湖用 MoR 抗高并发写入与低延迟删除</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="98" width="1048" height="36" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="560" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">同一操作场景：在 f1.parquet（100 万行，128 MB）中仅执行  DELETE FROM orders WHERE id = 888  （删 1 行）</text>
+<g filter="url(#sh)">
+  <rect x="36" y="152" width="508" height="344" rx="10" fill="#fff5f5" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="152.8" width="506.4" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="36.8" y="180" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="290" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#881337">Copy-on-Write (CoW) — 写时复制重写</text>
+  <line x1="37" y1="192.5" x2="543" y2="192.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="58" y="214" width="136" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="126" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">f1.parquet</text>
+<text x="126" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">100 万行 · 128MB</text>
+<line x1="196" y1="247" x2="226" y2="247" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="228" y="214" width="118" height="66" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="287" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">全量读取</text>
+<text x="287" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">剔除 id=888</text>
+<line x1="348" y1="247" x2="376" y2="247" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="378" y="214" width="144" height="66" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+<text x="450" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">f1_v2.parquet</text>
+<text x="450" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">99.9999万行 · 128MB</text>
+<g>
+  <rect x="193" y="293" width="194" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="290" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">⚠ 写放大极高：删 1 行重写 128 MB！</text>
+</g>
+<line x1="58" y1="336" x2="522" y2="336" stroke="#fecdd3" stroke-dasharray="4 3" stroke-width="1"/>
+<text x="290" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">查询读取路径</text>
+<rect x="100" y="374" width="140" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="170" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">SQL 查询引擎</text>
+<line x1="242" y1="398" x2="312" y2="398" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="314" y="374" width="152" height="48" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="390" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">直读 f1_v2.parquet</text>
+<g>
+  <rect x="182.5" y="443" width="215" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="290" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">✓ 读性能 100% 满血，零额外 Merge 开销</text>
+</g>
+<text x="290" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">黄金适用：T+1 离线批处理宽表、读多写少报表</text>
+<g filter="url(#sh)">
+  <rect x="576" y="152" width="508" height="344" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="576.8" y="152.8" width="506.4" height="40" rx="9" fill="#ccfbf1"/>
+  <rect x="576.8" y="180" width="506.4" height="12.8" fill="#ccfbf1"/>
+  <text x="830" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#134e4a">Merge-on-Read (MoR) — 读时合并增量</text>
+  <line x1="577" y1="192.5" x2="1083" y2="192.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="598" y="214" width="162" height="66" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="679" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#1e293b">f1.parquet [不动]</text>
+<text x="679" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">原封保留 128 MB</text>
+<text x="786" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="22" font-weight="700" fill="#0f766e">+</text>
+<rect x="814" y="214" width="248" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="938" y="235" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">pos_del_1.parquet (仅 4 KB!)</text>
+<text x="938" y="255" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">&quot;f1.parquet 第 5021 行已删除&quot;</text>
+<text x="938" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#115e59">(或 eq_del_1: &quot;id=888 已删&quot;)</text>
+<g>
+  <rect x="721.5" y="293" width="217" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="830" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">✓ 写延迟极低，绝配 Flink CDC 实时入湖！</text>
+</g>
+<line x1="598" y1="336" x2="1062" y2="336" stroke="#99f6e4" stroke-dasharray="4 3" stroke-width="1"/>
+<text x="830" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">查询读取路径</text>
+<rect x="616" y="374" width="132" height="48" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="682" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">SQL 查询引擎</text>
+<line x1="750" y1="392" x2="816" y2="386" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<line x1="750" y1="406" x2="816" y2="412" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="818" y="370" width="118" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="877" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">f1.parquet</text>
+<rect x="818" y="400" width="118" height="24" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="877" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#78350f">pos_del_*.parquet</text>
+<line x1="938" y1="398" x2="966" y2="398" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="968" y="374" width="94" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="1015" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">实时剔除</text>
+<text x="1015" y="409" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">返回结果</text>
+<g>
+  <rect x="711" y="443" width="238" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="830" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">⚠ Delete 小文件堆积需定期后台 Compaction！</text>
+</g>
+<text x="830" y="480" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">黄金适用：Flink CDC 实时高频更新 / 删除同步</text>
+<rect x="36" y="512" width="1048" height="38" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="48" y="530" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#4338ca">可按表粒度独立配置 write.delete.mode / write.update.mode（Iceberg v2/v3 持续进化出更轻量的 Deletion Vectors 位图，兼顾低写放大与高速读过滤！）。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">典型生产组合：白天用 MoR 抗实时流写入，夜间低峰定时执行 Compaction 合并消除 Delete 文件</text>
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 646" width="1120" height="646" role="img" aria-labelledby="t desc">
+  <title id="t">MyBatis 一级缓存（SqlSession）vs 二级缓存（Namespace）脏读事故</title>
+  <desc id="desc">一级缓存受 Spring 事务生命周期约束；二级缓存在多表 JOIN 与多实例部署下是臭名昭著的脏读重灾区</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="646" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="644.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑与时序故障图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">MyBatis 一级缓存（SqlSession）vs 二级缓存（Namespace）脏读事故</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一级缓存受 Spring 事务生命周期约束；二级缓存在多表 JOIN 与多实例部署下是臭名昭著的脏读重灾区</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="460" height="224" rx="13" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="102.8" width="458.4" height="32" rx="12" fill="#ffe4e6"/>
+  <rect x="36.8" y="122" width="458.4" height="12.8" fill="#ffe4e6"/>
+  <text x="266" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">微服务节点 A（Pod-1）</text>
+  <line x1="37" y1="134.5" x2="495" y2="134.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="52" y="148" width="428" height="162" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="66" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">OrderMapper Namespace · 二级缓存（JVM 本机内存）</text>
+<g>
+  <rect x="373.5" y="158.5" width="61" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="404" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">旧: 待支付!</text>
+</g>
+<rect x="66" y="190" width="192" height="106" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="162" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">SqlSession #1（一级缓存）</text>
+<text x="78" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">默认开启，作用域仅限本会话</text>
+<text x="78" y="247.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">无 @Transactional → 单条即毁</text>
+<text x="78" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">有 @Transactional → 同SQL命中</text>
+<rect x="274" y="190" width="192" height="106" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="370" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">SqlSession #2（一级缓存）</text>
+<text x="286" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">① 查订单 #101 → 写入本机 L2</text>
+<text x="286" y="247.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">④ 再落回节点 A → 读到旧值！</text>
+<text x="286" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">（依然是「待支付」脏数据！）</text>
+<g filter="url(#sh)">
+  <rect x="624" y="102" width="460" height="224" rx="13" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="624.8" y="102.8" width="458.4" height="32" rx="12" fill="#e0f2fe"/>
+  <rect x="624.8" y="122" width="458.4" height="12.8" fill="#e0f2fe"/>
+  <text x="854" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#0c4a6e">微服务节点 B（Pod-2）</text>
+  <line x1="625" y1="134.5" x2="1083" y2="134.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="640" y="148" width="428" height="162" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="654" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">OrderMapper Namespace · 二级缓存（JVM 本机内存）</text>
+<g>
+  <rect x="963" y="158.5" width="58" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="992" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">新: 已取消</text>
+</g>
+<rect x="654" y="190" width="192" height="106" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="750" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">SqlSession #1（一级缓存）</text>
+<text x="666" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">② 收到请求修改订单 #101</text>
+<text x="666" y="247.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">→ 改为「已取消」并提交 DB</text>
+<text x="666" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">只清掉了节点 B 自己的 L2！</text>
+<rect x="862" y="190" width="192" height="106" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="958" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">SqlSession #2（一级缓存）</text>
+<text x="874" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">完全无法通知节点 A 清缓存</text>
+<text x="874" y="247.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">因为 MyBatis L2 是各 JVM</text>
+<text x="874" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">彼此隔离的本地内存！</text>
+<line x1="560" y1="112" x2="560" y2="322" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5 4"/>
+<g>
+  <rect x="511.5" y="203" width="97" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="560" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">内存隔离 · 无广播!</text>
+</g>
+<path d="M 266 326 L 266 382 L 424 382" fill="none" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="306.5" y="355" width="51" height="18" rx="9" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="332" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">① 旧查询</text>
+</g>
+<path d="M 854 326 L 854 382 L 696 382" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="744" y="355" width="84" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="786" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">② UPDATE 已取消</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="428" y="350" width="264" height="66" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+</g>
+<text x="560" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#ffffff">共享 MySQL 数据库</text>
+<text x="560" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#86efac">订单 #101 最新真相 = 已取消</text>
+<g filter="url(#sh)">
+  <rect x="36" y="438" width="508" height="98" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="438.8" width="506.4" height="28" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="454" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="290" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">事故 1 · 多表关联脏读（单机也会炸！）</text>
+  <line x1="37" y1="466.5" x2="543" y2="466.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="54" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• OrderMapper 二级缓存存了 ORDER JOIN USER 的查询结果。</text>
+<text x="54" y="501.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#881337">• UserMapper 修改了用户名，只清掉了 UserMapper 自己的缓存。</text>
+<text x="54" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">• OrderMapper 毫不知情，继续吐出过期的旧用户名！</text>
+<g filter="url(#sh)">
+  <rect x="576" y="438" width="508" height="98" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="576.8" y="438.8" width="506.4" height="28" rx="11" fill="#ffe4e6"/>
+  <rect x="576.8" y="454" width="506.4" height="12.8" fill="#ffe4e6"/>
+  <text x="830" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">事故 2 · 多实例集群脏读（线上必炸！）</text>
+  <line x1="577" y1="466.5" x2="1083" y2="466.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="594" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#1e293b">• 节点 A 把订单「待支付」缓存进本机 JVM 的二级缓存。</text>
+<text x="594" y="501.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#881337">• 节点 B 改单为「已取消」并提交 MySQL，无法同步清掉节点 A。</text>
+<text x="594" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">• 下次请求打回节点 A，仍然读到「待支付」引发重复发货/资损！</text>
+<rect x="36" y="552" width="1048" height="46" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="560" y="575" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">生产铁律：彻底关闭 MyBatis 二级缓存！需要缓存时显式交由集中的 Redis + 清晰的失效策略管理</text>
+  <line x1="32" y1="604" x2="1088" y2="604" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="624" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">补充：一级缓存默认开启且同会话写操作会清空，但在分布式长事务下若想彻底隔离，也可设 localCacheScope=STATEMENT</text>
+</svg>

@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">从餐厅「出菜小票架」秒懂消息队列的本质</title>
+  <desc id="desc">把“同步等待别人干完”变成“把任务纸条夹上公共架子”，这就是异步解耦、削峰填谷的全部秘密</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="96" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="80" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">MQ 启蒙类比</text>
+  <text x="142" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">从餐厅「出菜小票架」秒懂消息队列的本质</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把“同步等待别人干完”变成“把任务纸条夹上公共架子”，这就是异步解耦、削峰填谷的全部秘密</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="560" y1="98" x2="560" y2="528" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g>
+  <rect x="505.5" y="97" width="109" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="560" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">时间解耦 + 空间解耦</text>
+</g>
+<text x="36" y="136" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#1e293b">生活场景：网红餐厅</text>
+<g filter="url(#sh)">
+  <rect x="32" y="152" width="506" height="162" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="32.75" y="152.75" width="504.5" height="32" rx="9" fill="#ffe4e6"/>
+  <rect x="32.75" y="172" width="504.5" height="12.75" fill="#ffe4e6"/>
+  <text x="285" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">✗ 同步直连（无缓冲）— 服务员死等灶台</text>
+  <line x1="33" y1="184.5" x2="537" y2="184.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="52" y="204" width="124" height="72" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="114" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">服务员</text>
+<text x="114" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">死等 15 分钟</text>
+<text x="114" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#9f1239">客人排队流失!</text>
+<line x1="176" y1="240" x2="222" y2="240" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="224" y="204" width="130" height="72" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="289" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">3 口炒菜灶台</text>
+<text x="289" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#64748b">被堵死 · 全停摆</text>
+<rect x="376" y="204" width="140" height="72" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <circle cx="446" cy="224" r="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <line x1="441.05" y1="219.05" x2="450.95" y2="228.95" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+  <line x1="450.95" y1="219.05" x2="441.05" y2="228.95" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="446" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">奶茶机故障</text>
+<text x="446" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#9f1239">直接拖垮炒菜!</text>
+<line x1="354" y1="240" x2="374" y2="240" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="582" y="152" width="506" height="162" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <rect x="582.75" y="152.75" width="504.5" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="582.75" y="172" width="504.5" height="12.75" fill="#d1fae5"/>
+  <text x="835" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✓ 引入「出菜小票架」（MQ 缓冲）</text>
+  <line x1="583" y1="184.5" x2="1087" y2="184.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="602" y="204" width="116" height="72" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="660" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">服务员</text>
+<text x="660" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#047857">夹票 1 秒转身</text>
+<text x="660" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">继续接下一桌</text>
+<line x1="718" y1="240" x2="758" y2="240" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="760" y="198" width="138" height="84" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="829" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">不锈钢</text>
+<text x="829" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">出菜小票架</text>
+<text x="829" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">削峰排队</text>
+<line x1="898" y1="240" x2="944" y2="210" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+<rect x="946" y="196" width="122" height="28" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="1007" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#134e4a">后厨炒菜</text>
+<line x1="898" y1="240" x2="944" y2="245" stroke="#d97706" stroke-width="1.4" marker-end="url(#arr-am)"/>
+<rect x="946" y="231" width="122" height="28" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="1007" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">奶茶吧台</text>
+<line x1="898" y1="240" x2="944" y2="280" stroke="#4338ca" stroke-width="1.4" marker-end="url(#arr-in)"/>
+<rect x="946" y="266" width="122" height="28" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="1007" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">积分打印机</text>
+<text x="36" y="340" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#1e293b">软件系统：电商下单链路</text>
+<g filter="url(#sh)">
+  <rect x="32" y="356" width="506" height="162" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="32.75" y="356.75" width="504.5" height="32" rx="9" fill="#ffe4e6"/>
+  <rect x="32.75" y="376" width="504.5" height="12.75" fill="#ffe4e6"/>
+  <text x="285" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">✗ 同步串行调用 — 总耗时累加雪崩</text>
+  <line x1="33" y1="388.5" x2="537" y2="388.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="48" y="408" width="80" height="56" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="88" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">下单接口</text>
+<text x="88" y="447" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">入口</text>
+<line x1="128" y1="436" x2="144" y2="436" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="146" y="408" width="80" height="56" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="186" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">扣库存</text>
+<text x="186" y="447" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#134e4a">30ms</text>
+<line x1="226" y1="436" x2="242" y2="436" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="244" y="408" width="80" height="56" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="284" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">加积分</text>
+<text x="284" y="447" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">40ms</text>
+<line x1="324" y1="436" x2="340" y2="436" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="342" y="408" width="80" height="56" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="382" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">发短信</text>
+<text x="382" y="447" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#be123c">超时 5s!</text>
+<line x1="422" y1="436" x2="438" y2="436" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="440" y="408" width="80" height="56" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="480" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">风控</text>
+<text x="480" y="447" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#64748b">被拖死</text>
+
+<g>
+  <rect x="173.5" y="480" width="223" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="285" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">总耗时 = 30+40+5000ms+… 线程池打满雪崩！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="582" y="356" width="506" height="162" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <rect x="582.75" y="356.75" width="504.5" height="32" rx="9" fill="#d1fae5"/>
+  <rect x="582.75" y="376" width="504.5" height="12.75" fill="#d1fae5"/>
+  <text x="835" y="372" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✓ 异步 MQ 解耦 — 下单 2ms 极速响应</text>
+  <line x1="583" y1="388.5" x2="1087" y2="388.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="602" y="416" width="108" height="56" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="656" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">下单接口</text>
+<text x="656" y="455" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#047857">2ms 返回成功!</text>
+<line x1="710" y1="444" x2="752" y2="444" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="754" y="406" width="146" height="76" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="827" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">MQ 持久化队列</text>
+<text x="827" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">落盘防丢 · 各自拉取</text>
+<line x1="900" y1="444" x2="944" y2="408" stroke="#4338ca" stroke-width="1.4" marker-end="url(#arr-in)"/>
+<rect x="946" y="396" width="122" height="24" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="1007" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">积分服务</text>
+<line x1="900" y1="444" x2="944" y2="438" stroke="#be123c" stroke-width="1.4" marker-end="url(#arr-ro)"/>
+<rect x="946" y="426" width="122" height="24" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="1007" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">短信服务</text>
+<line x1="900" y1="444" x2="944" y2="468" stroke="#d97706" stroke-width="1.4" marker-end="url(#arr-am)"/>
+<rect x="946" y="456" width="122" height="24" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="1007" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">风控引擎</text>
+<line x1="900" y1="444" x2="944" y2="498" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arr-teal)"/>
+<rect x="946" y="486" width="122" height="24" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+<text x="1007" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">BI 大屏</text>
+<text x="827" y="500" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">互不阻塞 · 短信挂 1 小时不影响下单</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话本质：MQ 不是魔法，它就是一块高可靠、可持久化、支持多角色独立节奏取件的“分布式任务缓冲架”</text>
+</svg>

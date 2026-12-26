@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">金额精度灾难：IEEE 754 浮点数 vs 最小单位整数 / DECIMAL 与多币种坑</title>
+  <desc id="desc">永远不要用浮点数算钱；出海多币种也绝不能写死 ×100 / ÷100，必须查 ISO 4217 小数位字典</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">金额与币种</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">金额精度灾难：IEEE 754 浮点数 vs 最小单位整数 / DECIMAL 与多币种坑</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">永远不要用浮点数算钱；出海多币种也绝不能写死 ×100 / ÷100，必须查 ISO 4217 小数位字典</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="326" height="416" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="46.9" y="120.9" width="324.2" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="46.9" y="144" width="324.2" height="12.9" fill="#ffe4e6"/>
+  <text x="209" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 禁用：IEEE 754 浮点数算钱</text>
+  <line x1="47" y1="156.5" x2="371" y2="156.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="66" y="176" width="286" height="128" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="82" y="198" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">0.1 (十进制)</text>
+<text x="82" y="217" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">→ 0.0001100110011001... (循环)</text>
+<text x="82" y="236" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">→ 53 位尾数被迫截断！</text>
+<text x="82" y="255" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">0.1 + 0.2 =</text>
+<text x="82" y="274" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">0.30000000000000004</text>
+<g>
+  <rect x="88" y="318" width="242" height="28" rx="14" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="209" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">0.1 + 0.2 == 0.3  →  false!</text>
+</g>
+<rect x="66" y="382" width="286" height="128" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="78" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚠️ Java 经典大坑（面试常考!）</text>
+<text x="78" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">new BigDecimal(0.1) 依然错！（因为传入的已经是截</text>
+<text x="78" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">断后的 double 近似值！）</text>
+<text x="78" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">正确写法：new BigDecimal(&quot;0.1&quot;) 必须传字符串！</text>
+<g filter="url(#sh)">
+  <rect x="396" y="120" width="326" height="416" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="397" y="121" width="324" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="397" y="144" width="324" height="13" fill="#d1fae5"/>
+  <text x="559" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 推荐：最小单位整数 / DECIMAL</text>
+  <line x1="397" y1="156.5" x2="721" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="416" y="176" width="286" height="146" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<rect x="416.7" y="176.7" width="284.6" height="26" rx="9" fill="#d1fae5"/>
+<rect x="416.7" y="190" width="284.6" height="12.7" fill="#d1fae5"/>
+<text x="559" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">方案 A：支付/记账首选 BIGINT</text>
+<line x1="417" y1="202.5" x2="701" y2="202.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<text x="432" y="222" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#064e3b">存最小货币单位整数：</text>
+<text x="432" y="241" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">CNY 9990  =  99.90 元</text>
+<text x="432" y="260" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#064e3b">纯整数加减乘，绝对精确、零舍入误差、性能极高。</text>
+<rect x="416" y="344" width="286" height="166" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+<rect x="416.7" y="344.7" width="284.6" height="26" rx="9" fill="#ccfbf1"/>
+<rect x="416.7" y="358" width="284.6" height="12.7" fill="#ccfbf1"/>
+<text x="559" y="357" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">方案 B：清结算/税率首选 DECIMAL</text>
+<line x1="417" y1="370.5" x2="701" y2="370.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+<text x="432" y="390" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#134e4a">DB: DECIMAL(19, 4) 定点十进制</text>
+<text x="432" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#134e4a">Java: BigDecimal</text>
+<text x="432" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#134e4a">Python: Decimal</text>
+<text x="432" y="447" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#134e4a">Go: shopspring/decimal</text>
+<text x="432" y="466" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#134e4a">🚫 全链路严禁混入 float64！</text>
+<g filter="url(#sh)">
+  <rect x="746" y="120" width="326" height="416" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="746.9" y="120.9" width="324.2" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="746.9" y="144" width="324.2" height="12.9" fill="#e0f2fe"/>
+  <text x="909" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">🌍 出海多币种小数位 (ISO 4217)</text>
+  <line x1="747" y1="156.5" x2="1071" y2="156.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="766" y="176" width="286" height="172" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<rect x="766.7" y="176.7" width="284.6" height="26" rx="9" fill="#e0f2fe"/>
+<rect x="766.7" y="190" width="284.6" height="12.7" fill="#e0f2fe"/>
+<text x="909" y="189" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">币种 | 小数位 | Stripe 传 1000 代表</text>
+<line x1="767" y1="202.5" x2="1051" y2="202.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<text x="782" y="222" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#0c4a6e">USD/CNY/EUR | 2位 | $10.00</text>
+<text x="782" y="246" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#881337">JPY / KRW   | 0位 | ¥1000 日元!</text>
+<text x="782" y="270" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#312e81">BHD / KWD   | 3位 | 1.000 第纳尔</text>
+<g>
+  <rect x="778" y="306" width="262" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="909" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">⚡ 无脑 ×100 → 日元多收 100 倍天价!</text>
+</g>
+<rect x="766" y="370" width="286" height="140" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+<rect x="766.7" y="370.7" width="284.6" height="26" rx="9" fill="#e0e7ff"/>
+<rect x="766.7" y="384" width="284.6" height="12.7" fill="#e0e7ff"/>
+<text x="909" y="383" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">订单多币种锁汇快照字段</text>
+<line x1="767" y1="396.5" x2="1051" y2="396.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="782" y="414" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#312e81">pay_amount_minor</text>
+<text x="782" y="432" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#312e81">pay_currency</text>
+<text x="782" y="450" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#312e81">fx_rate  (成交瞬间锁汇汇率)</text>
+<text x="782" y="468" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#312e81">settlement_amount_minor</text>
+<text x="782" y="486" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#312e81">settlement_currency</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">财务铁律：每笔跨境订单必存「支付金额 + 支付币种 + 成交锁汇汇率 + 结算金额 + 结算币种」五件套快照</text>
+</svg>

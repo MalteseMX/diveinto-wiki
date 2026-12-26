@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Offset 分页 vs 游标（Cursor）分页底层差异对比</title>
+  <desc id="desc">以按 id 倒序排列、共 1,000 万行的订单列表为例：深分页性能与数据一致性全解</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Offset 分页 vs 游标（Cursor）分页底层差异对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">以按 id 倒序排列、共 1,000 万行的订单列表为例：深分页性能与数据一致性全解</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="102" width="514" height="422" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="34.8" y="102.8" width="512.4" height="44" rx="11" fill="#ffe4e6"/>
+  <rect x="34.8" y="134" width="512.4" height="12.8" fill="#ffe4e6"/>
+  <text x="291" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.2" font-weight="700" fill="#881337">左：Offset 分页（越翻越慢 + 重复/漏条）</text>
+  <line x1="35" y1="146.5" x2="547" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="54" y="158" width="474" height="26" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="291" y="171" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">?page=5000&amp;size=20  →  OFFSET 100000 LIMIT 20</text>
+</g><rect x="74" y="200" width="434" height="31" rx="6" fill="#fef08a" stroke="#eab308" stroke-width="1.2"/><text x="90" y="215.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#854d0e">New #10001（翻页时新插入！）</text><rect x="74" y="238" width="434" height="31" rx="6" fill="#ffe4e6" stroke="#fda4af" stroke-width="1.2"/><text x="90" y="253.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#9f1239">Row 1: id = 10000   [扫过并扔掉]</text><rect x="74" y="276" width="434" height="31" rx="6" fill="#ffe4e6" stroke="#fda4af" stroke-width="1.2"/><text x="90" y="291.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#9f1239">Row 2: id = 9999     [扫过并扔掉]</text><rect x="74" y="314" width="434" height="31" rx="6" fill="#fecdd3" stroke="#f43f5e" stroke-width="1.2"/><text x="90" y="329.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">... 中间 99,997 行全部扫描后丢弃 ...</text><rect x="74" y="352" width="434" height="31" rx="6" fill="#ffe4e6" stroke="#fda4af" stroke-width="1.2"/><text x="90" y="367.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#9f1239">Row 100000: id = 90001 [丢弃!]</text><rect x="74" y="390" width="434" height="31" rx="6" fill="#dcfce7" stroke="#22c55e" stroke-width="1.2"/><text x="90" y="405.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#166534">Row 100001~100020: 取这 20 行返回</text><line x1="54" y1="244" x2="54" y2="382" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/><text x="54" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#be123c">扫</text><rect x="54" y="438" width="474" height="72" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="66" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">两大致命痛点</text>
+<text x="66" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">① 深分页越翻越慢：OFFSET 100000 必须硬扫 100,020 行再扔掉前 100,000 行！</text>
+<text x="66" y="491.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">② 数据漂移：顶部插入 New #10001 整表下移一格 → 第 2 页重复看到第 1 页末尾行！</text><g filter="url(#sh)">
+  <rect x="572" y="102" width="514" height="422" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="572.8" y="102.8" width="512.4" height="44" rx="11" fill="#d1fae5"/>
+  <rect x="572.8" y="134" width="512.4" height="12.8" fill="#d1fae5"/>
+  <text x="829" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.2" font-weight="700" fill="#064e3b">右：Cursor 游标分页（O(log N) 稳如泰山）</text>
+  <line x1="573" y1="146.5" x2="1085" y2="146.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g><g>
+  <rect x="592" y="158" width="474" height="26" rx="13" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="829" y="171" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">?limit=20&amp;cursor=eyJpZCI6OTgwfQ  →  WHERE id &lt; 980</text>
+</g><rect x="628" y="200" width="420" height="34" rx="6" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/><text x="838" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#854d0e">New #10001（新插入也不影响锚点！）</text><rect x="628" y="244" width="420" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/><text x="838" y="261" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#64748b">id = 10000 .. 981   [B+树直接跳过]</text><rect x="628" y="288" width="420" height="34" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/><text x="838" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#065f46">──── 游标锚点：id = 980 ────</text><rect x="628" y="332" width="420" height="34" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/><text x="838" y="349" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#14532d">id = 979 .. 960   [精确命中 20 行返回]</text><rect x="628" y="376" width="420" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1"/><text x="838" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#94a3b8">id = 959 .. 1       [未扫描]</text><path d="M 594 188 L 594 305 L 622 305" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/><g>
+  <rect x="575" y="236" width="38" height="24" rx="6" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="594" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">直达</text>
+</g><rect x="592" y="438" width="474" height="72" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="604" y="455" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">两大核心优势</text>
+<text x="604" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#047857">① 永远只读 20 行：靠 WHERE id &lt; 980 ORDER BY id DESC 索引定位，耗时稳定毫秒级！</text>
+<text x="604" y="491.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#047857">② 绝不重复、绝不漏条：顶部狂插新订单，锚点 id &lt; 980 稳如泰山（代价：不能跳页码）。</text><rect x="34" y="538" width="1052" height="36" rx="8" fill="#0f172a"/><text x="560" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#f8fafc">选型口诀：后台管理系统需跳页码 → Offset（加最大页数保护）；无限滚动 Feed / 大表导出 / 开放 API → 一律 Cursor！</text>
+  
+</svg>

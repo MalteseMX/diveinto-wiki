@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">推送到达率 6 层监控漏斗：从 100% 业务触发到最终点击的归因诊断图</title>
+  <desc id="desc">把模糊的“推送收不到”拆成 6 个可量化层，掉量时 5 分钟精准定位是代码、厂商限额还是用户权限问题</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">监控诊断</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">推送到达率 6 层监控漏斗：从 100% 业务触发到最终点击的归因诊断图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把模糊的“推送收不到”拆成 6 个可量化层，掉量时 5 分钟精准定位是代码、厂商限额还是用户权限问题</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<text x="302" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">推送转化漏斗（行业典型参考）</text>
+<text x="804" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">每一层主要掉量元凶与排查方向</text>
+<polygon points="52,148 552,148 522,200 82,200" fill="#6366f1" stroke="#fff" stroke-width="2"/>
+<text x="302" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">① 业务触发  (100 万)</text>
+<text x="302" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#f8fafc">100%</text>
+<line x1="558" y1="174" x2="590" y2="174" stroke="#475569" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-slate)"/>
+<rect x="596" y="152" width="472" height="44" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="612" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">策略过滤：被频控 / 免打扰 / 退订主动拦截（单独记账，非故障！）</text>
+<polygon points="82,212 522,212 492,264 112,264" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+<text x="302" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">② 下发到通道  (88 万)</text>
+<text x="302" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#f8fafc">88%</text>
+<line x1="528" y1="238" x2="590" y2="238" stroke="#0369a1" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-sk)"/>
+<rect x="596" y="216" width="472" height="44" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="612" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0c4a6e">无效/过期 Device Token、未解绑残留、Sandbox/Prod 环境填错</text>
+<polygon points="112,276 492,276 447,328 157,328" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+<text x="302" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">③ 厂商受理成功  (76 万)</text>
+<text x="302" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#f8fafc">76%</text>
+<line x1="498" y1="302" x2="590" y2="302" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-teal)"/>
+<rect x="596" y="280" width="472" height="44" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="612" y="302" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#134e4a">国内厂商营销日配额上限、敏感词拦截、分类标记违规、QPS 超限</text>
+<polygon points="157,340 447,340 407,392 197,392" fill="#059669" stroke="#fff" stroke-width="2"/>
+<text x="302" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">④ 设备真实送达  (58 万)</text>
+<text x="302" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#f8fafc">58%</text>
+<line x1="453" y1="366" x2="590" y2="366" stroke="#047857" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-em)"/>
+<rect x="596" y="344" width="472" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="612" y="366" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">关机/飞行模式/长期断网、无厂商通道的长尾小众手机被杀后台</text>
+<polygon points="197,404 407,404 358,456 246,456" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+<text x="302" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">⑤ 通知栏展示  (42 万)</text>
+<text x="302" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#f8fafc">42%</text>
+<line x1="413" y1="430" x2="590" y2="430" stroke="#be123c" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+<rect x="596" y="408" width="472" height="44" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="612" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">头号杀手：用户关闭通知权限！静音折叠进不重要盒 / iOS 专注模式</text>
+<polygon points="246,468 358,468 344,520 260,520" fill="#ea580c" stroke="#fff" stroke-width="2"/>
+<text x="302" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">⑥ 点击打开  (4~12 万)</text>
+<text x="302" y="504" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#f8fafc">4~12%</text>
+<line x1="364" y1="494" x2="590" y2="494" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-am)"/>
+<rect x="596" y="472" width="472" height="44" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="612" y="494" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#78350f">文案吸引力弱、Deep Link 落地页报错/白屏、推送时机不当</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查铁律：先分清“策略过滤”与“技术失败”，再逐层对齐厂商受理回执与客户端展示埋点</text>
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">重排（Reflow）、重绘（Repaint）与 GPU 合成（Composite）代价对比</title>
+  <desc id="desc">为什么动画必须优先改 transform / opacity 而不是 left / top / width？因为前两者直接跳过 Layout 和 Paint</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">渲染性能</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">重排（Reflow）、重绘（Repaint）与 GPU 合成（Composite）代价对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么动画必须优先改 transform / opacity 而不是 left / top / width？因为前两者直接跳过 Layout 和 Paint</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="262" y="109" width="116" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="320" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">JS 修改</text>
+</g>
+<g>
+  <rect x="398" y="109" width="116" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="456" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">Style 计算</text>
+</g>
+<g>
+  <rect x="534" y="109" width="116" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="592" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">Layout 重排</text>
+</g>
+<g>
+  <rect x="670" y="109" width="116" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="728" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">Paint 重绘</text>
+</g>
+<g>
+  <rect x="806" y="109" width="116" height="26" rx="13" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="864" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">Composite 合成</text>
+</g>
+<rect x="36" y="156" width="1048" height="98" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+<text x="54" y="190" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">① 重排 Reflow</text>
+<text x="54" y="212" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">改 width / top / font-size</text>
+<text x="54" y="227.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">或读 offsetHeight</text>
+<rect x="264" y="182" width="112" height="46" rx="8" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
+<text x="320" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="376" y1="205" x2="400" y2="205" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="400" y="182" width="112" height="46" rx="8" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
+<text x="456" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="512" y1="205" x2="536" y2="205" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="536" y="182" width="112" height="46" rx="8" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
+<text x="592" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="648" y1="205" x2="672" y2="205" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="672" y="182" width="112" height="46" rx="8" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
+<text x="728" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="784" y1="205" x2="808" y2="205" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="808" y="182" width="112" height="46" rx="8" fill="#e11d48" stroke="#be123c" stroke-width="1.5"/>
+<text x="864" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<text x="944" y="186" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#881337">代价最高！可能波及父/兄弟节点</text>
+<text x="944" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#881337">CPU 主线程全量重算</text>
+<rect x="944" y="222" width="122" height="12" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+<rect x="944" y="222" width="112" height="12" rx="6" fill="#e11d48"/>
+<rect x="36" y="274" width="1048" height="98" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="54" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">② 重绘 Repaint</text>
+<text x="54" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">改 color / background</text>
+<text x="54" y="345.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">几何位置未变</text>
+<rect x="264" y="300" width="112" height="46" rx="8" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
+<text x="320" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="376" y1="323" x2="400" y2="323" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="400" y="300" width="112" height="46" rx="8" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
+<text x="456" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="512" y1="323" x2="536" y2="323" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="536" y="300" width="112" height="46" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="592" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#94a3b8">跳过 ✗</text>
+<line x1="648" y1="323" x2="672" y2="323" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="672" y="300" width="112" height="46" rx="8" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
+<text x="728" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="784" y1="323" x2="808" y2="323" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="808" y="300" width="112" height="46" rx="8" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
+<text x="864" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<text x="944" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#78350f">跳过 Layout，重新涂色</text>
+<text x="944" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#78350f">仍需主线程参与 Paint</text>
+<rect x="944" y="340" width="122" height="12" rx="6" fill="#ffffff" stroke="#fde68a"/>
+<rect x="944" y="340" width="63" height="12" rx="6" fill="#f59e0b"/>
+<rect x="36" y="392" width="1048" height="98" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="54" y="426" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">③ 纯合成 Composite</text>
+<text x="54" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">改 transform / opacity</text>
+<text x="54" y="463.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">独立图层变化</text>
+<rect x="264" y="418" width="112" height="46" rx="8" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+<text x="320" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="376" y1="441" x2="400" y2="441" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="400" y="418" width="112" height="46" rx="8" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+<text x="456" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">执行 ●</text>
+<line x1="512" y1="441" x2="536" y2="441" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="536" y="418" width="112" height="46" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="592" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#94a3b8">跳过 ✗</text>
+<line x1="648" y1="441" x2="672" y2="441" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="672" y="418" width="112" height="46" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="728" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#94a3b8">跳过 ✗</text>
+<line x1="784" y1="441" x2="808" y2="441" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="808" y="418" width="112" height="46" rx="8" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+<text x="864" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">GPU ✓</text>
+<text x="944" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#064e3b">跳过 Layout &amp; Paint！</text>
+<text x="944" y="436" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#064e3b">直接交 GPU 变换，稳跑 60 FPS</text>
+<rect x="944" y="458" width="122" height="12" rx="6" fill="#ffffff" stroke="#a7f3d0"/>
+<rect x="944" y="458" width="17" height="12" rx="6" fill="#059669"/>
+<rect x="36" y="504" width="1048" height="38" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="48" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#0369a1">帧预算警示：60Hz 屏幕每帧只有 16.6ms（扣除浏览器自身开销，留给 JS + 渲染仅约 10ms），重排越多越易掉帧卡顿！</text>
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">高频性能雷区：在 for 循环里交替修改 style 和读取 offsetHeight，会触发“强制同步布局（Layout Thrashing）”！</text>
+</svg>

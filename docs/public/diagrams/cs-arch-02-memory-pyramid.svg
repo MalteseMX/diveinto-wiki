@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 634" width="1120" height="634" role="img" aria-labelledby="t desc">
+  <title id="t">存储金字塔延迟数量级对比（把 1ns 放大成 1 秒）</title>
+  <desc id="desc">从寄存器到跨洋网络横跨 8 个数量级：理解了物理延迟差，就懂了 CPU 缓存、PageCache、Redis、CDN 为何存在</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="634" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="632.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">金字塔阶梯对比图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">存储金字塔延迟数量级对比（把 1ns 放大成 1 秒）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">从寄存器到跨洋网络横跨 8 个数量级：理解了物理延迟差，就懂了 CPU 缓存、PageCache、Redis、CDN 为何存在</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="490" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Table header above right list -->
+  <text x="646" y="111" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">层级 / 典型容量</text>
+  <text x="774" y="111" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">真实延迟</text>
+  <text x="848" y="111" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">1ns=1秒</text>
+
+  <!-- Left axis arrow -->
+  <line x1="68" y1="538" x2="68" y2="142" stroke="#0f766e" stroke-width="2.4" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <rect x="38" y="160" width="60" height="72" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="68" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0f766e">越往上</text>
+<text x="68" y="191.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0f766e">越快</text>
+<text x="68" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0f766e">越小越贵</text>
+<text x="68" y="218.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0f766e">SRAM</text>
+  <rect x="38" y="428" width="60" height="74" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="68" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">越往下</text>
+<text x="68" y="459.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">越慢</text>
+<text x="68" y="473" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">越大便宜</text>
+<text x="68" y="486.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">DRAM/盘</text>
+
+  
+    <polygon points="310,122 414,122 438,180 286,180" fill="#0f766e" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="151" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">0.5 ns</text>
+    <line x1="430" y1="151" x2="634" y2="151" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="430" cy="151" r="3" fill="#0f766e"/>
+    <rect x="636" y="129" width="256" height="44" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="646" y="143" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">寄存器 Registers</text>
+    <text x="646" y="160" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">&lt; 1 KB</text>
+    <text x="774" y="151" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0f766e">0.5 ns</text>
+    <g>
+  <rect x="812" y="140" width="72" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="848" y="151" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f766e">0.5 秒</text>
+</g>
+    
+    <polygon points="286,184 438,184 464,242 260,242" fill="#0d9488" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">1 ns</text>
+    <line x1="455" y1="213" x2="634" y2="213" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="455" cy="213" r="3" fill="#0d9488"/>
+    <rect x="636" y="191" width="256" height="44" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.2"/>
+    <text x="646" y="205" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">L1 高速缓存</text>
+    <text x="646" y="222" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">32~64 KB/核</text>
+    <text x="774" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0d9488">1 ns</text>
+    <g>
+  <rect x="812" y="202" width="72" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="848" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f766e">1 秒</text>
+</g>
+    
+    <polygon points="260,246 464,246 491,304 233,304" fill="#0284c7" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="275" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">L2 高速缓存</text>
+    <line x1="481.5" y1="275" x2="634" y2="275" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="481.5" cy="275" r="3" fill="#0284c7"/>
+    <rect x="636" y="253" width="256" height="44" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+    <text x="646" y="267" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">L2 高速缓存</text>
+    <text x="646" y="284" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">256 KB~1 MB</text>
+    <text x="774" y="275" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0284c7">4 ns</text>
+    <g>
+  <rect x="812" y="264" width="72" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="848" y="275" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f766e">4 秒</text>
+</g>
+    
+    <polygon points="233,308 491,308 520,366 204,366" fill="#3b82f6" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">L3 共享缓存</text>
+    <line x1="509.5" y1="337" x2="634" y2="337" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="509.5" cy="337" r="3" fill="#3b82f6"/>
+    <rect x="636" y="315" width="256" height="44" rx="7" fill="#ffffff" stroke="#3b82f6" stroke-width="1.2"/>
+    <text x="646" y="329" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">L3 共享缓存</text>
+    <text x="646" y="346" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">16~64 MB</text>
+    <text x="774" y="337" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#3b82f6">10~20 ns</text>
+    <g>
+  <rect x="812" y="326" width="72" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="848" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0f766e">15 秒</text>
+</g>
+    
+    <polygon points="204,370 520,370 552,428 172,428" fill="#6366f1" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">主内存 DRAM</text>
+    <line x1="540" y1="399" x2="634" y2="399" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="540" cy="399" r="3" fill="#6366f1"/>
+    <rect x="636" y="377" width="256" height="44" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/>
+    <text x="646" y="391" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">主内存 DRAM</text>
+    <text x="646" y="408" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">16~512 GB</text>
+    <text x="774" y="399" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#6366f1">100 ns</text>
+    <g>
+  <rect x="812" y="388" width="72" height="22" rx="11" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="848" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#3730a3">1.7 分钟</text>
+</g>
+    
+    <polygon points="172,432 552,432 585,490 139,490" fill="#d97706" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="461" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">NVMe SSD</text>
+    <line x1="572.5" y1="461" x2="634" y2="461" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="572.5" cy="461" r="3" fill="#d97706"/>
+    <rect x="636" y="439" width="256" height="44" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/>
+    <text x="646" y="453" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">NVMe SSD</text>
+    <text x="646" y="470" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">1~8 TB</text>
+    <text x="774" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#d97706">100 μs</text>
+    <g>
+  <rect x="812" y="450" width="72" height="22" rx="11" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="848" y="461" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">1.1 天</text>
+</g>
+    
+    <polygon points="139,494 585,494 619,552 105,552" fill="#e11d48" stroke="#ffffff" stroke-width="2" rx="4"/>
+    <text x="362" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">HDD 机械硬盘</text>
+    <line x1="606" y1="523" x2="634" y2="523" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <circle cx="606" cy="523" r="3" fill="#e11d48"/>
+    <rect x="636" y="501" width="256" height="44" rx="7" fill="#ffffff" stroke="#e11d48" stroke-width="1.2"/>
+    <text x="646" y="515" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0f172a">HDD 机械硬盘</text>
+    <text x="646" y="532" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#64748b">4~20 TB</text>
+    <text x="774" y="523" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#e11d48">10 ms</text>
+    <g>
+  <rect x="812" y="512" width="72" height="22" rx="11" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="848" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">3.8 个月</text>
+</g>
+    
+
+  <!-- Red lightning callout: CPU waiting for RAM -->
+  <path d="M 304 150 C 170 150, 146 398, 200 398" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <rect x="114" y="254" width="124" height="58" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="176" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">⚡ 无缓存惨案</text>
+<text x="176" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">CPU 等一次内存</text>
+<text x="176" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">= 发呆 300 周期!</text>
+
+  <!-- Right far column: 3 insight cards -->
+  <rect x="912" y="146" width="162" height="112" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="924" y="163" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✓ 缓存的魔术</text>
+<text x="924" y="183" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">L1/L2 命中率 95%+</text>
+<text x="924" y="199.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">靠局部性原理让</text>
+<text x="924" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">软件以为自己拥有</text>
+<text x="924" y="232.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">「既大又快」的内存</text>
+  <rect x="912" y="286" width="162" height="98" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="924" y="303" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚠ 架构设计铁律</text>
+<text x="924" y="323" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">少一次磁盘寻道</text>
+<text x="924" y="339.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">顶过 100 万次</text>
+<text x="924" y="356" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">内存算术优化！</text>
+<text x="924" y="372.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">（Redis 为何快）</text>
+
+  <!-- Cross-ocean network card connected from HDD/RAM side -->
+  <g filter="url(#sh)">
+    <rect x="912" y="424" width="162" height="106" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+    <rect x="912" y="424" width="162" height="28" rx="10" fill="#7c3aed"/>
+    <rect x="912" y="440" width="162" height="12" fill="#7c3aed"/>
+    <text x="993" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#ffffff">🌐 跨洋网络 RTT</text>
+    <text x="993" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="16" font-weight="700" fill="#5b21b6">150 ms</text>
+    <g>
+  <rect x="940" y="488" width="106" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="993" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#4c1d95">放大 = 4.8 年！</text>
+</g>
+  </g>
+  <path d="M 622 522 C 720 568, 860 568, 956 533" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="731" y="549.5" width="110" height="19" rx="9.5" fill="#ede9fe" stroke="#a78bfa" stroke-width="1"/>
+  <text x="786" y="559" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#5b21b6">比 L1 缓存慢 1.5 亿倍</text>
+</g>
+
+  <line x1="32" y1="592" x2="1088" y2="592" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="612" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">尺度记忆法：内存 100ns = 1.7 分钟，SSD 100μs = 1.1 天，机械盘 10ms = 3.8 个月，跨洋 RPC 150ms = 4.8 年。</text>
+</svg>

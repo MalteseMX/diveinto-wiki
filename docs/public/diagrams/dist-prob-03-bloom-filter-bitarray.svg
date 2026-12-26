@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 600" width="1140" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">布隆过滤器位数组：证明“说不在 100% 不在，说在可能误判”</title>
+  <desc id="desc">用一根 16 格二进制数组和 3 个哈希箭头一眼悟透误判来源与不可删除的原因</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">布隆过滤器</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">布隆过滤器位数组：证明“说不在 100% 不在，说在可能误判”</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用一根 16 格二进制数组和 3 个哈希箭头一眼悟透误判来源与不可删除的原因</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top: Insert user_A and user_B -->
+  <g>
+  <rect x="168" y="126" width="176" height="32" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="256" y="142" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">插入 &quot;user_A&quot; (蓝)</text>
+</g>
+  <line x1="210" y1="158" x2="196" y2="254" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <line x1="256" y1="158" x2="428" y2="254" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <line x1="302" y1="158" x2="776" y2="254" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <text x="184" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0369a1">h1→1</text>
+  <text x="344" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0369a1">h2→5</text>
+  <text x="544" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0369a1">h3→11</text>
+
+  <g>
+  <rect x="572" y="126" width="176" height="32" rx="16" fill="#ffedd5" stroke="#d97706" stroke-width="1"/>
+  <text x="660" y="142" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">插入 &quot;user_B&quot; (橙)</text>
+</g>
+  <line x1="604" y1="158" x2="312" y2="254" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <line x1="660" y1="158" x2="432" y2="254" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <line x1="716" y1="158" x2="950" y2="254" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <text x="846" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#b45309">h3→14</text>
+
+  <!-- Conflict badge on slot 5 -->
+  <g>
+  <rect x="372" y="224" width="112" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="428" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">双色共享冲突格!</text>
+</g>
+
+  <!-- Bit Array Title -->
+  <text x="58" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#334155">BitArray</text>
+  
+      <rect x="112" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="138" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="138" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">0</text>
+    
+      <rect x="170" y="256" width="52" height="48" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
+      <text x="196" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#0f172a">1</text>
+      <text x="196" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">1</text>
+    
+      <rect x="228" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="254" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="254" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">2</text>
+    
+      <rect x="286" y="256" width="52" height="48" rx="6" fill="#fed7aa" stroke="#d97706" stroke-width="1.4"/>
+      <text x="312" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#0f172a">1</text>
+      <text x="312" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">3</text>
+    
+      <rect x="344" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="370" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="370" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">4</text>
+    
+      <rect x="402" y="256" width="52" height="48" rx="6" fill="#fde68a" stroke="#e11d48" stroke-width="2.4"/>
+      <text x="428" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#0f172a">1</text>
+      <text x="428" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#be123c">5</text>
+    
+      <rect x="460" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="486" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="486" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">6</text>
+    
+      <rect x="518" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="544" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="544" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">7</text>
+    
+      <rect x="576" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="602" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="602" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">8</text>
+    
+      <rect x="634" y="256" width="52" height="48" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2.4"/>
+      <text x="660" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="660" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">9</text>
+    
+      <rect x="692" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="718" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="718" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">10</text>
+    
+      <rect x="750" y="256" width="52" height="48" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.4"/>
+      <text x="776" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#0f172a">1</text>
+      <text x="776" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">11</text>
+    
+      <rect x="808" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="834" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="834" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">12</text>
+    
+      <rect x="866" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="892" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="892" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">13</text>
+    
+      <rect x="924" y="256" width="52" height="48" rx="6" fill="#fed7aa" stroke="#d97706" stroke-width="1.4"/>
+      <text x="950" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#0f172a">1</text>
+      <text x="950" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">14</text>
+    
+      <rect x="982" y="256" width="52" height="48" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+      <text x="1008" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#64748b">0</text>
+      <text x="1008" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">15</text>
+    
+
+  <!-- Bottom Queries -->
+  <!-- Query user_C (Definitely NOT present) -->
+  <line x1="196" y1="304" x2="236" y2="382" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+  <line x1="660" y1="304" x2="302" y2="382" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+  <rect x="44" y="384" width="396" height="116" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+  <text x="242" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">查询 &quot;user_C&quot;（从未插入）</text>
+  <text x="242" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">命中下标 [1, 9, 14] → 发现下标 9 依然是 0！</text>
+  <g>
+  <rect x="83" y="459" width="318" height="26" rx="13" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="242" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">🛡 100% 绝对不存在！直接拦截穿透</text>
+</g>
+
+  <!-- Query user_D (False Positive) -->
+  <line x1="196" y1="304" x2="530" y2="382" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-am)"/>
+  <line x1="312" y1="304" x2="580" y2="382" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-am)"/>
+  <line x1="776" y1="304" x2="650" y2="382" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#arr-am)"/>
+  <g filter="url(#sh)">
+  <rect x="462" y="384" width="344" height="116" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+</g>
+  <text x="634" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">查询 &quot;user_D&quot;（从未插入）</text>
+  <text x="634" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">凑巧命中 [1, 3, 11]，全被 A/B 涂 1 了！</text>
+  <g>
+  <rect x="494" y="459" width="280" height="26" rx="13" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="634" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">⚠ 误判（False Positive）放行查库</text>
+</g>
+
+  <!-- Right Card: Why Cannot Delete + Magic Number -->
+  <g filter="url(#sh)">
+  <rect x="828" y="384" width="280" height="116" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+</g>
+  <text x="968" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#9f1239">✗ 为什么不能删除？</text>
+  <text x="968" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">若删 A 时把共享格 5 归零，</text>
+  <text x="968" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">查 B 直接误报不存在！</text>
+  <text x="968" y="482" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#64748b">（需要删除请看下节布谷鸟过滤器）</text>
+
+  <!-- Bottom Golden Number Card -->
+  <rect x="32" y="520" width="1076" height="44" rx="9" fill="#eef2ff" stroke="#818cf8"/>
+  <text x="570" y="542" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">黄金容量参考：1 亿个 Key @ 1% 误判率  ≈  仅需 114 MB 内存（9.6 bit / 键，最佳哈希个数 k = 7）！</text>
+  
+  
+</svg>

@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Java 跨平台运行流程与 JDK / JRE / JVM 包含关系</title>
+  <desc id="desc">一次编译（javac 生成平台无关字节码），到处运行（不同操作系统的 JVM 负责翻译成各自硬件机器码）</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右分栏架构图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java 跨平台运行流程与 JDK / JRE / JVM 包含关系</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一次编译（javac 生成平台无关字节码），到处运行（不同操作系统的 JVM 负责翻译成各自硬件机器码）</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g>
+  <rect x="171.5" y="109" width="257" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="300" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">左栏：Write Once, Run Anywhere 运行流水线</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="185" y="148" width="230" height="66" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="185.7" y="148.7" width="228.6" height="24" rx="9" fill="#e0f2fe"/>
+  <rect x="185.7" y="160" width="228.6" height="12.7" fill="#e0f2fe"/>
+  <text x="300" y="160" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">① 源码文件 (程序员编写)</text>
+  <line x1="186" y1="172.5" x2="414" y2="172.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="300" y="193" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#0c4a6e">Hello.java</text>
+<line x1="300" y1="214" x2="300" y2="266" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="262.5" y="229" width="75" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="300" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">javac 编译</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="138" y="268" width="324" height="74" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="139" y="269" width="322" height="26" rx="9" fill="#fef3c7"/>
+  <rect x="139" y="282" width="322" height="13" fill="#fef3c7"/>
+  <text x="300" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">② 字节码 Bytecode（平台无关标准中间格式）</text>
+  <line x1="139" y1="294.5" x2="461" y2="294.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="300" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14.5" font-weight="700" fill="#78350f">Hello.class</text>
+<text x="300" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">魔数 0xCAFEBABE · 同一份文件可直接发往任意 OS</text>
+<path d="M 220 342 L 220 364 L 128 364 L 128 394" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+<line x1="300" y1="342" x2="300" y2="394" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+<path d="M 380 342 L 380 364 L 472 364 L 472 394" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="214" y="357" width="172" height="22" rx="11" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="300" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">③ 解释执行 / JIT 编译为本地机器码</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="52" y="396" width="152" height="66" rx="9" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="52.7" y="396.7" width="150.6" height="25" rx="8" fill="#e0e7ff"/>
+  <rect x="52.7" y="409" width="150.6" height="12.7" fill="#e0e7ff"/>
+  <text x="128" y="408.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#312e81">Windows JVM</text>
+  <line x1="53" y1="421.5" x2="203" y2="421.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="128" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#4338ca">x86-64 / Win API</text>
+<line x1="128" y1="462" x2="128" y2="484" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-in)"/>
+<g>
+  <rect x="57" y="487" width="142" height="24" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="128" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#312e81">对应硬件机器码 (0/1)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="224" y="396" width="152" height="66" rx="9" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="224.7" y="396.7" width="150.6" height="25" rx="8" fill="#ccfbf1"/>
+  <rect x="224.7" y="409" width="150.6" height="12.7" fill="#ccfbf1"/>
+  <text x="300" y="408.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#134e4a">Linux JVM</text>
+  <line x1="225" y1="421.5" x2="375" y2="421.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="300" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#115e59">x86-64 / ARM64</text>
+<line x1="300" y1="462" x2="300" y2="484" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="229" y="487" width="142" height="24" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="300" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#134e4a">对应硬件机器码 (0/1)</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="396" y="396" width="152" height="66" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="396.7" y="396.7" width="150.6" height="25" rx="8" fill="#ede9fe"/>
+  <rect x="396.7" y="409" width="150.6" height="12.7" fill="#ede9fe"/>
+  <text x="472" y="408.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#4c1d95">macOS JVM</text>
+  <line x1="397" y1="421.5" x2="547" y2="421.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="472" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#6d28d9">Apple Silicon</text>
+<line x1="472" y1="462" x2="472" y2="484" stroke="#6d28d9" stroke-width="1.6" marker-end="url(#arr-vi)"/>
+<g>
+  <rect x="401" y="487" width="142" height="24" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="472" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#4c1d95">对应硬件机器码 (0/1)</text>
+</g>
+<line x1="572" y1="112" x2="572" y2="520" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+<g>
+  <rect x="723" y="109" width="210" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="828" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">右栏：三层同心套娃 JDK ⊃ JRE ⊃ JVM</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="598" y="148" width="468" height="368" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+</g>
+<g>
+  <rect x="616" y="162" width="241" height="22" rx="11" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="736.5" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#fff">JDK · Java Development Kit（开发工具包）</text>
+</g>
+<text x="618" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#0c4a6e">编译器与线上排障全家桶（写代码 / 编译 / 查故障必备）：</text>
+<g>
+  <rect x="618" y="222" width="85" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="660.5" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">javac 编译器</text>
+</g>
+<g>
+  <rect x="724" y="222" width="85" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="766.5" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">javap 反汇编</text>
+</g>
+<g>
+  <rect x="830" y="222" width="80" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="870" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">jstack 线程</text>
+</g>
+<g>
+  <rect x="936" y="222" width="85" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="978.5" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">jcmd / jmap</text>
+</g>
+<rect x="622" y="258" width="420" height="236" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+<g>
+  <rect x="638" y="271" width="251" height="22" rx="11" fill="#0d9488" stroke="#0d9488" stroke-width="1"/>
+  <text x="763.5" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#fff">JRE · Java Runtime Environment（运行环境）</text>
+</g>
+<text x="640" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="600" fill="#134e4a">核心标准类库（让程序跑起来的现成积木）：</text>
+<g>
+  <rect x="640" y="329" width="153" height="22" rx="11" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="716.5" y="340" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">java.base (String/List)</text>
+</g>
+<g>
+  <rect x="822" y="329" width="189" height="22" rx="11" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="916.5" y="340" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">java.net / java.io / java.sql</text>
+</g>
+<rect x="646" y="364" width="372" height="112" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<g>
+  <rect x="662" y="376" width="231" height="22" rx="11" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="777.5" y="387" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#fff">JVM · Java Virtual Machine（虚拟机内核）</text>
+</g>
+<rect x="662" y="410" width="106" height="50" rx="7" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+<text x="715" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">类加载器</text>
+<text x="715" y="446" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">ClassLoader</text>
+<rect x="779" y="410" width="106" height="50" rx="7" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+<text x="832" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">执行引擎 / JIT</text>
+<text x="832" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">解释 + 即时编译</text>
+<rect x="896" y="410" width="106" height="50" rx="7" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+<text x="949" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">内存与 GC</text>
+<text x="949" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">堆 / 栈 / 回收</text>
+<path d="M 646 420 L 552 420" fill="none" stroke="#047857" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">JDK 11+ 起官方不再单独提供独立 JRE 下载；现代生产镜像通常直接使用 JDK 或通过 jlink 裁剪出定制运行时。</text>
+</svg>

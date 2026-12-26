@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 550" width="1120" height="550" role="img" aria-labelledby="t desc">
+  <title id="t">Google Play 双密钥托管与混淆崩溃堆栈（mapping.txt / dSYM）还原流水线</title>
+  <desc id="desc">Upload Key 丢失可重置不毁包；CI 自动私密上传符号表，让线上天书崩溃堆栈瞬间还原到精确代码行号</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="550" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="548.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨工程流水线图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Google Play 双密钥托管与混淆崩溃堆栈（mapping.txt / dSYM）还原流水线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Upload Key 丢失可重置不毁包；CI 自动私密上传符号表，让线上天书崩溃堆栈瞬间还原到精确代码行号</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="408" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top track: Google Play App Signing Dual Key -->
+  <rect x="44" y="114" width="1032" height="148" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <g>
+  <rect x="58" y="126" width="355" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="235.5" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">上轨：Google Play App Signing 双密钥托管（Upload Key 丢了不再毁掉 App!）</text>
+</g>
+
+  <rect x="68" y="172" width="236" height="52" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="186" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">开发者 / CI 持有 Upload Key</text>
+<text x="186" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#064e3b">签 .aab 上传（丢了可申请重置!）</text>
+
+  <line x1="304" y1="198" x2="368" y2="198" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <rect x="370" y="168" width="366" height="60" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text x="553" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">🔒 Google HSM 硬件保险库</text>
+<text x="553" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#4338ca">验 Upload 身份 → 剥签名 → 换 App Signing Key 永不外泄!</text>
+
+  <line x1="736" y1="198" x2="800" y2="198" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <rect x="802" y="172" width="248" height="52" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+  <text x="926" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">重签 Split APK 发给用户</text>
+<text x="926" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">正式升级签名永久一致 ✓</text>
+
+  <!-- Bottom track: Obfuscation & Symbolication -->
+  <rect x="44" y="282" width="1032" height="214" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <g>
+  <rect x="58" y="294" width="328" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="222" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">下轨：Release 混淆打包 → 符号表私密分离 → 线上崩溃实时还原精确行号</text>
+</g>
+
+  <rect x="68" y="352" width="188" height="86" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="162" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">CI Release 编译</text>
+<text x="162" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">R8 / ProGuard 混淆</text>
+<text x="162" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">剥离调试符号瘦身</text>
+
+  <!-- Fork 1: Binary to Store -->
+  <line x1="256" y1="372" x2="328" y2="356" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <rect x="330" y="330" width="232" height="48" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="446" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">① 二进制包 (a.b.c 混淆态)</text>
+<text x="446" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">上架商店 · 体积小且防逆向</text>
+
+  <!-- Fork 2: Symbols to Crash Platform -->
+  <line x1="256" y1="414" x2="328" y2="432" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <rect x="330" y="408" width="232" height="58" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="446" y="426" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="700" fill="#78350f">② mapping.txt / dSYM</text>
+<text x="446" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">CI 私密上传 Sentry / Crashlytics</text>
+<text x="446" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="700" fill="#881337">✕ 严禁塞进包或暴露公网!</text>
+
+  <!-- Crash Stack Restoration -->
+  <line x1="562" y1="354" x2="630" y2="378" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <line x1="562" y1="436" x2="630" y2="410" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <rect x="632" y="346" width="420" height="104" rx="8" fill="#0f172a"/>
+  <text x="648" y="368" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.4" font-weight="400" fill="#fda4af">线上崩溃天书:  a.b.c(SourceFile:42) / 0x104a3f82c</text>
+<text x="648" y="394" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#fde047">  ↓  按 versionCode / dSYM UUID 实时符号化匹配</text>
+<text x="648" y="420" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#86efac">精准还原: OrderRepo.kt:128 → parsePrice() NPE!</text>
+  
+  <line x1="32" y1="508" x2="1088" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全底线：mapping.txt 和 dSYM 等同于源码结构字典，必须由 CI 私密直传崩溃平台，严禁随 App 发布或放公网！</text>
+</svg>

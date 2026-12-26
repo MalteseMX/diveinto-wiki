@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t desc">
+  <title id="t">GMP 完整拓扑与 5 级找活路线：runnext → LRQ → GRQ → netpoller → Work Stealing</title>
+  <desc id="desc">串联起 P 的全部队列、61 次调度防饿死与「满时搬一半 / 闲时偷一半」的均摊思想</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="640" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="638.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构调度拓扑图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">GMP 完整拓扑与 5 级找活路线：runnext → LRQ → GRQ → netpoller → Work Stealing</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">串联起 P 的全部队列、61 次调度防饿死与「满时搬一半 / 闲时偷一半」的均摊思想</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top row: GRQ + netpoller -->
+  <g filter="url(#sh)">
+  <rect x="168" y="108" width="382" height="98" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="168.85" y="108.85" width="380.3" height="28" rx="10" fill="#fef3c7"/>
+  <rect x="168.85" y="124" width="380.3" height="12.85" fill="#fef3c7"/>
+  <text x="359" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">全局队列 GRQ（sched.lock 保护）</text>
+  <line x1="169" y1="136.5" x2="549" y2="136.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="188" y="150" width="60" height="38" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="218" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">G9</text>
+<rect x="256" y="150" width="60" height="38" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="286" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">G10</text>
+<rect x="324" y="150" width="60" height="38" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="354" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">G11</text>
+<rect x="392" y="150" width="60" height="38" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="422" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">G12</text>
+<rect x="460" y="150" width="60" height="38" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="490" y="169" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">...</text>
+
+  <g filter="url(#sh)">
+  <rect x="590" y="108" width="362" height="98" rx="11" fill="#ecfeff" stroke="#0891b2" stroke-width="1.7"/>
+  <rect x="590.85" y="108.85" width="360.3" height="28" rx="10" fill="#cffafe"/>
+  <rect x="590.85" y="124" width="360.3" height="12.85" fill="#cffafe"/>
+  <text x="771" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#164e63">netpoller（epoll / kqueue / IOCP）</text>
+  <line x1="591" y1="136.5" x2="951" y2="136.5" stroke="#0891b2" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="771" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#164e63">非阻塞网络 I/O 就绪 G 列表</text>
+  <text x="771" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0e7490">有包到达 → 批量取出 injectglist</text>
+
+  <!-- Priority Legend Pill Bar -->
+  <g>
+  <rect x="90" y="210" width="940" height="24" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="560" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#f8fafc">P1 找活 5 级路线：① schedtick%61==0 查 GRQ  →  ② runnext  →  ③ 本地 LRQ  →  ④ 拉 GRQ &amp; netpoller  →  ⑤ Work Stealing 偷一半</text>
+</g>
+
+  <!-- P0 (Full queue - overflow to GRQ) -->
+  <g filter="url(#sh)">
+  <rect x="40" y="282" width="288" height="162" rx="12" fill="#f8fafc" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="40.9" y="282.9" width="286.2" height="30" rx="11" fill="#e0f2fe"/>
+  <rect x="40.9" y="300" width="286.2" height="12.9" fill="#e0f2fe"/>
+  <text x="184" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">P0（忙碌运行中）</text>
+  <line x1="41" y1="312.5" x2="327" y2="312.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="58" y="324" width="252" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="184" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">runnext: G1 (最高优先!)</text>
+  <text x="184" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0369a1">本地 runq（256 槽快满！）</text>
+  <rect x="58" y="380" width="38" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+<text x="77" y="393" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">G2</text>
+<rect x="100" y="380" width="38" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+<text x="119" y="393" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">G3</text>
+<rect x="142" y="380" width="38" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+<text x="161" y="393" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">G4</text>
+<rect x="184" y="380" width="38" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+<text x="203" y="393" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">G5</text>
+<rect x="226" y="380" width="38" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+<text x="245" y="393" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">G6</text>
+<rect x="268" y="380" width="38" height="26" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+<text x="287" y="393" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0c4a6e">G7</text>
+  <text x="184" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#d97706">满 256 → 搬一半 128 个 + 新 G 到 GRQ</text>
+
+  <!-- Overflow arrow P0 -> GRQ -->
+  <path d="M 108 282 L 108 156 L 164 156" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="77.5" y="205" width="61" height="18" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="108" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#92400e">满时搬一半</text>
+</g>
+
+  <!-- P1 (Idle - searching through 5 levels!) -->
+  <g filter="url(#sh)">
+  <rect x="394" y="282" width="300" height="162" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <rect x="395" y="283" width="298" height="30" rx="11" fill="#e0e7ff"/>
+  <rect x="395" y="300" width="298" height="13" fill="#e0e7ff"/>
+  <text x="544" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">P1（刚空闲 · 正在找活！）</text>
+  <line x1="395" y1="312.5" x2="693" y2="312.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="414" y="324" width="260" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="544" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">② runnext: (空)</text>
+  <rect x="414" y="360" width="260" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="544" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">③ runq: (空)</text>
+  <text x="544" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#4338ca">每 61 次调度强查 GRQ → 防饿死!</text>
+  <g>
+  <rect x="468.5" y="421" width="151" height="18" rx="9" fill="#4f46e5" stroke="#312e81" stroke-width="1"/>
+  <text x="544" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">① 先查 GRQ（schedtick%61==0）</text>
+</g>
+
+  <!-- Arrows from P1 to GRQ (④) and netpoller (④) -->
+  <path d="M 480 282 L 480 242" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+  <path d="M 480 208 L 480 210" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="456" y="249" width="48" height="18" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="480" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#92400e">①/④ GRQ</text>
+</g>
+  <path d="M 622 282 L 622 242" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="5 3"/>
+  <g>
+  <rect x="615.5" y="249" width="53" height="18" rx="9" fill="#cffafe" stroke="#0891b2" stroke-width="1"/>
+  <text x="642" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#164e63">④ netpoll</text>
+</g>
+
+  <!-- Work Stealing RED arrow from P1 -> P0 -->
+  <path d="M 394 372 L 332 372" fill="none" stroke="#e11d48" stroke-width="3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="337" y="338" width="48" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="361" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">⑤ Steal</text>
+</g>
+  <g>
+  <rect x="338" y="385" width="46" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="361" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">偷一半!</text>
+</g>
+
+  <!-- P2 (Running normally) -->
+  <g filter="url(#sh)">
+  <rect x="760" y="282" width="288" height="162" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="760.9" y="282.9" width="286.2" height="30" rx="11" fill="#ccfbf1"/>
+  <rect x="760.9" y="300" width="286.2" height="12.9" fill="#ccfbf1"/>
+  <text x="904" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">P2（正常运行中）</text>
+  <line x1="761" y1="312.5" x2="1047" y2="312.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="778" y="324" width="252" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="904" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">runnext: G20 (chan 刚唤醒)</text>
+  <rect x="778" y="360" width="252" height="32" rx="5" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="904" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">runq: [G21, G22, ...]</text>
+  <text x="904" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0f766e">runnext 让父子/chan 极速接力！</text>
+
+  <!-- Bottom M0, M1, M2 with g0 + sleeping M3 -->
+  <line x1="184" y1="444" x2="184" y2="478" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g filter="url(#sh)">
+  <rect x="92" y="482" width="184" height="68" rx="10" fill="#0f172a" stroke="#0284c7" stroke-width="1.8"/>
+</g>
+  <text x="148" y="516" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">M0 (OS)</text>
+  <g>
+  <rect x="192" y="504" width="72" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="228" y="516" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">g0 调度栈</text>
+</g>
+<line x1="544" y1="444" x2="544" y2="478" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g filter="url(#sh)">
+  <rect x="452" y="482" width="184" height="68" rx="10" fill="#0f172a" stroke="#6366f1" stroke-width="1.8"/>
+</g>
+  <text x="508" y="516" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">M1 (OS)</text>
+  <g>
+  <rect x="552" y="504" width="72" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="588" y="516" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">g0 调度栈</text>
+</g>
+<line x1="904" y1="444" x2="904" y2="478" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g filter="url(#sh)">
+  <rect x="812" y="482" width="184" height="68" rx="10" fill="#0f172a" stroke="#0d9488" stroke-width="1.8"/>
+</g>
+  <text x="868" y="516" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">M2 (OS)</text>
+  <g>
+  <rect x="912" y="504" width="72" height="24" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="948" y="516" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">g0 调度栈</text>
+</g>
+
+  <!-- Sleeping M3 -->
+  <path d="M 996 516 L 1030 516 L 1030 482" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <rect x="942" y="564" width="140" height="48" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="1012" y="582" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#475569">M3 (休眠中)</text>
+  <text x="1012" y="599" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="400" fill="#64748b">m.park 等待唤醒</text>
+  <path d="M 996 516 L 1012 562" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+  <!-- Bottom note -->
+  <rect x="40" y="562" width="882" height="52" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="52" y="580" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">均摊美学：P0 本地队列满时搬一半（128 个）给 GRQ；P1 没活时随机选同伴 P 偷走一半（Work Stealing）——避免“一次只偷 1 个”导致的频繁跨核抢队列！</text>
+  
+  
+</svg>

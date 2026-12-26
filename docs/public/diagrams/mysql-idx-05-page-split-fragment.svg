@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 616" width="1120" height="616" role="img" aria-labelledby="t desc">
+  <title id="t">自增顺序主键 vs 随机 UUID 主键：页分裂、50% 空间碎片与随机 I/O 惨案</title>
+  <desc id="desc">InnoDB 聚簇索引严格按主键有序存储，写入顺序直接决定了磁盘 I/O 是高速公路还是泥泞小道</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="616" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="614.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">主键选型</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">自增顺序主键 vs 随机 UUID 主键：页分裂、50% 空间碎片与随机 I/O 惨案</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">InnoDB 聚簇索引严格按主键有序存储，写入顺序直接决定了磁盘 I/O 是高速公路还是泥泞小道</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="100" width="1048" height="184" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="36.75" y="100.75" width="1046.5" height="34" rx="10" fill="#d1fae5"/>
+  <rect x="36.75" y="122" width="1046.5" height="12.75" fill="#d1fae5"/>
+  <text x="560" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 上半区：自增 BIGINT 顺序插入（零搬迁 · 高填充率）</text>
+  <line x1="37" y1="134.5" x2="1083" y2="134.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="156" width="230" height="74" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="179" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Page 1 [1..500]</text>
+<rect x="80" y="192" width="198" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="80" y="192" width="198" height="22" rx="4" fill="#d1fae5" stroke="#059669"/>
+<text x="179" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">满 ~94%</text>
+<line x1="294" y1="193" x2="364" y2="193" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="364" y="156" width="230" height="74" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="479" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Page 2 [501..1000]</text>
+<rect x="380" y="192" width="198" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="380" y="192" width="198" height="22" rx="4" fill="#d1fae5" stroke="#059669"/>
+<text x="479" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">满 ~94%</text>
+<line x1="594" y1="193" x2="664" y2="193" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="664" y="156" width="230" height="74" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="779" y="176" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Page 3 [1001..]</text>
+<rect x="680" y="192" width="198" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="680" y="192" width="50" height="22" rx="4" fill="#d1fae5" stroke="#059669"/>
+<text x="779" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">新页追加!</text>
+<g>
+  <rect x="956.5" y="171" width="63" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="988" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">插入 1001</text>
+</g>
+<line x1="938" y1="182" x2="896" y2="182" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="560" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">旧页完全不动！填充率稳定 93%~100%（InnoDB 默认预留 1/16 更新余量），磁盘顺序追加极快！</text>
+<g filter="url(#sh)">
+  <rect x="36" y="300" width="1048" height="196" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="36.75" y="300.75" width="1046.5" height="34" rx="10" fill="#ffe4e6"/>
+  <rect x="36.75" y="322" width="1046.5" height="12.75" fill="#ffe4e6"/>
+  <text x="560" y="317" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">✗ 下半区：随机 UUIDv4 插入（页分裂 · 50% 碎片 · 随机 I/O 惨案）</text>
+  <line x1="37" y1="334.5" x2="1083" y2="334.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="129" y="353" width="78" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="168" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">随机插入 b3 !</text>
+</g>
+<line x1="168" y1="378" x2="168" y2="398" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="54" y="400" width="230" height="74" rx="8" fill="#fff" stroke="#e11d48" stroke-width="1.5"/>
+<text x="169" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">Page 10 [a1..b3..b9]</text>
+<rect x="70" y="434" width="198" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="70" y="434" width="99" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+<text x="119" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">~50%</text>
+<text x="218" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">空洞碎片</text>
+<line x1="284" y1="437" x2="382" y2="437" stroke="#be123c" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="298" y="404.5" width="70" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="333" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">①② 搬走一半!</text>
+</g>
+<rect x="386" y="400" width="230" height="74" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="501" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">Page 99 [c0..c9] (新页)</text>
+<rect x="402" y="434" width="198" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="402" y="434" width="99" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+<text x="451" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">~50%</text>
+<text x="550" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">空洞碎片</text>
+<rect x="646" y="400" width="190" height="74" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="741" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">Page 11 [d0..f9]</text>
+<rect x="662" y="434" width="158" height="22" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="741" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">磁盘物理不连续!</text>
+<rect x="854" y="356" width="208" height="120" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="866" y="373" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">③ 连锁代价</text>
+<text x="866" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">• 申请新页可能隔十万八千里</text>
+<text x="866" y="409.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">• 搬迁数据加页锁、耗 CPU</text>
+<text x="866" y="426" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">• 刷更多 Redo / Undo 日志</text>
+<text x="866" y="442.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">• 删除后还可能触发合并抖动</text>
+<rect x="36" y="514" width="334" height="52" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="203" y="532" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">✗ UUIDv4（惨）</text>
+<text x="203" y="551" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">36B 胖主键 + 随机插入疯狂页分裂</text>
+<rect x="393" y="514" width="334" height="52" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="560" y="532" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">✓ 自增 BIGINT（单库最佳）</text>
+<text x="560" y="551" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">8B 极短 + 严格顺序追加零碎片</text>
+<rect x="750" y="514" width="334" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="917" y="532" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">★ 雪花算法 / UUIDv7（分布式最佳）</text>
+<text x="917" y="551" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">趋势递增 + 高并发无单点自增锁瓶颈</text>
+  <line x1="32" y1="574" x2="1088" y2="574" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话铁律：单库用 BIGINT AUTO_INCREMENT，分布式分库分表用 Snowflake 或 UUIDv7，严禁 UUIDv4 当聚簇主键！</text>
+</svg>

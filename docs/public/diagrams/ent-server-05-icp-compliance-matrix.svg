@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">ICP 备案 vs 合法免备案：从业务目标出发的合规与体验决策树</title>
+  <desc id="desc">一图判断项目能否直接用海外节点极速上线，还是必须提前留出备案周期接入国内机房</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">合规决策</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ICP 备案 vs 合法免备案：从业务目标出发的合规与体验决策树</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一图判断项目能否直接用海外节点极速上线，还是必须提前留出备案周期接入国内机房</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="350" y="118" width="420" height="52" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+</g>
+<text x="560" y="144" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#312e81">🚀 我要上线一个 Web / App / 小程序服务</text>
+<line x1="560" y1="170" x2="560" y2="196" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<polygon points="560,198 690,236 560,274 430,236" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<text x="560" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">① 目标用户主要是？</text>
+<text x="560" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">海外 vs 中国内地</text>
+<path d="M 430 236 L 200 236 L 200 302" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="270.5" y="211" width="89" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="315" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">海外 / 全球用户</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="56" y="306" width="288" height="162" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="57" y="307" width="286" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="57" y="328" width="286" height="13" fill="#d1fae5"/>
+  <text x="200" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 天然合法免备案</text>
+  <line x1="57" y1="340.5" x2="343" y2="340.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="74" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">部署节点：新加坡 / 东京 / 美西 / 法兰克福 +</text>
+<text x="74" y="380" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">Cloudflare</text>
+<text x="74" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">合规重心：优先满足 GDPR / CCPA 及当地数据驻留</text>
+<text x="74" y="416" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#064e3b">与隐私政策。</text>
+<g>
+  <rect x="136.5" y="433" width="127" height="22" rx="11" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="200" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">即买即用 · 全球就近接入</text>
+</g>
+<path d="M 690 236 L 760 236 L 760 296" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="712" y="255" width="96" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="760" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">面向中国内地用户</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="420" y="300" width="644" height="112" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <rect x="420.9" y="300.9" width="642.2" height="28" rx="9" fill="#fef3c7"/>
+  <rect x="420.9" y="316" width="642.2" height="12.9" fill="#fef3c7"/>
+  <text x="742" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">② 是否强依赖以下任一“国内大生态硬约束”？（三选一即触发）</text>
+  <line x1="421" y1="328.5" x2="1063" y2="328.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="438" y="340" width="192" height="58" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="534" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">A. 微信小程序 /</text>
+<text x="534" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">微信内 H5 JS-SDK</text>
+<rect x="646" y="340" width="192" height="58" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="742" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">B. 上架大陆 App Store</text>
+<text x="742" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">/ 安卓商店 (App 备案)</text>
+<rect x="854" y="340" width="192" height="58" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="950" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">C. 国内短信验证码 /</text>
+<text x="950" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">微信支付宝直连商户</text>
+<line x1="560" y1="412" x2="560" y2="446" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="528.5" y="418" width="63" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">任一项 YES</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="386" y="450" width="348" height="90" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="386.9" y="450.9" width="346.2" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="386.9" y="466" width="346.2" height="12.9" fill="#ffe4e6"/>
+  <text x="560" y="464" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">🟠 必须完成备案 + 国内机房接入</text>
+  <line x1="387" y1="478.5" x2="733" y2="478.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="402" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">主体实名 + ICP 备案（约 1~3 周）；App 另需强制完成 App 备案，域</text>
+<text x="402" y="512.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">名解析至中国内地节点。</text>
+<line x1="902" y1="412" x2="902" y2="446" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="873" y="418" width="58" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="902" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">全部为 NO</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="756" y="450" width="308" height="90" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="756.9" y="450.9" width="306.2" height="28" rx="9" fill="#e0f2fe"/>
+  <rect x="756.9" y="466" width="306.2" height="12.9" fill="#e0f2fe"/>
+  <text x="910" y="464" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">🔵 合法免备案（极速上线）</text>
+  <line x1="757" y1="478.5" x2="1063" y2="478.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="772" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">独立 SaaS / 博客 / MVP：香港/新加坡/东京精品线。开</text>
+<text x="772" y="512.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">HTTP/3 + 压缩图片，避开 CF 免费版绕美节点。</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">合规提醒：早期 MVP 可先走海外合法免备案验证商业模式；一旦决定对接国内微信/商店/短信生态，务必提前 3 周启动备案</text>
+</svg>

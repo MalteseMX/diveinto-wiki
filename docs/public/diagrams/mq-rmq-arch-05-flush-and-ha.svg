@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">RocketMQ 可靠性旋钮全景：刷盘策略（同步/异步）× 主从复制与 5.0 自动选主</title>
+  <desc id="desc">分清「刷盘（防单机断电）」和「主从复制（防单机硬盘永久损坏）」，掌握生产黄金组合</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">可靠性旋钮</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">RocketMQ 可靠性旋钮全景：刷盘策略（同步/异步）× 主从复制与 5.0 自动选主</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分清「刷盘（防单机断电）」和「主从复制（防单机硬盘永久损坏）」，掌握生产黄金组合</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="100" width="480" height="398" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="32.75" y="100.75" width="478.5" height="38" rx="11" fill="#e2e8f0"/>
+<rect x="32.75" y="126" width="478.5" height="12.75" fill="#e2e8f0"/>
+<text x="272" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0f172a">旋钮 ①：单机内刷盘策略（防单机断电）</text>
+<line x1="33" y1="138.5" x2="511" y2="138.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="54" y="162" width="436" height="142" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<g>
+  <rect x="74" y="178" width="136" height="24" rx="5" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="142" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">ASYNC_FLUSH（推荐）</text>
+</g>
+<text x="74" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">消息 → 写入 PageCache → 立即回 ACK！</text>
+<text x="74" y="250" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">后台线程按阈值批量异步刷入磁盘</text>
+<text x="74" y="276" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#475569">优点：高吞吐、低延迟 ｜ 风险：整机突然断电丢几条</text>
+<rect x="54" y="326" width="436" height="142" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<g>
+  <rect x="74" y="342" width="148" height="24" rx="5" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="148" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">SYNC_FLUSH（金融级）</text>
+</g>
+<text x="74" y="388" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">消息 → 等 fsync() 落物理磁盘 → 才回 ACK</text>
+<text x="74" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#92400e">单机断电也不丢，但 I/O 吞吐大幅下降</text>
+<text x="74" y="440" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#be123c">提示：硬盘本身永久损坏时，单机刷盘再强也没救！</text>
+<rect x="548" y="100" width="540" height="398" rx="12" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.6"/>
+<rect x="548.8" y="100.8" width="538.4" height="38" rx="11" fill="#e0f2fe"/>
+<rect x="548.8" y="126" width="538.4" height="12.8" fill="#e0f2fe"/>
+<text x="818" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">旋钮 ②：跨机主从复制（防硬盘损坏）+ 5.0 自动选主</text>
+<line x1="549" y1="138.5" x2="1087" y2="138.5" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="642" y="158" width="352" height="86" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="6 3"/>
+<text x="818" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">★ 5.0 Controller Quorum（Raft 选主脑）</text>
+<text x="818" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#4338ca">Master 宕机时，仅从 SyncStateSet (类似 Kafka ISR)</text>
+<text x="818" y="221" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#4338ca">秒级把健康 Slave 提升为新 Master，零人工介入！</text>
+<g filter="url(#sh)">
+  <rect x="582" y="288" width="176" height="88" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+</g>
+<text x="670" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">Master (Broker-a)</text>
+<text x="670" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">接收 Producer 写入</text>
+<g filter="url(#sh)">
+  <rect x="878" y="288" width="176" height="88" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+</g>
+<text x="966" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">Slave (Broker-a)</text>
+<text x="966" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">热备副本 · 实时同步</text>
+<line x1="758" y1="314" x2="876" y2="314" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<text x="817" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#047857">SYNC_MASTER (等 ACK)</text>
+<line x1="758" y1="350" x2="876" y2="350" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+<text x="817" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">ASYNC_MASTER (异步快)</text>
+<line x1="818" y1="244" x2="718" y2="286" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-in)"/>
+<line x1="818" y1="244" x2="918" y2="286" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-in)"/>
+<rect x="582" y="398" width="472" height="70" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="594" y="415" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">为什么不默认 SYNC_FLUSH？</text>
+<text x="594" y="435" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">双机房/跨机架下两台机器同时断电的概率极低，</text>
+<text x="594" y="451.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">ASYNC_FLUSH + SYNC_MASTER 已能兼顾高吞吐与双机零丢！</text>
+<g>
+  <rect x="32" y="515" width="1056" height="30" rx="8" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="530" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">推荐组合：互联网核心业务 → ASYNC_FLUSH + SYNC_MASTER ｜ 极端金融账务 → SYNC_FLUSH + SYNC_MASTER</text>
+</g>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产黄金组合：核心业务首选 ASYNC_FLUSH + SYNC_MASTER，极极端金融账务才上 SYNC_FLUSH + SYNC_MASTER</text>
+</svg>

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 588" width="1120" height="588" role="img" aria-labelledby="t desc">
+  <title id="t">生产级 GraphRAG 双管道全景：离线抽取建图消歧 + 在线“向量找锚点 → 子图扩展 → LLM 生成”</title>
+  <desc id="desc">黄色高亮标注两个最决定成败的工程卡点：离线实体消歧（防重复实体割裂图）与在线子图/Token 裁剪</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="588" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="586.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="108" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="86" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">GraphRAG 架构</text>
+  <text x="154" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">生产级 GraphRAG 双管道全景：离线抽取建图消歧 + 在线“向量找锚点 → 子图扩展 → LLM 生成”</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">黄色高亮标注两个最决定成败的工程卡点：离线实体消歧（防重复实体割裂图）与在线子图/Token 裁剪</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="102" width="1048" height="162" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<rect x="36.75" y="102.75" width="1046.5" height="26" rx="11" fill="#e0f2fe"/>
+<rect x="36.75" y="116" width="1046.5" height="12.75" fill="#e0f2fe"/>
+<text x="48" y="115" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">① 离线构建管道（异步批量 · 文档更新时增量运行）</text>
+<line x1="37" y1="128.5" x2="1083" y2="128.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="54" y="142" width="146" height="66" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+</g>
+<text x="127" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">多源文档</text>
+<text x="127" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">PDF / 合同 / 工单</text>
+<line x1="200" y1="175" x2="218" y2="175" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="222" y="142" width="136" height="66" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+</g>
+<text x="290" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">解析切块</text>
+<text x="290" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">Chunk + 元数据</text>
+<line x1="358" y1="175" x2="376" y2="175" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="380" y="142" width="160" height="66" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+</g>
+<text x="460" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">LLM 实体抽取</text>
+<text x="460" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">受限 Schema 三元组</text>
+<line x1="540" y1="175" x2="558" y2="175" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="562" y="142" width="196" height="66" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+</g>
+<text x="660" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">⚠️ 实体消歧与对齐</text>
+<text x="660" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">最难卡点：阿里 = Alibaba</text>
+
+<line x1="758" y1="175" x2="786" y2="175" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-vi)"/>
+<g filter="url(#sh)">
+  <rect x="790" y="142" width="130" height="66" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+</g>
+<text x="855" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#4c1d95">Leiden 社区</text>
+<text x="855" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#6d28d9">层次聚类发现</text>
+<line x1="920" y1="175" x2="940" y2="175" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-vi)"/>
+<g filter="url(#sh)">
+  <rect x="944" y="142" width="122" height="66" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+</g>
+<text x="1005" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#4c1d95">社区摘要</text>
+<text x="1005" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#6d28d9">LLM 批量预生成</text>
+<text x="660" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">⬇ 写入图结构 + 向量索引 + 原文 Chunk 溯源表</text>
+<line x1="660" y1="208" x2="660" y2="274" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+<line x1="1005" y1="208" x2="880" y2="274" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-vi)"/>
+<g filter="url(#sh)">
+  <rect x="136" y="280" width="848" height="52" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+</g>
+<text x="560" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">🗄 共享存储底座：Neo4j（知识图谱 + 向量索引 / 或配 pgvector + 社区摘要库）</text>
+<rect x="36" y="350" width="1048" height="196" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<rect x="36.75" y="350.75" width="1046.5" height="26" rx="11" fill="#d1fae5"/>
+<rect x="36.75" y="364" width="1046.5" height="12.75" fill="#d1fae5"/>
+<text x="48" y="363" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">② 在线检索生成管道（实时毫秒 ~ 秒级 · 两条路线并行覆盖 Local 与 Global）</text>
+<line x1="37" y1="376.5" x2="1083" y2="376.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="54" y="416" width="110" height="64" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+</g>
+<text x="109" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">用户提问</text>
+<line x1="164" y1="448" x2="186" y2="448" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="190" y="416" width="114" height="64" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+<text x="247" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">意图路由</text>
+<text x="247" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#0369a1">Router</text>
+<path d="M 304 432 L 336 410 L 348 410" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="352" y="386" width="160" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="432" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">Local：向量召回</text>
+<text x="432" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">Top-K 锚点实体</text>
+<line x1="512" y1="412" x2="534" y2="412" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="538" y="386" width="176" height="52" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="626" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">⚠ Cypher 1~2跳扩展</text>
+<text x="626" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">限度数防超级节点</text>
+<line x1="714" y1="412" x2="736" y2="412" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="740" y="386" width="164" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="822" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">三元组 + 溯源 Chunk</text>
+<text x="822" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">严格控制 Token 预算</text>
+<path d="M 304 464 L 336 492 L 348 492" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+<rect x="352" y="466" width="266" height="52" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="485" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#4c1d95">Global：Map 并行读社区摘要</text>
+<text x="485" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#6d28d9">回答“全库宏观趋势/核心主题是什么？”</text>
+<line x1="618" y1="492" x2="642" y2="492" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-vi)"/>
+<rect x="646" y="466" width="258" height="52" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="775" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4c1d95">Reduce 聚合总结</text>
+<text x="775" y="502" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#6d28d9">汇总多社区视角避免局部盲人摸象</text>
+<path d="M 904 412 L 934 438" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+<path d="M 904 492 L 934 462" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+<g filter="url(#sh)">
+  <rect x="938" y="410" width="128" height="80" rx="10" fill="#059669" stroke="#047857" stroke-width="1.8"/>
+</g>
+<text x="1002" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">🤖 LLM</text>
+<text x="1002" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#d1fae5">带引用溯源</text>
+<text x="1002" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#d1fae5">精准答案</text>
+<line x1="432" y1="332" x2="432" y2="382" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arr-teal)"/>
+<line x1="626" y1="332" x2="626" y2="382" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arr-teal)"/>
+  <line x1="32" y1="546" x2="1088" y2="546" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="566" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">务实提示：GraphRAG 建图 Token 成本高，优先在“跨文档推理、强合规溯源、关系密集型”场景落地！</text>
+</svg>

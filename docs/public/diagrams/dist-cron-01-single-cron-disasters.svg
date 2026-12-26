@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 610" width="1140" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">单机 crontab / @Scheduled 上 K8s 多副本后的 4 大生产灾难</title>
+  <desc id="desc">一秒记住为什么核心生产定时任务严禁裸跑在容器进程里</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">调度痛点</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">单机 crontab / @Scheduled 上 K8s 多副本后的 4 大生产灾难</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一秒记住为什么核心生产定时任务严禁裸跑在容器进程里</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Q1: Duplicate Billing -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="526" height="204" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="32.8" y="98.8" width="524.4" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="32.8" y="122" width="524.4" height="12.8" fill="#ffe4e6"/>
+  <text x="295" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#9f1239">① 重复扣费（凌晨 02:00:00 并发炸雷）</text>
+  <line x1="33" y1="134.5" x2="557" y2="134.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="62" y="140" width="92" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="108" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Pod-1</text>
+</g>
+    <line x1="154" y1="152" x2="300" y2="204" stroke="#e11d48" stroke-width="1.6" marker-end="url(#arr-ro)"/><g>
+  <rect x="62" y="172" width="92" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="108" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Pod-2</text>
+</g>
+    <line x1="154" y1="184" x2="300" y2="204" stroke="#e11d48" stroke-width="1.6" marker-end="url(#arr-ro)"/><g>
+  <rect x="62" y="204" width="92" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="108" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Pod-3</text>
+</g>
+    <line x1="154" y1="216" x2="300" y2="204" stroke="#e11d48" stroke-width="1.6" marker-end="url(#arr-ro)"/><g>
+  <rect x="62" y="236" width="92" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="108" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Pod-4</text>
+</g>
+    <line x1="154" y1="248" x2="300" y2="204" stroke="#e11d48" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+  <rect x="304" y="164" width="224" height="86" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="416" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">🏦 银行扣款接口</text>
+  <g>
+  <rect x="332" y="211" width="168" height="26" rx="13" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="416" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">同一个用户被扣款 ×4！</text>
+</g>
+  <text x="416" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">K8s 多副本各自独立触发 @Scheduled</text>
+
+  <!-- Q2: SPOF Missed Job -->
+  <g filter="url(#sh)">
+  <rect x="582" y="98" width="526" height="204" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <rect x="582.8" y="98.8" width="524.4" height="36" rx="11" fill="#ffedd5"/>
+  <rect x="582.8" y="122" width="524.4" height="12.8" fill="#ffedd5"/>
+  <text x="845" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#9a3412">② 单点宕机永丢（静默跳过零报警）</text>
+  <line x1="583" y1="134.5" x2="1107" y2="134.5" stroke="#ea580c" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="616" y="158" width="158" height="108" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="695" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">唯一 Pod-1</text>
+  <text x="695" y="216" text-anchor="middle" dominant-baseline="central" font-size="24">🔥</text>
+  <text x="695" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#e11d48">01:59:58 OOM 崩溃!</text>
+
+  <line x1="774" y1="212" x2="830" y2="212" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+  <!-- Timeline skipping 02:00:00 -->
+  <line x1="840" y1="212" x2="1076" y2="212" stroke="#94a3b8" stroke-width="2.5"/>
+  <circle cx="880" cy="212" r="5" fill="#475569"/>
+  <text x="880" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">01:59</text>
+  <circle cx="958" cy="212" r="10" fill="#ffffff" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="3 2"/>
+  <text x="958" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#e11d48">02:00:00 错过！</text>
+  <circle cx="1040" cy="212" r="5" fill="#475569"/>
+  <text x="1040" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">02:05 恢复</text>
+  <g>
+  <rect x="852" y="254" width="212" height="24" rx="12" fill="#ea580c" stroke="#c2410c" stroke-width="1"/>
+  <text x="958" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">静默跳过 · 零重试 · 零报警！</text>
+</g>
+
+  <!-- Q3: Black Box No Ops -->
+  <g filter="url(#sh)">
+  <rect x="32" y="322" width="526" height="204" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <rect x="32.8" y="322.8" width="524.4" height="36" rx="11" fill="#e2e8f0"/>
+  <rect x="32.8" y="346" width="524.4" height="12.8" fill="#e2e8f0"/>
+  <text x="295" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">③ 黑洞无运维（失败了只能干瞪眼）</text>
+  <line x1="33" y1="358.5" x2="557" y2="358.5" stroke="#475569" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="66" y="382" width="196" height="112" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="164" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#f8fafc">⬛ 漆黑运行盒子</text>
+  <text x="164" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#fb7185">跑到第 30,000 条异常中断</text>
+  <text x="164" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">无控制台 · 无链路日志</text>
+
+  <text x="288" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#334155">✗ 不能在页面一键手动重跑</text>
+<text x="288" y="425" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#334155">✗ 看不到当前进度与失败堆栈</text>
+<text x="288" y="450" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#334155">✗ 改一次 Cron 表达式得重新发版！</text>
+<text x="288" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#334155">✗ 无法临时暂停止损或查执行历史</text>
+
+  <!-- Q4: Single Machine Overload -->
+  <g filter="url(#sh)">
+  <rect x="582" y="322" width="526" height="204" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <rect x="582.8" y="322.8" width="524.4" height="36" rx="11" fill="#fef3c7"/>
+  <rect x="582.8" y="346" width="524.4" height="12.8" fill="#fef3c7"/>
+  <text x="845" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">④ 单机跑不完（横向扩容毫无用处）</text>
+  <line x1="583" y1="358.5" x2="1107" y2="358.5" stroke="#d97706" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="616" y="422" width="126" height="68" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+  <text x="679" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">小小单机 Pod</text>
+  <text x="679" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#b45309">CPU 100% 喘气</text>
+
+  <!-- Mountain of bills above pod -->
+  <polygon points="616,418 679,368 742,418" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+  <text x="679" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">5000万条账单</text>
+
+  <!-- Stuck progress bar -->
+  <text x="924" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#9a3412">任务耗时：卡在 14 小时！</text>
+  <rect x="780" y="424" width="290" height="26" rx="13" fill="#e2e8f0"/>
+  <rect x="780" y="424" width="84" height="26" rx="13" fill="#f59e0b"/>
+  <text x="924" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">29%   (天亮了还没对完账…)</text>
+  <text x="924" y="474" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">没有并行分片能力，加 100 台机器也只有 1 台在干活！</text>
+
+  <!-- Bottom Banner -->
+  <rect x="32" y="544" width="1076" height="40" rx="9" fill="#0f766e"/>
+  <text x="570" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">破局方向：生产微服务需要「统一仲裁 + 故障转移 + 可视化重跑 + 并行分片」→ 引出分布式任务调度平台！</text>
+  
+  
+</svg>

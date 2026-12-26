@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">|| 逻辑或误伤合法零值 vs ?? 空值合并精准兜底逻辑流</title>
+  <desc id="desc">一图记死何时用 ?? 与 ?.：只要业务里可能出现合法的 0、空字符串或 false，一律禁止用 || 给默认值</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="107" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="85.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">ES2020 运算符</text>
+  <text x="153" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">|| 逻辑或误伤合法零值 vs ?? 空值合并精准兜底逻辑流</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一图记死何时用 ?? 与 ?.：只要业务里可能出现合法的 0、空字符串或 false，一律禁止用 || 给默认值</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<text x="560" y="108" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">顶部 6 个典型输入值：分别流经左侧  a || default  与右侧  a ?? default</text>
+<rect x="36" y="132" width="506" height="344" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<rect x="36.85" y="132.85" width="504.3" height="34" rx="11" fill="#ffe4e6"/>
+<rect x="36.85" y="154" width="504.3" height="12.85" fill="#ffe4e6"/>
+<text x="289" y="149" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#881337">a || default（逻辑或：误伤合法假值！）</text>
+<line x1="37" y1="166.5" x2="541" y2="166.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="55" y="180" width="66" height="24" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="88" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">null</text>
+</g>
+<line x1="88" y1="204" x2="88" y2="266" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="56" y="270" width="64" height="48" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="88" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">→ default</text>
+<text x="88" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">兜底</text>
+<g>
+  <rect x="135" y="180" width="66" height="24" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="168" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">undefined</text>
+</g>
+<line x1="168" y1="204" x2="168" y2="266" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="136" y="270" width="64" height="48" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="168" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">→ default</text>
+<text x="168" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">兜底</text>
+<g>
+  <rect x="215" y="180" width="66" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="248" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">0</text>
+</g>
+<line x1="248" y1="204" x2="248" y2="266" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="216" y="270" width="64" height="48" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="248" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">→ default</text>
+<text x="248" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#be123c">⚠ 误伤!</text>
+<g>
+  <rect x="295" y="180" width="66" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="328" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">&quot;&quot;</text>
+</g>
+<line x1="328" y1="204" x2="328" y2="266" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="296" y="270" width="64" height="48" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="328" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">→ default</text>
+<text x="328" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#be123c">⚠ 误伤!</text>
+<g>
+  <rect x="375" y="180" width="66" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="408" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">false</text>
+</g>
+<line x1="408" y1="204" x2="408" y2="266" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<rect x="376" y="270" width="64" height="48" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="408" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">→ default</text>
+<text x="408" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#be123c">⚠ 误伤!</text>
+<g>
+  <rect x="455" y="180" width="66" height="24" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="488" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">42</text>
+</g>
+<line x1="488" y1="204" x2="488" y2="266" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="456" y="270" width="64" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="488" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">→ 42</text>
+<text x="488" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">保留</text>
+<rect x="58" y="344" width="462" height="52" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+<text x="289" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">业务事故高发：const count = res.count || 10</text>
+<text x="289" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">后端真实返回库存 0，前端却错误展示成 10！</text>
+<text x="289" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#be123c">拦截黑名单：null · undefined · 0 · &quot;&quot; · false · NaN</text>
+<rect x="566" y="132" width="518" height="344" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+<rect x="566.85" y="132.85" width="516.3" height="34" rx="11" fill="#d1fae5"/>
+<rect x="566.85" y="154" width="516.3" height="12.85" fill="#d1fae5"/>
+<text x="825" y="149" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">a ?? default（空值合并：精准只兜底空值！）</text>
+<line x1="567" y1="166.5" x2="1083" y2="166.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<g>
+  <rect x="586" y="180" width="68" height="24" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="620" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">null</text>
+</g>
+<line x1="620" y1="204" x2="620" y2="266" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="587" y="270" width="66" height="48" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="620" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">→ default</text>
+<text x="620" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#d97706">兜底</text>
+<g>
+  <rect x="668" y="180" width="68" height="24" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="702" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">undefined</text>
+</g>
+<line x1="702" y1="204" x2="702" y2="266" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+<rect x="669" y="270" width="66" height="48" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="702" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">→ default</text>
+<text x="702" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#d97706">兜底</text>
+<g>
+  <rect x="750" y="180" width="68" height="24" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="784" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">0</text>
+</g>
+<line x1="784" y1="204" x2="784" y2="266" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="751" y="270" width="66" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="784" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">→ 0</text>
+<text x="784" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">✓ 原样保</text>
+<g>
+  <rect x="832" y="180" width="68" height="24" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="866" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">&quot;&quot;</text>
+</g>
+<line x1="866" y1="204" x2="866" y2="266" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="833" y="270" width="66" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="866" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">→ &quot;&quot;</text>
+<text x="866" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">✓ 原样保</text>
+<g>
+  <rect x="914" y="180" width="68" height="24" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="948" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">false</text>
+</g>
+<line x1="948" y1="204" x2="948" y2="266" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="915" y="270" width="66" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="948" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">→ false</text>
+<text x="948" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">✓ 原样保</text>
+<g>
+  <rect x="996" y="180" width="68" height="24" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="1030" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">42</text>
+</g>
+<line x1="1030" y1="204" x2="1030" y2="266" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<rect x="997" y="270" width="66" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="1030" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">→ 42</text>
+<text x="1030" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">✓ 原样保</text>
+<rect x="590" y="344" width="470" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="825" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">正确写法：const count = res?.count ?? 10</text>
+<text x="825" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">0 / &quot;&quot; / false 全部原样透传，只有 null / undefined 才兜底</text>
+<text x="825" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#047857">仅兜底两个空值：null · undefined（配合 ?. 可选链绝配！）</text>
+<rect x="36" y="492" width="1048" height="44" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#92400e">⚠ 后端/Python 开发者必防坑：JS 里 Boolean([]) === true、Boolean({}) === true！判空数组永远写 arr.length === 0，判等永远用 ===！</text>
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">黄金搭档：const city = user?.address?.city ?? &quot;未知城市&quot;（链式防空指针 + 精准空值兜底）</text>
+</svg>

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="t desc">
+  <title id="t">三类企业查询对比：纯关键词 vs 纯向量 vs 混合检索</title>
+  <desc id="desc">为什么大厂生产 RAG 几乎 100% 强制上混合检索，而不是盲信单一向量召回</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="575" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="573.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">红绿对照</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">三类企业查询对比：纯关键词 vs 纯向量 vs 混合检索</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么大厂生产 RAG 几乎 100% 强制上混合检索，而不是盲信单一向量召回</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Table header -->
+  
+    <rect x="36" y="112" width="316" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="194" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">用户查询场景</text>
+  
+    <rect x="360" y="112" width="226" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="473" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">纯关键词 (FTS/BM25)</text>
+  
+    <rect x="594" y="112" width="226" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="707" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">纯向量 (Dense)</text>
+  
+    <rect x="828" y="112" width="256" height="42" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="956" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">混合检索 (Hybrid)</text>
+  
+
+  <!-- Rows -->
+  
+      <rect x="36" y="166" width="316" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+      <text x="52" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#1e293b">① 意图 / 同义改写</text>
+      <text x="52" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#312e81">“出差不带充电器的电脑”</text>
+      
+        <rect x="360" y="166" width="226" height="92" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+        <g>
+  <rect x="444" y="183" width="58" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="473" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✗ 漏召回</text>
+</g>
+        <text x="473" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">字面不重合，漏掉“超长续航轻薄本”</text>
+      
+        <rect x="594" y="166" width="226" height="92" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+        <g>
+  <rect x="672.5" y="183" width="69" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="707" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✓ 秒中语义</text>
+</g>
+        <text x="707" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">向量空间语义对齐直接命中</text>
+      
+        <rect x="828" y="166" width="256" height="92" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+        <g>
+  <rect x="932.5" y="183" width="47" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="956" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✓ 通吃</text>
+</g>
+        <text x="956" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">由向量腿完美兜底！</text>
+      
+    
+
+      <rect x="36" y="270" width="316" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+      <text x="52" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#1e293b">② 精确单号 / 专有名词</text>
+      <text x="52" y="330" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#312e81">“ERR_ECONNREFUSED” / “16 Pro Max”</text>
+      
+        <rect x="360" y="270" width="226" height="92" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+        <g>
+  <rect x="438.5" y="287" width="69" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="473" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✓ 精确秒锁</text>
+</g>
+        <text x="473" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">倒排索引字符级精准匹配</text>
+      
+        <rect x="594" y="270" width="226" height="92" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+        <g>
+  <rect x="678" y="287" width="58" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="707" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✗ 易混淆</text>
+</g>
+        <text x="707" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">易混成 15 Pro 或泛网络报错</text>
+      
+        <rect x="828" y="270" width="256" height="92" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+        <g>
+  <rect x="932.5" y="287" width="47" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="956" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✓ 通吃</text>
+</g>
+        <text x="956" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">由关键词腿完美兜底！</text>
+      
+    
+
+      <rect x="36" y="374" width="316" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+      <text x="52" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#1e293b">③ 混合长问句</text>
+      <text x="52" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#312e81">“PG 17 Vacuum 内存上限改成啥？”</text>
+      
+        <rect x="360" y="374" width="226" height="92" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+        <g>
+  <rect x="438.5" y="391" width="69" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="473" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">△ 仅半命中</text>
+</g>
+        <text x="473" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">命中版本号，难理解“上限”意图</text>
+      
+        <rect x="594" y="374" width="226" height="92" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+        <g>
+  <rect x="678" y="391" width="58" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="707" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">△ 易泛化</text>
+</g>
+        <text x="707" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">可能混进 PG 12 的老旧文章</text>
+      
+        <rect x="828" y="374" width="256" height="92" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+        <g>
+  <rect x="924" y="391" width="64" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="956" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">✓✓ 双绿勾</text>
+</g>
+        <text x="956" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#064e3b">锁定 PG 17 + 命中 TidStore 段落!</text>
+      
+    
+
+  <!-- Bottom takeaway -->
+  <rect x="36" y="492" width="1048" height="48" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="560" y="516" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">黄金分工：关键词管“查准（精确符号 / 错误码 / 版本号）”，向量管“查全（泛化语义 / 同义改写）”，两人天生互补！</text>
+
+  
+</svg>

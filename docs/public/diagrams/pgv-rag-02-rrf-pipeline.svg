@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="t desc">
+  <title id="t">一条 SQL 跑通生产级混合检索：双路召回 → RRF → 精排 → LLM</title>
+  <desc id="desc">无需归一化不同量纲的 cosine 与 BM25 分数，RRF 仅凭名次倒数即可优雅奖励“双料命中”文档</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="575" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="573.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双路融合</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一条 SQL 跑通生产级混合检索：双路召回 → RRF → 精排 → LLM</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">无需归一化不同量纲的 cosine 与 BM25 分数，RRF 仅凭名次倒数即可优雅奖励“双料命中”文档</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Stage 1: User Query -->
+  <g filter="url(#sh)">
+  <rect x="32" y="214" width="170" height="156" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="32.7" y="214.7" width="168.6" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="32.7" y="238" width="168.6" height="12.7" fill="#e0e7ff"/>
+  <rect x="42" y="222" width="32" height="20" rx="5" fill="#4338ca"/>
+  <text x="58" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Q</text>
+  <text x="134" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">① 用户提问</text>
+  <line x1="33" y1="250.5" x2="201" y2="250.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="117" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">&quot;PG 17 Vacuum</text>
+<text x="117" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">内存上限改进&quot;</text>
+  <g>
+  <rect x="63.5" y="329" width="107" height="22" rx="11" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="117" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4338ca">单条 PG SQL 两路 CTE</text>
+</g>
+
+  <!-- Branch arrows -->
+  <path d="M 206 270 C 232 270 232 192 252 192" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <path d="M 206 314 C 232 314 232 386 252 386" fill="none" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+
+  <!-- Stage 2 Upper: Semantic leg -->
+  <g filter="url(#sh)">
+  <rect x="256" y="116" width="236" height="154" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="256.7" y="116.7" width="234.6" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="256.7" y="138" width="234.6" height="12.7" fill="#d1fae5"/>
+  <rect x="266" y="123" width="33" height="20" rx="5" fill="#047857"/>
+  <text x="282.5" y="133" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">VEC</text>
+  <text x="391.5" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">②a 语义腿 (pgvector HNSW)</text>
+  <line x1="257" y1="150.5" x2="491" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="274" y="174" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#1e293b">#1  Doc B   (cos=0.91)</text>
+<text x="274" y="198" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">#2  Doc A   (cos=0.89) ★</text>
+<text x="274" y="222" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#1e293b">#3  Doc C   (cos=0.84)</text>
+<text x="274" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#047857">... Top-50 候选</text>
+
+  <!-- Stage 2 Lower: Keyword leg -->
+  <g filter="url(#sh)">
+  <rect x="256" y="308" width="236" height="154" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="256.7" y="308.7" width="234.6" height="34" rx="11" fill="#e0f2fe"/>
+  <rect x="256.7" y="330" width="234.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="266" y="315" width="33" height="20" rx="5" fill="#0369a1"/>
+  <text x="282.5" y="325" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">GIN</text>
+  <text x="391.5" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">②b 关键词腿 (tsvector/BM25)</text>
+  <line x1="257" y1="342.5" x2="491" y2="342.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="274" y="366" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#1e293b">#1  Doc D   (bm25=9.4)</text>
+<text x="274" y="390" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">#2  Doc A   (bm25=8.9) ★</text>
+<text x="274" y="414" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#1e293b">#3  Doc E   (bm25=7.1)</text>
+<text x="274" y="438" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#0369a1">... Top-50 候选</text>
+
+  <!-- Converge arrows -->
+  <path d="M 496 192 C 520 192 520 264 538 264" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <path d="M 496 386 C 520 386 520 314 538 314" fill="none" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+
+  <!-- Stage 3: RRF Fusion -->
+  <g filter="url(#sh)">
+  <rect x="542" y="146" width="288" height="286" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="542.7" y="146.7" width="286.6" height="38" rx="11" fill="#fef3c7"/>
+  <rect x="542.7" y="172" width="286.6" height="12.7" fill="#fef3c7"/>
+  <rect x="552" y="155" width="33" height="20" rx="5" fill="#d97706"/>
+  <text x="568.5" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">RRF</text>
+  <text x="703.5" y="165" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">③ RRF 倒数排名融合 (k = 60)</text>
+  <line x1="543" y1="184.5" x2="829" y2="184.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="589" y="193" width="194" height="22" rx="11" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+  <text x="686" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">score(d) = Σ 1 / (60 + rank)</text>
+</g>
+
+  <rect x="558" y="226" width="256" height="64" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="570" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">🥇 总榜 #1：Doc A（双料第 2!）</text>
+  <text x="570" y="270" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">1/62 + 1/62 = 0.0323</text>
+
+  <rect x="558" y="302" width="256" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="570" y="319" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">🥈 #2：Doc B（仅向量 #1）</text>
+  <text x="570" y="339" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">1/61 + 0 = 0.0164</text>
+
+  <rect x="558" y="362" width="256" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="570" y="379" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">🥉 #3：Doc D（仅关键词 #1）</text>
+  <text x="570" y="399" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#64748b">0 + 1/61 = 0.0164</text>
+
+  <line x1="834" y1="289" x2="864" y2="289" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 4: Reranker + LLM -->
+  <g filter="url(#sh)">
+  <rect x="868" y="162" width="220" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="868.7" y="162.7" width="218.6" height="34" rx="11" fill="#ede9fe"/>
+  <rect x="868.7" y="184" width="218.6" height="12.7" fill="#ede9fe"/>
+  <rect x="878" y="169" width="32" height="20" rx="5" fill="#6d28d9"/>
+  <text x="894" y="179" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">CE</text>
+  <text x="995" y="179" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">④ 可选精排 (Reranker)</text>
+  <line x1="869" y1="196.5" x2="1087" y2="196.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="882" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">Cross-Encoder 精排</text>
+<text x="882" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">Top-20~30 → Top-5</text>
+<text x="882" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">bge-reranker-v2-m3</text>
+
+  <line x1="978" y1="286" x2="978" y2="318" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <g filter="url(#sh)">
+  <rect x="868" y="322" width="220" height="96" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="868.7" y="322.7" width="218.6" height="32" rx="11" fill="#ccfbf1"/>
+  <rect x="868.7" y="342" width="218.6" height="12.7" fill="#ccfbf1"/>
+  <rect x="878" y="328" width="33" height="20" rx="5" fill="#0f766e"/>
+  <text x="894.5" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">LLM</text>
+  <text x="995.5" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">⑤ LLM 生成回答</text>
+  <line x1="869" y1="354.5" x2="1087" y2="354.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="882" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#134e4a">Top-5 精华塞入 Prompt</text>
+<text x="882" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#134e4a">流式 SSE 返回用户</text>
+
+  <!-- Bottom note -->
+  <rect x="32" y="486" width="1056" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="560" y="512" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">为什么 k=60 这么妙？它压扁了第 1 名与第 2 名的极端差距，让同时在两路都靠前的“稳健双料好学生” Doc A 强势反超偏科生！</text>
+
+  
+</svg>

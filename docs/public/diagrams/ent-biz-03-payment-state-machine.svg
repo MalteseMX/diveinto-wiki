@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">在线支付防资损闭环：下单幂等、异步验签回调与掉单主动补偿</title>
+  <desc id="desc">前端回跳不算数、回调必重复、网络会掉单——把所有入账入口汇聚到同一个原子状态机守门员</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">支付闭环</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">在线支付防资损闭环：下单幂等、异步验签回调与掉单主动补偿</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">前端回跳不算数、回调必重复、网络会掉单——把所有入账入口汇聚到同一个原子状态机守门员</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="122" width="190" height="284" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="46.75" y="122.75" width="188.5" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="46.75" y="142" width="188.5" height="12.75" fill="#e0f2fe"/>
+  <text x="141" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">用户前端</text>
+  <line x1="47" y1="154.5" x2="235" y2="154.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="300" y="122" width="464" height="284" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="300.9" y="122.9" width="462.2" height="32" rx="9" fill="#e0e7ff"/>
+  <rect x="300.9" y="142" width="462.2" height="12.9" fill="#e0e7ff"/>
+  <text x="532" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">业务服务端 + DB 订单状态机</text>
+  <line x1="301" y1="154.5" x2="763" y2="154.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="830" y="122" width="244" height="284" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="830.8" y="122.8" width="242.4" height="32" rx="9" fill="#ccfbf1"/>
+  <rect x="830.8" y="142" width="242.4" height="12.8" fill="#ccfbf1"/>
+  <text x="952" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">微信 / 支付宝 / Stripe</text>
+  <line x1="831" y1="154.5" x2="1073" y2="154.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="236" y1="184" x2="296" y2="184" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<text x="266" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">① 下单</text>
+<rect x="318" y="166" width="428" height="44" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="532" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">带 idempotency_key + sku/qty（绝对不传价格!）</text>
+<text x="532" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">② 服务端重算金额 · 锁券 · 插 PENDING 订单快照</text>
+<line x1="764" y1="204" x2="826" y2="204" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<text x="795" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">③ 预下单</text>
+<g>
+  <rect x="854" y="190" width="196" height="28" rx="14" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="952" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">生成 prepay_id / Intent</text>
+</g>
+<rect x="60" y="244" width="162" height="76" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="141" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">前端回跳“支付成功”</text>
+<text x="141" y="283" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">🚫 绝不据此发货!</text>
+<text x="141" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">只轮询自己后端状态</text>
+<line x1="830" y1="274" x2="768" y2="274" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<text x="799" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">④ 异步回调</text>
+<g>
+  <rect x="854" y="260" width="196" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="952" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">Webhook (可能重复/丢失)</text>
+</g>
+<rect x="318" y="238" width="428" height="146" rx="10" fill="#ecfdf5" stroke="#e11d48" stroke-width="2.2"/>
+<rect x="319.1" y="239.1" width="425.8" height="28" rx="9" fill="#ffe4e6"/>
+<rect x="319.1" y="254" width="425.8" height="13.1" fill="#ffe4e6"/>
+<text x="532" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">🛡 原子状态机守门员（唯一改已支付入口）</text>
+<line x1="319" y1="266.5" x2="745" y2="266.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<text x="334" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 验签 + 防重放 + 解密，核对 单号 / 币种 / 实付金额 三要素一致</text>
+<text x="334" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 事务内 CAS 更新：WHERE status = &#39;PENDING&#39;（唯一流水防并发）</text>
+<text x="334" y="322" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">• 写幂等发货 MQ → 返回 HTTP 200 ACK（重复回调见 PAID 直接 ACK）</text>
+<g filter="url(#sh)">
+  <rect x="46" y="428" width="660" height="110" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <rect x="46.9" y="428.9" width="658.2" height="30" rx="9" fill="#fef3c7"/>
+  <rect x="46.9" y="446" width="658.2" height="12.9" fill="#fef3c7"/>
+  <text x="376" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">⑤ 掉单主动补偿（Webhook 丢失/超时兜底定时任务）</text>
+  <line x1="47" y1="458.5" x2="705" y2="458.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="64" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#78350f">扫描“超时仍为 PENDING”订单 → 按 10s → 30s → 2m → 10m → 1h 阶梯退避主动调渠道查单 API；</text>
+<text x="64" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#78350f">已支付则驱动上方同一个守门员幂等入账；未付则调关单 API（竞态发现已付必须发货/退款，禁硬关单！）。</text>
+<line x1="532" y1="428" x2="532" y2="388" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="730" y="428" width="344" height="110" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="730.8" y="428.8" width="342.4" height="30" rx="9" fill="#f1f5f9"/>
+  <rect x="730.8" y="446" width="342.4" height="12.8" fill="#f1f5f9"/>
+  <text x="902" y="443" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">⑥ 终局防线：T+1 财务自动对账</text>
+  <line x1="731" y1="458.5" x2="1073" y2="458.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="748" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">次日凌晨拉取渠道官方结算账单文件，逐笔比对金额差/状态差/长短款</text>
+<text x="748" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#1e293b">；差异立刻进财务人工工单告警！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">资损零容忍四原则：后端算价 ｜ 验签验金额 ｜ CAS 幂等入账 ｜ 主动查单补偿 + T+1 账单对账</text>
+</svg>

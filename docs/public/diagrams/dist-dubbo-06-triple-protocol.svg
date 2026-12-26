@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">Dubbo 3 Triple 协议栈：一举打通多语言与云原生网关</title>
+  <desc id="desc">以 HTTP/2 为统一底座，同端口服务 Java Dubbo、gRPC Client、Envoy 与浏览器 curl</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">统一协议栈</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Dubbo 3 Triple 协议栈：一举打通多语言与云原生网关</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">以 HTTP/2 为统一底座，同端口服务 Java Dubbo、gRPC Client、Envoy 与浏览器 curl</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="120" width="386" height="74" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+</g><text x="60" y="146" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">Java Dubbo 3 Consumer</text><text x="60" y="169" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#0369a1">tri:// 无需强改 .proto，支持 Unary + Stream</text><line x1="428" y1="157" x2="482" y2="298" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/><g filter="url(#sh)">
+  <rect x="40" y="214" width="386" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+</g><text x="60" y="240" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">Go / Python 标准 gRPC Client</text><text x="60" y="263" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#047857">✓ 线缆协议 100% 互通！</text><line x1="428" y1="251" x2="482" y2="298" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/><g filter="url(#sh)">
+  <rect x="40" y="308" width="386" height="74" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+</g><text x="60" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">Envoy / APISIX / Istio 网关</text><text x="60" y="357" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#4338ca">原生识别 HTTP/2，请求级 L7 均衡无缝衔接</text><line x1="428" y1="345" x2="482" y2="298" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/><g filter="url(#sh)">
+  <rect x="40" y="402" width="386" height="74" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+</g><text x="60" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">浏览器 / curl 调试工具</text><text x="60" y="451" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#92400e">Triple REST JSON 直调，排障神器！</text><line x1="428" y1="439" x2="482" y2="298" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/><g>
+  <rect x="485" y="284" width="86" height="28" rx="14" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="528" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#38bdf8">:50051</text>
+</g><line x1="572" y1="298" x2="583" y2="298" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arr-slate)"/><g filter="url(#sh)">
+  <rect x="584" y="112" width="496" height="372" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <rect x="584.9" y="112.9" width="494.2" height="44" rx="13" fill="#0f172a"/>
+  <rect x="584.9" y="144" width="494.2" height="12.9" fill="#0f172a"/>
+  <text x="832" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#fff">Dubbo 3 Provider（监听 tri:// 统一端口）</text>
+  <line x1="585" y1="156.5" x2="1079" y2="156.5" stroke="#475569" stroke-opacity="0.35" stroke-width="1"/>
+</g><rect x="610" y="180" width="214" height="58" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="717" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#064e3b">Protobuf</text><text x="717" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">跨语言标准 IDL</text><rect x="840" y="180" width="214" height="58" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/><text x="947" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">Hessian2 / JSON</text><text x="947" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">Java 平滑兼容 / 调试直调</text><rect x="610" y="256" width="444" height="62" rx="9" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.8"/><text x="832" y="279" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#312e81">Triple 协议层（gRPC 线缆格式兼容）</text><text x="832" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#4338ca">tri:// 协议头 · 兼容标准 grpc-status / Trailers</text><rect x="610" y="336" width="444" height="58" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/><text x="832" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">HTTP/2 传输层</text><text x="832" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">多路复用 · 双向流 · HPACK · 网关原生透传</text><rect x="610" y="412" width="444" height="46" rx="9" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4"/><text x="832" y="435" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#334155">TCP / TLS（安全加密长连接）</text><rect x="40" y="502" width="1040" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/><text x="560" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#134e4a">彻底告别 Dubbo 2 私有协议的“语言孤岛 + 网关失明 + 无流式”三大历史痛点！</text>
+  
+</svg>

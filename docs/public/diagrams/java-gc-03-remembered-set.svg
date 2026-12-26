@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">跨代引用破局：卡表（Card Table）+ 写屏障如何避免扫描整个老年代？</title>
+  <desc id="desc">把老年代切成 512B 小卡片，用 1 个字节记住哪张卡有跨代引用，Minor GC 只需精准复查红格</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">指针映射与拦截流程图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">跨代引用破局：卡表（Card Table）+ 写屏障如何避免扫描整个老年代？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把老年代切成 512B 小卡片，用 1 个字节记住哪张卡有跨代引用，Minor GC 只需精准复查红格</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="106" width="1048" height="68" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.3"/>
+<text x="56" y="126" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">业务线程执行跨代引用赋值：</text>
+<g>
+  <rect x="254" y="126" width="183" height="26" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="345.5" y="153" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">oldObj.field = youngObj;</text>
+</g>
+<line x1="444" y1="139" x2="492" y2="139" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="496" y="114" width="222" height="52" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+</g>
+<text x="607" y="131" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#78350f">Post-Write Barrier</text>
+<text x="607" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">写后屏障 · 悄悄插入几条指令</text>
+<line x1="718" y1="139" x2="766" y2="139" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="788.5" y="127" width="207" height="26" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="892" y="140" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">cardTable[addr &gt;&gt;&gt; 9] = DIRTY</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="36" y="194" width="286" height="274" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="36.8" y="194.8" width="284.4" height="30" rx="11" fill="#fffbeb"/>
+  <rect x="36.8" y="212" width="284.4" height="12.8" fill="#fffbeb"/>
+  <text x="179" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#78350f">老年代 Old Gen（每格 512B）</text>
+  <line x1="37" y1="224.5" x2="321" y2="224.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="50" y="228" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="240" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 0 (512B)</text>
+
+<rect x="50" y="256" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="268" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 1 (512B)</text>
+
+<rect x="50" y="284" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="296" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 2 (512B)</text>
+
+<rect x="50" y="312" width="258" height="24" rx="4" fill="#fef3c7" stroke="#e11d48" stroke-width="1.8"/>
+<text x="62" y="324" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">Card 3 (512B)</text>
+<g>
+  <rect x="218.5" y="315.5" width="51" height="17" rx="4" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="244" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">oldObj</text>
+</g>
+<rect x="50" y="340" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="352" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 4 (512B)</text>
+
+<rect x="50" y="368" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="380" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 5 (512B)</text>
+
+<rect x="50" y="396" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="408" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 6 (512B)</text>
+
+<rect x="50" y="424" width="258" height="24" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="62" y="436" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">Card 7 (512B)</text>
+
+<g filter="url(#sh)">
+  <rect x="422" y="194" width="264" height="274" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="422.8" y="194.8" width="262.4" height="30" rx="11" fill="#eef2ff"/>
+  <rect x="422.8" y="212" width="262.4" height="12.8" fill="#eef2ff"/>
+  <text x="554" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">Card Table（byte[] 字节数组）</text>
+  <line x1="423" y1="224.5" x2="685" y2="224.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="310" y1="240" x2="438" y2="240" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="228" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="240" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[0]</text>
+<text x="646" y="240" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<line x1="310" y1="268" x2="438" y2="268" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="256" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="268" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[1]</text>
+<text x="646" y="268" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<line x1="310" y1="296" x2="438" y2="296" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="284" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="296" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[2]</text>
+<text x="646" y="296" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<line x1="310" y1="324" x2="438" y2="324" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="442" y="312" width="224" height="24" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="460" y="324" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">byte[3]</text>
+<text x="646" y="324" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">DIRTY (1)</text>
+<line x1="310" y1="352" x2="438" y2="352" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="340" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="352" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[4]</text>
+<text x="646" y="352" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<line x1="310" y1="380" x2="438" y2="380" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="368" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="380" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[5]</text>
+<text x="646" y="380" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<line x1="310" y1="408" x2="438" y2="408" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="396" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="408" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[6]</text>
+<text x="646" y="408" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<line x1="310" y1="436" x2="438" y2="436" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="442" y="424" width="224" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="460" y="436" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#64748b">byte[7]</text>
+<text x="646" y="436" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#94a3b8">CLEAN (0)</text>
+<path d="M 607 166 L 607 182 L 700 182 L 700 324 L 668 324" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="682.5" y="238.5" width="35" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="700" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">标脏</text>
+</g>
+<g>
+  <rect x="335" y="204.5" width="74" height="19" rx="9.5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="372" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">addr &gt;&gt;&gt; 9</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="774" y="194" width="310" height="274" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="774.8" y="194.8" width="308.4" height="30" rx="11" fill="#d1fae5"/>
+  <rect x="774.8" y="212" width="308.4" height="12.8" fill="#d1fae5"/>
+  <text x="929" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">年轻代 Young Gen</text>
+  <line x1="775" y1="224.5" x2="1083" y2="224.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="794" y="242" width="270" height="122" rx="9" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+<text x="810" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">Eden 区</text>
+<g filter="url(#sh)">
+  <circle cx="929" cy="314" r="34" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="929" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">youngObj</text>
+  <text x="929" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">存活!</text>
+</g>
+<rect x="794" y="380" width="128" height="68" rx="9" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+<text x="858" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">Survivor S0</text>
+<rect x="936" y="380" width="128" height="68" rx="9" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1000" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#0369a1">Survivor S1</text>
+<path d="M 274 336 L 308 336 L 308 456 L 752 456 L 752 314 L 892 314" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="388" y="446" width="312" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="544" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">跨代引用指针：oldObj.field → youngObj（若只扫年轻代会误杀！）</text>
+</g>
+<rect x="36" y="484" width="1048" height="66" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="501" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">Minor GC 视角：只扫红格 DIRTY 对应的 512B 区域加入 GC Roots，跳过 99% 干净老年代！</text>
+<text x="48" y="521" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">代价权衡：每次写引用字段会多出几条 CPU 指令 + 潜在的伪共享（False Sharing，多核并发写同一 64B 缓存行上的相邻卡片字节）。</text>
+<text x="48" y="537.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">JVM 经典优化（Conditional Card Marking）：写屏障先读一下该字节，如果已经是 DIRTY 就不再重复写入，大幅消除缓存行乒乓！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">卡表是记忆集（Remembered Set）最经典的实现：用 1/512 的极小内存代价，换取 Minor GC 百倍提速</text>
+</svg>

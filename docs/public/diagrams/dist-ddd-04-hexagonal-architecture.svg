@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 580" width="1140" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">六边形架构（Ports &amp; Adapters）：依赖永远由外向内指</title>
+  <desc id="desc">换数据库、换 MQ、换 Web 框架时，蓝色领域核心一行代码都不用改</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">六边形架构</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">六边形架构（Ports &amp; Adapters）：依赖永远由外向内指</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">换数据库、换 MQ、换 Web 框架时，蓝色领域核心一行代码都不用改</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Center Hexagon: Pure Domain Core -->
+  <polygon points="570,132 736,216 736,384 570,468 404,384 404,216" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.2"/>
+  <polygon points="570,152 716,226 716,374 570,448 424,374 424,226" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="5 3"/>
+
+  <text x="570" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="16" font-weight="700" fill="#0c4a6e">Domain 领域核心</text>
+  <text x="570" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#0369a1">聚合根 · 值对象 · 领域事件</text>
+  <g>
+  <rect x="451" y="290" width="238" height="28" rx="14" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="570" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">零 Spring / MyBatis / Kafka 依赖！</text>
+</g>
+  <text x="570" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#065f46">✓ 1ms 纯内存单元测试</text>
+  <g>
+  <rect x="465" y="370" width="210" height="24" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="570" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#0c4a6e">Port: OrderRepository 接口</text>
+</g>
+
+  <!-- Left: Driving Adapters (arrows point INWARD) -->
+  <text x="146" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">驱动适配器（Driving / 输入）</text>
+  
+    <g filter="url(#sh)">
+  <rect x="44" y="152" width="204" height="64" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+</g>
+    <text x="146" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">REST Controller</text>
+    <text x="146" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#4338ca">HTTP / OpenAPI 入口</text>
+    <line x1="248" y1="184" x2="400" y2="254.95" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-in)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="44" y="234" width="204" height="64" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+</g>
+    <text x="146" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">gRPC Service</text>
+    <text x="146" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#4338ca">内部微服务 RPC 入口</text>
+    <line x1="248" y1="266" x2="400" y2="283.65" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-in)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="44" y="316" width="204" height="64" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+</g>
+    <text x="146" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">Kafka Consumer</text>
+    <text x="146" y="359" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#4338ca">异步消息消费入口</text>
+    <line x1="248" y1="348" x2="400" y2="312.35" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-in)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="44" y="398" width="204" height="64" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+</g>
+    <text x="146" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#312e81">Cron 定时触发器</text>
+    <text x="146" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#4338ca">XXL-JOB 调度入口</text>
+    <line x1="248" y1="430" x2="400" y2="341.05" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-in)"/>
+  
+  <text x="320" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#4338ca">依赖向内 →</text>
+
+  <!-- Right: Driven Adapters (arrows ALSO point INWARD by implementing Port!) -->
+  <text x="994" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">被驱动适配器（Driven / 输出）</text>
+  
+    <g filter="url(#sh)">
+  <rect x="892" y="152" width="204" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+</g>
+    <text x="994" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">MySQL / PG Adapter</text>
+    <text x="994" y="195" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">实现 OrderRepository</text>
+    <line x1="892" y1="184" x2="740" y2="254.95" stroke="#059669" stroke-width="2" stroke-dasharray="5 2" marker-end="url(#arr-em)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="892" y="234" width="204" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+</g>
+    <text x="994" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Stripe 支付 ACL</text>
+    <text x="994" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">实现 PaymentGateway</text>
+    <line x1="892" y1="266" x2="740" y2="283.65" stroke="#059669" stroke-width="2" stroke-dasharray="5 2" marker-end="url(#arr-em)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="892" y="316" width="204" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+</g>
+    <text x="994" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Outbox 事件发送器</text>
+    <text x="994" y="359" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">实现 EventPublisher</text>
+    <line x1="892" y1="348" x2="740" y2="312.35" stroke="#059669" stroke-width="2" stroke-dasharray="5 2" marker-end="url(#arr-em)"/>
+  
+    <g filter="url(#sh)">
+  <rect x="892" y="398" width="204" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+</g>
+    <text x="994" y="420" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Redis Cache Adapter</text>
+    <text x="994" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">实现 CachePort</text>
+    <line x1="892" y1="430" x2="740" y2="341.05" stroke="#059669" stroke-width="2" stroke-dasharray="5 2" marker-end="url(#arr-em)"/>
+  
+  <g>
+  <rect x="743" y="152" width="150" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="818" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#047857">← implements 实现内环接口</text>
+</g>
+
+  <!-- Bottom Red Dashed Iron Rule -->
+  <rect x="32" y="498" width="1076" height="54" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="6 3"/>
+  <text x="570" y="517" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#9f1239">铁律：所有编译期依赖箭头只允许由外环指向内环，内环永远看不见外环！</text>
+  <text x="570" y="537" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">和传统三层 MVC 的本质区别：不是多建几个文件夹，而是通过「依赖倒置」彻底把数据库框架踢出核心业务！</text>
+  
+  
+</svg>

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">资金支付单向状态机与「超时 UNKNOWN 态」安全跃迁图</title>
+  <desc id="desc">网络超时绝不能直接标成 FAILED 退钱！每条状态跃迁都必须用 SQL WHERE status IN (...) 焊死</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态机流转图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">资金支付单向状态机与「超时 UNKNOWN 态」安全跃迁图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">网络超时绝不能直接标成 FAILED 退钱！每条状态跃迁都必须用 SQL WHERE status IN (...) 焊死</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="386" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- States -->
+  <rect x="52" y="180" width="120" height="48" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="112" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">INIT</text>
+<text x="112" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#64748b">已创建</text>
+
+  <line x1="172" y1="204" x2="242" y2="204" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <text x="207" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#0c4a6e">发起扣款</text>
+
+  <rect x="244" y="180" width="166" height="48" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="327" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">PROCESSING</text>
+<text x="327" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#0369a1">渠道处理中</text>
+
+  <!-- Branch 1: SUCCESS -->
+  <line x1="410" y1="194" x2="534" y2="146" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <rect x="536" y="122" width="162" height="48" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+  <text x="617" y="139" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">SUCCESS</text>
+<text x="617" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#064e3b">终态 · 扣款成功 ✓</text>
+
+  <!-- Branch 2: UNKNOWN -->
+  <line x1="410" y1="204" x2="534" y2="204" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <text x="472" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#78350f">超时 / 504</text>
+  <rect x="536" y="180" width="162" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="617" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">UNKNOWN</text>
+<text x="617" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#881337">结果未知(禁止退款!)</text>
+
+  <!-- Branch 3: FAILED -->
+  <line x1="410" y1="214" x2="534" y2="262" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <rect x="536" y="238" width="162" height="48" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="617" y="255" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">FAILED</text>
+<text x="617" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#881337">终态 · 明确失败</text>
+
+  <!-- Query back arrows from UNKNOWN -->
+  <line x1="698" y1="194" x2="734" y2="146" stroke="#047857" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+  <line x1="698" y1="214" x2="734" y2="262" stroke="#be123c" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+  <rect x="736" y="122" width="338" height="164" rx="9" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="754" y="146" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">🔍 UNKNOWN 主动查单推进器</text>
+<text x="754" y="166" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#1e293b">• 阶梯反查上游银行/支付渠道:</text>
+<text x="754" y="186" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">  5s → 15s → 1m → 5m → 30m</text>
+<text x="754" y="206" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#1e293b">• 拿到权威终态才准跃迁至</text>
+<text x="754" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#1e293b">  SUCCESS 或 FAILED!</text>
+<text x="754" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#be123c">✕ 严禁超时直接标 FAILED 退钱</text>
+<text x="754" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#1e293b">  (否则银行其实扣了钱 → 资损!)</text>
+
+  <!-- Bottom SQL CAS Guard & Illegal Reverse Ban -->
+  <rect x="52" y="316" width="646" height="94" rx="8" fill="#0f172a"/>
+  <text x="70" y="340" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#fde047">-- 单向状态机 CAS 焊死（防并发乱序回调覆盖终态！）</text>
+<text x="70" y="360" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#e2e8f0">UPDATE payments SET status = :new_status, updated_at = NOW()</text>
+<text x="70" y="380" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#86efac">WHERE payment_id = :id AND status IN (&#39;PROCESSING&#39;, &#39;UNKNOWN&#39;);</text>
+<text x="70" y="400" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#93c5fd">-- affected_rows == 0 → 幂等忽略并打审计告警！</text>
+
+  <rect x="722" y="316" width="352" height="94" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="734" y="333" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">🚫 严禁非法反向跃迁</text>
+<text x="734" y="353" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#9f1239">• SUCCESS 绝不回退成 PROCESSING/FAILED!</text>
+<text x="734" y="369.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#9f1239">• 退款必须走独立 REFUND 反向冲正单，</text>
+<text x="734" y="386" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#9f1239">  保留原支付单 SUCCESS 状态永久不变！</text>
+
+  <g>
+  <rect x="372.5" y="434" width="375" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">资金铁律：网络超时 ≠ 扣款失败！面对未知必须进入 UNKNOWN 并主动查单确认终态。</text>
+</g>
+  
+  <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">配合全局唯一 idempotency_key，哪怕支付网关重发 10 次回调，affected_rows 也只会有一次等于 1。</text>
+</svg>

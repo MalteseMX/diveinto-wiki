@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 642" width="1120" height="642" role="img" aria-labelledby="t desc">
+  <title id="t">协程时代头号隐蔽事故：一个同步阻塞操作如何把整条事件循环线程彻底冻死</title>
+  <desc id="desc">Python asyncio / Node.js / 早年 Java 虚拟线程 pinning 共同的头号死穴：协作式调度最怕「霸着茅坑不让位」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="642" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="640.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">单线程时间轴对比图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">协程时代头号隐蔽事故：一个同步阻塞操作如何把整条事件循环线程彻底冻死</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Python asyncio / Node.js / 早年 Java 虚拟线程 pinning 共同的头号死穴：协作式调度最怕「霸着茅坑不让位」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="500" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Time ruler -->
+  <text x="118" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">0 ms</text>
+  <text x="356" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">50 ms</text>
+  <text x="594" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">100 ms</text>
+  <text x="832" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">1000 ms</text>
+  <text x="1036" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#be123c">2050 ms</text>
+  <line x1="118" y1="130" x2="1050" y2="130" stroke="#94a3b8" stroke-width="1.3"/>
+
+  <!-- UPPER TRACK: Healthy Async -->
+  <rect x="44" y="142" width="1032" height="174" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <g>
+  <rect x="60" y="152" width="288" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="204" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">✓ 上轨：健康异步事件循环（总耗时 ≈ 105ms）</text>
+</g>
+
+  
+    <text x="112" y="203" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">请求 A</text>
+    
+      <rect x="122" y="192" width="54" height="22" rx="5" fill="#059669"/>
+      <text x="149" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">await</text>
+    
+      <rect x="178" y="192" width="354" height="22" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="355" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#475569">等待 DB 返回（线程已腾出服务 B/C/D!）</text>
+    
+      <rect x="534" y="192" width="50" height="22" rx="5" fill="#059669"/>
+      <text x="559" y="203" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">响应</text>
+    
+  
+    <text x="112" y="233" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">请求 B</text>
+    
+      <rect x="178" y="222" width="48" height="22" rx="5" fill="#0284c7"/>
+      <text x="202" y="233" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">await</text>
+    
+      <rect x="228" y="222" width="356" height="22" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="406" y="233" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#475569">异步等待中…</text>
+    
+      <rect x="586" y="222" width="42" height="22" rx="5" fill="#0284c7"/>
+      <text x="607" y="233" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">响应</text>
+    
+  
+    <text x="112" y="263" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">请求 C</text>
+    
+      <rect x="228" y="252" width="48" height="22" rx="5" fill="#7c3aed"/>
+      <text x="252" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">await</text>
+    
+      <rect x="278" y="252" width="350" height="22" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="453" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#475569">异步等待中…</text>
+    
+      <rect x="630" y="252" width="42" height="22" rx="5" fill="#7c3aed"/>
+      <text x="651" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">响应</text>
+    
+  
+    <text x="112" y="293" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">请求 D / /health</text>
+    
+      <rect x="278" y="282" width="48" height="22" rx="5" fill="#0d9488"/>
+      <text x="302" y="293" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">处理</text>
+    
+      <rect x="674" y="282" width="46" height="22" rx="5" fill="#059669"/>
+      <text x="697" y="293" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">200 OK</text>
+    
+  
+
+  <g>
+  <rect x="781" y="223" width="226" height="42" rx="21" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="894" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">4 个请求并发交错完成 · CPU 不空等!</text>
+</g>
+
+  <!-- LOWER TRACK: Sync Blocking Disaster -->
+  <rect x="44" y="338" width="1032" height="196" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.9"/>
+  <g>
+  <rect x="61" y="348" width="334" height="24" rx="12" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="228" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">✕ 下轨：混入 1 个同步阻塞调用（整条线程冻死 2000ms!）</text>
+</g>
+
+  <!-- Big red blocking bar on Request A -->
+  <text x="112" y="400" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">请求 A</text>
+  <rect x="122" y="388" width="846" height="26" rx="6" fill="#e11d48"/>
+  <text x="545" y="401" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">time.sleep(2)  或  同步 requests.get()  —  死占唯一事件循环线程整整 2000ms 不放手！</text>
+  <rect x="972" y="388" width="60" height="26" rx="6" fill="#9f1239"/>
+  <text x="1002" y="401" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">才返回</text>
+
+  <!-- B, C, D, /health frozen grey -->
+  
+    <text x="112" y="434" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#475569">请求 B</text>
+    <rect x="122" y="424" width="846" height="20" rx="5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 2"/>
+    <text x="545" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#334155">全部干等！哪怕只耗 1ms 的简单接口也被连累超时！</text>
+    <rect x="972" y="424" width="72" height="20" rx="5" fill="#64748b"/><text x="1008" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#fff">排队中…</text>
+    
+    <text x="112" y="460" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#475569">请求 C</text>
+    <rect x="122" y="450" width="846" height="20" rx="5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 2"/>
+    <text x="545" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#334155">全部干等！哪怕只耗 1ms 的简单接口也被连累超时！</text>
+    <rect x="972" y="450" width="72" height="20" rx="5" fill="#64748b"/><text x="1008" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#fff">排队中…</text>
+    
+    <text x="112" y="486" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#475569">请求 D</text>
+    <rect x="122" y="476" width="846" height="20" rx="5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 2"/>
+    <text x="545" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#334155">全部干等！哪怕只耗 1ms 的简单接口也被连累超时！</text>
+    <rect x="972" y="476" width="72" height="20" rx="5" fill="#64748b"/><text x="1008" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#fff">排队中…</text>
+    
+    <text x="112" y="512" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#be123c">K8s /health</text>
+    <rect x="122" y="502" width="846" height="20" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1" stroke-dasharray="4 2"/>
+    <text x="545" y="512" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#9f1239">连健康检查探针都被冻住 → 判定 Pod 挂死，触发无限重启风暴!</text>
+    <rect x="972" y="502" width="72" height="20" rx="5" fill="#e11d48"/><text x="1008" y="512" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">超时红灯!</text>
+    
+
+  <!-- Bottom iron rule -->
+  <rect x="44" y="548" width="1032" height="44" rx="10" fill="#0f172a"/>
+  <text x="560" y="570" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#fde68a">⚡ 异步世界铁律：宁可多花 5 分钟换异步驱动（httpx/asyncpg）或丢进线程池（to_thread），也绝不在事件循环里阻塞哪怕 100ms！</text>
+
+  <line x1="32" y1="600" x2="1088" y2="600" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="620" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查线索：CPU 使用率明明只有 2%，QPS 却暴跌、接口全线超时 → 第一时间查事件循环里是否混入了同步 I/O 或重 CPU 运算！</text>
+</svg>

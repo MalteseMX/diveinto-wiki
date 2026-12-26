@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 596" width="1120" height="596" role="img" aria-labelledby="t desc">
+  <title id="t">Cosign 无密钥签名（Fulcio + Rekor）与准入验签阻断</title>
+  <desc id="desc">用短命证书 + 公共透明账本替代长期私钥，把“谁在哪条流水线构建”的防伪证明一路验到 K8s Pod 创建前</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="596" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="594.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="118" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="91" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Sigstore / SLSA</text>
+  <text x="164" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Cosign 无密钥签名（Fulcio + Rekor）与准入验签阻断</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用短命证书 + 公共透明账本替代长期私钥，把“谁在哪条流水线构建”的防伪证明一路验到 K8s Pod 创建前</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: CI Signing Side -->
+  <g filter="url(#sh)">
+  <rect x="46" y="112" width="300" height="332" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+  <rect x="46.85" y="112.85" width="298.3" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="46.85" y="134" width="298.3" height="12.85" fill="#e0f2fe"/>
+  <text x="196" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">CI 签名端（Build 完成瞬间）</text>
+  <line x1="47" y1="146.5" x2="345" y2="146.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="64" y="162" width="264" height="56" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="196" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">① 内存生成阅后即焚密钥对</text>
+  <text x="196" y="201" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">零长期私钥落盘！用完即销毁</text>
+
+  <rect x="64" y="236" width="264" height="72" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="196" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">③ 给镜像 Digest + SLSA 签名</text>
+  <text x="196" y="277" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">SLSA Provenance 溯源 JSON</text>
+<text x="196" y="293" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">（Commit / 命令 / Runner / 依赖哈希）</text>
+
+  <rect x="64" y="326" width="264" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="196" y="345" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">销毁临时私钥，上传附件</text>
+  <text x="196" y="365" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#047857">将 .sig 与 .att 存回 Harbor</text>
+
+  <g>
+  <rect x="68" y="402" width="256" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="196" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">无密钥签名 = 不再怕私钥泄漏！</text>
+</g>
+
+  <!-- Center: Sigstore Components -->
+  <g filter="url(#sh)">
+  <rect x="410" y="112" width="300" height="332" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.7"/>
+  <rect x="410.85" y="112.85" width="298.3" height="34" rx="9" fill="#ede9fe"/>
+  <rect x="410.85" y="134" width="298.3" height="12.85" fill="#ede9fe"/>
+  <text x="560" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">Sigstore 信任公证层</text>
+  <line x1="411" y1="146.5" x2="709" y2="146.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="428" y="166" width="264" height="106" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="560" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">② Fulcio CA（短命发证）</text>
+  <text x="444" y="211" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#64748b">校验 GitHub OIDC 身份令牌 → 签发</text>
+<text x="444" y="229" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#64748b">仅活 10 分钟的代码签名证书，焊死：</text>
+<text x="444" y="247" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.7" font-weight="700" fill="#312e81">ci.yml@refs/heads/main</text>
+
+  <rect x="428" y="296" width="264" height="114" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="560" y="317" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">④ Rekor 不可篡改透明日志</text>
+  <text x="444" y="342" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#64748b">只增不删的公共账本（类似 CT 日志）</text>
+<text x="444" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#64748b">留下不可篡改的时间戳证明：</text>
+<text x="444" y="378" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#64748b">“签名发生时，短命证书确实有效！”</text>
+
+  <!-- Arrows CI <-> Sigstore -->
+  <line x1="346" y1="190" x2="426" y2="204" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <text x="378" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#4c1d95">OIDC</text>
+  <line x1="346" y1="274" x2="426" y2="332" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-am)"/>
+  <text x="382" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">写入日志</text>
+
+  <!-- Right: Production K8s Admission -->
+  <g filter="url(#sh)">
+  <rect x="774" y="112" width="300" height="332" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+  <rect x="774.85" y="112.85" width="298.3" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="774.85" y="134" width="298.3" height="12.85" fill="#d1fae5"/>
+  <text x="924" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">生产 K8s（准入验签网关）</text>
+  <line x1="775" y1="146.5" x2="1073" y2="146.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="792" y="166" width="264" height="98" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="924" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">⑤ Kyverno / Policy Controller</text>
+  <text x="808" y="211" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 镜像是否具备合法 Cosign 签名？</text>
+<text x="808" y="229" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 证书 sub 是否来自主干 CI？</text>
+<text x="808" y="247" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 镜像字节是否被仓库偷换？</text>
+
+  <line x1="710" y1="220" x2="790" y2="210" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-vi)"/>
+  <line x1="710" y1="348" x2="790" y2="230" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+
+  <rect x="792" y="286" width="264" height="58" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="924" y="307" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">✅ 官方主干 CI 签名镜像</text>
+  <text x="924" y="327" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">放行创建生产 Pod</text>
+
+  <rect x="792" y="360" width="264" height="64" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="924" y="381" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">❌ 张三本地手推的未签名镜像</text>
+  <text x="924" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#be123c">Admission webhook denied!</text>
+
+  <!-- Bottom SLSA scale -->
+  <rect x="46" y="464" width="1028" height="72" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="64" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">SLSA 构建溯源等级（v1.0 Build Track）</text>
+  
+    <rect x="64" y="498" width="180" height="28" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+    <text x="76" y="512" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">L0</text>
+    <text x="100" y="512" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">无保证</text>
+  
+    <rect x="256" y="498" width="236" height="28" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+    <text x="268" y="512" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">L1</text>
+    <text x="292" y="512" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#0c4a6e">自动生成构建溯源文档</text>
+  
+    <rect x="504" y="498" width="266" height="28" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.3"/>
+    <text x="516" y="512" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">L2</text>
+    <text x="540" y="512" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#312e81">托管 CI 构建 + 签名防篡改</text>
+  
+    <rect x="782" y="498" width="274" height="28" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+    <text x="794" y="512" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">L3</text>
+    <text x="818" y="512" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#064e3b">强隔离构建环境 + 零本地手工凭据</text>
+  
+  
+  <line x1="32" y1="554" x2="1088" y2="554" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="574" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">企业内网合规提示：Sigstore 的 Fulcio 与 Rekor 均支持私有化自建，不必把构建元数据暴露到公网账本。</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">Deadline 超时预算全链路传递与级联取消时序图</title>
+  <desc id="desc">1000ms 总预算如何在 A → B → C 间自动递减，并在超时瞬间同步叫停止损</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">横向时间轴图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Deadline 超时预算全链路传递与级联取消时序图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">1000ms 总预算如何在 A → B → C 间自动递减，并在超时瞬间同步叫停止损</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="210" y1="126" x2="1050" y2="126" stroke="#475569" stroke-width="2"/><line x1="210" y1="118" x2="210" y2="134" stroke="#475569" stroke-width="1.5"/><text x="210" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">0ms</text><line x1="350" y1="118" x2="350" y2="134" stroke="#475569" stroke-width="1.5"/><text x="350" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">200ms</text><line x1="490" y1="118" x2="490" y2="134" stroke="#475569" stroke-width="1.5"/><text x="490" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">400ms</text><line x1="560" y1="118" x2="560" y2="134" stroke="#475569" stroke-width="1.5"/><text x="560" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">500ms</text><line x1="630" y1="118" x2="630" y2="134" stroke="#475569" stroke-width="1.5"/><text x="630" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">600ms</text><line x1="770" y1="118" x2="770" y2="134" stroke="#475569" stroke-width="1.5"/><text x="770" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">800ms</text><line x1="910" y1="118" x2="910" y2="134" stroke="#be123c" stroke-width="2.6"/><text x="910" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#be123c">1000ms</text><line x1="1050" y1="118" x2="1050" y2="134" stroke="#475569" stroke-width="1.5"/><text x="1050" y="106" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#475569">1200ms</text><line x1="910" y1="134" x2="910" y2="452" stroke="#e11d48" stroke-width="3" stroke-dasharray="7 4"/><g>
+  <rect x="822" y="456" width="176" height="24" rx="12" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="910" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">总截止线 Deadline (1000ms)</text>
+</g><g filter="url(#sh)">
+  <rect x="34" y="154" width="156" height="52" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+</g><text x="112" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">Client / 网关</text><text x="112" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">发起总预算</text><line x1="210" y1="180" x2="1050" y2="180" stroke="#e2e8f0" stroke-width="1"/><rect x="210" y="162" width="700" height="36" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/><text x="560" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0f172a">Deadline = +1000ms   (grpc-timeout: 1000m)</text><g filter="url(#sh)">
+  <rect x="34" y="226" width="156" height="52" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+</g><text x="112" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">订单服务 A</text><text x="112" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">自身耗时 200ms</text><line x1="210" y1="252" x2="1050" y2="252" stroke="#e2e8f0" stroke-width="1"/><rect x="210" y="234" width="140" height="36" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/><text x="280" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">200ms</text><rect x="350" y="238" width="560" height="28" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/><text x="630" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#475569">等待 B 返回（透传 grpc-timeout: 800m）</text><line x1="350" y1="270" x2="350" y2="304" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/><g filter="url(#sh)">
+  <rect x="34" y="298" width="156" height="52" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+</g><text x="112" y="317" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">优惠券服务 B</text><text x="112" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">自身耗时 300ms</text><line x1="210" y1="324" x2="1050" y2="324" stroke="#e2e8f0" stroke-width="1"/><rect x="350" y="306" width="210" height="36" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="455" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">300ms</text><rect x="560" y="310" width="350" height="28" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/><text x="735" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#475569">等待 C（透传 grpc-timeout: 500m）</text><line x1="560" y1="342" x2="560" y2="376" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/><g filter="url(#sh)">
+  <rect x="34" y="370" width="156" height="52" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+</g><text x="112" y="389" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">DB 服务 C</text><text x="112" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">执行慢 SQL</text><line x1="210" y1="396" x2="1050" y2="396" stroke="#e2e8f0" stroke-width="1"/><rect x="560" y="378" width="350" height="36" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/><text x="735" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">慢 SQL 执 行 中 ... (500ms)</text><rect x="918" y="378" width="152" height="36" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 3"/><text x="994" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#64748b">已止损！不再空跑</text><g>
+  <rect x="834" y="418" width="152" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="910" y="429" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fff">DEADLINE_EXCEEDED</text>
+</g><path d="M 892 376 L 892 336" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><path d="M 892 310 L 892 264" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><path d="M 892 238 L 892 192" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><rect x="34" y="494" width="1052" height="48" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="46" y="512" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#92400e">止损真相：如果没有逐级传递 ctx / grpc-timeout，即使网关已在 t=1000ms 报错返回，服务 C 仍会继续空跑到 t=3500ms，变成拖死连接池的僵尸请求！</text>
+  
+</svg>

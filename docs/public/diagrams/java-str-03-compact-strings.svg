@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">JDK 8 char[] vs JDK 9+ Compact Strings (byte[] + coder) 内存布局对比</title>
+  <desc id="desc">线上绝大多数字符串都是 ASCII/Latin-1（ID、JSON key、URL），砍掉高字节的 0x00 立省近一半字符数组内存！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存布局对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">JDK 8 char[] vs JDK 9+ Compact Strings (byte[] + coder) 内存布局对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">线上绝大多数字符串都是 ASCII/Latin-1（ID、JSON key、URL），砍掉高字节的 0x00 立省近一半字符数组内存！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="444" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="48" y="118" width="1024" height="122" rx="12" fill="#fff" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="48.85" y="118.85" width="1022.3" height="32" rx="11" fill="#ffe4e6"/>
+  <rect x="48.85" y="138" width="1022.3" height="12.85" fill="#ffe4e6"/>
+  <text x="560" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">JDK 8（固定 char[]，每字符一律强制 2 字节 UTF-16）</text>
+  <line x1="49" y1="150.5" x2="1071" y2="150.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="83.5" y="181" width="61" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="114" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#1e293b">&quot;Java&quot;</text>
+</g>
+<rect x="186" y="168" width="48" height="44" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="210" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#881337">00</text>
+<rect x="236" y="168" width="48" height="44" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="260" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">4A</text>
+<text x="260" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">&#39;J&#39;</text>
+<rect x="302" y="168" width="48" height="44" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="326" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#881337">00</text>
+<rect x="352" y="168" width="48" height="44" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="376" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">61</text>
+<text x="376" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">&#39;a&#39;</text>
+<rect x="418" y="168" width="48" height="44" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="442" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#881337">00</text>
+<rect x="468" y="168" width="48" height="44" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="492" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">76</text>
+<text x="492" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">&#39;v&#39;</text>
+<rect x="534" y="168" width="48" height="44" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="558" y="190" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#881337">00</text>
+<rect x="584" y="168" width="48" height="44" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="608" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">61</text>
+<text x="608" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">&#39;a&#39;</text>
+<rect x="668" y="162" width="382" height="64" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="680" y="179" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">占 8 字节 · 一半都是无意义的 00！</text>
+<text x="680" y="199" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">4 个高位 0x00 纯属浪费，还挤爆 CPU L1/L2 缓存并拖慢 GC。</text>
+<g filter="url(#sh)">
+  <rect x="48" y="260" width="1024" height="122" rx="12" fill="#fff" stroke="#059669" stroke-width="1.9"/>
+  <rect x="48.95" y="260.95" width="1022.1" height="32" rx="11" fill="#d1fae5"/>
+  <rect x="48.95" y="280" width="1022.1" height="12.95" fill="#d1fae5"/>
+  <text x="560" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">JDK 9+ / JDK 25 Compact Strings · 纯英文 / Latin-1 字符串</text>
+  <line x1="49" y1="292.5" x2="1071" y2="292.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="83.5" y="323" width="61" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="114" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">&quot;Java&quot;</text>
+</g>
+<g>
+  <rect x="185" y="316" width="130" height="36" rx="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="250" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#134e4a">coder = 0 (LATIN1)</text>
+</g>
+<rect x="338" y="312" width="54" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="365" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">4A</text>
+<text x="365" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#047857">&#39;J&#39;</text>
+<rect x="400" y="312" width="54" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="427" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">61</text>
+<text x="427" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#047857">&#39;a&#39;</text>
+<rect x="462" y="312" width="54" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="489" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">76</text>
+<text x="489" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#047857">&#39;v&#39;</text>
+<rect x="524" y="312" width="54" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="551" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">61</text>
+<text x="551" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#047857">&#39;a&#39;</text>
+<rect x="588" y="312" width="62" height="44" rx="5" fill="none" stroke="#059669" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="619" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">省 4B</text>
+<rect x="668" y="304" width="382" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="680" y="321" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">仅占 4 字节（立省 50% 数组内存！）</text>
+<text x="680" y="341" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">全字符 ≤ 0xFF 即启用 LATIN1，每字符 1 字节，缓存命中率翻倍。</text>
+<g filter="url(#sh)">
+  <rect x="48" y="402" width="1024" height="122" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="48.85" y="402.85" width="1022.3" height="32" rx="11" fill="#fef3c7"/>
+  <rect x="48.85" y="422" width="1022.3" height="12.85" fill="#fef3c7"/>
+  <text x="560" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#78350f">JDK 9+ / JDK 25 · 哪怕只混入 1 个中文字符（如 &quot;Java中&quot;）→ 整串切回 UTF-16</text>
+  <line x1="49" y1="434.5" x2="1071" y2="434.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="78.5" y="463" width="71" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="114" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#78350f">&quot;Java中&quot;</text>
+</g>
+<g>
+  <rect x="185" y="456" width="126" height="36" rx="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="248" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">coder = 1 (UTF16)</text>
+</g>
+<rect x="326" y="452" width="34" height="44" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="343" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#92400e">00</text>
+<rect x="362" y="452" width="34" height="44" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="379" y="469" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">4A</text>
+<text x="379" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">&#39;J&#39;</text>
+<rect x="404" y="452" width="34" height="44" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="421" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#92400e">00</text>
+<rect x="440" y="452" width="34" height="44" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="457" y="469" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">61</text>
+<text x="457" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">&#39;a&#39;</text>
+<rect x="482" y="452" width="34" height="44" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="499" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#92400e">00</text>
+<rect x="518" y="452" width="34" height="44" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="535" y="469" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">76</text>
+<text x="535" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">&#39;v&#39;</text>
+<rect x="560" y="452" width="34" height="44" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="577" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#92400e">00</text>
+<rect x="596" y="452" width="34" height="44" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="613" y="469" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">61</text>
+<text x="613" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">&#39;a&#39;</text>
+<rect x="638" y="452" width="34" height="44" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="655" y="474" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">4E</text>
+<rect x="674" y="452" width="34" height="44" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="691" y="469" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">2D</text>
+<text x="691" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">&#39;中&#39;</text>
+<rect x="726" y="446" width="324" height="64" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="738" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">占 10 字节（整串不可混装 1B 与 2B！）</text>
+<text x="738" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">为了保证 charAt(i) 仍是 O(1) 随机寻址，</text>
+<text x="738" y="499.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">一颗 U+4E2D 会让前面 4 个英文陪着变 2B。</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">为什么实测纯英文 30.57 MB vs 纯中文 53.41 MB（1.75x 而非 2.00x）？因为每条 String 的对象头与 byte[] 数组头开销是固定不变的！</text>
+</svg>

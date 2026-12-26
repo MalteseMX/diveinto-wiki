@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">为什么解构 reactive 对象会丢失响应式（以及 toRefs 如何修复）</title>
+  <desc id="desc">本质原因：Proxy 只能拦截属性读写；直接解构基本类型字段只拷贝了值，脱离了代理外壳</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Vue 3 原理</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">为什么解构 reactive 对象会丢失响应式（以及 toRefs 如何修复）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">本质原因：Proxy 只能拦截属性读写；直接解构基本类型字段只拷贝了值，脱离了代理外壳</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left card: Normal user.name -->
+  <g filter="url(#sh)">
+  <rect x="32" y="104" width="332" height="374" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="32.75" y="104.75" width="330.5" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="32.75" y="130" width="330.5" height="12.75" fill="#d1fae5"/>
+  <text x="198" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✓ 正常访问 user.name</text>
+  <line x1="33" y1="142.5" x2="363" y2="142.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="64" y="164" width="268" height="72" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <text x="198" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">Proxy 外壳 (reactive)</text>
+  <g>
+  <rect x="96" y="202" width="204" height="24" rx="12" fill="#d1fae5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="198" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">{ name: &quot;Alice&quot;, age: 20 }</text>
+</g>
+
+  <line x1="198" y1="236" x2="198" y2="274" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="102" y="242" width="192" height="20" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="198" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">经过 get / set 拦截器</text>
+</g>
+
+  <rect x="64" y="280" width="268" height="80" rx="9" fill="#ffffff" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="198" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#134e4a">读: user.name</text>
+  <text x="198" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">→ track() 收集依赖</text>
+  <text x="198" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#064e3b">写: user.name = &quot;Bob&quot; → trigger()</text>
+
+  <g>
+  <rect x="90" y="388" width="216" height="32" rx="16" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="198" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">✓ 视图精准同步更新</text>
+</g>
+  <text x="198" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">始终通过 Proxy 对象读写属性</text>
+
+  <!-- Middle card: Destructure loses reactivity -->
+  <g filter="url(#sh)">
+  <rect x="394" y="104" width="332" height="374" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="394.75" y="104.75" width="330.5" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="394.75" y="130" width="330.5" height="12.75" fill="#ffe4e6"/>
+  <text x="560" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#881337">✕ const { name } = user</text>
+  <line x1="395" y1="142.5" x2="725" y2="142.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="426" y="164" width="268" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="560" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">Proxy 外壳 (原对象)</text>
+  <g>
+  <rect x="458" y="202" width="204" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="560" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#64748b">{ name: &quot;Alice&quot;, age: 20 }</text>
+</g>
+
+  <!-- Broken link -->
+  <line x1="560" y1="236" x2="560" y2="278" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="560" cy="257" r="12" fill="#e11d48"/>
+  <text x="560" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">✕</text>
+  <g>
+  <rect x="578" y="246" width="120" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="638" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">只拷贝了值副本!</text>
+</g>
+
+  <rect x="426" y="280" width="268" height="80" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="560" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">普通局部变量 name = &quot;Alice&quot;</text>
+  <text x="560" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">已彻底斩断与 Proxy 的联系</text>
+  <text x="560" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">改它只是改了内存里的孤立字符串</text>
+
+  <g>
+  <rect x="452" y="388" width="216" height="32" rx="16" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="560" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">✕ 响应式彻底丢失!</text>
+</g>
+  <text x="560" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">整体赋值 state = newObj 同样断链</text>
+
+  <!-- Right card: toRefs(user) -->
+  <g filter="url(#sh)">
+  <rect x="756" y="104" width="332" height="374" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="756.75" y="104.75" width="330.5" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="756.75" y="130" width="330.5" height="12.75" fill="#e0f2fe"/>
+  <text x="922" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#0c4a6e">✓ const { name } = toRefs(user)</text>
+  <line x1="757" y1="142.5" x2="1087" y2="142.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="788" y="164" width="268" height="72" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="922" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">Proxy 外壳 (原对象)</text>
+  <g>
+  <rect x="820" y="202" width="204" height="24" rx="12" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1"/>
+  <text x="922" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">{ name: &quot;Alice&quot;, age: 20 }</text>
+</g>
+
+  <!-- Dashed proxy-back arrow -->
+  <line x1="922" y1="280" x2="922" y2="239" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 3" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="932" y="248" width="132" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="998" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">回指 userProxy.name</text>
+</g>
+
+  <rect x="788" y="280" width="268" height="80" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="922" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">ObjectRefImpl 包装对象</text>
+  <text x="922" y="325" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#1e293b">get value() → return user.name</text>
+  <text x="922" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#1e293b">set value(v) → user.name = v</text>
+
+  <g>
+  <rect x="814" y="388" width="216" height="32" rx="16" fill="#0284c7" stroke="none" stroke-width="1"/>
+  <text x="922" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">✓ 保留响应式 (用 name.value)</text>
+</g>
+  <text x="922" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">同理：解构 Pinia 用 storeToRefs()</text>
+
+  <!-- Bottom tip -->
+  <rect x="32" y="494" width="1056" height="54" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="511" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">工程默认选型贴士：日常首选 ref()</text>
+<text x="44" y="531" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">ref() 通过固定外壳的 .value 访问，既不怕解构丢失响应，又支持整体重新赋值（list.value = newList）；reactive() 怕解构也怕整体替换。</text>
+  
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记住：Proxy 代理的是「对象引用本身」，而不是你拷贝出来的某个孤立字符串或数字。</text>
+</svg>

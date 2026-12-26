@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 630" width="1120" height="630" role="img" aria-labelledby="t desc">
+  <title id="t">指令重排序制造 (x=0, y=0) 的微观时序 与 happens-before 六大规则</title>
+  <desc id="desc">左边亲眼看懂写缓冲如何违背直觉；右边用六块积木搭起跨线程可见性的铁律契约</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="630" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="628.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右因果对照图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">指令重排序制造 (x=0, y=0) 的微观时序 与 happens-before 六大规则</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">左边亲眼看懂写缓冲如何违背直觉；右边用六块积木搭起跨线程可见性的铁律契约</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="104" width="492" height="404" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+<text x="282" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#881337">微观事故：为什么会出现 (x=0, y=0)？</text>
+<text x="282" y="150" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#9f1239">初始共享主内存：a = 0, b = 0（无 volatile / 无锁）</text>
+<g filter="url(#sh)">
+  <rect x="56" y="168" width="186" height="226" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="56.7" y="168.7" width="184.6" height="28" rx="9" fill="#f0f9ff"/>
+  <rect x="56.7" y="184" width="184.6" height="12.7" fill="#f0f9ff"/>
+  <text x="149" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">线程 A · Core 0</text>
+  <line x1="57" y1="196.5" x2="241" y2="196.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="149" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">a = 1; x = b;</text>
+<rect x="68" y="232" width="162" height="38" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="149" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">t1: a=1 塞进 Store Buffer</text>
+<text x="149" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">（异步未刷进主内存！）</text>
+<rect x="68" y="280" width="162" height="44" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="149" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">t2: 读共享 b 拿到 0</text>
+<text x="149" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">⇒ x = 0 !</text>
+<rect x="68" y="336" width="162" height="42" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="149" y="357" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">t3: Buffer 才刷出 a=1</text>
+<g filter="url(#sh)">
+  <rect x="322" y="168" width="186" height="226" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="322.7" y="168.7" width="184.6" height="28" rx="9" fill="#eef2ff"/>
+  <rect x="322.7" y="184" width="184.6" height="12.7" fill="#eef2ff"/>
+  <text x="415" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">线程 B · Core 1</text>
+  <line x1="323" y1="196.5" x2="507" y2="196.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="415" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">b = 1; y = a;</text>
+<rect x="334" y="232" width="162" height="38" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="415" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">t1: b=1 塞进 Store Buffer</text>
+<text x="415" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">（异步未刷进主内存！）</text>
+<rect x="334" y="280" width="162" height="44" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="415" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">t2: 读共享 a 拿到 0</text>
+<text x="415" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">⇒ y = 0 !</text>
+<rect x="334" y="336" width="162" height="42" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="415" y="357" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">t3: Buffer 才刷出 b=1</text>
+<rect x="252" y="274" width="60" height="58" rx="8" fill="#1e293b"/>
+<text x="282" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#e2e8f0">RAM</text>
+<text x="282" y="307" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#fda4af">a=0</text>
+<text x="282" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#fda4af">b=0</text>
+<line x1="252" y1="302" x2="232" y2="302" stroke="#be123c" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<line x1="312" y1="302" x2="332" y2="302" stroke="#be123c" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+<rect x="86" y="412" width="392" height="74" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+<text x="282" y="436" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#881337">最终结果：x = 0,  y = 0</text>
+<text x="282" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">单线程视角「读和写好像交换了顺序」，这就是内存重排序！</text>
+<rect x="552" y="104" width="532" height="404" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="818" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#134e4a">happens-before 六大规则（可见性因果桥）</text>
+<text x="818" y="150" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#115e59">满足任意组合，即可无需揣测 CPU 细节就获得 100% 确定性可见</text>
+<g filter="url(#sh)">
+  <rect x="570" y="172" width="242" height="66" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+</g>
+<circle cx="592" cy="194" r="11" fill="#0f766e"/>
+<text x="592" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">①</text>
+<text x="610" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">程序次序规则</text>
+<text x="584" y="217" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">同一线程内，代码顺序在前的操作 hb 在后的操作</text>
+<g filter="url(#sh)">
+  <rect x="822" y="172" width="242" height="66" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+</g>
+<circle cx="844" cy="194" r="11" fill="#0f766e"/>
+<text x="844" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">②</text>
+<text x="862" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">监视器锁规则</text>
+<text x="836" y="217" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">解锁 unlock hb 后续对同一把锁的加锁 lock</text>
+<g filter="url(#sh)">
+  <rect x="570" y="250" width="242" height="66" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+</g>
+<circle cx="592" cy="272" r="11" fill="#0f766e"/>
+<text x="592" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">③</text>
+<text x="610" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">volatile 变量规则</text>
+<text x="584" y="295" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">写 volatile 变量 hb 后续对该变量的读</text>
+<g filter="url(#sh)">
+  <rect x="822" y="250" width="242" height="66" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+</g>
+<circle cx="844" cy="272" r="11" fill="#0f766e"/>
+<text x="844" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">④</text>
+<text x="862" y="272" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">线程启动规则</text>
+<text x="836" y="295" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">t.start() hb 线程 t 内的任意第一条动作</text>
+<g filter="url(#sh)">
+  <rect x="570" y="328" width="242" height="66" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+</g>
+<circle cx="592" cy="350" r="11" fill="#0f766e"/>
+<text x="592" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">⑤</text>
+<text x="610" y="350" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#134e4a">线程终止规则</text>
+<text x="584" y="373" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">线程 t 内末句 hb 其他线程 t.join() 返回</text>
+<g filter="url(#sh)">
+  <rect x="822" y="328" width="242" height="66" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+</g>
+<circle cx="844" cy="350" r="11" fill="#047857"/>
+<text x="844" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">⑥</text>
+<text x="862" y="350" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">传递性（核心粘合剂）</text>
+<text x="836" y="373" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">若 A hb B 且 B hb C，则必然 A hb C！</text>
+<rect x="570" y="416" width="494" height="70" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="817" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">传递性因果桥示例</text>
+<g>
+  <rect x="590" y="450" width="72" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="626" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">操作 A</text>
+</g>
+<line x1="664" y1="462" x2="750" y2="462" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<text x="707" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">hb</text>
+<g>
+  <rect x="743" y="450" width="94" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="790" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">volatile/锁 B</text>
+</g>
+<line x1="839" y1="462" x2="926" y2="462" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<text x="882" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">hb</text>
+<g>
+  <rect x="930" y="450" width="72" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="966" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">操作 C</text>
+</g>
+<path d="M 626 474 Q 796 495 966 474" fill="none" stroke="#047857" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+<rect x="36" y="522" width="1048" height="56" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="539" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">记住铁律：happens-before 根本不是「物理时间谁先发生」！</text>
+<text x="48" y="559" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">A happens-before B 的真正含义是：A 的执行结果对 B 一定可见。只要不影响最终可见性结果（as-if-serial），编译器和 CPU 依然可以偷偷重排优化！</text>
+  <line x1="32" y1="588" x2="1088" y2="588" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="608" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">补充还有管程/中断/对象终结规则，以上 6 条足以推导 99% 的 Java 并发可见性问题</text>
+</svg>

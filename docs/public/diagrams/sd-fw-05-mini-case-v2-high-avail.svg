@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 552" width="1120" height="552" role="img" aria-labelledby="t desc">
+  <title id="t">DocShare 演进（V2 终态）：异步统计链路、ClickHouse 列式聚合与高可用容灾拓扑</title>
+  <desc id="desc">把核心 OLTP 与高频异步统计物理隔离，再叠加 Multi-AZ 同步备实现真正高可用</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="552" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="550.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分层分布式架构拓扑图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">DocShare 演进（V2 终态）：异步统计链路、ClickHouse 列式聚合与高可用容灾拓扑</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把核心 OLTP 与高频异步统计物理隔离，再叠加 Multi-AZ 同步备实现真正高可用</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="410" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Layer 1: Edge -->
+  <g>
+  <rect x="230" y="110" width="660" height="32" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="560" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">全球边缘接入层：GeoDNS / WAF / CDN（静态文件与缩略图直达 S3 多区副本）</text>
+</g>
+  <line x1="560" y1="142" x2="560" y2="168" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Layer 2: Multi-AZ Stateless API -->
+  <rect x="110" y="170" width="900" height="72" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="560" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">同城双可用区 Multi-AZ 无状态 API 集群（K8s HPA 弹性扩缩）</text>
+  <g>
+  <rect x="180" y="200" width="280" height="28" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="320" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">AZ-A · DocShare Pods + L1 缓存</text>
+</g>
+  <g>
+  <rect x="660" y="200" width="280" height="28" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="800" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">AZ-B · DocShare Pods + L1 缓存</text>
+</g>
+
+  <!-- Split into OLTP path (left) & Async Analytics path (right) -->
+  <line x1="360" y1="242" x2="290" y2="278" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <line x1="760" y1="242" x2="810" y2="278" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+
+  <!-- Left: Online OLTP + HA -->
+  <g filter="url(#sh)">
+  <rect x="64" y="280" width="468" height="170" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="64.7" y="280.7" width="466.6" height="30" rx="9" fill="#e0e7ff"/>
+  <rect x="64.7" y="298" width="466.6" height="12.7" fill="#e0e7ff"/>
+  <text x="298" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">在线核心 OLTP 链路（强一致 · 秒级切换）</text>
+  <line x1="65" y1="310.5" x2="531" y2="310.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="90" y="330" width="180" height="36" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="180" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">Redis Cluster 主备</text>
+</g>
+  <g>
+  <rect x="291" y="330" width="214" height="36" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="398" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#312e81">PG 主 (AZ-A) ⇄ 同步备 (AZ-B)</text>
+</g>
+  <text x="298" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">• 异地跨区异步冷备 + 每日自动恢复校验</text>
+<text x="298" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">• 读写分离：分析统计绝不碰主库!</text>
+
+  <!-- Right: Async Kafka -> ClickHouse Analytics -->
+  <g filter="url(#sh)">
+  <rect x="564" y="280" width="492" height="170" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="564.7" y="280.7" width="490.6" height="30" rx="9" fill="#fef3c7"/>
+  <rect x="564.7" y="298" width="490.6" height="12.7" fill="#fef3c7"/>
+  <text x="810" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">异步统计与审计链路（Kafka 削峰 + ClickHouse）</text>
+  <line x1="565" y1="310.5" x2="1055" y2="310.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="587" y="330" width="146" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="660" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">Kafka 异步队列</text>
+</g>
+  <line x1="733" y1="348" x2="768" y2="348" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="770" y="330" width="144" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="842" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">Flink 批攒流聚合</text>
+</g>
+  <line x1="914" y1="348" x2="944" y2="348" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="946" y="330" width="100" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="996" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">ClickHouse</text>
+</g>
+  <text x="810" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">• 浏览量/下载报表/审计日志异步落列式库，零拖慢主链路!</text>
+<text x="810" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">• Prometheus + OpenTelemetry + 告警值班闭环</text>
+
+  <g>
+  <rect x="372.5" y="466" width="375" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">终态特征：无单点故障（Multi-AZ） · 读/写/分析彻底物理隔离 · 故障可秒级降级止血</text>
+</g>
+  
+  <line x1="32" y1="510" x2="1088" y2="510" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="530" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">完整架构画龙点睛：不仅要讲“正常时多快”，还要讲清楚“某个 AZ 断电时流量怎么在秒级切走”。</text>
+</svg>

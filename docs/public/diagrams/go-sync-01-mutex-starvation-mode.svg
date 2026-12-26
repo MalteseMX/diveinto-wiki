@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">sync.Mutex 正常模式（新兵插队高吞吐）vs 饥饿模式（等待超 1ms 精准递锁）</title>
+  <desc id="desc">Go 互斥锁如何兼得「多核高吞吐」与「绝不把倒霉的等待协程饿死」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">sync.Mutex 正常模式（新兵插队高吞吐）vs 饥饿模式（等待超 1ms 精准递锁）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Go 互斥锁如何兼得「多核高吞吐」与「绝不把倒霉的等待协程饿死」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top transition arrow: Normal -> Starvation -->
+  <path d="M 380 144 C 490 108, 630 108, 740 144" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="382" y="110" width="356" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="560" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">切换红线：队首 G老1 等待时间 &gt; 1 ms → 切入饥饿模式</text>
+</g>
+
+  <!-- LEFT: Normal Mode -->
+  <g filter="url(#sh)">
+  <rect x="40" y="158" width="490" height="312" rx="12" fill="#f8fafc" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="40.9" y="158.9" width="488.2" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="40.9" y="184" width="488.2" height="12.9" fill="#e0f2fe"/>
+  <text x="285" y="177" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">正常模式（Normal Mode · 高吞吐优先）</text>
+  <line x1="41" y1="196.5" x2="529" y2="196.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Waiting FIFO Queue -->
+  <text x="132" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#475569">等待队列 (FIFO)</text>
+  <rect x="60" y="230" width="72" height="48" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="96" y="250.16" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#78350f">G老1</text>
+<text x="96" y="265.52" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">刚唤醒</text>
+  <rect x="140" y="230" width="72" height="48" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="176" y="250.16" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">G老2</text>
+<text x="176" y="265.52" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">排队中</text>
+
+  <!-- Mutex Box -->
+  <rect x="242" y="218" width="102" height="70" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="293" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">🔒 Mutex</text>
+  <text x="293" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#0369a1">starving = 0</text>
+
+  <!-- Hot G_new spinning -->
+  <rect x="374" y="218" width="136" height="70" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="442" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">G新（热 CPU）</text>
+  <text x="442" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">正在核上自旋抢锁</text>
+
+  <!-- Competition arrows -->
+  <line x1="212" y1="254" x2="240" y2="254" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-am)"/>
+  <line x1="374" y1="254" x2="346" y2="254" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="333" y="294" width="54" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="360" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">常抢赢！</text>
+</g>
+
+  <!-- Explanation -->
+  <rect x="58" y="326" width="454" height="126" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="74" y="348" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 解锁时唤醒队首 G老1，但它必须与新来的 G新 同台竞争；</text>
+<text x="74" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#047857">• G新 已经在 CPU 上热乎跑着、自带自旋，往往赢下锁；</text>
+<text x="74" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#0369a1">• 好处：省去昂贵的线程切换与缓存冷启动，整体吞吐爆表！</text>
+<text x="74" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#be123c">• 隐患：运气差的 G老1 可能连续几次抢输，面临“饿死”风险。</text>
+
+  <!-- RIGHT: Starvation Mode -->
+  <g filter="url(#sh)">
+  <rect x="590" y="158" width="490" height="312" rx="12" fill="#f8fafc" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="590.9" y="158.9" width="488.2" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="590.9" y="184" width="488.2" height="12.9" fill="#ffe4e6"/>
+  <text x="835" y="177" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">饥饿模式（Starvation Mode · 公平保底优先）</text>
+  <line x1="591" y1="196.5" x2="1079" y2="196.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Waiting FIFO Queue -->
+  <text x="682" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#475569">等待队列 (FIFO)</text>
+  <rect x="610" y="230" width="72" height="48" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="646" y="250.16" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">G老1</text>
+<text x="646" y="265.52" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">直领锁!</text>
+  <rect x="690" y="230" width="72" height="48" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="726" y="250.16" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">G老2</text>
+<text x="726" y="265.52" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">下一位</text>
+
+  <!-- Mutex Box handing directly -->
+  <rect x="794" y="218" width="104" height="70" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="846" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">🔒 Mutex</text>
+  <text x="846" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">starving = 1</text>
+
+  <!-- Direct handoff arrow from Mutex -> G_old1 bypassing G_new -->
+  <path d="M 846 218 L 846 198 L 646 198 L 646 226" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="714" y="188.5" width="64" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="746" y="198" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">精准直递！</text>
+</g>
+
+  <!-- G_new forbidden from spinning, forced to tail -->
+  <rect x="926" y="218" width="136" height="70" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="994" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#475569">G新（禁止插队）</text>
+  <text x="994" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">直接去队尾排队</text>
+  <g>
+  <circle cx="914" cy="253" r="10" fill="#e11d48"/>
+  <path d="M 910.6 249.6 L 917.4 256.4 M 917.4 249.6 L 910.6 256.4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+  <!-- Dashed route from G_new to tail of queue -->
+  <path d="M 994 288 L 994 312 L 726 312 L 726 282" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="785" y="302.5" width="150" height="19" rx="9.5" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="860" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#334155">严禁自旋抢锁，乖乖排到 G老2 后</text>
+</g>
+
+  <rect x="608" y="326" width="454" height="126" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="624" y="348" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#065f46">• 解锁方直接把锁所有权「点对点塞给」队首 G老1；</text>
+<text x="624" y="369" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#334155">• 所有新到达的 G新 既不自旋也不尝试抢锁，直接挂入队尾；</text>
+<text x="624" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#0369a1">• 彻底消除长尾饿死，确保 P99 最大等待时间可控；</text>
+<text x="624" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#475569">• 只有等老兵队列压力释放后，才自动退回高吞吐正常模式。</text>
+
+  <!-- Bottom return arrow: Starvation -> Normal -->
+  <path d="M 740 474 C 630 510, 490 510, 380 474" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="362" y="480" width="396" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">退出绿线：队列已空  OR  G老1 等待时间 &lt; 1 ms → 切回正常模式</text>
+</g>
+
+  <!-- Red iron rule bottom note -->
+  <rect x="40" y="522" width="1040" height="58" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="52" y="539" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">红线铁律：严禁按值复制已使用的 sync.Mutex！（必须传指针 *sync.Mutex）</text>
+<text x="52" y="559" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">Mutex 内部存着 state 状态位与 sema 信号量等待计数；一旦按值复制，等于平白造出两把彼此毫无关系的假锁，彻底丧失互斥效果！运行 go vet 即可当场抓获 copylocks 警告。</text>
+  
+  
+</svg>

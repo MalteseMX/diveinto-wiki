@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">亿级实时排行榜终极架构：Score 分段统计桶 + 高段位精确 TopK + ClickHouse 归档</title>
+  <desc id="desc">不用把 1 亿人全塞进一个巨型 ZSet，也能在 1ms 内算出任意用户的全局排名与精确 Top 1000</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分桶与冷热分层架构图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">亿级实时排行榜终极架构：Score 分段统计桶 + 高段位精确 TopK + ClickHouse 归档</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">不用把 1 亿人全塞进一个巨型 ZSet，也能在 1ms 内算出任意用户的全局排名与精确 Top 1000</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="386" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: 100k TPS score updates -->
+  <g filter="url(#sh)">
+  <rect x="44" y="186" width="192" height="196" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="186.7" width="190.6" height="32" rx="9" fill="#e0f2fe"/>
+  <rect x="44.7" y="206" width="190.6" height="12.7" fill="#e0f2fe"/>
+  <text x="140" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">10 万 TPS 分数更新</text>
+  <line x1="45" y1="218.5" x2="235" y2="218.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="140" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">用户分数 520 → 865</text>
+<text x="140" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">bucket[5] -= 1</text>
+<text x="140" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">bucket[8] += 1</text>
+<text x="140" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#1e293b">极轻 O(1) 原子加减!</text>
+
+  <line x1="236" y1="284" x2="274" y2="284" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+
+  <!-- Center: Score Buckets Array + High-tier TopK ZSet -->
+  <g filter="url(#sh)">
+  <rect x="276" y="120" width="544" height="348" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="276.7" y="120.7" width="542.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="276.7" y="142" width="542.6" height="12.7" fill="#e0e7ff"/>
+  <text x="548" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">Score 分段统计桶数组（分散不同 Redis 分片!）</text>
+  <line x1="277" y1="154.5" x2="819" y2="154.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Top Zoom: High tier exact ZSet -->
+  <rect x="300" y="168" width="496" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="548" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">🏆 最高段位前 1% 桶：额外维护精确小 ZSet（Top 1000 榜单源）</text>
+<text x="548" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">仅容纳头部高手，内存仅几 MB，精确查询毫秒直返！</text>
+<text x="548" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">无需把 1 亿普通用户全塞进一个巨型单 Key ZSet 撑爆内存！</text>
+
+  <!-- Buckets bar array -->
+  <rect x="304" y="294" width="72" height="120" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="340" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="700" fill="#1e293b">3,200万</text>
+    <text x="340" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="400" fill="#64748b">0~99</text>
+<rect x="386" y="274" width="72" height="140" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="422" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="700" fill="#0c4a6e">4,100万</text>
+    <text x="422" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="400" fill="#64748b">100~499</text>
+<rect x="468" y="324" width="72" height="90" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="504" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="700" fill="#0c4a6e">1,800万</text>
+    <text x="504" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="400" fill="#64748b">500~799</text>
+<rect x="550" y="348" width="72" height="66" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="586" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="700" fill="#78350f">620万</text>
+    <text x="586" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="400" fill="#64748b">800~899</text>
+<rect x="632" y="372" width="72" height="42" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="668" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="700" fill="#064e3b">200万</text>
+    <text x="668" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="400" fill="#64748b">900~999</text>
+<rect x="714" y="386" width="72" height="28" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="750" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.7" font-weight="700" fill="#064e3b">Top1%</text>
+    <text x="750" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="400" fill="#64748b">1000+</text>
+  <text x="548" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#312e81">查小明 865 分排名：累加高分段桶总数 (200万+80万) + 桶内估算 → 1ms 出结果!</text>
+
+  <!-- Right: ClickHouse Cold Season Archive -->
+  <line x1="820" y1="284" x2="862" y2="284" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-teal)"/>
+  <g filter="url(#sh)">
+  <rect x="864" y="186" width="212" height="196" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="864.7" y="186.7" width="210.6" height="32" rx="9" fill="#ccfbf1"/>
+  <rect x="864.7" y="206" width="210.6" height="12.7" fill="#ccfbf1"/>
+  <text x="970" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">ClickHouse 归档</text>
+  <line x1="865" y1="218.5" x2="1075" y2="218.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="970" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#134e4a">历史赛季榜单</text>
+<text x="970" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#134e4a">多维分析报表</text>
+<text x="970" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#134e4a">冷热彻底分层</text>
+<text x="970" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#134e4a">省下 95% Redis 内存!</text>
+  
+  <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记设计：普通段位只存人数桶（省内存 + O(1) 更新），头部 1% 段位挂精确小 ZSet 供实时展示 Top 1000！</text>
+</svg>

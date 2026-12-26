@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 736" width="1120" height="736" role="img" aria-labelledby="t desc">
+  <title id="t">TCP 三次握手与四次挥手全景时序（含 SYN 队列、Accept 队列与 TIME_WAIT 2MSL）</title>
+  <desc id="desc">一口气打通状态机以及生产最常见两大故障（SYN Flood / 大量 CLOSE_WAIT）的精准发生位置</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="736" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="734.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">TCP 状态机</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">TCP 三次握手与四次挥手全景时序（含 SYN 队列、Accept 队列与 TIME_WAIT 2MSL）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一口气打通状态机以及生产最常见两大故障（SYN Flood / 大量 CLOSE_WAIT）的精准发生位置</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Actor headers -->
+  <g>
+  <rect x="145" y="97" width="210" height="30" rx="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="250" y="112" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Client（主动发起方）</text>
+</g>
+  <g>
+  <rect x="635" y="97" width="210" height="30" rx="15" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="740" y="112" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">Server（监听服务端）</text>
+</g>
+  <line x1="250" y1="128" x2="250" y2="668" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="740" y1="128" x2="740" y2="668" stroke="#0d9488" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <!-- Section 1 band -->
+  <rect x="32" y="138" width="1056" height="218" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <g>
+  <rect x="46" y="148" width="123" height="22" rx="11" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="107.5" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">上半区 · 三次握手建连</text>
+</g>
+
+  <!-- Handshake arrows -->
+  <line x1="250" y1="184" x2="738" y2="212" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="439" y="186" width="110" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="494" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">① SYN (seq = x)</text>
+</g>
+  <g>
+  <rect x="94" y="174" width="104" height="20" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+  <text x="146" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e3a8a">SYN_SENT</text>
+</g>
+
+  <!-- SYN Queue callout -->
+  <rect x="758" y="182" width="314" height="54" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+  <text x="770" y="199" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">SYN_RCVD · 放入 SYN 半连接队列</text>
+  <text x="770" y="219" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#be123c">⚠ SYN Flood 攻击就是发海量 SYN 打爆这里！</text>
+
+  <line x1="740" y1="236" x2="252" y2="266" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="388.5" y="240" width="211" height="20" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="494" y="250" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#134e4a">② SYN + ACK (seq = y, ack = x+1)</text>
+</g>
+  <g>
+  <rect x="90" y="260" width="112" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="146" y="270" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#065f46">ESTABLISHED</text>
+</g>
+
+  <line x1="250" y1="290" x2="738" y2="320" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="433" y="294" width="122" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="494" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#065f46">③ ACK (ack = y+1)</text>
+</g>
+
+  <!-- Accept Queue callout -->
+  <rect x="758" y="290" width="314" height="54" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="770" y="307" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">ESTABLISHED · 移入 Accept 全连接队列</text>
+  <text x="770" y="327" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">⚠ 业务 accept() 慢 → 队列溢出直接丢包/RST！</text>
+
+  <!-- Divider -->
+  <line x1="40" y1="374" x2="1080" y2="374" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <g>
+  <rect x="387" y="362" width="214" height="24" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="494" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">双向全双工数据传输（HTTP / RPC / SQL）</text>
+</g>
+
+  <!-- Section 2 band -->
+  <rect x="32" y="392" width="1056" height="288" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <g>
+  <rect x="46" y="402" width="123" height="22" rx="11" fill="#4f46e5" stroke="#4f46e5" stroke-width="1"/>
+  <text x="107.5" y="413" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">下半区 · 四次挥手断连</text>
+</g>
+
+  <line x1="250" y1="432" x2="738" y2="458" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="424" y="434" width="140" height="20" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="494" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">① FIN (客户端说：我发完了)</text>
+</g>
+  <g>
+  <rect x="94" y="422" width="104" height="20" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="146" y="432" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#312e81">FIN_WAIT_1</text>
+</g>
+
+  <line x1="740" y1="472" x2="252" y2="498" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="419" y="474" width="150" height="20" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="494" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">② ACK (收到，我还有数据要发)</text>
+</g>
+  <g>
+  <rect x="94" y="490" width="104" height="20" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="146" y="500" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#312e81">FIN_WAIT_2</text>
+</g>
+
+  <!-- CLOSE_WAIT HUGE RED CALLOUT -->
+  <rect x="758" y="454" width="314" height="58" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="770" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">CLOSE_WAIT（服务端被动等待关闭）</text>
+  <text x="770" y="493" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#be123c">线上大量 CLOSE_WAIT = 你的代码忘了调 close()!</text>
+
+  <line x1="740" y1="528" x2="252" y2="556" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="410.5" y="531" width="167" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="494" y="541" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">③ FIN (服务端数据发完：我也关了)</text>
+</g>
+  <g>
+  <rect x="772" y="520" width="100" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="822" y="530" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">LAST_ACK</text>
+</g>
+
+  <line x1="250" y1="572" x2="738" y2="598" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="438" y="574" width="112" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="494" y="584" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#065f46">④ ACK (收到，再见！)</text>
+</g>
+  <g>
+  <rect x="772" y="588" width="100" height="20" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="822" y="598" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#334155">CLOSED</text>
+</g>
+
+  <!-- TIME_WAIT bracket on Client side -->
+  <rect x="242" y="572" width="16" height="82" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <path d="M 234 574 Q 222 574 222 586 L 222 604 Q 222 613 210 613 Q 222 613 222 622 L 222 640 Q 222 652 234 652" fill="none" stroke="#059669" stroke-width="1.8"/>
+  <rect x="44" y="576" width="164" height="78" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="126" y="596" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#065f46">TIME_WAIT · 2MSL</text>
+  <text x="126" y="616" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">Linux 默认 MSL=30s</text>
+  <text x="126" y="634" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">共等待 60 秒后回收端口</text>
+
+  <!-- Green box explaining 2 purposes of TIME_WAIT -->
+  <rect x="282" y="608" width="600" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="296" y="625" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#065f46">为什么主动关闭方必须苦等 2MSL（两个核心目的）？</text>
+  <text x="296" y="643" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">1. 万一最后一个 ACK 丢了，还能等服务端重传 ③ FIN 后补发；</text>
+<text x="296" y="657" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">2. 让旧连接迷留在网络里的旧包彻底自然过期，防污染复用相同端口的新连接！</text>
+
+  <line x1="32" y1="694" x2="1088" y2="694" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="714" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排障速记：大量 SYN_RCVD → 查 SYN Flood / syncookies；大量 CLOSE_WAIT → 查本端忘了 close()；大量 TIME_WAIT → 短连接过多或端口耗尽。</text>
+</svg>

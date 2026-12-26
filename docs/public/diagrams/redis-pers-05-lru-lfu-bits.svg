@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">redisObject 24 bit 空间魔术：近似 LRU 候选池 vs LFU（16-bit ldt + 8-bit logc）</title>
+  <desc id="desc">不多花 1 个字节指针，看透 Redis 如何用数学巧思实现高性能近似淘汰与防扫描污染</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">淘汰算法</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">redisObject 24 bit 空间魔术：近似 LRU 候选池 vs LFU（16-bit ldt + 8-bit logc）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">不多花 1 个字节指针，看透 Redis 如何用数学巧思实现高性能近似淘汰与防扫描污染</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="460" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="112" width="1036" height="202" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="42.8" y="112.8" width="1034.4" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="42.8" y="138" width="1034.4" height="12.8" fill="#fef3c7"/>
+  <text x="560" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">① 近似 LRU：24 bit 全存秒级时间戳 + 长度 16 有序候选池</text>
+  <line x1="43" y1="150.5" x2="1077" y2="150.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="176" width="224" height="58" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="176" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#312e81">redisObject.lru [24 bit]</text>
+<text x="176" y="217" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">秒级最近访问时间戳</text>
+<line x1="288" y1="205" x2="334" y2="205" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="338" y="170" width="194" height="70" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="435" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">随机采样 N 个 Key</text>
+<text x="435" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#d97706">maxmemory-samples=5</text>
+<line x1="532" y1="205" x2="576" y2="205" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="580" y="170" width="300" height="70" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="730" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">有序候选淘汰池（容量固定 16）</text>
+<rect x="596" y="200" width="38" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="615" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">1</text>
+<rect x="640" y="200" width="38" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="659" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">2</text>
+<rect x="684" y="200" width="38" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="703" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">3</text>
+<rect x="728" y="200" width="38" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="747" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">4</text>
+<rect x="772" y="200" width="38" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="791" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">5</text>
+<rect x="816" y="200" width="38" height="28" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="835" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">最老</text>
+<line x1="880" y1="205" x2="924" y2="205" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="928" y="190" width="126" height="30" rx="15" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="991" y="205" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">淘汰最老 Key</text>
+</g>
+<text x="64" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">❌ LRU 死穴：凌晨批处理偶发扫到一个冷 Key → 时间戳被刷新成最新 → 反而误杀真正的高频热点 Key！</text>
+<g>
+  <rect x="746" y="264" width="308" height="24" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="900" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">调优：samples=10 已极其接近严格真 LRU</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="42" y="334" width="1036" height="210" rx="10" fill="#fff" stroke="#059669" stroke-width="1.7"/>
+  <rect x="42.85" y="334.85" width="1034.3" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="42.85" y="360" width="1034.3" height="12.85" fill="#d1fae5"/>
+  <text x="560" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">② LFU（Redis 4.0+ 推荐）：24 bit 一刀劈开 → 16-bit 分钟时间 + 8-bit 概率对数计数</text>
+  <line x1="43" y1="372.5" x2="1077" y2="372.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="396" width="212" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+<text x="170" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#0c4a6e">高 16 bit: ldt</text>
+<text x="170" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">分钟级上次衰减时间</text>
+<rect x="280" y="396" width="170" height="58" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="365" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">低 8 bit: logc</text>
+<text x="365" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">0~255 (初始值=5)</text>
+<rect x="486" y="388" width="280" height="78" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="500" y="407" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">📈 增长：越热越难 +1（对数概率）</text>
+<path d="M 504 452 Q 560 416 746 414" fill="none" stroke="#047857" stroke-width="2.2"/>
+<text x="630" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">lfu-log-factor = 10（抗突发刷票）</text>
+<rect x="782" y="388" width="274" height="78" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="796" y="407" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">📉 衰减：闲置自动降温</text>
+<path d="M 800 416 L 860 423 L 920 429 L 990 434 L 1038 437" fill="none" stroke="#0369a1" stroke-width="2.2"/>
+<text x="920" y="453" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#0369a1">每 lfu-decay-time 分钟 -1</text>
+<text x="64" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ 既免疫偶发冷数据扫描污染，又防止「去年爆款」长期霸占内存 —— 纯靠复用原有 24 bit，零额外指针开销！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产建议：纯缓存场景优选 allkeys-lfu（比 allkeys-lru 更能保住真正的热点 Key）</text>
+</svg>

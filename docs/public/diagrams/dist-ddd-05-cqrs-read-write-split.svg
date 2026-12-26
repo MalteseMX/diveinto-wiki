@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 580" width="1140" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">CQRS 命令查询职责分离：强约束写模型 vs 扁平化多引擎读模型</title>
+  <desc id="desc">写端守住范式与不变量，读端跳过领域模型直查 ES / Redis / ClickHouse 异构引擎</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">CQRS 架构</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">CQRS 命令查询职责分离：强约束写模型 vs 扁平化多引擎读模型</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">写端守住范式与不变量，读端跳过领域模型直查 ES / Redis / ClickHouse 异构引擎</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Client -->
+  <g filter="url(#sh)">
+  <rect x="32" y="212" width="128" height="150" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+</g>
+  <text x="96" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">前端 /</text>
+  <text x="96" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">客户端</text>
+
+  <!-- Top Track: Command Write Path -->
+  <path d="M 160 246 L 210 176" fill="none" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <rect x="212" y="102" width="668" height="148" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <g>
+  <rect x="234" y="90" width="220" height="24" rx="12" fill="#ea580c" stroke="#c2410c" stroke-width="1"/>
+  <text x="344" y="102" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Command 写路径（强一致）</text>
+</g>
+
+  <rect x="230" y="136" width="146" height="90" rx="8" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
+  <text x="303" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#9a3412">下单 / 改状态</text>
+  <text x="303" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#c2410c">Command DTO</text>
+
+  <line x1="376" y1="181" x2="404" y2="181" stroke="#ea580c" stroke-width="1.8" marker-end="url(#arr-am)"/>
+
+  <rect x="406" y="136" width="160" height="90" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="486" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#7c2d12">DDD 聚合根</text>
+  <text x="486" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9a3412">严守业务不变量</text>
+
+  <line x1="566" y1="181" x2="594" y2="181" stroke="#ea580c" stroke-width="1.8" marker-end="url(#arr-am)"/>
+
+  <rect x="596" y="136" width="152" height="90" rx="8" fill="#ffffff" stroke="#fb923c" stroke-width="1.4"/>
+  <text x="672" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">MySQL / PG 主库</text>
+  <text x="672" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">高度范式化写表</text>
+
+  <line x1="748" y1="181" x2="774" y2="181" stroke="#ea580c" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <rect x="775" y="159" width="94" height="44" rx="9" fill="#fed7aa" stroke="#ea580c" stroke-width="1"/>
+  <text x="822" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#7c2d12">Outbox /</text>
+<text x="822" y="187.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#7c2d12">CDC 抛事件</text>
+
+  <!-- Right Vertical Async Bridge -->
+  <line x1="880" y1="181" x2="924" y2="181" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <g filter="url(#sh)">
+  <rect x="926" y="122" width="182" height="326" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <rect x="926.9" y="122.9" width="180.2" height="38" rx="11" fill="#ede9fe"/>
+  <rect x="926.9" y="148" width="180.2" height="12.9" fill="#ede9fe"/>
+  <text x="1017" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#4c1d95">异步事件总线</text>
+  <line x1="927" y1="160.5" x2="1107" y2="160.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="944" y="189" width="146" height="30" rx="15" fill="#7c3aed" stroke="#6d28d9" stroke-width="1"/>
+  <text x="1017" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#ffffff">OrderPaidEvent</text>
+</g>
+  <line x1="1017" y1="222" x2="1017" y2="266" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <rect x="944" y="272" width="146" height="38" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="1017" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">Kafka / RocketMQ</text>
+<text x="1017" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">削峰解耦</text>
+  <line x1="1017" y1="310" x2="1017" y2="350" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="944" y="352" width="146" height="74" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+  <text x="1017" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">Projection 投影</text>
+  <text x="1017" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">幂等拼装扁平宽表</text>
+
+  <!-- Middle Warning: Eventual Consistency Lag -->
+  <g>
+  <rect x="273" y="271" width="546" height="34" rx="17" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="546" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">⏱ 异步投影延迟（10ms ~ 几百 ms）→ 配合乐观 UI / Read-Your-Writes 兜底！</text>
+</g>
+
+  <!-- Bottom Track: Query Read Path -->
+  <path d="M 160 328 L 210 400" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <rect x="212" y="326" width="668" height="148" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <g>
+  <rect x="226" y="314" width="236" height="24" rx="12" fill="#0d9488" stroke="#0f766e" stroke-width="1"/>
+  <text x="344" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Query 读路径（跳过领域模型！）</text>
+</g>
+
+  <line x1="926" y1="400" x2="874" y2="400" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  <rect x="230" y="362" width="162" height="90" rx="8" fill="#ffffff" stroke="#14b8a6" stroke-width="1.4"/>
+  <text x="311" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">列表检索 / 统计大屏</text>
+  <text x="311" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0f766e">直接查询扁平视图！</text>
+
+  <line x1="392" y1="407" x2="422" y2="407" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  
+    <rect x="426" y="362" width="136" height="90" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="494" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#0c4a6e">Elasticsearch</text>
+    <text x="494" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e">多条件全文搜索</text>
+  
+    <rect x="576" y="362" width="136" height="90" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="644" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">Redis 视图</text>
+    <text x="644" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">毫秒级热点读</text>
+  
+    <rect x="726" y="362" width="136" height="90" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="794" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">PG 宽表 / CK</text>
+    <text x="794" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#064e3b">聚合分析大屏</text>
+  
+
+  <!-- Bottom Essence Summary -->
+  <rect x="32" y="498" width="1076" height="44" rx="9" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="570" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">核心洞察：CQRS 远不止是「MySQL 主从读写分离」—— 它是把读写两侧的数据模型、校验逻辑甚至存储引擎彻底异构拆分！</text>
+  
+  
+</svg>

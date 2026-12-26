@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 672" width="1120" height="672" role="img" aria-labelledby="t desc">
+  <title id="t">现代全栈标准鉴权：短命 Access Token + 长命 Refresh Token（无感续期 + 可控踢人）</title>
+  <desc id="desc">在「网关零查库高性能」与「安全可控强制下线」之间找到大厂黄金平衡</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="672" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="670.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="104" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="84" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双 Token 鉴权</text>
+  <text x="150" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">现代全栈标准鉴权：短命 Access Token + 长命 Refresh Token（无感续期 + 可控踢人）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">在「网关零查库高性能」与「安全可控强制下线」之间找到大厂黄金平衡</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g>
+  <rect x="85" y="99" width="170" height="30" rx="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="170" y="114" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">前端 / App</text>
+</g>
+  <g>
+  <rect x="445" y="99" width="200" height="30" rx="15" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="545" y="114" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">API 网关 / 业务服务</text>
+</g>
+  <g>
+  <rect x="825" y="99" width="200" height="30" rx="15" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="925" y="114" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">Auth 中心 + Redis</text>
+</g>
+  <line x1="170" y1="130" x2="170" y2="546" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="545" y1="130" x2="545" y2="546" stroke="#0d9488" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="925" y1="130" x2="925" y2="546" stroke="#6366f1" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <!-- ① Login -->
+  <rect x="36" y="142" width="1048" height="72" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="170" y1="164" x2="921" y2="164" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="486.5" y="154" width="117" height="20" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="545" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">① 账密 / SSO 登录成功</text>
+</g>
+  <line x1="925" y1="196" x2="174" y2="196" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="367" y="186" width="306" height="20" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="520" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">下发 Access (JWT · 15min) + Refresh (HttpOnly Cookie · 7~30d)</text>
+</g>
+  <g>
+  <rect x="953" y="170.5" width="78" height="19" rx="9.5" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="992" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#4338ca">Redis 存白名单</text>
+</g>
+
+  <!-- ② Normal High-freq requests -->
+  <rect x="36" y="226" width="1048" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+  <line x1="170" y1="256" x2="541" y2="256" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="264.5" y="245" width="183" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="356" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#065f46">② 高频业务请求（带 Access Token）</text>
+</g>
+  <rect x="562" y="238" width="290" height="36" rx="7" fill="#059669"/>
+  <g>
+  <circle cx="584" cy="256" r="8.5" fill="#065f46"/>
+  <path d="M 580.175 256.17 L 582.98 259.06 L 588.08 253.28" fill="none" stroke="#ffffff" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  <text x="716" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">本地公钥验签 · 0 次查 Redis 极速放行！</text>
+
+  <!-- ③ Refresh detour -->
+  <rect x="36" y="300" width="1048" height="150" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.3"/>
+  <g>
+  <rect x="52" y="310" width="197" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="150.5" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">③ 15 分钟后 Access 过期 · 自动无感续期</text>
+</g>
+  <line x1="545" y1="344" x2="174" y2="344" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="248.5" y="334" width="219" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="358" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">返回 401 Token Expired（拦截器暂停原请求）</text>
+</g>
+
+  <line x1="170" y1="378" x2="921" y2="378" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="446" y="368" width="198" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="545" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">静默携带 Refresh Token → 请求轮换新票</text>
+</g>
+  <rect x="822" y="310" width="246" height="48" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+  <text x="945" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">Token Rotation：旧票立刻作废！</text>
+  <text x="945" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#be123c">若旧票再被提交 → 疑似被盗，全端踢线</text>
+
+  <line x1="925" y1="410" x2="174" y2="410" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="390.5" y="400" width="139" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="460" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">发回全新 Access + Refresh</text>
+</g>
+  <line x1="170" y1="436" x2="541" y2="436" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="272" y="426.5" width="168" height="19" rx="9.5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="356" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">自动重发原请求（用户全程无感！）</text>
+</g>
+
+  <!-- ④ Revoke / Logout -->
+  <rect x="36" y="462" width="1048" height="72" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.3"/>
+  <line x1="170" y1="496" x2="921" y2="496" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="371.5" y="485" width="347" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="545" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">④ 修改密码 / 强制踢下线：删 Redis Refresh Token 或 tokenVersion + 1</text>
+</g>
+  <g>
+  <rect x="954" y="486" width="76" height="20" rx="10" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+  <text x="992" y="496" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">最多 15m 失效</text>
+</g>
+  <text x="545" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#9f1239">高敏接口（如改密码/转账）可额外查一份 15 分钟短命 Redis 黑名单，实现 0 秒即时拦截</text>
+
+  <!-- Bottom concurrency pitfall warning -->
+  <rect x="32" y="554" width="1056" height="64" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="575" width="68" height="22" rx="11" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="82" y="586" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">前端并发坑</text>
+</g>
+  <text x="148" y="575" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#fde68a">同时发出 5 个请求一起撞上 401 时，必须用「单飞锁 / Promise 队列」只发 1 次 refresh 请求！</text>
+<text x="148" y="595" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#cbd5e1">否则第 1 次轮换就把旧 Refresh 作废了，紧跟的第 2~5 次拿旧票重放会触发防盗报警，把正常用户直接踢出登录！</text>
+
+  <line x1="32" y1="630" x2="1088" y2="630" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="650" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Token Rotation 轮换机制是防盗用利器：同一张旧 Refresh Token 只要被提交两次，说明可能发生泄漏，立即全端撤销。</text>
+</svg>

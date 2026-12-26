@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 682" width="1120" height="682" role="img" aria-labelledby="t desc">
+  <title id="t">IEEE 754 双精度 64 位浮点数内存布局与 0.1 + 0.2 误差诞生全程</title>
+  <desc id="desc">公式 = (-1)^S × (1.M) × 2^(E - 1023) ｜ 亲眼看懂 64 个比特里那最后 1 位（1 ULP）是怎么差出来的</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="682" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="680.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">位级内存分解图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">IEEE 754 双精度 64 位浮点数内存布局与 0.1 + 0.2 误差诞生全程</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">公式 = (-1)^S × (1.M) × 2^(E - 1023) ｜ 亲眼看懂 64 个比特里那最后 1 位（1 ULP）是怎么差出来的</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="538" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Ruler Header -->
+  <rect x="166" y="114" width="44" height="24" rx="5" fill="#e11d48"/>
+  <text x="188" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">S·1b</text>
+  <rect x="212" y="114" width="192" height="24" rx="5" fill="#d97706"/>
+  <text x="308" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">E 阶码 (11 bits · 偏置 1023)</text>
+  <rect x="406" y="114" width="656" height="24" rx="5" fill="#2563eb"/>
+  <text x="734" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">M 尾数 (52 bits · 隐藏前导 1，实际 53 位有效二进制精度)</text>
+  <text x="166" y="147" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">63</text>
+  <text x="212" y="147" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">62</text>
+  <text x="394" y="147" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">52</text>
+  <text x="406" y="147" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">51</text>
+  <text x="1054" y="147" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">0</text>
+
+  <!-- Row 1: 0.1 -->
+  
+    <text x="46" y="182" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#0f172a">0.1</text>
+    <text x="46" y="202" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">3F B9 99 ... 99 9A</text>
+
+    <!-- S -->
+    <rect x="166" y="162" width="44" height="38" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="188" y="181" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#be123c">0</text>
+
+    <!-- E -->
+    <rect x="212" y="162" width="192" height="38" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="308" y="181" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#92400e">01111111011</text>
+    <text x="308" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#b45309">1019 - 1023 = -4</text>
+
+    <!-- M -->
+    <rect x="406" y="162" width="656" height="38" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="420" y="181" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e3a8a">1001 1001 1001 1001 1001 1001 1001 ... 1001</text>
+    <text x="940" y="181" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#be123c"></text>
+    <rect x="996" y="166" width="60" height="30" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/><text x="1026" y="181" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#be123c">1010</text>
+    <text x="416" y="213" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">真值 ≈ 0.10000000000000000555...（无限循环截断后向偶进位 → 末尾 1010）</text>
+    
+
+  <!-- Row 2: 0.2 -->
+  
+    <text x="46" y="264" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#0f172a">0.2</text>
+    <text x="46" y="284" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">3F C9 99 ... 99 9A</text>
+
+    <!-- S -->
+    <rect x="166" y="244" width="44" height="38" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="188" y="263" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#be123c">0</text>
+
+    <!-- E -->
+    <rect x="212" y="244" width="192" height="38" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="308" y="263" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#92400e">01111111100</text>
+    <text x="308" y="295" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#b45309">1020 - 1023 = -3</text>
+
+    <!-- M -->
+    <rect x="406" y="244" width="656" height="38" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="420" y="263" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e3a8a">1001 1001 1001 1001 1001 1001 1001 ... 1001</text>
+    <text x="940" y="263" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#be123c"></text>
+    <rect x="996" y="248" width="60" height="30" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/><text x="1026" y="263" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#be123c">1010</text>
+    <text x="416" y="295" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">真值 ≈ 0.20000000000000001110...（与 0.1 相同尾数，指数加 1）</text>
+    
+
+  <!-- Plus sign separator -->
+  <line x1="44" y1="326" x2="1070" y2="326" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <g>
+  <rect x="52" y="315" width="120" height="22" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="112" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#3730a3">二进制对齐相加 =</text>
+</g>
+
+  <!-- Row 3a: 0.1 + 0.2 -->
+  
+    <text x="46" y="368" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#be123c">0.1 + 0.2</text>
+    <text x="46" y="388" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">3F D3 33 ... 33 34</text>
+
+    <!-- S -->
+    <rect x="166" y="348" width="44" height="38" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="188" y="367" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#be123c">0</text>
+
+    <!-- E -->
+    <rect x="212" y="348" width="192" height="38" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="308" y="367" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#92400e">01111111101</text>
+    <text x="308" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#b45309">1021 - 1023 = -2</text>
+
+    <!-- M -->
+    <rect x="406" y="348" width="656" height="38" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="420" y="367" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e3a8a">0011 0011 0011 0011 0011 0011 0011 ... 0011</text>
+    <text x="940" y="367" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#be123c"></text>
+    <rect x="996" y="352" width="60" height="30" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/><text x="1026" y="367" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#be123c">0100</text>
+    <text x="416" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">真值 ≈ 0.30000000000000004440...（末位多进 1 → 十六进制结尾 34!）</text>
+    
+
+  <!-- Row 3b: literal 0.3 -->
+  
+    <text x="46" y="452" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#047857">字面量 0.3</text>
+    <text x="46" y="472" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">3F D3 33 ... 33 33</text>
+
+    <!-- S -->
+    <rect x="166" y="432" width="44" height="38" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="188" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#be123c">0</text>
+
+    <!-- E -->
+    <rect x="212" y="432" width="192" height="38" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="308" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#92400e">01111111101</text>
+    <text x="308" y="483" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#b45309">1021 - 1023 = -2</text>
+
+    <!-- M -->
+    <rect x="406" y="432" width="656" height="38" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="420" y="451" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e3a8a">0011 0011 0011 0011 0011 0011 0011 ... 0011</text>
+    <text x="940" y="451" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#1e3a8a"></text>
+    
+    <text x="416" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1d4ed8">真值 ≈ 0.29999999999999998889...（十六进制结尾 33，相差仅 1 ULP）</text>
+    
+  <rect x="996" y="436" width="60" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+  <text x="1026" y="451" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#065f46">0011</text>
+
+  <!-- Magnifying comparison vertical callout -->
+  <line x1="1026" y1="387" x2="1026" y2="434" stroke="#e11d48" stroke-width="2" stroke-dasharray="3 2"/>
+  <g>
+  <rect x="907" y="400" width="106" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="960" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">差 1 ULP (4 vs 3)</text>
+</g>
+
+  <!-- Bottom comparison cards -->
+  <g filter="url(#sh)">
+  <rect x="46" y="514" width="512" height="106" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="46.75" y="514.75" width="510.5" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="46.75" y="530" width="510.5" height="12.75" fill="#ffe4e6"/>
+  <text x="302" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">🔍 为什么 0.1 + 0.2 === 0.3 返回 false？</text>
+  <line x1="47" y1="542.5" x2="557" y2="542.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="62" y="558" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">十进制的 0.1 = 1/10 在二进制里是无限循环小数 0.0001100110011...</text>
+<text x="62" y="576" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">截断为 52 位尾数后两次舍入叠加，算出 34 而非字面量 0.3 的 33。</text>
+<text x="62" y="594" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">工程铁律：金额严禁用 float/double！用 BigDecimal / 整型「分」。</text>
+
+  <g filter="url(#sh)">
+  <rect x="576" y="514" width="488" height="106" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="576.75" y="514.75" width="486.5" height="28" rx="9" fill="#e0f2fe"/>
+  <rect x="576.75" y="530" width="486.5" height="12.75" fill="#e0f2fe"/>
+  <text x="820" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">📐 附：float32（单精度）切分比例对比</text>
+  <line x1="577" y1="542.5" x2="1063" y2="542.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="592" y="553" width="24" height="22" rx="4" fill="#e11d48"/>
+  <text x="604" y="564" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#fff">1</text>
+  <rect x="618" y="553" width="112" height="22" rx="4" fill="#d97706"/>
+  <text x="674" y="564" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#fff">E = 8 bits</text>
+  <rect x="732" y="553" width="316" height="22" rx="4" fill="#2563eb"/>
+  <text x="890" y="564" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#fff">M = 23 bits（总 32 bits · 仅约 7 位十进制精度）</text>
+  <text x="592" y="596" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#0369a1">⚠️ 金额超过 100 万元（7 位有效数字）时，float32 连「角/分」都会直接丢光！</text>
+
+  <line x1="32" y1="640" x2="1088" y2="640" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="660" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">JS Number / Java double / Go float64 / Python float 全都遵循此 IEEE 754 标准，因此跨语言全部存在 0.1 + 0.2 ≠ 0.3。</text>
+</svg>

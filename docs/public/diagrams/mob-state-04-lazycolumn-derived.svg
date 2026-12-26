@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">derivedStateOf 如何把每秒 120 次滚动状态变化拦截成仅 1 次布尔翻转重组</title>
+  <desc id="desc">核心适用条件：输入变化「极快」，但你关心的输出状态变化「极慢」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">高频防抖</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">derivedStateOf 如何把每秒 120 次滚动状态变化拦截成仅 1 次布尔翻转重组</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">核心适用条件：输入变化「极快」，但你关心的输出状态变化「极慢」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top timeline header -->
+  <text x="502" y="108" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#475569">用户快速向下滑动 LazyColumn（firstVisibleItemIndex 从 0 → 4 连续变化）</text>
+  
+    <g>
+  <rect x="236" y="120" width="68" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="270" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">index=0</text>
+</g>
+  
+    <g>
+  <rect x="352" y="120" width="68" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="386" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">index=1</text>
+</g>
+  
+    <g>
+  <rect x="468" y="120" width="68" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="502" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">index=2</text>
+</g>
+  
+    <g>
+  <rect x="584" y="120" width="68" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="618" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">index=3</text>
+</g>
+  
+    <g>
+  <rect x="700" y="120" width="68" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="734" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#1e293b">index=4</text>
+</g>
+  
+
+  <!-- Upper track: BAD direct read -->
+  <rect x="32" y="158" width="1056" height="152" rx="12" fill="#fff8f8" stroke="#fecdd3" stroke-width="1.5"/>
+  <g>
+  <rect x="48" y="174" width="184" height="24" rx="12" fill="#e11d48" stroke="none" stroke-width="1"/>
+  <text x="140" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">✕ 直接读取状态</text>
+</g>
+  <text x="48" y="214" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#881337">val showBtn =</text>
+<text x="48" y="231" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#881337">  listState.firstVisible</text>
+<text x="48" y="248" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#881337">  ItemIndex &gt; 0</text>
+
+  
+    <line x1="270" y1="176" x2="270" y2="222" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <rect x="228" y="226" width="84" height="32" rx="7" fill="#e11d48"/>
+    <text x="270" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">⚡ 重组 #1</text>
+    <text x="270" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#9f1239">false</text>
+  
+    <line x1="386" y1="176" x2="386" y2="222" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <rect x="344" y="226" width="84" height="32" rx="7" fill="#e11d48"/>
+    <text x="386" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">⚡ 重组 #2</text>
+    <text x="386" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#9f1239">true</text>
+  
+    <line x1="502" y1="176" x2="502" y2="222" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <rect x="460" y="226" width="84" height="32" rx="7" fill="#e11d48"/>
+    <text x="502" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">⚡ 重组 #3</text>
+    <text x="502" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#9f1239">true</text>
+  
+    <line x1="618" y1="176" x2="618" y2="222" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <rect x="576" y="226" width="84" height="32" rx="7" fill="#e11d48"/>
+    <text x="618" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">⚡ 重组 #4</text>
+    <text x="618" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#9f1239">true</text>
+  
+    <line x1="734" y1="176" x2="734" y2="222" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+    <rect x="692" y="226" width="84" height="32" rx="7" fill="#e11d48"/>
+    <text x="734" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">⚡ 重组 #5</text>
+    <text x="734" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#9f1239">true</text>
+  
+
+  <rect x="830" y="186" width="236" height="94" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="948" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#881337">连续触发 5 次重组!</text>
+  <text x="948" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">按钮其实一直处于“显示”状态</text>
+  <text x="948" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#881337">→ 滚得越快掉帧越严重！</text>
+
+  <!-- Lower track: GOOD derivedStateOf -->
+  <rect x="32" y="326" width="1056" height="158" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <g>
+  <rect x="48" y="342" width="184" height="24" rx="12" fill="#059669" stroke="none" stroke-width="1"/>
+  <text x="140" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">✓ derivedStateOf 滤波</text>
+</g>
+  <text x="48" y="382" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#134e4a">val showBtn by remember {</text>
+<text x="48" y="398" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#134e4a">  derivedStateOf {</text>
+<text x="48" y="414" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#134e4a">    firstVisibleIndex &gt; 0</text>
+<text x="48" y="430" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#134e4a">  }</text>
+<text x="48" y="446" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#134e4a">}</text>
+
+  <!-- Filter gate bar -->
+  <rect x="234" y="346" width="560" height="32" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="514" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">变化滤波器闸门：仅当输出布尔值发生翻转时才向下通知！</text>
+
+  
+      <line x1="270" y1="378" x2="270" y2="404" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-slate)"/>
+      <rect x="228" y="408" width="84" height="32" rx="7" fill="#e2e8f0"/>
+      <text x="270" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#64748b">🔇 拦截静音</text>
+      <text x="270" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#64748b">false</text>
+    
+      <line x1="386" y1="378" x2="386" y2="404" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-em)"/>
+      <rect x="344" y="408" width="84" height="32" rx="7" fill="#059669"/>
+      <text x="386" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">✓ 重组 1 次</text>
+      <text x="386" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#064e3b">false→true</text>
+    
+      <line x1="502" y1="378" x2="502" y2="404" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-slate)"/>
+      <rect x="460" y="408" width="84" height="32" rx="7" fill="#e2e8f0"/>
+      <text x="502" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#64748b">🔇 拦截静音</text>
+      <text x="502" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#64748b">仍为 true</text>
+    
+      <line x1="618" y1="378" x2="618" y2="404" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-slate)"/>
+      <rect x="576" y="408" width="84" height="32" rx="7" fill="#e2e8f0"/>
+      <text x="618" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#64748b">🔇 拦截静音</text>
+      <text x="618" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#64748b">仍为 true</text>
+    
+      <line x1="734" y1="378" x2="734" y2="404" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-slate)"/>
+      <rect x="692" y="408" width="84" height="32" rx="7" fill="#e2e8f0"/>
+      <text x="734" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#64748b">🔇 拦截静音</text>
+      <text x="734" y="458" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" fill="#64748b">仍为 true</text>
+    
+
+  <rect x="830" y="356" width="236" height="94" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <text x="948" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#064e3b">仅触发 1 次重组!</text>
+  <text x="948" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">后续 index=2,3,4 全部屏蔽</text>
+  <text x="948" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#064e3b">→ 120Hz 滚动丝般顺滑！</text>
+
+  <!-- Footer pitfall -->
+  <rect x="32" y="498" width="1056" height="50" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="44" y="515" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">反向避坑：什么时候不要用 derivedStateOf？</text>
+<text x="44" y="535" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">当输入变化频率和输出一样快（如 val fullName = &quot;$first $last&quot;）时，不要强包 derivedStateOf，直接拼字符串反而更省计算与内存开销！</text>
+  
+  <line x1="32" y1="556" x2="1088" y2="556" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">典型场景：滚动超过第 N 项显示「回到顶部」按钮、表单输入字数是否超过上限、搜索关键字过滤结果。</text>
+</svg>

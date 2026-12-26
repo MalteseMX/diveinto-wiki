@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">Netty 主从 Reactor 线程模型与 ChannelPipeline 责任链</title>
+  <desc id="desc">一个 Channel 终身绑定同一个 EventLoop 线程（无锁串行零竞态），慢操作必须甩给独立业务线程池，绝不能阻塞 EventLoop！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Netty 主从 Reactor 线程模型与 ChannelPipeline 责任链</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一个 Channel 终身绑定同一个 EventLoop 线程（无锁串行零竞态），慢操作必须甩给独立业务线程池，绝不能阻塞 EventLoop！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="464" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="170" width="122" height="204" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="46.7" y="170.7" width="120.6" height="28" rx="9" fill="#f1f5f9"/>
+  <rect x="46.7" y="186" width="120.6" height="12.7" fill="#f1f5f9"/>
+  <text x="107" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">并发客户端</text>
+  <line x1="47" y1="198.5" x2="167" y2="198.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="60" y="211" width="94" height="26" rx="13" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="107" y="224" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">Conn #1</text>
+</g>
+<g>
+  <rect x="60" y="249" width="94" height="26" rx="13" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="107" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">Conn #2</text>
+</g>
+<g>
+  <rect x="60" y="287" width="94" height="26" rx="13" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="107" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">Conn #3</text>
+</g>
+<g>
+  <rect x="60" y="325" width="94" height="26" rx="13" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="107" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#1e293b">… 10K+</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="208" y="120" width="234" height="116" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.9"/>
+  <rect x="208.95" y="120.95" width="232.1" height="30" rx="10" fill="#e0f2fe"/>
+  <rect x="208.95" y="138" width="232.1" height="12.95" fill="#e0f2fe"/>
+  <text x="325" y="135" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#0c4a6e">BossGroup (Main Reactor)</text>
+  <line x1="209" y1="150.5" x2="441" y2="150.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="224" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">• 1 个 EventLoop 监听端口</text>
+<text x="224" y="190" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• Selector 仅盯 OP_ACCEPT</text>
+<text x="224" y="210" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 建连后轮询分发至 Worker</text>
+<path d="M 168 206 L 188 206 L 188 176 L 206 176" fill="none" stroke="#0369a1" stroke-width="1.9" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="208" y="268" width="234" height="174" rx="11" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.9"/>
+  <rect x="208.95" y="268.95" width="232.1" height="30" rx="10" fill="#ccfbf1"/>
+  <rect x="208.95" y="286" width="232.1" height="12.95" fill="#ccfbf1"/>
+  <text x="325" y="283" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">WorkerGroup (Sub Reactor)</text>
+  <line x1="209" y1="298.5" x2="441" y2="298.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="224" y="310" width="202" height="32" rx="6" fill="#fff" stroke="#059669" stroke-width="2"/>
+<text x="234" y="326" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#134e4a">EventLoop-1: 1线程+Selector+队列</text>
+<rect x="224" y="350" width="202" height="32" rx="6" fill="#fff" stroke="#0d9488" stroke-width="1.3"/>
+<text x="234" y="366" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#134e4a">EventLoop-2: 1线程+Selector+队列</text>
+<rect x="224" y="390" width="202" height="32" rx="6" fill="#fff" stroke="#0d9488" stroke-width="1.3"/>
+<text x="234" y="406" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#134e4a">EventLoop-N: 1线程+Selector+队列</text>
+<line x1="325" y1="236" x2="325" y2="266" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+<g>
+  <rect x="290.5" y="240" width="69" height="22" rx="11" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="325" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#134e4a">注册 Channel</text>
+</g>
+<path d="M 168 310 L 206 310" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="164" y="281" width="46" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="187" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#064e3b">读写I/O</text>
+</g>
+<path d="M 426 326 L 456 326 L 456 270 L 478 270" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="480" y="120" width="590" height="322" rx="12" fill="#fff" stroke="#6366f1" stroke-width="2"/>
+  <rect x="481" y="121" width="588" height="34" rx="11" fill="#e0e7ff"/>
+  <rect x="481" y="142" width="588" height="13" fill="#e0e7ff"/>
+  <text x="775" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">ChannelPipeline 双向责任链（放大视图 · 同一个 EventLoop 无锁串行执行）</text>
+  <line x1="481" y1="154.5" x2="1069" y2="154.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="517.5" y="165" width="89" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="562" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">入站 Inbound (→)</text>
+</g>
+<rect x="500" y="198" width="124" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="562" y="217" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">LengthField</text>
+<text x="562" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">FrameDecoder</text>
+<text x="562" y="251.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">解粘包</text>
+<line x1="624" y1="232" x2="642" y2="232" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="644" y="198" width="112" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="700" y="217" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">Protobuf / JSON</text>
+<text x="700" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">Decoder</text>
+<text x="700" y="251.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">反序列化</text>
+<line x1="756" y1="232" x2="774" y2="232" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="776" y="198" width="108" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="830" y="217" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">IdleState</text>
+<text x="830" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">Handler</text>
+<text x="830" y="251.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">心跳检测</text>
+<line x1="884" y1="232" x2="902" y2="232" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="904" y="198" width="100" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="954" y="217" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">BizHandler</text>
+<text x="954" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">业务入口</text>
+
+<path d="M 954 266 L 954 334" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="908.5" y="289" width="91" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="954" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">慢 DB/RPC 必甩出!</text>
+</g>
+<rect x="848" y="336" width="204" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+<text x="950" y="358" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">BusinessExecutor</text>
+<text x="950" y="379" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">独立业务线程池</text>
+<g>
+  <rect x="898" y="392" width="104" height="22" rx="11" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="950" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#fff">严禁阻塞 EventLoop!</text>
+</g>
+<g>
+  <rect x="514" y="309" width="96" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="562" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">出站 Outbound (←)</text>
+</g>
+<line x1="846" y1="378" x2="724" y2="378" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<rect x="598" y="346" width="124" height="64" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="660" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#78350f">Encoder</text>
+<text x="660" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">封帧 + 序列化</text>
+<line x1="598" y1="378" x2="500" y2="378" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<text x="548" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#78350f">writeAndFlush</text>
+<rect x="46" y="458" width="1024" height="86" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+<text x="64" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">Netty ByteBuf 双指针内存模型（彻底告别 ByteBuffer.flip()！）：</text>
+<rect x="64" y="510" width="180" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="154" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#1e293b">已丢弃 (discardable)</text>
+<rect x="244" y="510" width="290" height="24" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="389" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#064e3b">可读字节 (readable bytes)</text>
+<rect x="534" y="510" width="260" height="24" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="664" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#0c4a6e">可写空间 (writable bytes)</text>
+<rect x="794" y="510" width="140" height="24" rx="4" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="864" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#312e81">自动扩容 → max</text>
+<g>
+  <rect x="208" y="488" width="72" height="18" rx="9" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="244" y="497" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#fff">readerIndex</text>
+</g>
+<g>
+  <rect x="498" y="488" width="72" height="18" rx="9" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="534" y="497" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#fff">writerIndex</text>
+</g>
+<g>
+  <rect x="967.5" y="511" width="61" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="998" y="522" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">capacity</text>
+</g>
+  <line x1="32" y1="578" x2="1088" y2="578" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="598" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">对比原生 ByteBuffer，Netty ByteBuf 拆出独立的 readerIndex 与 writerIndex 双指针，彻底告别 flip() 且支持按需自动扩容。</text>
+</svg>

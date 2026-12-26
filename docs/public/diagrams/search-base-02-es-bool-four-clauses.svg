@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 592" width="1120" height="592" role="img" aria-labelledby="t desc">
+  <title id="t">ES bool 复合查询四兄弟：相关性算分 vs 不算分自动缓存（BitSet）</title>
+  <desc id="desc">彻底明白为什么上架状态、价格区间、品牌筛选必须放进 filter 而不是全塞进 must</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="592" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="590.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="96" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="80" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">ES bool 查询</text>
+  <text x="142" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ES bool 复合查询四兄弟：相关性算分 vs 不算分自动缓存（BitSet）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底明白为什么上架状态、价格区间、品牌筛选必须放进 filter 而不是全塞进 must</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="106" width="346" height="192" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+  <rect x="36.85" y="106.85" width="344.3" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="36.85" y="132" width="344.3" height="12.85" fill="#e0f2fe"/>
+  <text x="209" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">must（必须满足 · 类比 SQL AND）</text>
+  <line x1="37" y1="144.5" x2="381" y2="144.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="124.5" y="155" width="169" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="209" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">过滤 ✓  |  算分 _score ✓  |  缓存 ×</text>
+</g>
+<text x="52" y="198" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">适用：用户输入的搜索关键词</text>
+<rect x="52" y="214" width="314" height="32" rx="6" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+<text x="209" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">{ &quot;match&quot;: { &quot;title&quot;: &quot;降噪耳机&quot; } }</text>
+<text x="52" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0369a1">既决定是否返回，也决定相关性排位。</text>
+<g filter="url(#sh)">
+  <rect x="398" y="106" width="346" height="192" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="398.85" y="106.85" width="344.3" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="398.85" y="132" width="344.3" height="12.85" fill="#fef3c7"/>
+  <text x="571" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#78350f">should（最好满足 · 类比 SQL OR）</text>
+  <line x1="399" y1="144.5" x2="743" y2="144.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="494.5" y="155" width="153" height="22" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="571" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">过滤 △  |  算分提权 ✓  |  缓存 ×</text>
+</g>
+<text x="414" y="198" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">适用：加分项（如“京东自营/现货优先”）</text>
+<rect x="414" y="214" width="314" height="32" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="1"/>
+<text x="571" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">{ &quot;term&quot;: { &quot;is_self&quot;: true } }</text>
+<text x="414" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">⚠ 坑：同级有 must/filter 时默认 minimum_should_match=0！</text>
+<g filter="url(#sh)">
+  <rect x="36" y="314" width="346" height="192" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="36.85" y="314.85" width="344.3" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="36.85" y="340" width="344.3" height="12.85" fill="#ffe4e6"/>
+  <text x="209" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">must_not（必须排除 · AND NOT）</text>
+  <line x1="37" y1="352.5" x2="381" y2="352.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="120.5" y="363" width="177" height="22" rx="11" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="209" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">过滤 ✓  |  不算分 ✓  |  BitSet 缓存 ⚡</text>
+</g>
+<text x="52" y="406" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">适用：屏蔽下架/黑名单/已删除文档</text>
+<rect x="52" y="422" width="314" height="32" rx="6" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+<text x="209" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">{ &quot;term&quot;: { &quot;status&quot;: &quot;DELETED&quot; } }</text>
+<text x="52" y="474" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">⚡ 高频精确过滤首选！零 BM25 计算开销！</text>
+<g filter="url(#sh)">
+  <rect x="398" y="314" width="346" height="192" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+  <rect x="398.85" y="314.85" width="344.3" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="398.85" y="340" width="344.3" height="12.85" fill="#d1fae5"/>
+  <text x="571" y="333" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">filter（精准过滤上下文 · AND）</text>
+  <line x1="399" y1="352.5" x2="743" y2="352.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="482.5" y="363" width="177" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="571" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">过滤 ✓  |  不算分 ✓  |  BitSet 缓存 ⚡</text>
+</g>
+<text x="414" y="406" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">适用：上架状态、价格区间、品牌筛选</text>
+<rect x="414" y="422" width="314" height="32" rx="6" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+<text x="571" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">{ &quot;range&quot;: { &quot;price&quot;: { &quot;lte&quot;: 500 } } }</text>
+<text x="414" y="474" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#047857">⚡ 高频精确过滤首选！自动缓存热位图！</text>
+<g filter="url(#sh)">
+  <rect x="766" y="106" width="318" height="400" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="766.8" y="106.8" width="316.4" height="38" rx="9" fill="#e0e7ff"/>
+  <rect x="766.8" y="132" width="316.4" height="12.8" fill="#e0e7ff"/>
+  <text x="925" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">核心能力速查对比</text>
+  <line x1="767" y1="144.5" x2="1083" y2="144.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="782" y="160" width="286" height="28" rx="5" fill="#f1f5f9"/>
+<text x="822" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">子句</text>
+<text x="896" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">过滤</text>
+<text x="958" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">算分</text>
+<text x="1028" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">自动缓存</text>
+<rect x="782" y="196" width="286" height="36" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+<text x="822" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">must</text>
+<text x="896" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">✓</text>
+<text x="958" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">✓</text>
+<text x="1028" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#94a3b8">×</text>
+<rect x="782" y="240" width="286" height="36" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+<text x="822" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#78350f">should</text>
+<text x="896" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">△</text>
+<text x="958" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">✓</text>
+<text x="1028" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#94a3b8">×</text>
+<rect x="782" y="284" width="286" height="36" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="822" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#881337">must_not</text>
+<text x="896" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">✓</text>
+<text x="958" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">×</text>
+<text x="1028" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">⚡ ✓</text>
+<rect x="782" y="328" width="286" height="36" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="822" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">filter</text>
+<text x="896" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓</text>
+<text x="958" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">×</text>
+<text x="1028" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">⚡ ✓</text>
+<rect x="782" y="382" width="286" height="108" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="794" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">性能优化铁律</text>
+<text x="794" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">把 on_sale=true、price range、brand_id 放进</text>
+<text x="794" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">must 就是白白浪费 CPU 算 BM25！</text>
+<text x="794" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">一律丢进 filter / must_not，直接命中 BitSet 缓存</text>
+<text x="794" y="468.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">，QPS 轻松翻数倍！</text>
+<rect x="36" y="520" width="1048" height="36" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">最佳实践组合：关键词进 must（算分排位） +  精确筛选进 filter（不算分缓存） +  排除项进 must_not</text>
+  <line x1="32" y1="550" x2="1088" y2="550" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="570" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Filter Context 自动缓存热条件 Roaring Bitmap，既跳过 BM25 打分公式又享受位运算加速</text>
+</svg>

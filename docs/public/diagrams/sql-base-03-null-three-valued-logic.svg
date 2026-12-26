@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">NULL 三值逻辑真值表与 NOT IN 含 NULL 返回 0 行的推导链</title>
+  <desc id="desc">彻底明白为什么 col = NULL 永远查不出数据，以及为什么子查询混进一个 NULL 就会毒死整条 NOT IN</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">逻辑推导图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">NULL 三值逻辑真值表与 NOT IN 含 NULL 返回 0 行的推导链</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底明白为什么 col = NULL 永远查不出数据，以及为什么子查询混进一个 NULL 就会毒死整条 NOT IN</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="102" width="492" height="416" rx="10" fill="#fff" stroke="#c7d2fe" stroke-width="1.5"/>
+  <rect x="40.75" y="102.75" width="490.5" height="34" rx="9" fill="#eef2ff"/>
+  <rect x="40.75" y="124" width="490.5" height="12.75" fill="#eef2ff"/>
+  <text x="52" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">SQL 三值逻辑真值表（TRUE / FALSE / UNKNOWN）</text>
+  <line x1="41" y1="136.5" x2="531" y2="136.5" stroke="#c7d2fe" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="58" y="152" width="456" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="72" y="171" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">UNKNOWN  AND  FALSE</text>
+<g>
+  <rect x="258" y="161" width="80" height="20" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="298" y="171" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">FALSE</text>
+</g>
+<text x="346" y="171" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">只要有一个明确是假，整体必假</text>
+<rect x="58" y="200" width="456" height="38" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="72" y="219" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">UNKNOWN  AND  TRUE</text>
+<g>
+  <rect x="258" y="209" width="80" height="20" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="298" y="219" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">UNKNOWN</text>
+</g>
+<text x="346" y="219" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#9f1239">被“不知道”传染！</text>
+<rect x="58" y="248" width="456" height="38" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="72" y="267" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">UNKNOWN  OR   TRUE</text>
+<g>
+  <rect x="258" y="257" width="80" height="20" rx="10" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="298" y="267" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">TRUE</text>
+</g>
+<text x="346" y="267" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">只要有一个明确是真，整体必真</text>
+<rect x="58" y="296" width="456" height="38" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="72" y="315" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">UNKNOWN  OR   FALSE</text>
+<g>
+  <rect x="258" y="305" width="80" height="20" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="298" y="315" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">UNKNOWN</text>
+</g>
+<text x="346" y="315" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#9f1239">依然不知道真假</text>
+<rect x="58" y="344" width="456" height="38" rx="6" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.1"/>
+<text x="72" y="363" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#4c1d95">NOT  UNKNOWN</text>
+<g>
+  <rect x="258" y="353" width="80" height="20" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="298" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#4c1d95">UNKNOWN</text>
+</g>
+<text x="346" y="363" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#6d28d9">不知道取反还是不知道！</text>
+<rect x="58" y="392" width="456" height="38" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1.1"/>
+<text x="72" y="411" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">NULL = NULL  /  NULL != 1</text>
+<g>
+  <rect x="258" y="401" width="80" height="20" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="298" y="411" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">UNKNOWN</text>
+</g>
+<text x="346" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">必须写 IS NULL / IS NOT NULL</text>
+<rect x="58" y="446" width="456" height="54" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="70" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">WHERE 与 HAVING 放行铁律</text>
+<text x="70" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">只放行结果为 TRUE 的行！FALSE 和 UNKNOWN 统统拦截丢弃！</text>
+<g filter="url(#sh)">
+  <rect x="558" y="102" width="522" height="416" rx="10" fill="#fff" stroke="#fecdd3" stroke-width="1.5"/>
+  <rect x="558.75" y="102.75" width="520.5" height="34" rx="9" fill="#fff1f2"/>
+  <rect x="558.75" y="124" width="520.5" height="12.75" fill="#fff1f2"/>
+  <text x="570" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">NOT IN 含 NULL 毒死整条查询的展开链</text>
+  <line x1="559" y1="136.5" x2="1079" y2="136.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="819" y="156" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#1e293b">WHERE id NOT IN (SELECT referrer_id FROM users)</text>
+<rect x="582" y="178" width="474" height="54" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="598" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">① 子查询产出集合</text>
+<text x="1040" y="194" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">混进了一颗毒药 NULL！</text>
+<text x="819" y="215" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">( NULL ,  1 ,  1 ,  2 ,  2 )</text>
+<line x1="819" y1="232" x2="819" y2="250" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="582" y="252" width="474" height="54" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="598" y="268" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">② 以 id = 3 (carol) 代入展开</text>
+<text x="1040" y="268" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">NOT IN 等价于一串 AND 拼接</text>
+<text x="819" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">3 != NULL  AND  3 != 1  AND  3 != 2</text>
+<line x1="819" y1="306" x2="819" y2="324" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="582" y="326" width="474" height="54" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="598" y="342" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#4c1d95">③ 逐项求值</text>
+<text x="1040" y="342" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#6d28d9">UNKNOWN 传染了整条表达式！</text>
+<text x="819" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#4c1d95">UNKNOWN  AND  TRUE  AND  TRUE  →  UNKNOWN</text>
+<line x1="819" y1="380" x2="819" y2="398" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="582" y="400" width="474" height="54" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="598" y="416" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">④ WHERE 拦截 UNKNOWN</text>
+<text x="1040" y="416" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">每一行全被误杀，线上幽灵 Bug！</text>
+<text x="819" y="437" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">最终返回：0 行（空结果集！）</text>
+<rect x="40" y="530" width="1040" height="36" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="560" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ 根治写法：改用 NOT EXISTS（最稳，且不受 NULL 干扰）或显式加 WHERE referrer_id IS NOT NULL！</text>
+  
+</svg>

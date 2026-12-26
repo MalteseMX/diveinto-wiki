@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 550" width="1120" height="550" role="img" aria-labelledby="t desc">
+  <title id="t">事务邮件 vs 营销邮件：子域名与独立 IP 声誉隔离架构图</title>
+  <desc id="desc">绝不能用同一主域或同一 IP 混发验证码和促销群发，否则一次用户狂点举报会把全站登录一起搞死</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="550" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="548.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双通道隔离架构图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">事务邮件 vs 营销邮件：子域名与独立 IP 声誉隔离架构图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">绝不能用同一主域或同一 IP 混发验证码和促销群发，否则一次用户狂点举报会把全站登录一起搞死</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="408" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top lane: Transactional -->
+  <rect x="44" y="114" width="1032" height="148" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="126" width="218" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="167" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">🟢 事务关键通道 Transactional（生命线！）</text>
+</g>
+
+  <g>
+  <rect x="68" y="173" width="236" height="46" rx="8" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="186" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">验证码 / 密码重置 / 支付账单</text>
+</g>
+  <line x1="304" y1="196" x2="356" y2="196" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="360" y="173" width="248" height="46" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="484" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">auth.example.com + 专用 IP 池</text>
+</g>
+  <line x1="608" y1="196" x2="660" y2="196" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="682" y="173" width="348" height="46" rx="8" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="856" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">Gmail / QQ：送达率依然 99.8% 安然无恙 ✓</text>
+</g>
+  <text x="560" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">特征：用户刚触发立刻发送 · 打开率极高 · 投诉率近乎 0%</text>
+
+  <!-- Thick Reputation Firewall -->
+  <rect x="44" y="276" width="1032" height="32" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 3"/>
+  <text x="560" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">🧱 域名 + IP 声誉物理隔离防火墙（两家独立邮件商更佳！）</text>
+
+  <!-- Bottom lane: Marketing -->
+  <rect x="44" y="322" width="1032" height="174" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="334" width="220" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="168" y="345" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">🟠 营销推广通道 Marketing（高风险隔离区）</text>
+</g>
+
+  <g>
+  <rect x="68" y="381" width="236" height="46" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="186" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">促销 / 周报 / 召回群发</text>
+</g>
+  <line x1="304" y1="404" x2="356" y2="404" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="360" y="381" width="248" height="46" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="484" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">news.example.com + 独立 IP 池</text>
+</g>
+  <line x1="608" y1="404" x2="660" y2="404" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="682" y="381" width="348" height="46" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="856" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#881337">⚠ 投诉率飙 0.5% → 仅限流 news 子域！</text>
+</g>
+
+  <text x="320" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">必带 List-Unsubscribe 一键退订头</text>
+  <path d="M 856 427 L 856 466 L 560 466" fill="none" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="596" y="456" width="224" height="20" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="708" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#881337">自动熔断：Webhook → Suppression List 全局黑名单</text>
+</g>
+  
+  <line x1="32" y1="508" x2="1088" y2="508" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产黄金实践：auth.example.com（验证码/账单）与 news.example.com（营销）彻底分离，并接入退订与黑名单熔断。</text>
+</svg>

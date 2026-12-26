@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="t desc">
+  <title id="t">pgvector 存储进化：vector vs halfvec vs bit 二值量化</title>
+  <desc id="desc">同样 100 万条 1536 维向量，从 6.14 GB 瘦身到 192 MB，配合两阶段重排省下 90% 内存账单</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="575" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="573.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">量化瘦身</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">pgvector 存储进化：vector vs halfvec vs bit 二值量化</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同样 100 万条 1536 维向量，从 6.14 GB 瘦身到 192 MB，配合两阶段重排省下 90% 内存账单</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: Storage comparison -->
+  <g filter="url(#sh)">
+  <rect x="34" y="110" width="612" height="422" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="34.7" y="110.7" width="610.6" height="36" rx="11" fill="#f1f5f9"/>
+  <rect x="34.7" y="134" width="610.6" height="12.7" fill="#f1f5f9"/>
+  <rect x="44" y="118" width="40" height="20" rx="5" fill="#475569"/>
+  <text x="64" y="128" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">SIZE</text>
+  <text x="361" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">1536 维向量：三种存储格式等比压缩对比（100 万条规模）</text>
+  <line x1="35" y1="146.5" x2="645" y2="146.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+  <rect x="52" y="158" width="576" height="90" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="68" y="180" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#881337">1. vector(1536)</text>
+  <g>
+  <rect x="196" y="169" width="92" height="22" rx="11" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="242" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">float32 · 4B/维</text>
+</g>
+  <text x="612" y="180" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">单条 6,144 B ｜ 百万条 6.14 GB</text>
+  <rect x="68" y="198" width="540" height="14" rx="7" fill="#e2e8f0"/>
+  <rect x="68" y="198" width="480" height="14" rx="7" fill="#e11d48"/>
+  <text x="68" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#9f1239">HNSW 约 8~12 GB（上限 2000 维）</text>
+  <text x="612" y="230" text-anchor="end" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">默认高精度，但内存账单最重</text>
+  
+
+  <rect x="52" y="266" width="576" height="90" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="68" y="288" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#0c4a6e">2. halfvec(1536)</text>
+  <g>
+  <rect x="196" y="277" width="92" height="22" rx="11" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="242" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0369a1">float16 · 2B/维</text>
+</g>
+  <text x="612" y="288" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">单条 3,072 B ｜ 百万条 3.07 GB</text>
+  <rect x="68" y="306" width="540" height="14" rx="7" fill="#e2e8f0"/>
+  <rect x="68" y="306" width="240" height="14" rx="7" fill="#0284c7"/>
+  <text x="68" y="338" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#0369a1">HNSW 约 4.5~6 GB（上限 4000 维）</text>
+  <text x="612" y="338" text-anchor="end" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0c4a6e">省一半内存！精度损失通常 &lt; 0.5%</text>
+  
+
+  <rect x="52" y="374" width="576" height="90" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="68" y="396" text-anchor="start" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#064e3b">3. bit(1536)</text>
+  <g>
+  <rect x="199.5" y="385" width="85" height="22" rx="11" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="242" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">1-bit 二值量化</text>
+</g>
+  <text x="612" y="396" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">单条 192 B ｜ 百万条 192 MB</text>
+  <rect x="68" y="414" width="540" height="14" rx="7" fill="#e2e8f0"/>
+  <rect x="68" y="414" width="20" height="14" rx="7" fill="#059669"/>
+  <text x="68" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#047857">HNSW 仅 ~350~500 MB（压缩 32×!）</text>
+  <text x="612" y="446" text-anchor="end" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">正变 1、负变 0 · 汉明距离 &lt;~&gt; 飞起</text>
+  
+  <rect x="52" y="478" width="576" height="40" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="64" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4338ca">小注：pgvector 还提供专为 BM25 / SPLADE 词权重设计的 sparsevec 稀疏向量类型。</text>
+
+  <!-- Right: Two-stage funnel -->
+  <g filter="url(#sh)">
+  <rect x="668" y="110" width="416" height="422" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="668.7" y="110.7" width="414.6" height="36" rx="11" fill="#ccfbf1"/>
+  <rect x="668.7" y="134" width="414.6" height="12.7" fill="#ccfbf1"/>
+  <rect x="678" y="118" width="40" height="20" rx="5" fill="#0f766e"/>
+  <text x="698" y="128" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">FLOW</text>
+  <text x="897" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">二值量化粗排 + 原精度重排黄金流程</text>
+  <line x1="669" y1="146.5" x2="1083" y2="146.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Stage 1 -->
+  <polygon points="700,174 1052,174 1018,256 734,256" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+  <g>
+  <rect x="732" y="182" width="24" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="744" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">①</text>
+</g>
+  <text x="882" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#064e3b">bit(1536) HNSW 粗排</text>
+  <text x="876" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">常驻内存 (~400MB) · 汉明距离 &lt;~&gt;</text>
+  <g>
+  <rect x="814" y="231" width="124" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="876" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">毫秒初筛 Top-200 候选</text>
+</g>
+
+  <line x1="876" y1="260" x2="876" y2="288" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 2 -->
+  <polygon points="738,292 1014,292 982,374 770,374" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <g>
+  <rect x="762" y="300" width="24" height="24" rx="12" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="774" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">②</text>
+</g>
+  <text x="882" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">回表读原精度向量重排</text>
+  <text x="876" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">仅读 200 条 halfvec/vector (≈600KB)</text>
+  <g>
+  <rect x="821.5" y="347" width="109" height="22" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="876" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">精确计算 &lt;=&gt; / &lt;#&gt;</text>
+</g>
+
+  <line x1="876" y1="378" x2="876" y2="406" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 3: Output -->
+  <rect x="782" y="410" width="188" height="48" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="876" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#134e4a">③ 输出最终 Top-10</text>
+  <text x="876" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">召回率拉回 96% ~ 99%！</text>
+
+  <rect x="696" y="472" width="360" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="708" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">收益：索引内存砍掉 90%+，仍保持 &lt;10ms 延迟！</text>
+
+  
+</svg>

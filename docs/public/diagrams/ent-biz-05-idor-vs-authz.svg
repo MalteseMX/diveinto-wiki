@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">水平越权（IDOR）与垂直越权攻防边界对比</title>
+  <desc id="desc">打破“前端藏按钮很安全”和“用 UUID 没人猜得到”两大错觉，树立每条后端路径强绑身份归属的铁律</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">鉴权边界</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">水平越权（IDOR）与垂直越权攻防边界对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打破“前端藏按钮很安全”和“用 UUID 没人猜得到”两大错觉，树立每条后端路径强绑身份归属的铁律</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g>
+  <rect x="70" y="108" width="460" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="300" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">❌ 错误防线（真实漏洞现场）</text>
+</g>
+<g>
+  <rect x="590" y="108" width="460" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="820" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✅ 正确防线（零信任后端）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="46" y="150" width="506" height="162" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="46.8" y="150.8" width="504.4" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="46.8" y="166" width="504.4" height="12.8" fill="#ffe4e6"/>
+  <text x="299" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">水平越权 IDOR · 漏洞现场</text>
+  <line x1="47" y1="178.5" x2="551" y2="178.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="64" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">用户 A (uid=1001) 发起 GET /api/invoices/9002（属用户 B）</text>
+<text x="64" y="215" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">中间件仅校验 Token 有效 → SQL 直接查：</text>
+<text x="64" y="234" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">SELECT * FROM invoices WHERE id = 9002;</text>
+<text x="64" y="253" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">💥 泄露他人发票！注：换 UUID 只能防遍历，防不住链接/日志泄露！</text>
+<g filter="url(#sh)">
+  <rect x="568" y="150" width="506" height="162" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="568.9" y="150.9" width="504.2" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="568.9" y="166" width="504.2" height="12.9" fill="#d1fae5"/>
+  <text x="821" y="164" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">水平越权 IDOR · 强绑归属约束</text>
+  <line x1="569" y1="178.5" x2="1073" y2="178.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="586" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">从服务端已验证上下文提取 currentUser.id=1001 &amp; tenantId=T1</text>
+<text x="586" y="215" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">SQL 强制携带归属与租户约束：</text>
+<text x="586" y="234" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">WHERE id=9002 AND user_id=1001 AND tenant_id=&#39;T1&#39;;</text>
+<text x="586" y="253" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">✅ 查无此行 → 统一返 404（不暴露该 ID 是否真实存在！）</text>
+<g filter="url(#sh)">
+  <rect x="46" y="328" width="506" height="158" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="46.8" y="328.8" width="504.4" height="28" rx="9" fill="#ffe4e6"/>
+  <rect x="46.8" y="344" width="504.4" height="12.8" fill="#ffe4e6"/>
+  <text x="299" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">垂直越权 · 只在前端藏按钮</text>
+  <line x1="47" y1="356.5" x2="551" y2="356.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="64" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">前端用 v-if=&quot;isAdmin&quot; 隐藏“退款”按钮，以为万无一失</text>
+<text x="64" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">普通用户直接 curl 裸调：</text>
+<text x="64" y="412" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">POST /api/admin/refund  {&quot;orderId&quot;: 888}</text>
+<text x="64" y="431" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">💥 后端未挂 RBAC 守卫 → 普通用户非法执行管理员退款成功！</text>
+<g filter="url(#sh)">
+  <rect x="568" y="328" width="506" height="158" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="568.9" y="328.9" width="504.2" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="568.9" y="344" width="504.2" height="12.9" fill="#d1fae5"/>
+  <text x="821" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">垂直越权 · 默认拒绝 + RBAC 守卫</text>
+  <line x1="569" y1="356.5" x2="1073" y2="356.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="586" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">网关/中间件默认拒绝（Default Deny），所有写/敏感接口显式声明：</text>
+<text x="586" y="393" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">@RequirePerm(&quot;order:refund&quot;)</text>
+<text x="586" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">服务端会话实时核验角色权限与数据范围（Data Scope）</text>
+<text x="586" y="431" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#064e3b">✅ 无权限返回 403 Forbidden + 落安全审计日志</text>
+<rect x="46" y="500" width="1028" height="48" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="58" y="517" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">🛡 核心铁律：主体身份（userId / role / tenantId）只能来自服务端校验后的 Token / Session，严禁信任前端请求体或 URL 参数传入！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">上线必查：自动化越权回归测试用两个不同租户的普通账号交叉互刷对方资源 ID，必须全部返回 403 / 404</text>
+</svg>

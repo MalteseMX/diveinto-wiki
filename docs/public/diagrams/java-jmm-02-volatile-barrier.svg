@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">volatile 读写背后的内存屏障与 MESI 缓存失效全链路</title>
+  <desc id="desc">volatile 写的本质不是「直写主内存」这么简单，而是用 StoreLoad 屏障刷干缓冲 + 广播作废别的核心旧缓存</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨时序并发图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">volatile 读写背后的内存屏障与 MESI 缓存失效全链路</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">volatile 写的本质不是「直写主内存」这么简单，而是用 StoreLoad 屏障刷干缓冲 + 广播作废别的核心旧缓存</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="120" width="120" height="118" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="96" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0c4a6e">线程 A</text>
+<text x="96" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#0369a1">CPU Core 0</text>
+<text x="96" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">（写端）</text>
+<g filter="url(#sh)">
+  <rect x="180" y="132" width="178" height="88" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+</g>
+<g>
+  <rect x="182" y="122" width="20" height="20" rx="10" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="192" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">①</text>
+</g>
+<text x="269" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">data = 42;</text>
+<text x="269" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">普通变量写</text>
+<text x="269" y="201" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#881337">暂留私有 Store Buffer</text>
+<rect x="380" y="122" width="66" height="108" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<text x="413" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">②</text>
+<text x="413" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">Store</text>
+<text x="413" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">Store</text>
+<text x="413" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">禁上移!</text>
+<g filter="url(#sh)">
+  <rect x="468" y="132" width="206" height="88" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="470" y="122" width="20" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="480" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">③</text>
+</g>
+<text x="571" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#064e3b">ready = true;</text>
+<text x="571" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#047857">volatile 变量写</text>
+<text x="571" y="201" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">触发全套刷盘指令</text>
+<rect x="698" y="108" width="114" height="136" rx="9" fill="#ffe4e6" stroke="#be123c" stroke-width="2.4"/>
+<text x="755" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">④ 重栅栏</text>
+<text x="755" y="152" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.4" font-weight="700" fill="#881337">StoreLoad</text>
+<text x="755" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#9f1239">x86: lock addl</text>
+<text x="755" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#881337">强制刷出 Buffer</text>
+<text x="755" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#881337">禁止读写越栏重排</text>
+<line x1="358" y1="176" x2="378" y2="176" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="446" y1="176" x2="466" y2="176" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="674" y1="176" x2="696" y2="176" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="836" y="134" width="244" height="86" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="850" y="156" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0f172a">一起刷进共享一致性域：</text>
+<text x="850" y="174" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#064e3b">• data = 42</text>
+<text x="850" y="192" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#064e3b">• ready = true</text>
+<line x1="812" y1="176" x2="834" y2="176" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="36" y1="286" x2="1084" y2="286" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M 755 244 L 755 286 L 269 286 L 269 348" fill="none" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="344" y="274" width="336" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="512" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">MESI 缓存一致性广播：Invalidate 作废 Core 1 的旧缓存行（S → I）</text>
+</g>
+<rect x="36" y="340" width="120" height="118" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+<text x="96" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#312e81">线程 B</text>
+<text x="96" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#4338ca">CPU Core 1</text>
+<text x="96" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">（读端）</text>
+<g filter="url(#sh)">
+  <rect x="180" y="354" width="230" height="90" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="182" y="344" width="20" height="20" rx="10" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="192" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">⑤</text>
+</g>
+<text x="295" y="380" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">if (ready == true)</text>
+<text x="295" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#881337">发现本地缓存状态为 I（失效）</text>
+<text x="295" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">→ 重新从共享内存拉到最新 true</text>
+<rect x="444" y="344" width="136" height="110" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<text x="512" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">⑥ 读屏障</text>
+<text x="512" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">LoadLoad +</text>
+<text x="512" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">LoadStore</text>
+<text x="512" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">禁后续读提前越过 ready</text>
+<g filter="url(#sh)">
+  <rect x="616" y="354" width="246" height="90" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+</g>
+<g>
+  <rect x="618" y="344" width="20" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="628" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">⑦</text>
+</g>
+<text x="739" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.2" font-weight="700" fill="#064e3b">print(data) ⇒ 42 !</text>
+<text x="739" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">必然读到最新值 42</text>
+<text x="739" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">绝不可能读到旧值 0</text>
+<line x1="410" y1="399" x2="442" y2="399" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="580" y1="399" x2="614" y2="399" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<rect x="36" y="486" width="1048" height="66" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="560" y="506" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">happens-before 跨线程传递因果链（哪怕 data 自身没加 volatile，也会搭便车一起可见！）</text>
+<g>
+  <rect x="119.5" y="521" width="85" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="162" y="532" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">① data = 42</text>
+</g>
+<line x1="230" y1="532" x2="296" y2="532" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="263" y="521" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">程序次序</text>
+<g>
+  <rect x="324" y="521" width="132" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="390" y="532" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">③ volatile 写 ready</text>
+</g>
+<line x1="480" y1="532" x2="548" y2="532" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="514" y="521" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">volatile 规则</text>
+<g>
+  <rect x="576" y="521" width="132" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="642" y="532" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">⑤ volatile 读 ready</text>
+</g>
+<line x1="732" y1="532" x2="798" y2="532" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="765" y="521" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#047857">程序次序</text>
+<g>
+  <rect x="841.5" y="521" width="101" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="892" y="532" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">⑦ 读 data ⇒ 42</text>
+</g>
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">记住代价：volatile 能保可见性与有序性，但绝不保 count++ 这种复合操作的原子性！</text>
+</svg>

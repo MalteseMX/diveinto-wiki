@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 604" width="1120" height="604" role="img" aria-labelledby="t desc">
+  <title id="t">跨网段接力赛：IP 头全程不变，MAC 头每过一跳路由器就大换血</title>
+  <desc id="desc">同时看懂 ARP 与默认网关的分工：IP 负责端到端导航，MAC 负责当前这一段网线/Wi-Fi 的点对点接力</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="604" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="602.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">多跳接力拓扑图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">跨网段接力赛：IP 头全程不变，MAC 头每过一跳路由器就大换血</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同时看懂 ARP 与默认网关的分工：IP 负责端到端导航，MAC 负责当前这一段网线/Wi-Fi 的点对点接力</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="462" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Constant destination IP rail -->
+  <line x1="135" y1="136" x2="989" y2="136" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="7 4"/>
+  <circle cx="135" cy="136" r="5" fill="#0284c7"/>
+  <circle cx="989" cy="136" r="5" fill="#0284c7"/>
+  <g>
+  <rect x="384" y="124" width="356" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="562" y="136" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">IP 最终目的地全程不变：93.184.216.34（好比寄信写死的收件地址）</text>
+</g>
+
+  <!-- 3 Hop Envelopes above links -->
+  
+    <g filter="url(#sh)">
+      <rect x="146" y="176" width="222" height="82" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <rect x="146" y="176" width="222" height="24" rx="9" fill="#f1f5f9"/>
+      <rect x="146" y="190" width="222" height="10" fill="#f1f5f9"/>
+      <text x="257" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#475569">第 1 跳（局域网）</text>
+      <rect x="154" y="206" width="206" height="21" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+      <text x="257" y="216.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#92400e">MAC: A → R1i</text>
+      <rect x="154" y="231" width="206" height="21" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+      <text x="257" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">IP: .1.10 → 93.184.216.34</text>
+    </g>
+    <line x1="257" y1="260" x2="257" y2="332" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-am)"/>
+  
+    <g filter="url(#sh)">
+      <rect x="454" y="176" width="222" height="82" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <rect x="454" y="176" width="222" height="24" rx="9" fill="#f1f5f9"/>
+      <rect x="454" y="190" width="222" height="10" fill="#f1f5f9"/>
+      <text x="565" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#475569">第 2 跳（公网骨干）</text>
+      <rect x="462" y="206" width="206" height="21" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+      <text x="565" y="216.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#92400e">MAC: R1o → R2i (已换!)</text>
+      <rect x="462" y="231" width="206" height="21" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+      <text x="565" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">IP: 目标仍是 93.184.216.34</text>
+    </g>
+    <line x1="565" y1="260" x2="565" y2="332" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-am)"/>
+  
+    <g filter="url(#sh)">
+      <rect x="752" y="176" width="222" height="82" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+      <rect x="752" y="176" width="222" height="24" rx="9" fill="#f1f5f9"/>
+      <rect x="752" y="190" width="222" height="10" fill="#f1f5f9"/>
+      <text x="863" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#475569">第 3 跳（目标网段）</text>
+      <rect x="760" y="206" width="206" height="21" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+      <text x="863" y="216.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#92400e">MAC: R2o → S (再换!)</text>
+      <rect x="760" y="231" width="206" height="21" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+      <text x="863" y="241.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">IP: 目标仍是 93.184.216.34</text>
+    </g>
+    <line x1="863" y1="260" x2="863" y2="332" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-am)"/>
+  
+
+  <!-- Horizontal link arrows between nodes -->
+  <line x1="226" y1="356" x2="324" y2="356" stroke="#d97706" stroke-width="2.6" marker-end="url(#arr-am)"/>
+  <line x1="536" y1="356" x2="632" y2="356" stroke="#d97706" stroke-width="2.6" marker-end="url(#arr-am)"/>
+  <line x1="816" y1="356" x2="900" y2="356" stroke="#d97706" stroke-width="2.6" marker-end="url(#arr-am)"/>
+
+  <!-- 4 Nodes -->
+  
+    <g filter="url(#sh)">
+      <rect x="46" y="308" width="178" height="96" rx="11" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+      <rect x="46" y="308" width="178" height="30" rx="11" fill="#0284c7"/>
+      <rect x="46" y="328" width="178" height="10" fill="#0284c7"/>
+      <text x="135" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">你的电脑 PC</text>
+      <text x="135" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">192.168.1.10</text>
+      <g>
+  <rect x="112" y="372" width="46" height="20" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="135" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">MAC-A</text>
+</g>
+    </g>
+  
+    <g filter="url(#sh)">
+      <rect x="328" y="308" width="206" height="96" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+      <rect x="328" y="308" width="206" height="30" rx="11" fill="#f59e0b"/>
+      <rect x="328" y="328" width="206" height="10" fill="#f59e0b"/>
+      <text x="431" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">家用路由器 R1</text>
+      <text x="431" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">内 .1.1 ｜ 外 203.0.113.5</text>
+      <g>
+  <rect x="396.5" y="372" width="69" height="20" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="431" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">R1i / R1o</text>
+</g>
+    </g>
+  
+    <g filter="url(#sh)">
+      <rect x="636" y="308" width="178" height="96" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+      <rect x="636" y="308" width="178" height="30" rx="11" fill="#6366f1"/>
+      <rect x="636" y="328" width="178" height="10" fill="#6366f1"/>
+      <text x="725" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">运营商路由器 R2</text>
+      <text x="725" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">TTL = TTL - 1</text>
+      <g>
+  <rect x="690.5" y="372" width="69" height="20" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="725" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#312e81">R2i / R2o</text>
+</g>
+    </g>
+  
+    <g filter="url(#sh)">
+      <rect x="904" y="308" width="170" height="96" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+      <rect x="904" y="308" width="170" height="30" rx="11" fill="#059669"/>
+      <rect x="904" y="328" width="170" height="10" fill="#059669"/>
+      <text x="989" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#fff">目标服务器 S</text>
+      <text x="989" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">93.184.216.34</text>
+      <g>
+  <rect x="966" y="372" width="46" height="20" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="989" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">MAC-S</text>
+</g>
+    </g>
+  
+
+  <!-- Swap action bubbles under R1 and R2 -->
+  <rect x="318" y="424" width="226" height="58" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text x="431" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#92400e">① 拆旧 MAC 帧头 (A→R1i)</text>
+<text x="431" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">② 查路由表选下一跳 · TTL - 1</text>
+<text x="431" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">③ 重套新 MAC 头 (R1o→R2i)</text>
+
+  <rect x="612" y="424" width="226" height="58" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="725" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#3730a3">① 拆旧 MAC 帧头 (R1o→R2i)</text>
+<text x="725" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#3730a3">② 发现目标在直连网段 · TTL - 1</text>
+<text x="725" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#3730a3">③ 套上目标 MAC (R2o→S)</text>
+
+  <!-- ARP broadcast bubble under PC -> R1 -->
+  <rect x="46" y="424" width="234" height="58" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="163" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#0c4a6e">📣 ARP 局域网广播</text>
+<text x="163" y="457.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">「谁是默认网关 192.168.1.1？」</text>
+<text x="163" y="473" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#0369a1">R1 回答：「是我！MAC-R1i」</text>
+  <line x1="163" y1="422" x2="163" y2="406" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arr-sk)"/>
+
+  <!-- Bottom rule strip -->
+  <rect x="46" y="502" width="1028" height="42" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="560" y="523" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="600" fill="#115e59">记忆类比：IP = 从上海寄到北京的最终收件地址（全程不变）；MAC = 每一站顺丰中转站贴在面单上的「下一站仓库号」（每跳换血，不跨网段！）</text>
+
+  <line x1="32" y1="562" x2="1088" y2="562" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="582" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注：若途中经过家宽 NAT 路由器，源 IP 还会被 SNAT 改写成公网 IP，但「目标 IP」在到达服务器前始终不变（TTL 防路由环路）。</text>
+</svg>

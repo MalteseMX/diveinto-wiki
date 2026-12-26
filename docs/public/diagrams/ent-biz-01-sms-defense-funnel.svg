@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">短信验证码防轰炸与境外盗刷（SMS Pumping）五层漏斗</title>
+  <desc id="desc">前端 60s 倒计时只能防手抖，真正挡住脚本轰炸与国际高价号段盗刷靠后端五道物理闸门</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">业务风控</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">短信验证码防轰炸与境外盗刷（SMS Pumping）五层漏斗</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">前端 60s 倒计时只能防手抖，真正挡住脚本轰炸与国际高价号段盗刷靠后端五道物理闸门</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<polygon points="72,122 612,122 576,182 108,182" fill="#6366f1" stroke="#fff" stroke-width="2"/>
+<text x="342" y="142" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">① 前端交互与人机验证</text>
+<text x="342" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#f8fafc">Turnstile / 极验滑动 → 后端核销一次性 captchaToken</text>
+<line x1="618" y1="152" x2="668" y2="152" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<rect x="674" y="132" width="396" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="690" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✗ 拦截：纯脚本裸调接口</text>
+<polygon points="108,196 576,196 540,256 144,256" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+<text x="342" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">② 前置业务风控与区号策略</text>
+<text x="342" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#f8fafc">国家区号白名单；境外高危溢价号段默认阻断/改走邮箱</text>
+<line x1="582" y1="226" x2="668" y2="226" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<rect x="674" y="206" width="396" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="690" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✗ 拦截：SMS Pumping 境外盗刷</text>
+<polygon points="144,270 540,270 504,330 180,330" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+<text x="342" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">③ Redis 三级频控 (Lua 原子)</text>
+<text x="342" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#f8fafc">手机号 60s/1次｜设备 10m/5次｜IP 滑动窗口(防误杀NAT)</text>
+<line x1="546" y1="300" x2="668" y2="300" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<rect x="674" y="280" width="396" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="690" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✗ 拦截：单号轰炸与分布式脚本</text>
+<polygon points="180,344 504,344 481,404 203,404" fill="#059669" stroke="#fff" stroke-width="2"/>
+<text x="342" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">④ 动态降级与二次人机升级</text>
+<text x="342" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#f8fafc">IP段/全站突增 → 动态升图形验证码或老邮箱校验</text>
+<line x1="510" y1="374" x2="668" y2="374" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<rect x="674" y="354" width="396" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="690" y="374" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✗ 拦截：代理池打码平台撞库</text>
+<polygon points="203,418 481,418 459,478 225,478" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+<text x="342" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">⑤ 渠道日预算熔断阀</text>
+<text x="342" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#f8fafc">总量与金额双熔断（超限告警暂停）</text>
+<line x1="487" y1="448" x2="668" y2="448" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+<rect x="674" y="428" width="396" height="40" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="690" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✗ 兜底：防止账单被一夜刷穿</text>
+<line x1="342" y1="478" x2="342" y2="500" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<rect x="112" y="504" width="460" height="40" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="342" y="524" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">✅ 正常用户 → 随机码 Hash 存储 (TTL 5min) → 异步投递短信通道商网关</text>
+<rect x="674" y="504" width="396" height="40" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="872" y="524" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1e293b">异常统一返回模糊提示，绝不暴露手机号是否存在，写风控日志</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">安全细节：短信验证码在 Redis 中只存 Hash 值并限制最多试错 5 次，用完立刻销毁</text>
+</svg>

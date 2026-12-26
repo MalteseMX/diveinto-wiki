@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">Feature Flag 如何彻底解耦“代码部署 Deploy”与“业务放量 Release”</title>
+  <desc id="desc">代码静默进生产、功能按用户维度秒级开闸/关闸，且本地内存快照确保开关平台宕机不拖垮主交易</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨流程与架构图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Feature Flag 如何彻底解耦“代码部署 Deploy”与“业务放量 Release”</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">代码静默进生产、功能按用户维度秒级开闸/关闸，且本地内存快照确保开关平台宕机不拖垮主交易</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="432" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Old coupled track -->
+  <rect x="44" y="108" width="1032" height="106" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-dasharray="5 3"/>
+  <g>
+  <rect x="58" y="120" width="222" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="169" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✕ 传统耦合轨道：部署 Deploy = 全量 Release</text>
+</g>
+  <g>
+  <rect x="59" y="157" width="146" height="38" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="132" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">写完 2 周大需求</text>
+</g>
+  <line x1="205" y1="176" x2="244" y2="176" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="245" y="157" width="134" height="38" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="312" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">一次性大合并上线</text>
+</g>
+  <line x1="379" y1="176" x2="416" y2="176" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="417" y="157" width="162" height="38" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="498" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">立即对 100% 用户生效</text>
+</g>
+  <line x1="579" y1="176" x2="616" y2="176" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="618" y="157" width="120" height="38" rx="7" fill="#fff" stroke="#be123c" stroke-width="1"/>
+  <text x="678" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">局部出 Bug!</text>
+</g>
+  <line x1="738" y1="176" x2="774" y2="176" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="775" y="157" width="282" height="38" rx="7" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="916" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">被迫回滚整包镜像（连累其他好功能！）</text>
+</g>
+
+  <!-- New decoupled dual track -->
+  <rect x="44" y="232" width="714" height="280" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="244" width="287" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="201.5" y="255" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">✓ 现代双轨解耦：代码先静默上线，业务按用户维度动态放量</text>
+</g>
+
+  <!-- Track A: Engineering Deploy -->
+  <rect x="60" y="278" width="682" height="96" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+  <text x="74" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">轨道 A · 工程部署 Deploy（CI/CD 主导，每天小步合入 main）</text>
+  <g>
+  <rect x="72" y="317" width="80" height="34" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="112" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">v2.1</text>
+</g>
+  <line x1="152" y1="334" x2="176" y2="334" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="176" y="317" width="80" height="34" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="216" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">v2.2</text>
+</g>
+  <line x1="256" y1="334" x2="280" y2="334" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="280" y="317" width="80" height="34" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="320" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">v2.3</text>
+</g>
+  <rect x="380" y="310" width="346" height="48" rx="6" fill="#0f172a"/>
+  <text x="392" y="327" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#93c5fd">if (flags.isEnabled(&quot;new_checkout&quot;, ctx)) {</text>
+<text x="392" y="343" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#86efac">  return runNewCheckout(ctx);  // 默认 false 零扰动</text>
+
+  <!-- Track B: Business Release -->
+  <rect x="60" y="388" width="682" height="108" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="74" y="406" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">轨道 B · 业务放量 Release（Feature Flag 平台主导，免重启秒生效）</text>
+  <g>
+  <rect x="71" y="426" width="102" height="36" rx="6" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="122" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">内部员工 100%</text>
+</g>
+  <line x1="173" y1="444" x2="196" y2="444" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="196" y="426" width="104" height="36" rx="6" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="248" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">租户 A 白名单</text>
+</g>
+  <line x1="300" y1="444" x2="322" y2="444" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="322" y="426" width="144" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="394" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">5% → 30% → 100%</text>
+</g>
+  <g>
+  <rect x="482" y="426" width="244" height="36" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="604" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">🛑 Kill Switch 一键秒关回退旧路径</text>
+</g>
+  <text x="74" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">🛡 一致性哈希分桶：hash(flagKey + userId) % 100 —— 保证同一用户刷新页面绝不在 A/B 界面间反复横跳！</text>
+
+  <!-- Right resilience card: Local SDK Cache -->
+  <g filter="url(#sh)">
+  <rect x="780" y="232" width="296" height="280" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="780.7" y="232.7" width="294.6" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="780.7" y="256" width="294.6" height="12.7" fill="#e0e7ff"/>
+  <text x="928" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">服务端 SDK 本地内存快照容灾</text>
+  <line x1="781" y1="268.5" x2="1075" y2="268.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="816" y="280" width="224" height="36" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="928" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">Feature Flag 控制面</text>
+</g>
+  <line x1="928" y1="316" x2="928" y2="356" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="876.5" y="327.5" width="103" height="17" rx="8.5" fill="#fff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="928" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#312e81">SSE / 长轮询增量推送</text>
+</g>
+  <g>
+  <rect x="808" y="358" width="240" height="40" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="928" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#134e4a">业务 Pod 内存规则快照（&lt; 0.05ms）</text>
+</g>
+  <rect x="798" y="416" width="260" height="80" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="810" y="433" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">控制面宕机也能扛！</text>
+<text x="810" y="453" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">• 评估耗时 &lt; 0.05ms（零网络 RPC）</text>
+<text x="810" y="469.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">• 平台挂了仍用最后一份本地快照</text>
+<text x="810" y="486" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">• 兜底 defaultValue = false 安全运行</text>
+  
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意定期清理“僵尸开关”！功能 100% 稳定两周后应提交 PR 移除老分支与开关判断，避免代码库腐化。</text>
+</svg>

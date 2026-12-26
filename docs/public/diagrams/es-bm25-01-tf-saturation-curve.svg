@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 568" width="1120" height="568" role="img" aria-labelledby="t desc">
+  <title id="t">曲线对比：TF-IDF 无限刷分漏洞 vs BM25 词频饱和渐近天花板</title>
+  <desc id="desc">当 dl = avgdl 且 k1 = 1.2 时，BM25 的词频贡献先陡后平，永远无法突破 k1 + 1 = 2.2</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="568" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="566.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">BM25 曲线</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">曲线对比：TF-IDF 无限刷分漏洞 vs BM25 词频饱和渐近天花板</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">当 dl = avgdl 且 k1 = 1.2 时，BM25 的词频贡献先陡后平，永远无法突破 k1 + 1 = 2.2</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<line x1="100" y1="472.0" x2="840" y2="472.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="88" y="472.0" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.5" fill="#64748b">0.0</text>
+<line x1="100" y1="410.9" x2="840" y2="410.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="88" y="410.9" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.5" fill="#64748b">2.0</text>
+<line x1="100" y1="349.8" x2="840" y2="349.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="88" y="349.8" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.5" fill="#64748b">4.0</text>
+<line x1="100" y1="288.7" x2="840" y2="288.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="88" y="288.7" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.5" fill="#64748b">6.0</text>
+<line x1="100" y1="227.6" x2="840" y2="227.6" stroke="#e2e8f0" stroke-width="1"/>
+<text x="88" y="227.6" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.5" fill="#64748b">8.0</text>
+<line x1="100" y1="166.5" x2="840" y2="166.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="88" y="166.5" text-anchor="end" dominant-baseline="central" class="mono" font-size="10.5" fill="#64748b">10.0</text>
+<line x1="100.0" y1="472" x2="100.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="100.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">0</text>
+<line x1="174.0" y1="472" x2="174.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="174.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">10</text>
+<line x1="248.0" y1="472" x2="248.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="248.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">20</text>
+<line x1="322.0" y1="472" x2="322.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="322.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">30</text>
+<line x1="396.0" y1="472" x2="396.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="396.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">40</text>
+<line x1="470.0" y1="472" x2="470.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="470.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">50</text>
+<line x1="544.0" y1="472" x2="544.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="544.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">60</text>
+<line x1="618.0" y1="472" x2="618.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="618.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">70</text>
+<line x1="692.0" y1="472" x2="692.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="692.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">80</text>
+<line x1="766.0" y1="472" x2="766.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="766.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">90</text>
+<line x1="840.0" y1="472" x2="840.0" y2="136" stroke="#f1f5f9" stroke-width="1"/>
+<text x="840.0" y="490" text-anchor="middle" class="mono" font-size="10.5" fill="#64748b">100</text>
+<rect x="174.0" y="397.2" width="666.0" height="21.4" rx="6" fill="#fef3c7" fill-opacity="0.6" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100" y1="472" x2="858" y2="472" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="100" y1="472" x2="100" y2="118" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<text x="470" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#334155">词频 TF（关键词在文档中出现的次数）</text>
+<text x="36" y="304" text-anchor="middle" transform="rotate(-90 36 304)" class="sans" font-size="12" font-weight="700" fill="#334155">词频对得分的贡献系数</text>
+<line x1="100" y1="404.8" x2="840" y2="404.8" stroke="#059669" stroke-width="1.6" stroke-dasharray="7 4"/>
+<g>
+  <rect x="642" y="376.8" width="192" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="738" y="387.8" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">渐近天花板 y = k1 + 1 = 2.2</text>
+</g>
+<path d="M 100.0 472.0 L 103.7 450.4 L 107.4 441.5 L 114.8 428.8 L 122.2 419.1 L 137.0 403.7 L 151.8 391.2 L 174.0 375.4 L 211.0 353.7 L 248.0 335.4 L 322.0 304.7 L 396.0 278.8 L 470.0 256.0 L 544.0 235.4 L 618.0 216.4 L 692.0 198.8 L 766.0 182.2 L 840.0 166.5" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M 100.0 472.0 L 103.7 452.2 L 107.4 441.5 L 114.8 430.0 L 122.2 424.0 L 137.0 417.8 L 151.8 414.6 L 174.0 412.0 L 211.0 409.8 L 248.0 408.6 L 322.0 407.4 L 396.0 406.8 L 470.0 406.4 L 544.0 406.1 L 618.0 405.9 L 692.0 405.8 L 766.0 405.7 L 840.0 405.6" fill="none" stroke="#059669" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="107.4" cy="441.5" r="4.8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><text x="121.4" y="457.45454545454544" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">(1, 1.00)</text>
+<circle cx="122.2" cy="424.0" r="4.8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><text x="122.2" y="408" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">(3, 1.57)</text>
+<circle cx="174.0" cy="412.0" r="4.8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><text x="174" y="397" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">(10, 1.96)</text>
+<circle cx="840.0" cy="405.6" r="4.8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><text x="834" y="423.596837944664" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#064e3b">(100, 2.17)</text>
+<circle cx="840.0" cy="166.5" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+<g>
+  <rect x="668" y="138.5" width="168" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="752" y="150.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">TF=100 → 得分冲破 10.0!</text>
+</g>
+<text x="486" y="174" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">旧 TF-IDF（√TF）一路飙升</text>
+<text x="486" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">黑产堆砌关键词即可恶意登顶！</text>
+<g>
+  <rect x="300" y="416.8" width="280" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="440" y="429.8" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">多塞 90 次词，BM25 只多涨 0.21 分！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="874" y="120" width="210" height="144" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+<text x="892" y="144" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">旧 TF-IDF 公式</text>
+<text x="892" y="170" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#be123c">score ∝ √TF</text>
+<text x="892" y="198" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">没有上限，写 100 次“手机”</text>
+<text x="892" y="215" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">比写 1 次高整整 10 倍，</text>
+<text x="892" y="232" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">极易被 SEO 堆词作弊攻破。</text>
+<g filter="url(#sh)">
+  <rect x="874" y="280" width="210" height="152" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+</g>
+<text x="892" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">现代 BM25 词频项</text>
+<text x="892" y="330" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#047857">tf·(k1+1) / (tf+k1)</text>
+<text x="892" y="358" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">当 tf → ∞ 时逼近 k1 + 1；</text>
+<text x="892" y="375" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">ES 默认 k1 = 1.2，上限 2.2。</text>
+<text x="892" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#047857">完美体现“边际收益递减”！</text>
+<rect x="874" y="448" width="210" height="72" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="886" y="465" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">🎛️ k1 调参直觉</text>
+<text x="886" y="485" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">k1 越小越早饱和；k1 = 0 退化成只看词“</text>
+<text x="886" y="501.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">有或没有”（布尔命中）。</text>
+  <line x1="32" y1="526" x2="1088" y2="526" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="546" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">BM25 = IDF × 饱和词频 × 文档长度归一化，三股力量联手把真正优质且精炼的结果顶上第一。</text>
+</svg>

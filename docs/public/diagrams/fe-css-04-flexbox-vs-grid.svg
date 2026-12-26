@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">Flexbox 一维轴线对齐（左）vs CSS Grid 二维行列轨道网格（右）</title>
+  <desc id="desc">记忆口诀：单轴排队用 Flex，行列矩阵用 Grid；再也不用手写 float 或 hack 负 margin</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">现代布局</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Flexbox 一维轴线对齐（左）vs CSS Grid 二维行列轨道网格（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">记忆口诀：单轴排队用 Flex，行列矩阵用 Grid；再也不用手写 float 或 hack 负 margin</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="110" width="510" height="368" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+<rect x="36.85" y="110.85" width="508.3" height="34" rx="11" fill="#e0f2fe"/>
+<rect x="36.85" y="132" width="508.3" height="12.85" fill="#e0f2fe"/>
+<text x="291" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">Flexbox：一维轴线对齐（单轴排队）</text>
+<line x1="37" y1="144.5" x2="545" y2="144.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<line x1="86" y1="184" x2="86" y2="374" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arr-vi)"/>
+<text x="86" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#4c1d95">交叉轴 cross axis</text>
+<g>
+  <rect x="112" y="392" width="124" height="22" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="174" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#4c1d95">align-items</text>
+</g>
+<line x1="110" y1="318" x2="516" y2="318" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<text x="313" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">主轴 main axis  →  justify-content: space-between</text>
+<rect x="116" y="204" width="396" height="98" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect x="132" y="220" width="80" height="66" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="172" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">Logo</text>
+<text x="172" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">固定宽</text>
+<rect x="228" y="220" width="168" height="66" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="312" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">搜索框 / 标题</text>
+<text x="312" y="268" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">flex: 1; min-width: 0</text>
+<rect x="412" y="220" width="84" height="66" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="454" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">用户按钮</text>
+<text x="454" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">固定宽</text>
+<rect x="62" y="424" width="458" height="42" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="74" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#0369a1">适合：导航栏、按钮组、垂直/水平居中、列表单项（先定方向再对齐）</text>
+<rect x="572" y="110" width="512" height="368" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+<rect x="572.85" y="110.85" width="510.3" height="34" rx="11" fill="#d1fae5"/>
+<rect x="572.85" y="132" width="510.3" height="12.85" fill="#d1fae5"/>
+<text x="828" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">CSS Grid：二维行列轨道网格（矩阵骨架）</text>
+<line x1="573" y1="144.5" x2="1083" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<text x="662" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#047857">240px</text>
+<text x="822" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#047857">1fr</text>
+<text x="982" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#047857">1fr</text>
+<rect x="600" y="184" width="124" height="214" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="662" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">侧边菜单栏</text>
+<text x="662" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">row: span 2</text>
+<rect x="740" y="184" width="316" height="98" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="898" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">核心折线图表卡片</text>
+<g>
+  <rect x="834.5" y="241" width="127" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="898" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#047857">grid-column: span 2</text>
+</g>
+<rect x="740" y="298" width="150" height="100" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="815" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">指标卡 A</text>
+<rect x="906" y="298" width="150" height="100" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="981" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">指标卡 B</text>
+<g>
+  <rect x="866" y="282" width="64" height="16" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="898" y="290" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#78350f">gap: 16px</text>
+</g>
+<rect x="598" y="424" width="460" height="42" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="610" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#047857">适合：后台仪表盘、商品/相册卡片墙、整页行列骨架（行列同时控制）</text>
+<rect x="36" y="494" width="1048" height="42" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="48" y="512" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#115e59">黄金组合：外层用 Grid 搭出二维页面骨架，每个格子内部再用 Flex 做单轴精准对齐，两者天生互补！</text>
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Flex 子元素防溢出小技巧：让文本截断生效，必须给弹性子项加 min-width: 0（默认 min-width: auto 会撑爆父容器）</text>
+</svg>

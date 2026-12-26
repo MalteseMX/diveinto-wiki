@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Netty 主从 Reactor 多线程模型：接入与读写无锁分工</title>
+  <desc id="desc">Boss 专注 accept 新连接，Worker 每个 EventLoop 终生绑定一批 Channel，耗时业务卸载到独立线程池</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Netty 主从 Reactor 多线程模型：接入与读写无锁分工</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Boss 专注 accept 新连接，Worker 每个 EventLoop 终生绑定一批 Channel，耗时业务卸载到独立线程池</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g filter="url(#sh)">
+  <rect x="42" y="120" width="180" height="378" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="42.7" y="120.7" width="178.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="42.7" y="144" width="178.6" height="12.7" fill="#e0f2fe"/>
+  <text x="132" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">海量客户端 TCP</text>
+  <line x1="43" y1="156.5" x2="221" y2="156.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="63" y="179" width="138" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="132" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">Client #1</text>
+</g><g>
+  <rect x="63" y="237" width="138" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="132" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">Client #2</text>
+</g><g>
+  <rect x="63" y="295" width="138" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="132" y="312" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">Client #3</text>
+</g><g>
+  <rect x="63" y="353" width="138" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="132" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">Client #4</text>
+</g><g>
+  <rect x="63" y="411" width="138" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="132" y="428" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0c4a6e">Client #5</text>
+</g>
+
+  <g filter="url(#sh)">
+  <rect x="266" y="120" width="210" height="156" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="266.9" y="120.9" width="208.2" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="266.9" y="142" width="208.2" height="12.9" fill="#e0e7ff"/>
+  <text x="371" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">BossGroup (1~2 线程)</text>
+  <line x1="267" y1="154.5" x2="475" y2="154.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="282" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#4338ca">• 监听 ServerSocket</text>
+<text x="282" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#4338ca">• 只负责 accept 新连接</text>
+<text x="282" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#4338ca">• 轮询注册给 Worker</text>
+
+  <g filter="url(#sh)">
+  <rect x="266" y="312" width="536" height="186" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="266.9" y="312.9" width="534.2" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="266.9" y="334" width="534.2" height="12.9" fill="#d1fae5"/>
+  <text x="534" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">WorkerGroup（默认 CPU 核数 × 2 个 EventLoop）</text>
+  <line x1="267" y1="346.5" x2="801" y2="346.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="286" y="362" width="156" height="118" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="364" y="384" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">EventLoop #1</text>
+    <g>
+  <rect x="301" y="402" width="126" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="364" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">1 线程 + 1 Selector</text>
+</g>
+    <g>
+  <rect x="301" y="436" width="126" height="24" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="364" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">TaskQueue (无锁)</text>
+</g>
+    
+    <rect x="456" y="362" width="156" height="118" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="534" y="384" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">EventLoop #2</text>
+    <g>
+  <rect x="471" y="402" width="126" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="534" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">1 线程 + 1 Selector</text>
+</g>
+    <g>
+  <rect x="471" y="436" width="126" height="24" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="534" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">TaskQueue (无锁)</text>
+</g>
+    
+    <rect x="626" y="362" width="156" height="118" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+    <text x="704" y="384" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">EventLoop #3</text>
+    <g>
+  <rect x="641" y="402" width="126" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="704" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">1 线程 + 1 Selector</text>
+</g>
+    <g>
+  <rect x="641" y="436" width="126" height="24" rx="12" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="704" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">TaskQueue (无锁)</text>
+</g>
+    
+
+  <g filter="url(#sh)">
+  <rect x="520" y="120" width="282" height="156" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="520.7" y="120.7" width="280.6" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="520.7" y="142" width="280.6" height="12.7" fill="#ccfbf1"/>
+  <text x="661" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">为什么能做到无锁高并发？</text>
+  <line x1="521" y1="154.5" x2="801" y2="154.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="538" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#115e59">• 一条 Channel 终生绑定</text>
+<text x="538" y="199" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#115e59">  同一个 EventLoop 线程</text>
+<text x="538" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#115e59">• 读写/编解码全串行 → 零锁竞争</text>
+
+  <g filter="url(#sh)">
+  <rect x="846" y="120" width="232" height="378" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="846.7" y="120.7" width="230.6" height="36" rx="9" fill="#fef3c7"/>
+  <rect x="846.7" y="144" width="230.6" height="12.7" fill="#fef3c7"/>
+  <text x="962" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">独立业务线程池</text>
+  <line x1="847" y1="156.5" x2="1077" y2="156.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="866" y="196" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#92400e">• JDBC 慢查询</text>
+<text x="866" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#92400e">• 下游 RPC/HTTP 调用</text>
+<text x="866" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#92400e">• 复杂加密/计算</text>
+  <rect x="864" y="316" width="196" height="150" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="876" y="333" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">生产红线</text>
+<text x="876" y="353" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">绝不在 EventLoop 里</text>
+<text x="876" y="369.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">执行任何阻塞调用！</text>
+<text x="876" y="386" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">否则同组几千条连接</text>
+<text x="876" y="402.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">会瞬间一起超时雪崩。</text>
+
+  <line x1="222" y1="196" x2="266" y2="196" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <line x1="371" y1="276" x2="371" y2="312" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <line x1="222" y1="400" x2="266" y2="400" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="802" y1="400" x2="846" y2="400" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Linux 生产建议优先启用 EpollEventLoopGroup，避开早期 JDK epoll 空轮询 100% CPU 问题。</text>
+</svg>

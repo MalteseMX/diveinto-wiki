@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">跨国协作与客服查工单防泄密链路：字段级脱敏、JIT 临时授权与日志红线</title>
+  <desc id="desc">让美国同事看到排查所需的最小信息，同时欧盟 PII 绝不落美国硬盘、缓存或集中日志一字节</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双区受控访问图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">跨国协作与客服查工单防泄密链路：字段级脱敏、JIT 临时授权与日志红线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">让美国同事看到排查所需的最小信息，同时欧盟 PII 绝不落美国硬盘、缓存或集中日志一字节</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: US Support Browser -->
+  <g filter="url(#sh)">
+  <rect x="46" y="146" width="266" height="252" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="46.7" y="146.7" width="264.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="46.7" y="168" width="264.6" height="12.7" fill="#e0f2fe"/>
+  <text x="179" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">美国客服 / SRE 浏览器</text>
+  <line x1="47" y1="180.5" x2="311" y2="180.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="62" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#1e293b">① 关联有效工单号 + 写明原因</text>
+<text x="62" y="226" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#1e293b">申请 JIT 临时权限 (仅 30 分钟!)</text>
+<text x="62" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#1e293b">──────────────────</text>
+<text x="62" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#1e293b">默认返回假名代号:</text>
+<text x="62" y="292" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.7" font-weight="700" fill="#0c4a6e">Member#eu-8f3a</text>
+<text x="62" y="314" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#1e293b">邮箱 / 手机号默认掩码打星!</text>
+<text x="62" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#1e293b">动态水印: 客服ID + 工单号 + 时间</text>
+
+  <!-- Middle: Zero-Persistence Proxy -->
+  <g filter="url(#sh)">
+  <rect x="382" y="146" width="348" height="252" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="382.7" y="146.7" width="346.6" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="382.7" y="168" width="346.6" height="12.7" fill="#ccfbf1"/>
+  <text x="556" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#134e4a">EU 零落盘安全代理网关</text>
+  <line x1="383" y1="180.5" x2="729" y2="180.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="556" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">② 字段级脱敏 &amp; 按需二次审批</text>
+<text x="556" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">查看明文手机号需二次主管审批</text>
+<text x="556" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">③ 纯内存流式只读转发:</text>
+<text x="556" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#312e81">Cache-Control: no-store, private</text>
+<text x="556" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">禁用本地缓存 · 禁用一键导出 CSV</text>
+<text x="556" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">每次访问强制写不可篡改审计日志!</text>
+
+  <!-- Right: EU Data Plane -->
+  <g filter="url(#sh)">
+  <rect x="800" y="146" width="274" height="252" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="800.7" y="146.7" width="272.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="800.7" y="168" width="272.6" height="12.7" fill="#d1fae5"/>
+  <text x="937" y="163" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">EU 法兰克福数据面 + 本地观测</text>
+  <line x1="801" y1="180.5" x2="1073" y2="180.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="937" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">EU 业务 DB (完整 PII)</text>
+<text x="937" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">EU KMS 独立解密</text>
+<text x="937" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">EU 本地 ELK / Sentry / Trace</text>
+<text x="937" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">──────────────────</text>
+<text x="937" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="700" fill="#064e3b">✓ 仅在 EU 内存按需读取</text>
+<text x="937" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">绝不跨洋落美国磁盘一字节！</text>
+
+  <!-- Arrows -->
+  <line x1="312" y1="272" x2="380" y2="272" stroke="#0369a1" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="323" y="241.5" width="46" height="17" rx="8.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="346" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#78350f">JIT 30m</text>
+</g>
+  <line x1="730" y1="272" x2="798" y2="272" stroke="#047857" stroke-width="2.2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="743.5" y="241.5" width="41" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="764" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#064e3b">仅内存</text>
+</g>
+
+  <!-- Bottom Forbidden Line -->
+  <rect x="46" y="424" width="1028" height="62" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.6" stroke-dasharray="6 3"/>
+  <text x="560" y="447" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">🚫 绝对红线：禁止 EU 明文 PII 流入美国集中日志 / Datadog / Sentry / Slack 告警！</text>
+<text x="560" y="467" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#881337">报错上下文必须先经脱敏管道抹除 email / phone / IP / Authorization，否则客服查一次工单就制造一次非法数据出境！</text>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记四件套：JIT 30 分钟工单授权 + 字段假名化掩码 + no-store 零落盘转发 + 严禁明文进全球日志。</text>
+</svg>

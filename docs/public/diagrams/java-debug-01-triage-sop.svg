@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 656" width="1120" height="656" role="img" aria-labelledby="t desc">
+  <title id="t">Java 线上故障黄金排查决策图：止血 → 分诊 → 抓现场 → 破案</title>
+  <desc id="desc">面对任何 P0 故障都不慌：先摘流止血保现场，再按 CPU / 阻塞 / 内存三大症状对号入座精准取证</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="656" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="654.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">排查决策流程图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java 线上故障黄金排查决策图：止血 → 分诊 → 抓现场 → 破案</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">面对任何 P0 故障都不慌：先摘流止血保现场，再按 CPU / 阻塞 / 内存三大症状对号入座精准取证</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Trigger -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="158" height="56" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+  <circle cx="58" cy="130" r="10" fill="#e11d48"/>
+  <text x="58" y="130" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">!</text>
+  <text x="76" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#881337">P0 告警触发</text>
+  <text x="76" y="140" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">RT 飙升 / CPU 满 / 5xx</text>
+
+  <line x1="194" y1="130" x2="230" y2="130" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  <!-- Stop-bleeding banner -->
+  <g filter="url(#sh)">
+  <rect x="234" y="102" width="852" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+  <g>
+  <rect x="248" y="118" width="104" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="300" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">第一步 · 止血优先</text>
+</g>
+  <text x="392" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#064e3b">摘流 1 台异常实例保留完整现场  +  其余实例立即回滚 / 扩容 / 降级恢复业务</text>
+  <text x="392" y="141" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">铁律：切忌一上来直接重启或 kill -9，先留证再分诊进入下方三条排查泳道</text>
+
+  <!-- Distribution bus -->
+  <path d="M 660 158 L 660 176 M 202 176 L 918 176" fill="none" stroke="#64748b" stroke-width="1.8"/>
+  <line x1="202" y1="176" x2="202" y2="194" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <line x1="560" y1="176" x2="560" y2="194" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <line x1="918" y1="176" x2="918" y2="194" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="174" y="166" width="56" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="202" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">CPU 飙高</text>
+</g>
+  <g>
+  <rect x="514" y="166" width="92" height="20" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="560" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">RT 飙升 / CPU 低</text>
+</g>
+  <g>
+  <rect x="868" y="166" width="100" height="20" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="918" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#134e4a">内存暴涨 / Full GC</text>
+</g>
+
+  <!-- Lane 1: CPU Spike -->
+  <g filter="url(#sh)">
+  <rect x="34" y="198" width="336" height="318" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="34.8" y="198.8" width="334.4" height="40" rx="11" fill="#fef3c7"/>
+  <rect x="34.8" y="226" width="334.4" height="12.8" fill="#fef3c7"/>
+  <rect x="44" y="208" width="33" height="20" rx="5" fill="#d97706"/>
+  <text x="60.5" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">CPU</text>
+  <text x="219.5" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">泳道 ① CPU 飙高 (90%~100%)</text>
+  <line x1="35" y1="238.5" x2="369" y2="238.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="50" y="252" width="304" height="48" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="202" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">先区分：业务线程 还是 GC 线程？</text>
+  <text x="202" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">观察 top / 监控曲线中的 GC 占比</text>
+  <line x1="202" y1="300" x2="202" y2="316" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+
+  <rect x="50" y="318" width="304" height="48" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="202" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0f172a">抓最吃 CPU 的线程 TID</text>
+  <text x="202" y="352" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#475569">Linux: top -Hp &lt;pid&gt;  |  Win: 进程线程 CPU</text>
+  <line x1="202" y1="366" x2="202" y2="382" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
+
+  <rect x="50" y="384" width="304" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="202" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#0f172a">TID → printf %x 映射 jstack 的 nid</text>
+
+  <path d="M 140 422 L 122 442" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <path d="M 264 422 L 282 442" fill="none" stroke="#be123c" stroke-width="1.5" marker-end="url(#arr-ro)"/>
+  <rect x="50" y="444" width="146" height="58" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="123" y="461" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">GC Thread / G1 Conc</text>
+  <text x="123" y="482" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">→ 转泳道 ③ 查内存/GC</text>
+
+  <rect x="208" y="444" width="146" height="58" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="281" y="461" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">业务工作线程</text>
+  <text x="281" y="479" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">死循环 / 正则回溯</text>
+  <text x="281" y="493" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">锁自旋 → 直定位代码行</text>
+
+  <!-- Lane 2: High RT, Low CPU -->
+  <g filter="url(#sh)">
+  <rect x="392" y="198" width="336" height="318" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="392.8" y="198.8" width="334.4" height="40" rx="11" fill="#e0e7ff"/>
+  <rect x="392.8" y="226" width="334.4" height="12.8" fill="#e0e7ff"/>
+  <rect x="402" y="208" width="40" height="20" rx="5" fill="#4338ca"/>
+  <text x="422" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">HANG</text>
+  <text x="581" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">泳道 ② RT 飙升/卡死，CPU 却很低</text>
+  <line x1="393" y1="238.5" x2="727" y2="238.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="408" y="252" width="304" height="48" rx="8" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.4"/>
+  <text x="560" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">间隔 3~5s 连续抓 3 次 jstack 快照</text>
+  <text x="560" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#4338ca">对比线程是否长期停在同一个栈顶帧</text>
+  <line x1="560" y1="300" x2="560" y2="316" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-in)"/>
+
+  <rect x="408" y="318" width="304" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="560" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0f172a">第一步先搜死锁关键字</text>
+  <text x="560" y="351" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#be123c">Found one Java-level deadlock</text>
+  <line x1="560" y1="364" x2="560" y2="380" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-in)"/>
+
+  <rect x="408" y="382" width="304" height="120" rx="8" fill="#f8fafc" stroke="#c7d2fe" stroke-width="1.4"/>
+  <text x="422" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">第二步：按大量线程所处状态归因</text>
+  <g>
+  <rect x="422" y="414" width="94" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="469" y="424.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">BLOCKED</text>
+</g>
+  <text x="526" y="424.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">锁竞争 / synchronized 堵死</text>
+  <g>
+  <rect x="422" y="441" width="94" height="21" rx="10.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="469" y="451.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">WAITING</text>
+</g>
+  <text x="526" y="451.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">线程池打满 / 等锁 / 连接池空</text>
+  <g>
+  <rect x="422" y="468" width="94" height="21" rx="10.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="469" y="478.5" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">socketRead0</text>
+</g>
+  <text x="526" y="478.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">RUNNABLE 但卡在慢 DB / RPC</text>
+
+  <!-- Lane 3: Memory / OOM -->
+  <g filter="url(#sh)">
+  <rect x="750" y="198" width="336" height="318" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="750.8" y="198.8" width="334.4" height="40" rx="11" fill="#ccfbf1"/>
+  <rect x="750.8" y="226" width="334.4" height="12.8" fill="#ccfbf1"/>
+  <rect x="760" y="208" width="33" height="20" rx="5" fill="#0f766e"/>
+  <text x="776.5" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">OOM</text>
+  <text x="935.5" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">泳道 ③ 内存暴涨 / OOM / Full GC</text>
+  <line x1="751" y1="238.5" x2="1085" y2="238.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="766" y="252" width="304" height="48" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+  <text x="918" y="268" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#134e4a">jstat -gcutil &lt;pid&gt; 1000</text>
+  <text x="918" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#115e59">看 Old 区 Full GC 后是否呈现锯齿下降</text>
+  <line x1="918" y1="300" x2="918" y2="316" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <rect x="766" y="318" width="304" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="918" y="335" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">jcmd &lt;pid&gt; GC.class_histogram</text>
+  <text x="918" y="353" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#475569">先快速摸底 Top 类占用字节与实例数</text>
+  <g>
+  <rect x="838" y="365" width="160" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="918" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">提醒：别乱加 :live 强触 Full GC！</text>
+</g>
+  <line x1="918" y1="390" x2="918" y2="408" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <rect x="766" y="410" width="304" height="92" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="918" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">离线下载 hprof → Eclipse MAT 剖析</text>
+  <text x="782" y="451" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 查 Dominator Tree（Retained Heap 排行）</text>
+<text x="782" y="467.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 顺 Path to GC Roots 揪出强引用元凶</text>
+<text x="782" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">• 确认无误后：修泄漏 / 调大或限流缓存</text>
+
+  <!-- Redirect curve from Lane 1 GC Thread to Lane 3 -->
+  <path d="M 123 502 L 123 511 Q 123 516 128 516 L 740 516" fill="none" stroke="none"/>
+
+  <!-- Bottom container OOM red alert -->
+  <g filter="url(#sh)">
+  <rect x="34" y="534" width="1052" height="66" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+  <g>
+  <rect x="50" y="554" width="108" height="26" rx="13" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="104" y="567" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">容器/K8s 红牌警示</text>
+</g>
+  <text x="196" y="556" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">区分两种截然不同的 OOM：Java 堆 OutOfMemoryError  ≠  Linux 内核 OOMKilled (ExitCode 137)</text>
+  <text x="196" y="579" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="400" fill="#9f1239">后者常无 hprof 快照！真凶多为堆外内存 / DirectByteBuffer / 线程栈 / Metaspace 合计突破了容器 cgroup limits.memory 上限</text>
+  
+  <line x1="32" y1="614" x2="1088" y2="614" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="634" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查口诀：止血优先留一台 → 看指标分清症状 → 抓低风险证据 → 离线深挖根因 → 彻底修复加监控防呆</text>
+</svg>

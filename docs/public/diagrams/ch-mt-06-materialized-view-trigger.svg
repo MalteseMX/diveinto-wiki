@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" role="img" aria-labelledby="t desc">
+  <title id="t">ClickHouse 物化视图真相：它不是定时快照，而是实时 INSERT 触发器！</title>
+  <desc id="desc">破除传统数据库误区：MV 仅在每次写入时增量处理新 Block，配合 AggregatingMergeTree 实现 5ms 级 UV 统计</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="564" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="562.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">实时预聚合</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ClickHouse 物化视图真相：它不是定时快照，而是实时 INSERT 触发器！</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除传统数据库误区：MV 仅在每次写入时增量处理新 Block，配合 AggregatingMergeTree 实现 5ms 级 UV 统计</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="204" width="186" height="112" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+</g>
+<text x="129" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">客户端 Bulk Insert</text>
+<g>
+  <rect x="73.5" y="255" width="111" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="129" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">新写入 10 万行 Block</text>
+</g>
+<text x="129" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">仅触发本次增量计算</text>
+<path d="M 222 246 L 266 246 L 266 184 L 296 184" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<path d="M 222 276 L 266 276 L 266 364 L 296 364" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="300" y="124" width="238" height="120" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+</g>
+<g>
+  <rect x="359" y="137" width="120" height="22" rx="11" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="419" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">⚡ AFTER INSERT TRIGGER</text>
+</g>
+<text x="419" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">Materialized View</text>
+<text x="419" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#92400e">内存中只算这 10 万行新 Block！</text>
+<text x="419" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#881337">绝不回扫 1000 亿历史明细</text>
+<line x1="540" y1="184" x2="576" y2="184" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="580" y="112" width="278" height="162" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="580.9" y="112.9" width="276.2" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="580.9" y="136" width="276.2" height="12.9" fill="#d1fae5"/>
+  <text x="719" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">agg_daily_stats (目标表)</text>
+  <line x1="581" y1="148.5" x2="857" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="719" y="163" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">AggregatingMergeTree</text>
+<rect x="596" y="178" width="246" height="28" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+<text x="719" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">Batch1: uv_state = HLL{A, B}</text>
+<rect x="596" y="212" width="246" height="28" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+<text x="719" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">Batch2: uv_state = HLL{B, C}</text>
+<text x="719" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">存 HLL 状态才能跨批精准去重 (非 2+2=4！)</text>
+<line x1="860" y1="184" x2="896" y2="184" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="900" y="124" width="184" height="120" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+</g>
+<text x="992" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#312e81">BI 大屏查询</text>
+<text x="992" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#4338ca">uniqMerge(uv_state)</text>
+<g>
+  <rect x="941" y="195" width="102" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="992" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">→ UV = 3  (仅 5ms!)</text>
+</g>
+<text x="992" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#4338ca">直读极小聚合结果表</text>
+<rect x="300" y="318" width="238" height="92" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="419" y="350" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#1e293b">raw_events (明细表)</text>
+<text x="419" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">TTL 7 天自动过期清理</text>
+<text x="419" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">省下 99% 明细存储空间</text>
+<rect x="580" y="318" width="504" height="92" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="592" y="335" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">为什么必须用 uniqState / uniqMerge？</text>
+<text x="592" y="355" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">• 若存普通整数 COUNT(DISTINCT)：Batch1(2) + Batch2(2) = 4 ❌（重复算了用户 B！）</text>
+<text x="592" y="371.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#0369a1">• 存 HyperLogLog 状态：HLL{A, B} 合并 HLL{B, C} → UV = 3 ✓（跨批误差 &lt; 1%！）</text>
+<rect x="36" y="454" width="1048" height="74" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">新手常见两大坑</text>
+<text x="48" y="491" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">① 建 MV 之前的历史老数据【不会自动补算】，必须手动执行 INSERT INTO agg_daily_stats SELECT ... 回灌历史数据！</text>
+<text x="48" y="507.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">② 源表挂 10 个重型 MV 会显著拖慢源表 INSERT 延迟（因为同步触发执行），复杂多路聚合建议上游走 Flink。</text>
+  <line x1="32" y1="522" x2="1088" y2="522" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="542" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">明细表设短 TTL，聚合目标表长期保留 —— 用极小成本扛住 PB 级历史指标秒级查询</text>
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Context 级联取消树：父节点一 cancel，整棵子树同步广播关闭 Done()</title>
+  <desc id="desc">建立「取消信号只向下传染、绝不向上污染」的微服务全链路生命周期心智模型</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构调度拓扑图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Context 级联取消树：父节点一 cancel，整棵子树同步广播关闭 Done()</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">建立「取消信号只向下传染、绝不向上污染」的微服务全链路生命周期心智模型</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Root Node -->
+  <g filter="url(#sh)">
+  <rect x="404" y="112" width="312" height="58" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+</g>
+  <text x="560" y="133" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#1e293b">context.Background()</text>
+  <text x="560" y="154" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">永不取消 · 全局根上下文</text>
+
+  <!-- Warning card top-right -->
+  <rect x="754" y="106" width="326" height="70" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="917" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#be123c">⚠ 铁律：永远别忘 defer cancel()</text>
+  <text x="917" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">否则子 ctx 会一直挂在父 children map 里泄漏内存与 timer！</text>
+
+  <!-- Arrows from root to level 2 -->
+  <path d="M 480 170 L 480 198 L 222 198 L 222 222" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <path d="M 640 170 L 640 198 L 716 198 L 716 222" fill="none" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+
+  <!-- Level 2 Left: reqA (Unaffected) -->
+  <g filter="url(#sh)">
+  <rect x="64" y="226" width="316" height="90" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+</g>
+  <text x="222" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">reqA (HTTP 请求 A)</text>
+  <text x="222" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#065f46">WithTimeout(500ms)</text>
+  <g>
+  <rect x="163.5" y="288" width="117" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="222" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">✅ 完全不受 reqB 影响！</text>
+</g>
+
+  <!-- reqA child just to show healthy branch -->
+  <line x1="222" y1="316" x2="222" y2="368" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="104" y="372" width="236" height="60" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="222" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">rpcPay (正常运行中)</text>
+  <text x="222" y="416" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">&lt;-ctx.Done() 未触发</text>
+
+  <!-- Isolation vertical divider -->
+  <line x1="416" y1="226" x2="416" y2="510" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <g>
+  <rect x="389.5" y="334" width="53" height="20" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="416" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#475569">互不污染</text>
+</g>
+
+  <!-- Level 2 Right: reqB (CANCEL TRIGGER!) -->
+  <g filter="url(#sh)">
+  <rect x="486" y="226" width="460" height="90" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.4"/>
+</g>
+  <text x="716" y="250" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#881337">⚡ reqB：WithCancelCause(&quot;client disconnected&quot;)</text>
+  <text x="716" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">触发 cancelParent() → 关闭 reqB.Done() channel</text>
+  <g>
+  <rect x="646" y="288" width="140" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="716" y="298" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">红色取消波纹单向向下广播！</text>
+</g>
+
+  <!-- Fan-out cancellation arrows to Level 3 -->
+  <path d="M 590 316 L 542 366" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <path d="M 672 316 L 700 366" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <path d="M 756 316 L 836 366" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <path d="M 838 316 L 986 366" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="624" y="331" width="184" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="716" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">同步遍历 children map 逐级 close(Done)</text>
+</g>
+
+  <!-- Level 3 nodes under reqB -->
+  <rect x="454" y="370" width="176" height="66" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="542" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">rpcOrder</text>
+  <text x="542" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#9f1239">WithTimeout(200ms)</text>
+  <text x="542" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">Done() 已关闭!</text>
+
+  <rect x="648" y="370" width="128" height="66" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="712" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">worker-1</text>
+  <text x="712" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#be123c">&lt;-ctx.Done() 退出</text>
+<rect x="792" y="370" width="128" height="66" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="856" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">worker-2</text>
+  <text x="856" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#be123c">&lt;-ctx.Done() 退出</text>
+<rect x="936" y="370" width="128" height="66" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="1000" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">worker-3</text>
+  <text x="1000" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#be123c">&lt;-ctx.Done() 退出</text>
+
+  <!-- Level 4: dbQuery under rpcOrder -->
+  <line x1="542" y1="436" x2="542" y2="468" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <rect x="454" y="472" width="224" height="52" rx="9" fill="#881337" stroke="#4c0519" stroke-width="1.5"/>
+  <text x="566" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">dbQuery（底层 SQL）</text>
+  <text x="566" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fecdd3">立即中断释放数据库连接！</text>
+
+  <!-- Bottom cause note -->
+  <rect x="42" y="538" width="1036" height="54" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="54" y="555" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">Go 1.20+ 可追溯取消原因：context.Cause(ctx)</text>
+<text x="54" y="575" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">下游所有节点收到 &lt;-ctx.Done() 后调用 context.Cause(ctx)，可直接拿到 &quot;client disconnected&quot;，告别只看到冰冷的 &quot;context canceled&quot;！（注：父节点取消子必退，子节点取消绝不会逆向影响父节点！）</text>
+  
+  
+</svg>

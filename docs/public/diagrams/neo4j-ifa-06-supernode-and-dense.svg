@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 572" width="1120" height="572" role="img" aria-labelledby="t desc">
+  <title id="t">治超级节点大杀器：普通单链混杂遍历灾难 vs Neo4j Dense Node 按类型与方向分桶</title>
+  <desc id="desc">当节点边数超过阈值（默认 50），Neo4j 自动升级为 RelationshipGroup 分组链，实现按类型与方向直跳</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="572" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="570.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">超级节点</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">治超级节点大杀器：普通单链混杂遍历灾难 vs Neo4j Dense Node 按类型与方向分桶</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">当节点边数超过阈值（默认 50），Neo4j 自动升级为 RelationshipGroup 分组链，实现按类型与方向直跳</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="490" height="416" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="36.8" y="104.8" width="488.4" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="36.8" y="128" width="488.4" height="12.8" fill="#ffe4e6"/>
+  <text x="281" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 普通节点：所有边混在一条漫长单链</text>
+  <line x1="37" y1="140.5" x2="525" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="64" y="170" width="126" height="64" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+</g>
+<text x="127" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#881337">顶流明星</text>
+<text x="127" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#9f1239">Mixed Chain</text>
+<line x1="190" y1="202" x2="218" y2="202" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="222" y="182" width="58" height="40" rx="5" fill="#e11d48"/>
+<text x="251" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">←FOLLOW</text>
+<text x="251" y="211" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#ffe4e6">粉丝1</text>
+<rect x="290" y="182" width="58" height="40" rx="5" fill="#e11d48"/>
+<text x="319" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">←FOLLOW</text>
+<text x="319" y="211" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#ffe4e6">粉丝2</text>
+<rect x="358" y="182" width="58" height="40" rx="5" fill="#e11d48"/>
+<text x="387" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">←FOLLOW</text>
+<text x="387" y="211" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#ffe4e6">粉丝3</text>
+<rect x="426" y="182" width="58" height="40" rx="5" fill="#e11d48"/>
+<text x="455" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">←FOLLOW</text>
+<text x="455" y="211" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#ffe4e6">粉丝4</text>
+<text x="280" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">... 中间夹杂 50,000,000 条 ←[:FOLLOWED] 粉丝边 ...</text>
+<rect x="64" y="286" width="66" height="40" rx="5" fill="#e11d48"/>
+<text x="97" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">←FOLLOW</text>
+<rect x="140" y="286" width="66" height="40" rx="5" fill="#e11d48"/>
+<text x="173" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">←FOLLOW</text>
+<rect x="226" y="286" width="76" height="40" rx="5" fill="#059669"/>
+<text x="264" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">→POSTED</text>
+<text x="264" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#d1fae5">帖子 #1</text>
+<rect x="312" y="286" width="76" height="40" rx="5" fill="#059669"/>
+<text x="350" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">→POSTED</text>
+<text x="350" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#d1fae5">帖子 #2</text>
+<rect x="398" y="286" width="76" height="40" rx="5" fill="#059669"/>
+<text x="436" y="300" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ffffff">→POSTED</text>
+<text x="436" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#d1fae5">帖子 #3</text>
+<rect x="58" y="364" width="446" height="128" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="70" y="381" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">😭 查“明星发过的 3 条帖子”竟然超时了！</text>
+<text x="70" y="401" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 因为所有关系类型与方向都串在同一条链表里；</text>
+<text x="70" y="417.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 查询被迫逐个扫完前面 5000 万条无关粉丝边；</text>
+<text x="70" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 耗时从 1ms 暴涨至数秒甚至 OOM / 请求超时！</text>
+<g filter="url(#sh)">
+  <rect x="556" y="104" width="528" height="416" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="556.8" y="104.8" width="526.4" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="556.8" y="128" width="526.4" height="12.8" fill="#d1fae5"/>
+  <text x="820" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✅ Dense Node（边数 &gt; 50 自动升级）：按 Type + 方向分桶</text>
+  <line x1="557" y1="140.5" x2="1083" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="580" y="204" width="132" height="74" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+</g>
+<text x="646" y="228" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">顶流明星</text>
+<g>
+  <rect x="596" y="246" width="100" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="646" y="256" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#ffffff">Dense = 1</text>
+</g>
+<line x1="712" y1="224" x2="752" y2="184" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<line x1="712" y1="242" x2="752" y2="268" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-em)"/>
+<line x1="712" y1="260" x2="752" y2="344" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+<rect x="756" y="154" width="306" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="772" y="174" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">Group[:FOLLOW]</text>
+<g>
+  <rect x="931" y="162.5" width="118" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="990" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">Degree=5000万</text>
+</g>
+<text x="772" y="200" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">IN: 5000万粉丝  |  OUT: 50 关注  |  LOOP: 0</text>
+<rect x="756" y="234" width="306" height="66" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+<text x="772" y="254" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">Group[:POSTED]  ⚡ 跳过整个 FOLLOW 组！</text>
+<g>
+  <rect x="776" y="270" width="80" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="816" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">帖子 #1</text>
+</g>
+<g>
+  <rect x="864" y="270" width="80" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="904" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">帖子 #2</text>
+</g>
+<g>
+  <rect x="952" y="270" width="80" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="992" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">帖子 #3</text>
+</g>
+<rect x="756" y="314" width="306" height="52" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="772" y="340" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">Group[:WORK_AT]  →  OUT: 1 家工作室</text>
+<rect x="580" y="382" width="482" height="110" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="592" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">⚠️ 3 步直达 [:POSTED]，但请记住 Dense Node 的边界！</text>
+<text x="592" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">• 查粉丝总数 O(1)：直接读 Group[:FOLLOW] 的 Degree 计数值；</text>
+<text x="592" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">• 如果业务真要遍历那 5000 万条 :FOLLOW IN 边本身，Dense Node 也救不了——必须靠建模拆解（如按</text>
+<text x="592" y="452" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">时间分桶）和查询剪枝！</text>
+  <line x1="32" y1="530" x2="1088" y2="530" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="550" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：热点公共节点（如公共 WiFi / 热门标签 / 顶流明星）在多跳遍历中仍是性能头号杀手，需在建模层提前隔离。</text>
+</svg>

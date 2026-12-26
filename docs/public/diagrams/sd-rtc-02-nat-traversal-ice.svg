@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">WebRTC 建连全时序：信令 + STUN/TURN + ICE 打洞 + DTLS/SRTP</title>
+  <desc id="desc">一条视频电话从点击拨号到首帧出画，五类角色按严格顺序接力配合</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">请求时序图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">WebRTC 建连全时序：信令 + STUN/TURN + ICE 打洞 + DTLS/SRTP</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一条视频电话从点击拨号到首帧出画，五类角色按严格顺序接力配合</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Lifelines -->
+  
+    <g filter="url(#sh)">
+  <rect x="42" y="102" width="136" height="46" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+    <text x="110" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">手机 A</text>
+    <text x="110" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">NAT A</text>
+    <line x1="110" y1="150" x2="110" y2="546" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+  
+    <g filter="url(#sh)">
+  <rect x="247" y="102" width="136" height="46" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.4"/>
+</g>
+    <text x="315" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">信令服务器</text>
+    <text x="315" y="135" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#115e59">WebSocket</text>
+    <line x1="315" y1="150" x2="315" y2="546" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+  
+    <g filter="url(#sh)">
+  <rect x="452" y="102" width="136" height="46" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+</g>
+    <text x="520" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">STUN 服务器</text>
+    <text x="520" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#4338ca">照镜子 · 极便宜</text>
+    <line x1="520" y1="150" x2="520" y2="546" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+  
+    <g filter="url(#sh)">
+  <rect x="657" y="102" width="136" height="46" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+    <text x="725" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">TURN 服务器</text>
+    <text x="725" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">流量中转 · 烧钱</text>
+    <line x1="725" y1="150" x2="725" y2="546" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+  
+    <g filter="url(#sh)">
+  <rect x="862" y="102" width="136" height="46" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+</g>
+    <text x="930" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">手机 B</text>
+    <text x="930" y="135" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">NAT B</text>
+    <line x1="930" y1="150" x2="930" y2="546" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/>
+  
+
+  <!-- Stage 1 -->
+  <rect x="26" y="164" width="982" height="68" rx="8" fill="#f0fdfa" fill-opacity="0.55" stroke="#99f6e4" stroke-width="1"/>
+  <g>
+  <rect x="38" y="171" width="82" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="79" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#134e4a">① 协商菜单 SDP</text>
+</g>
+  <line x1="110" y1="196" x2="311" y2="196" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <line x1="319" y1="196" x2="926" y2="196" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="536.5" y="185" width="171" height="22" rx="11" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="622" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">SDP Offer (编码器 + DTLS 证书指纹)</text>
+</g>
+  <line x1="926" y1="220" x2="319" y2="220" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <line x1="311" y1="220" x2="114" y2="220" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="465" y="209" width="110" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="520" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">SDP Answer 原路返回</text>
+</g>
+
+  <!-- Stage 2 -->
+  <rect x="26" y="242" width="982" height="86" rx="8" fill="#eef2ff" fill-opacity="0.45" stroke="#c7d2fe" stroke-width="1"/>
+  <g>
+  <rect x="38" y="249" width="136" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="106" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">② Trickle ICE 收集候选地址</text>
+</g>
+  <line x1="110" y1="278" x2="516" y2="278" stroke="#4338ca" stroke-width="1.8" marker-start="url(#arr-in)" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="266" y="267" width="98" height="22" rx="11" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="315" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#312e81">问公网映射 → srflx</text>
+</g>
+  <line x1="930" y1="278" x2="524" y2="278" stroke="#4338ca" stroke-width="1.8" marker-start="url(#arr-in)" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="676" y="267" width="98" height="22" rx="11" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="725" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#312e81">问公网映射 → srflx</text>
+</g>
+  <line x1="110" y1="308" x2="721" y2="308" stroke="#be123c" stroke-width="1.5" stroke-dasharray="4 3" marker-start="url(#arr-ro)" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="273" y="297" width="286" height="22" rx="11" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="416" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">向 TURN 申请 relay 端口 · 发现 host/srflx/relay 即经信令互推</text>
+</g>
+
+  <!-- Stage 3 -->
+  <rect x="26" y="338" width="982" height="62" rx="8" fill="#ecfdf5" fill-opacity="0.65" stroke="#6ee7b7" stroke-width="1"/>
+  <g>
+  <rect x="38" y="345" width="102" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="89" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">③ 连通性探测与打洞</text>
+</g>
+  <line x1="114" y1="378" x2="926" y2="378" stroke="#047857" stroke-width="2.6" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="344" y="366" width="352" height="24" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="520" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">家庭宽带 ~80%：srflx ↔ srflx 打洞成功 → P2P 直连（绕开信令与 TURN）！</text>
+</g>
+
+  <!-- Stage 4 -->
+  <rect x="26" y="410" width="982" height="60" rx="8" fill="#fff1f2" fill-opacity="0.6" stroke="#fecdd3" stroke-width="1"/>
+  <g>
+  <rect x="38" y="417" width="107" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="91.5" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">④ 失败兜底回退 TURN</text>
+</g>
+  <line x1="114" y1="448" x2="721" y2="448" stroke="#be123c" stroke-width="1.9" stroke-dasharray="5 3" marker-start="url(#arr-ro)" marker-end="url(#arr-ro)"/>
+  <line x1="729" y1="448" x2="926" y2="448" stroke="#be123c" stroke-width="1.9" stroke-dasharray="5 3" marker-start="url(#arr-ro)" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="321.5" y="437" width="197" height="22" rx="11" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="420" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">对称 NAT 打洞失败 × → 自动降级 TURN 中转</text>
+</g>
+
+  <!-- Stage 5 -->
+  <rect x="26" y="480" width="982" height="58" rx="8" fill="#f5f3ff" fill-opacity="0.65" stroke="#ddd6fe" stroke-width="1"/>
+  <g>
+  <rect x="38" y="487" width="102" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="89" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#4c1d95">⑤ 安全建链传输媒体</text>
+</g>
+  <line x1="114" y1="517" x2="926" y2="517" stroke="#6d28d9" stroke-width="2.6" marker-start="url(#arr-vi)" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="384.5" y="505" width="271" height="24" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="520" y="517" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#4c1d95">选定通道上完成 DTLS 握手 → 正式流动 SRTP 加密音视频流</text>
+</g>
+
+  <!-- Right callout strip -->
+  <rect x="1014" y="164" width="84" height="374" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="1056" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#92400e">成本账</text>
+  <text x="1056" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">信令:</text>
+<text x="1056" y="257" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">0 字节</text>
+<text x="1056" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">媒体流</text>
+<text x="1056" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f"></text>
+<text x="1056" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">STUN:</text>
+<text x="1056" y="341" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">极便宜</text>
+<text x="1056" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">几十B</text>
+<text x="1056" y="383" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f"></text>
+<text x="1056" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">TURN:</text>
+<text x="1056" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">真正在</text>
+<text x="1056" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">烧公网</text>
+<text x="1056" y="467" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="600" fill="#78350f">流量费!</text>
+
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记成本：信令只传文本名片不碰媒体流，STUN 几乎白嫖，只有 ~15%~20% 回退 TURN 的流量在真金白银烧钱。</text>
+</svg>

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">关系表映射一维有序 KV 与 Multi-Raft Region（96MB）自动分裂迁移图</title>
+  <desc id="desc">单组 Raft 有写入瓶颈，Multi-Raft 把表切成无数个 96MB 小分片并把 Leader 均匀打散到所有机器</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">拓扑映射图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">关系表映射一维有序 KV 与 Multi-Raft Region（96MB）自动分裂迁移图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">单组 Raft 有写入瓶颈，Multi-Raft 把表切成无数个 96MB 小分片并把 Leader 均匀打散到所有机器</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="102" width="460" height="416" rx="10" fill="#fff" stroke="#bae6fd" stroke-width="1.5"/>
+  <rect x="40.75" y="102.75" width="458.5" height="34" rx="9" fill="#f0f9ff"/>
+  <rect x="40.75" y="124" width="458.5" height="12.75" fill="#f0f9ff"/>
+  <text x="52" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">① SQL 二维表 → 一维有序 KV 切片</text>
+  <line x1="41" y1="136.5" x2="499" y2="136.5" stroke="#bae6fd" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="154" width="412" height="28" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+<text x="124" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">orders.id</text>
+<text x="266" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">user_id</text>
+<text x="398" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">amount</text>
+<rect x="64" y="182" width="412" height="26" fill="#fff" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="124" y="195" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">101</text>
+<text x="266" y="195" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">u_8</text>
+<text x="398" y="195" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">¥199</text>
+<rect x="64" y="208" width="412" height="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="124" y="221" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">102</text>
+<text x="266" y="221" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">u_3</text>
+<text x="398" y="221" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">¥59</text>
+<rect x="64" y="234" width="412" height="26" fill="#fff" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="124" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">...</text>
+<text x="266" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">...</text>
+<text x="398" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">...</text>
+<line x1="270" y1="264" x2="270" y2="294" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<text x="336" y="278" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0369a1">编码成有序 Key</text>
+<rect x="64" y="300" width="412" height="48" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="80" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">Region 1 (96MB)</text>
+<text x="80" y="334" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#047857">t10_r001 .. t10_r500</text>
+<rect x="64" y="360" width="412" height="48" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="80" y="376" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">Region 2 (涨满分裂!)</text>
+<text x="80" y="394" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#92400e">t10_r501 .. t10_r999  →  2a + 2b</text>
+<rect x="64" y="420" width="412" height="48" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="80" y="436" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#4c1d95">Region 3 (索引)</text>
+<text x="80" y="454" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#6d28d9">t10_i1_2026 .. t10_i1_2027</text>
+<text x="270" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">表数据与二级索引全被拍平为同一根全局有序 KV 轨道！</text>
+<g filter="url(#sh)">
+  <rect x="522" y="102" width="558" height="416" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="522.75" y="102.75" width="556.5" height="34" rx="9" fill="#ecfdf5"/>
+  <rect x="522.75" y="124" width="556.5" height="12.75" fill="#ecfdf5"/>
+  <text x="534" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">② Multi-Raft 副本分散（3 AZ × 4 TiKV）与平滑迁移</text>
+  <line x1="523" y1="136.5" x2="1079" y2="136.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="546" y="158" width="240" height="120" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+<g>
+  <rect x="556" y="168" width="46" height="20" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="579" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">AZ 1</text>
+</g>
+<text x="610" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">TiKV-1 (过热)</text>
+<g>
+  <rect x="562" y="210" width="66" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="595" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">R1-L</text>
+</g>
+<g>
+  <rect x="636" y="210" width="66" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="669" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">R2-F</text>
+</g>
+<g>
+  <rect x="710" y="210" width="66" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="743" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#4c1d95">R3-F</text>
+</g>
+<text x="666" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">L = Leader（读写） · F = Follower</text>
+<rect x="816" y="158" width="240" height="120" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<g>
+  <rect x="826" y="168" width="46" height="20" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="849" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">AZ 2</text>
+</g>
+<text x="880" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">TiKV-2</text>
+<g>
+  <rect x="832" y="210" width="66" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="865" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">R1-F</text>
+</g>
+<g>
+  <rect x="906" y="210" width="66" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="939" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">R2-L</text>
+</g>
+<g>
+  <rect x="980" y="210" width="66" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="1013" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#4c1d95">R3-F</text>
+</g>
+<text x="936" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">L = Leader（读写） · F = Follower</text>
+<rect x="546" y="312" width="240" height="120" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+<g>
+  <rect x="556" y="322" width="46" height="20" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="579" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">AZ 3</text>
+</g>
+<text x="610" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">TiKV-3</text>
+<g>
+  <rect x="562" y="364" width="66" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="595" y="377" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">R1-F</text>
+</g>
+<g>
+  <rect x="636" y="364" width="66" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="669" y="377" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">R2-F</text>
+</g>
+<g>
+  <rect x="710" y="364" width="66" height="26" rx="13" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="743" y="377" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#4c1d95">R3-L</text>
+</g>
+<text x="666" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">L = Leader（读写） · F = Follower</text>
+<rect x="816" y="312" width="240" height="120" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <rect x="826" y="322" width="46" height="20" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="849" y="332" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">AZ 1</text>
+</g>
+<text x="880" y="332" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">TiKV-4 (新扩容空闲)</text>
+<g>
+  <rect x="832" y="364" width="132" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="898" y="377" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">迁移迁入 R1</text>
+</g>
+<text x="936" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">目标承接节点</text>
+<path d="M 756 278 L 836 314" fill="none" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+<rect x="546" y="446" width="510" height="52" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="801" y="464" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">三步零中断迁移：① AddPeer 拉快照 → ② TransferLeader 切主 → ③ RemovePeer 删旧副本</text>
+<text x="801" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">每个 Region 的 3 个副本严格跨 AZ 打散，且 Leader 均匀分散在所有节点上！</text>
+<rect x="40" y="530" width="1040" height="42" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="52" y="548" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">生产工程优化：单台 TiKV 可能同时运行上万个 Region 的 Raft 状态机 → 必须做 Heartbeat 批处理 / 合并心跳，避免心跳风暴打爆网卡与 CPU！</text>
+  
+</svg>

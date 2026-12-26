@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">Structured Outputs 约束解码原理：用 FSM/CFG 掩码把非法 Token 概率压到负无穷</title>
+  <desc id="desc">数学级 100% 合法 JSON 的秘密：在 Softmax 采样前把所有违反 Schema 的候选词 logit 直接覆盖为 -inf</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右解码概率对比图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Structured Outputs 约束解码原理：用 FSM/CFG 掩码把非法 Token 概率压到负无穷</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">数学级 100% 合法 JSON 的秘密：在 Softmax 采样前把所有违反 Schema 的候选词 logit 直接覆盖为 -inf</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="388" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <g>
+  <rect x="296.5" y="108" width="527" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#312e81">目标 Schema: { &quot;status&quot;: &quot;ok&quot; | &quot;fail&quot; }  ·  模型已吐出: {&quot;status&quot;: &quot;  ·  正在预测下一 Token</text>
+</g>
+
+  <!-- Top: Free Sampling (can fail) -->
+  <rect x="44" y="150" width="1032" height="148" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <g>
+  <rect x="58" y="162" width="298" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="207" y="172.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">✕ 上半：自由采样模式（Prompt 祈求仅 ~95% 合法，随时翻车!）</text>
+</g>
+  
+    <text x="230" y="204" text-anchor="end" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">&quot;ok&quot; (合法)</text>
+    <rect x="242" y="196" width="400" height="16" rx="4" fill="#047857"/>
+    <text x="650" y="204" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">72%</text>
+  
+
+    <text x="230" y="228" text-anchor="end" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">&quot;fail&quot; (合法)</text>
+    <rect x="242" y="220" width="100" height="16" rx="4" fill="#047857"/>
+    <text x="350" y="228" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">18%</text>
+  
+
+    <text x="230" y="252" text-anchor="end" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">&quot;success&quot; (非法枚举!)</text>
+    <rect x="242" y="244" width="39" height="16" rx="4" fill="#be123c"/>
+    <text x="289" y="252" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">7%</text>
+  
+
+    <text x="230" y="276" text-anchor="end" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">&quot;已完成&quot; (非法中文!)</text>
+    <rect x="242" y="268" width="18" height="16" rx="4" fill="#be123c"/>
+    <text x="268" y="276" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">3%</text>
+  
+  <rect x="780" y="190" width="278" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="792" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">下游炸裂现场</text>
+<text x="792" y="227" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">哪怕概率只有 7%，抽中 &quot;success&quot;</text>
+<text x="792" y="243.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">下游枚举反序列化瞬间报错崩盘！</text>
+
+  <!-- Bottom: Constrained Decoding -->
+  <rect x="44" y="314" width="1032" height="156" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="58" y="326" width="413" height="21" rx="10.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="264.5" y="336.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 下半：约束解码 Constrained Decoding（Softmax 前 FSM/CFG 物理掩码 → 100% 合法!）</text>
+</g>
+  
+    <text x="230" y="368" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">&quot;ok&quot; (放行)</text>
+    <rect x="242" y="360" width="444" height="16" rx="4" fill="#047857"/>
+    <text x="694" y="368" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">80.0%</text>
+  
+
+    <text x="230" y="392" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">&quot;fail&quot; (放行)</text>
+    <rect x="242" y="384" width="111" height="16" rx="4" fill="#047857"/>
+    <text x="361" y="392" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">20.0%</text>
+  
+
+    <text x="230" y="416" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">&quot;success&quot; (Logit=-inf)</text>
+    <rect x="242" y="408" width="8" height="16" rx="4" fill="#475569"/>
+    <text x="258" y="416" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">0.0000% 封杀!</text>
+  
+
+    <text x="230" y="440" text-anchor="end" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">其余 99,997 Token</text>
+    <rect x="242" y="432" width="8" height="16" rx="4" fill="#475569"/>
+    <text x="258" y="440" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">0.0000% 封杀!</text>
+  
+  <rect x="780" y="356" width="278" height="98" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="792" y="373" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">⚠ 工程代价与幻觉盲区</text>
+<text x="792" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#92400e">1. 新复杂 Schema 编译掩码有数百 ms</text>
+<text x="792" y="409.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#92400e">   冷启动（后续缓存复用到 ms 级）。</text>
+<text x="792" y="426" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#92400e">2. 只保证格式合法，不保证事实无幻觉!</text>
+<text x="792" y="442.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.3" font-weight="400" fill="#92400e">   仍可能合法吐出 {&quot;amount&quot;:99999}!</text>
+  
+  <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话分清：约束解码解决「格式解析报错」，解决不了「业务事实幻觉」——关键数值仍须后端二次校验！</text>
+</svg>

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 568" width="1120" height="568" role="img" aria-labelledby="t desc">
+  <title id="t">前端高频 Token 渲染性能优化与 AbortController 联动后端止损</title>
+  <desc id="desc">既要让长文本流式吐字稳稳跑满 60fps，也要在用户点“停止”或关页面时立刻掐断上游烧钱连接</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="568" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="566.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比与联动时序图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">前端高频 Token 渲染性能优化与 AbortController 联动后端止损</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">既要让长文本流式吐字稳稳跑满 60fps，也要在用户点“停止”或关页面时立刻掐断上游烧钱连接</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="424" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left Top: Bad Render -->
+  <g filter="url(#sh)">
+  <rect x="44" y="112" width="492" height="176" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="112.7" width="490.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="134" width="490.6" height="12.7" fill="#ffe4e6"/>
+  <text x="290" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">✕ 朴素渲染：每来 1 个 Token 就全量重算</text>
+  <line x1="45" y1="146.5" x2="535" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="62" y="172" width="120" height="44" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="122" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">100 Token / 秒</text>
+</g>
+  <line x1="182" y1="194" x2="214" y2="194" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="218" y="172" width="300" height="44" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="368" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">100 次全文 Markdown + 整棵树 diff</text>
+</g>
+  <text x="64" y="244" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">• 解析复杂度 O(L²)：文章越长每帧越卡，主线程飙红掉帧</text>
+<text x="64" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#9f1239">• 历史已完结消息跟着陪跑重渲染，手机发热耗电</text>
+
+  <!-- Left Bottom: Good Render -->
+  <g filter="url(#sh)">
+  <rect x="44" y="306" width="492" height="198" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="44.7" y="306.7" width="490.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="44.7" y="328" width="490.6" height="12.7" fill="#d1fae5"/>
+  <text x="290" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">✓ 生产丝滑方案：缓冲批刷 + 分块冻结（稳 60fps）</text>
+  <line x1="45" y1="340.5" x2="535" y2="340.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="58" y="358" width="116" height="48" rx="7" fill="#fff" stroke="#059669" stroke-width="1.2"/>
+  <text x="116" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">JS ref 缓冲池</text>
+<text x="116" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">零 React 渲染</text>
+  <line x1="174" y1="382" x2="204" y2="382" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="206" y="358" width="138" height="48" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="275" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">rAF / 30~50ms</text>
+<text x="275" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#0369a1">每帧最多刷 1 次</text>
+  <line x1="344" y1="382" x2="374" y2="382" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="376" y="358" width="144" height="48" rx="7" fill="#fff" stroke="#0d9488" stroke-width="1.2"/>
+  <text x="448" y="375" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">分块 AST 解析</text>
+<text x="448" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#115e59">仅重算最后活跃块</text>
+  <text x="64" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#064e3b">• 历史气泡全部 React.memo 冻结，零多余 diff</text>
+<text x="64" y="451" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#064e3b">• 长回答按双换行切块：已完结段落永不重新解析！</text>
+<text x="64" y="470" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#064e3b">• 即使模型每秒狂吐 200 Token，浏览器依然稳定 60fps</text>
+
+  <!-- Right: AbortController Stop-Loss Sequence -->
+  <g filter="url(#sh)">
+  <rect x="560" y="112" width="516" height="392" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="560.7" y="112.7" width="514.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="560.7" y="134" width="514.6" height="12.7" fill="#e0e7ff"/>
+  <text x="818" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">✂ AbortController 联动后端止损时序（别让钱包流血！）</text>
+  <line x1="561" y1="146.5" x2="1075" y2="146.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <g>
+  <rect x="579" y="154" width="94" height="28" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="626" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">浏览器前端</text>
+</g>
+  <g>
+  <rect x="771" y="154" width="94" height="28" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="818" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#312e81">业务后端</text>
+</g>
+  <g>
+  <rect x="955" y="154" width="98" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="1004" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#4c1d95">上游 LLM</text>
+</g>
+  <line x1="626" y1="182" x2="626" y2="426" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="818" y1="182" x2="818" y2="426" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="1004" y1="182" x2="1004" y2="426" stroke="#ddd6fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <line x1="626" y1="214" x2="816" y2="214" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="662.5" y="204.5" width="117" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="721" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">① abort() → RST/FIN 断流</text>
+</g>
+
+  <g>
+  <rect x="733" y="250" width="170" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="818" y="266" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.4" font-weight="700" fill="#78350f">② is_disconnected() == true</text>
+</g>
+
+  <line x1="818" y1="318" x2="1002" y2="318" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="853.5" y="308.5" width="113" height="19" rx="9.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="910" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">③ 立刻 cancel 上游生成!</text>
+</g>
+
+  <g>
+  <rect x="706" y="355" width="224" height="38" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="818" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">④ 无尾帧 usage → 本地 Tokenizer 估算结算</text>
+</g>
+
+  <rect x="580" y="422" width="476" height="66" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="592" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">✂ 千万别漏第 ③ 步！</text>
+<text x="592" y="459" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">如果只断前端 UI 渲染、不取消上游 LLM 请求，用户以为停了，实际上你的 API 账单还在按每秒上百 Token 哗</text>
+<text x="592" y="475.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">哗扣钱！</text>
+  
+  <line x1="32" y1="526" x2="1088" y2="526" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="546" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">前端丝滑靠「ref 缓冲 + rAF 节流 + 分块冻结」；成本止损靠「abort → 监听断开 → cancel 上游 → 本地估算落账」。</text>
+</svg>

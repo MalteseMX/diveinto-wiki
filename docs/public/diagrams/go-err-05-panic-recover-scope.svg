@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">panic 与 recover 作用域边界：为何主协程兜不住子 goroutine 的 panic</title>
+  <desc id="desc">每个 goroutine 栈相互隔离，但任意一个未捕获的 panic 都会直接击沉整个 Go 进程（exit status 2）</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">panic 与 recover 作用域边界：为何主协程兜不住子 goroutine 的 panic</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">每个 goroutine 栈相互隔离，但任意一个未捕获的 panic 都会直接击沉整个 Go 进程（exit status 2）</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Outer Process Container -->
+  <g filter="url(#sh)">
+  <rect x="40" y="106" width="1040" height="410" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="8 4"/>
+  <rect x="41.1" y="107.1" width="1037.8" height="38" rx="13" fill="#881337"/>
+  <rect x="41.1" y="132" width="1037.8" height="13.1" fill="#881337"/>
+  <text x="560" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">单个 Go 进程容器（任意一个 goroutine 未捕获 panic → 整艘进程大船一起沉没！exit status 2）</text>
+  <line x1="41" y1="144.5" x2="1079" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- LEFT Stack: Goroutine 1 (main) -->
+  <g filter="url(#sh)">
+  <rect x="76" y="164" width="430" height="300" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <rect x="76.9" y="164.9" width="428.2" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="76.9" y="186" width="428.2" height="12.9" fill="#d1fae5"/>
+  <text x="291" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">Goroutine 1（main 协程独立栈）</text>
+  <line x1="77" y1="198.5" x2="505" y2="198.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Stack frames inside G1 -->
+  <rect x="102" y="214" width="378" height="48" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="291" y="230" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">go func() { riskyJob() }</text>
+  <text x="291" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">派发子协程后继续往下运行（栈已彻底分叉）</text>
+
+  <!-- Green Shield: defer recover() -->
+  <path d="M 291 278 L 462 278 L 462 324 C 462 350, 291 372, 291 372 C 291 372, 120 350, 120 324 L 120 278 Z" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="291" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">🛡️ defer func() { recover() }()</text>
+  <text x="291" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">仅对「当前 Goroutine 1」栈帧有效！</text>
+
+  <!-- 3 Rules inside G1 -->
+  <text x="96" y="392" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#065f46">✅ 直接写在 defer func() 内调用 recover()：生效</text>
+<text x="96" y="411" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">❌ 抽到二级 helper() 里再调 recover()：返回 nil 失效</text>
+<text x="96" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#9f1239">❌ 写在普通非 defer 路径里调 recover()：返回 nil 失效</text>
+
+  <!-- Center Blue Dashed Isolation Wall -->
+  <line x1="560" y1="158" x2="560" y2="472" stroke="#0284c7" stroke-width="3" stroke-dasharray="9 6"/>
+  <g>
+  <rect x="487" y="295" width="146" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">goroutine 栈隔离墙</text>
+</g>
+  <g>
+  <rect x="494" y="328" width="132" height="20" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0369a1">panic 无法横向穿透</text>
+</g>
+
+  <!-- RIGHT Stack: Goroutine 7 (child) -->
+  <g filter="url(#sh)">
+  <rect x="614" y="164" width="430" height="300" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="614.9" y="164.9" width="428.2" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="614.9" y="186" width="428.2" height="12.9" fill="#ffe4e6"/>
+  <text x="829" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">Goroutine 7（子协程 go func() 独立栈）</text>
+  <line x1="615" y1="198.5" x2="1043" y2="198.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Explosion Frame -->
+  <rect x="640" y="214" width="378" height="66" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="829" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">💥 panic(&quot;unrecovered panic in child&quot;)</text>
+  <text x="829" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">子协程业务代码发生空指针 / 越界 / 显式 panic</text>
+
+  <!-- Blocked horizontal wave hitting the wall -->
+  <path d="M 640 247 L 580 247 L 580 296" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3"/>
+  <g>
+  <circle cx="576" cy="247" r="9" fill="#e11d48"/>
+  <path d="M 572.94 243.94 L 579.06 250.06 M 579.06 243.94 L 572.94 250.06" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+
+  <!-- Downward propagation searching for recover -->
+  <line x1="829" y1="280" x2="829" y2="332" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="754" y="294.5" width="150" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="829" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">沿本栈逐层回溯查找 recover()</text>
+</g>
+
+  <rect x="656" y="338" width="346" height="52" rx="8" fill="#f8fafc" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="829" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#be123c">本栈没有任何 defer recover()！</text>
+  <text x="829" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">main 里的盾牌完全够不着这里</text>
+
+  <!-- Punching straight through the bottom of the Go Process container! -->
+  <line x1="829" y1="390" x2="829" y2="526" stroke="#be123c" stroke-width="4" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="674" y="484" width="310" height="28" rx="14" fill="#881337" stroke="#4c0519" stroke-width="1"/>
+  <text x="829" y="498" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#ffffff">击穿整个进程 → fatal crash (exit status 2)</text>
+</g>
+
+  <!-- Bottom right green fix box -->
+  <rect x="40" y="532" width="1040" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="53" y="548" width="98" height="24" rx="12" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="102" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">生产标准解法</text>
+</g>
+  <text x="164" y="551" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">统一封装 SafeGo(fn)：在每个异步 go func() 的第一行先放 defer recover() + debug.Stack() 上报监控</text>
+  <text x="164" y="571" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#047857">func SafeGo(fn func()) { go func() { defer func() { if r := recover(); r != nil { log(r, debug.Stack()) } }(); fn() }() }</text>
+  
+  
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">为什么裸 JSON 早晚会炸：字段名带宽浪费 60%+ 与无契约改字段引发的连环崩盘</title>
+  <desc id="desc">用真实字节账单与周五上线爆雷现场，看清“无 Schema 管控”有多昂贵和危险</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="98" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="81" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Schema 痛点</text>
+  <text x="144" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">为什么裸 JSON 早晚会炸：字段名带宽浪费 60%+ 与无契约改字段引发的连环崩盘</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">用真实字节账单与周五上线爆雷现场，看清“无 Schema 管控”有多昂贵和危险</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="32" y="106" width="516" height="374" rx="10" fill="#f8fafc" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="32.75" y="106.75" width="514.5" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="32.75" y="134" width="514.5" height="12.75" fill="#ffe4e6"/>
+  <text x="290" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">左侧：带宽浪费放大镜（裸 JSON 字节解剖）</text>
+  <line x1="33" y1="146.5" x2="547" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="54" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#1e293b">一条普通订单消息（约 103+ 字节，重复字段名占大半江山）</text>
+<rect x="54" y="190" width="76" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="92" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">{&quot;orderId&quot;:</text>
+<rect x="134" y="190" width="44" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="156" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">10086</text>
+<rect x="182" y="190" width="70" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="217" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">,&quot;userId&quot;:</text>
+<rect x="256" y="190" width="38" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="275" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">9001</text>
+<rect x="298" y="190" width="98" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="347" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">,&quot;amountCents&quot;:</text>
+<rect x="400" y="190" width="40" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="420" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">9900</text>
+<rect x="54" y="226" width="82" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="95" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">,&quot;currency&quot;:</text>
+<rect x="140" y="226" width="42" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="161" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">&quot;CNY&quot;</text>
+<rect x="186" y="226" width="70" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="221" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">,&quot;status&quot;:</text>
+<rect x="260" y="226" width="46" height="28" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+<text x="283" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">&quot;PAID&quot;</text>
+<rect x="310" y="226" width="84" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="352" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">,&quot;createdAt&quot;:</text>
+<rect x="398" y="226" width="96" height="28" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="446" y="240" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#881337">1735150000000}</text>
+<text x="54" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">字节占比条：</text>
+<rect x="132" y="302" width="268" height="32" rx="6" fill="#be123c"/>
+<text x="266" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">重复字段名/括号 ≈ 70+ B (68%)</text>
+<rect x="402" y="302" width="122" height="32" rx="6" fill="#047857"/>
+<text x="463" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">业务值 ≈ 33 B</text>
+<rect x="54" y="360" width="472" height="98" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="66" y="377" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">真实账单有多痛？</text>
+<text x="66" y="397" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 每天 10 亿条订单 × 3 副本 × 每条浪费 70 字节</text>
+<text x="66" y="413.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#be123c">= 每天白烧 200+ GB 磁盘与内网带宽！</text>
+<text x="66" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#92400e">• 换成 Avro / Protobuf + Schema Registry，体积立降 60%~75%</text>
+<g filter="url(#sh)">
+  <rect x="572" y="106" width="516" height="374" rx="10" fill="#fffafa" stroke="#e11d48" stroke-width="1.5"/>
+  <rect x="572.75" y="106.75" width="514.5" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="572.75" y="134" width="514.5" height="12.75" fill="#ffe4e6"/>
+  <text x="830" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">右侧：周五上线连环爆雷图（无契约改字段）</text>
+  <line x1="573" y1="146.5" x2="1087" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="598" y="170" width="196" height="66" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="696" y="193" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">订单服务 v2（上线）</text>
+<text x="696" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">顺手改了个字段类型…</text>
+<rect x="816" y="166" width="250" height="74" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="941" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">⚠ 无 Schema 安检，直接放行！</text>
+<g>
+  <rect x="854" y="206" width="174" height="24" rx="12" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="941" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#ffffff">amountCents: 9900 → &quot;99.00&quot;</text>
+</g>
+<line x1="794" y1="203" x2="814" y2="203" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 696 236 L 696 268" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="608" y="270" width="444" height="42" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="830" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#312e81">Kafka Topic: orders（脏数据已污染历史分区）</text>
+<line x1="668" y1="312" x2="668" y2="344" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="594" y="346" width="148" height="108" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<g>
+  <circle cx="668" cy="376" r="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <line x1="662.5" y1="370.5" x2="673.5" y2="381.5" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+  <line x1="673.5" y1="370.5" x2="662.5" y2="381.5" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="668" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">财务服务</text>
+<text x="668" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#be123c">反序列化崩死!</text>
+<line x1="830" y1="312" x2="830" y2="344" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<rect x="756" y="346" width="148" height="108" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<g>
+  <circle cx="830" cy="376" r="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+  <line x1="824.5" y1="370.5" x2="835.5" y2="381.5" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+  <line x1="835.5" y1="370.5" x2="824.5" y2="381.5" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="830" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">Flink 实时流</text>
+<text x="830" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#be123c">无限 CrashLoop 重启!</text>
+<line x1="992" y1="312" x2="992" y2="344" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<rect x="918" y="346" width="148" height="108" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+<g>
+  <circle cx="992" cy="376" r="10" fill="#fff1f2" stroke="#d97706" stroke-width="1.6"/>
+  <line x1="986.5" y1="370.5" x2="997.5" y2="381.5" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+  <line x1="997.5" y1="370.5" x2="986.5" y2="381.5" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="992" y="405" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">Python 报表</text>
+<text x="992" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#d97706">静默读 None 少算流水!</text>
+<rect x="32" y="498" width="1056" height="42" rx="9" fill="#be123c"/>
+<text x="560" y="519" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">核心警示：没有安检海关的 Kafka Topic，迟早沦为任何服务都能往里倒垃圾的“数据沼泽（Data Swamp）”！</text>
+  
+</svg>

@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Sentinel 哨兵集群故障转移 4 步状态机：SDOWN → ODOWN → 选 Leader → 挑新 Master</title>
+  <desc id="desc">理清两个易混门槛：quorum 判客观下线（ODOWN），严格半数以上 N/2+1 选出哨兵 Leader</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">高可用哨兵</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Sentinel 哨兵集群故障转移 4 步状态机：SDOWN → ODOWN → 选 Leader → 挑新 Master</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">理清两个易混门槛：quorum 判客观下线（ODOWN），严格半数以上 N/2+1 选出哨兵 Leader</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="118" width="242" height="328" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="42.8" y="118.8" width="240.4" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="42.8" y="144" width="240.4" height="12.8" fill="#fef3c7"/>
+  <text x="163" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">① 主观下线 SDOWN</text>
+  <line x1="43" y1="156.5" x2="283" y2="156.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+        <g>
+  <rect x="62" y="176" width="58" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="91" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">S1</text>
+</g>
+        <g>
+  <rect x="130" y="176" width="58" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="159" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#64748b">S2</text>
+</g>
+        <g>
+  <rect x="198" y="176" width="58" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="227" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#64748b">S3</text>
+</g>
+        <line x1="91" y1="202" x2="140" y2="258" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+        <text x="106" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#881337">PING ✕</text>
+        <g>
+  <rect x="104" y="262" width="118" height="32" rx="16" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="163" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">原主 M (失联)</text>
+</g>
+        <g>
+  <rect x="78" y="312" width="170" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="163" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">S1 亮黄牌：SDOWN</text>
+</g>
+        <text x="60" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">仅 S1 自己认为主库挂了，</text>
+<text x="60" y="378" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">可能只是单点网络抖动，</text>
+<text x="60" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">绝不立即触发切换！</text>
+      
+<line x1="284" y1="282" x2="306" y2="282" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="306" y="118" width="242" height="328" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="306.8" y="118.8" width="240.4" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="306.8" y="144" width="240.4" height="12.8" fill="#ffe4e6"/>
+  <text x="427" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">② 客观下线 ODOWN</text>
+  <line x1="307" y1="156.5" x2="547" y2="156.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+        <g>
+  <rect x="326" y="176" width="58" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="355" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#881337">S1 ✓</text>
+</g>
+        <g>
+  <rect x="394" y="176" width="58" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="423" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#881337">S2 ✓</text>
+</g>
+        <g>
+  <rect x="462" y="176" width="58" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="491" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#64748b">S3 ?</text>
+</g>
+        <line x1="355" y1="202" x2="404" y2="258" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+        <line x1="423" y1="202" x2="423" y2="258" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+        <g>
+  <rect x="358" y="262" width="138" height="32" rx="16" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+  <text x="427" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">盖红章：ODOWN！</text>
+</g>
+        <g>
+  <rect x="330" y="312" width="194" height="26" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="427" y="325" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#881337">票数 ≥ quorum (2 票)</text>
+</g>
+        <text x="324" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">S1 向 S2/S3 询问确认，</text>
+<text x="324" y="378" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">达到法定票数 quorum</text>
+<text x="324" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">才判定 M 真正客观下线！</text>
+      
+<line x1="548" y1="282" x2="570" y2="282" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="570" y="118" width="242" height="328" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="570.8" y="118.8" width="240.4" height="38" rx="9" fill="#e0e7ff"/>
+  <rect x="570.8" y="144" width="240.4" height="12.8" fill="#e0e7ff"/>
+  <text x="691" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">③ 哨兵选出 Leader</text>
+  <line x1="571" y1="156.5" x2="811" y2="156.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+        <g>
+  <rect x="590" y="176" width="58" height="24" rx="12" fill="#6366f1" stroke="#4338ca" stroke-width="1"/>
+  <text x="619" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#fff">S1 ★</text>
+</g>
+        <g>
+  <rect x="658" y="176" width="58" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="687" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">S2</text>
+</g>
+        <g>
+  <rect x="726" y="176" width="58" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="755" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">S3</text>
+</g>
+        <line x1="687" y1="202" x2="628" y2="202" stroke="#4338ca" stroke-width="1.4" marker-end="url(#arr-in)"/>
+        <rect x="588" y="226" width="206" height="68" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+        <text x="691" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">当选门槛（严格多数！）</text>
+        <text x="691" y="272" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#4338ca">≥ max(quorum, N/2 + 1)</text>
+        <g>
+  <rect x="600" y="312" width="182" height="26" rx="13" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="691" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">S1 当选总指挥执行切换</text>
+</g>
+        <text x="588" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">并发递增 epoch 抢票</text>
+<text x="588" y="378" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">（类 Raft 机制）；</text>
+<text x="588" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">同一轮只有一个总指挥！</text>
+      
+<line x1="812" y1="282" x2="834" y2="282" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="834" y="118" width="242" height="328" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="834.8" y="118.8" width="240.4" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="834.8" y="144" width="240.4" height="12.8" fill="#d1fae5"/>
+  <text x="955" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">④ 择优晋升新 Master</text>
+  <line x1="835" y1="156.5" x2="1075" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+        <g>
+  <rect x="854" y="176" width="202" height="22" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="955" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">1. 踢掉失联过久从库</text>
+</g>
+        <g>
+  <rect x="854" y="204" width="202" height="22" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="955" y="215" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">2. replica-priority 最小</text>
+</g>
+        <g>
+  <rect x="854" y="232" width="202" height="22" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="955" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">3. offset 最大（数据最新）</text>
+</g>
+        <g>
+  <rect x="854" y="260" width="202" height="22" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="955" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">4. runid 最小兜底</text>
+</g>
+        <g>
+  <rect x="880" y="304" width="150" height="30" rx="15" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="955" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">★ R2 晋升新 Master</text>
+</g>
+        <text x="955" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">R1 / R3 改追随 R2</text>
+        <text x="955" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">客户端收到通知重连新主</text>
+        <text x="955" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#047857">故障转移闭环完成 ✓</text>
+      
+<rect x="42" y="468" width="1036" height="64" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="54" y="485" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">⚠ 原主 M 复活后怎么办？</text>
+<text x="54" y="505" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">哨兵会自动将复活的 M 降级为新主 R2 的从库（Replica）。但请注意：如果 M 断网期间还在接收旧客户端写入（网络分区脑裂），降级瞬间就会清空它的孤岛数据！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">部署铁律：哨兵至少部署 3 个奇数节点且分散在不同物理机/可用区，避免单机故障导致无法凑齐多数派</text>
+</svg>

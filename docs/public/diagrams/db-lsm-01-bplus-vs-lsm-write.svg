@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">B+ 树随机原地覆写 16KB 页的写放大 vs LSM-Tree 顺序追加写</title>
+  <desc id="desc">把“磁盘随机小改”变成“内存排好序 + 磁盘大片顺序追加”，这就是 LSM 写吞吐量高出数量级的第一性原理</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">B+ 树随机原地覆写 16KB 页的写放大 vs LSM-Tree 顺序追加写</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把“磁盘随机小改”变成“内存排好序 + 磁盘大片顺序追加”，这就是 LSM 写吞吐量高出数量级的第一性原理</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="102" width="505" height="416" rx="10" fill="#fff" stroke="#fecdd3" stroke-width="1.5"/>
+  <rect x="40.75" y="102.75" width="503.5" height="34" rx="9" fill="#fff1f2"/>
+  <rect x="40.75" y="124" width="503.5" height="12.75" fill="#fff1f2"/>
+  <rect x="50" y="109" width="46" height="20" rx="5" fill="#e11d48"/>
+  <text x="73" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">随机写</text>
+  <text x="105" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">B+ 树（原地覆写 · MySQL InnoDB / PG）</text>
+  <line x1="41" y1="136.5" x2="544" y2="136.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="64" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="111" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=92</text>
+</g>
+<g>
+  <rect x="180" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="227" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=15</text>
+</g>
+<g>
+  <rect x="296" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="343" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=77</text>
+</g>
+<g>
+  <rect x="412" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="459" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=3</text>
+</g>
+<text x="292" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">内存 Buffer Pool（先顺树定位到 4 个不同页）</text>
+<rect x="58" y="210" width="469" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="70" y="226" width="102" height="50" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="121" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Page #804 (脏)</text>
+<text x="121" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">仅改 100B</text>
+<rect x="184" y="226" width="102" height="50" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="235" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Page #12 (脏)</text>
+<text x="235" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">仅改 100B</text>
+<rect x="298" y="226" width="102" height="50" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="349" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Page #519 (脏)</text>
+<text x="349" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">仅改 100B</text>
+<rect x="412" y="226" width="102" height="50" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="463" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">Page #03 (脏)</text>
+<text x="463" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">仅改 100B</text>
+<path d="M 121 276 L 146 318 L 106 346 L 442 384" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 235 276 L 210 318 L 245 344 L 116 384" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 349 276 L 378 320 L 330 350 L 318 384" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 463 276 L 432 322 L 456 350 L 210 384" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="58" y="388" width="469" height="68" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="292" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">磁盘 SSD（物理位置完全不连续，整页刷盘）</text>
+<rect x="70" y="416" width="48" height="28" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="94" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">16KB</text>
+<rect x="126" y="416" width="48" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="150" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">...</text>
+<rect x="182" y="416" width="48" height="28" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="206" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">16KB</text>
+<rect x="238" y="416" width="48" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="262" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">...</text>
+<rect x="294" y="416" width="48" height="28" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="318" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">16KB</text>
+<rect x="350" y="416" width="48" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="374" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">...</text>
+<rect x="406" y="416" width="48" height="28" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="430" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">...</text>
+<rect x="462" y="416" width="48" height="28" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="486" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">16KB</text>
+<g>
+  <rect x="133.5" y="471" width="317" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="292" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">随机 IO + 整页脏写 + 页分裂！改 100B 写 16KB（极高局部写放大）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="575" y="102" width="505" height="416" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="575.75" y="102.75" width="503.5" height="34" rx="9" fill="#ecfdf5"/>
+  <rect x="575.75" y="124" width="503.5" height="12.75" fill="#ecfdf5"/>
+  <rect x="585" y="109" width="46" height="20" rx="5" fill="#059669"/>
+  <text x="608" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">顺序写</text>
+  <text x="640" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">LSM-Tree（异地追加 · RocksDB / TiKV）</text>
+  <line x1="576" y1="136.5" x2="1079" y2="136.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="599" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="646" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=92</text>
+</g>
+<g>
+  <rect x="715" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="762" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=15</text>
+</g>
+<g>
+  <rect x="831" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="878" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=77</text>
+</g>
+<g>
+  <rect x="947" y="152" width="94" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="994" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">k=3</text>
+</g>
+<line x1="710" y1="180" x2="710" y2="210" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="938" y1="180" x2="938" y2="210" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="595" y="214" width="224" height="80" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="707" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">① WAL 日志（磁盘末尾）</text>
+<text x="707" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">极速纯顺序追加，断电保命</text>
+<g>
+  <rect x="671" y="271" width="72" height="18" rx="9" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="707" y="280" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">O(1) 追加写</text>
+</g>
+<rect x="836" y="214" width="224" height="80" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="948" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">② MemTable（内存跳表）</text>
+<text x="948" y="260" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#115e59">内存内自动排好序：3, 15, 77, 92</text>
+<g>
+  <rect x="907" y="271" width="82" height="18" rx="9" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="948" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#134e4a">攒满 64MB 冻结</text>
+</g>
+<line x1="948" y1="294" x2="948" y2="382" stroke="#047857" stroke-width="3.6" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="754" y="331" width="136" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="822" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">③ 一次性连续大片顺序刷盘</text>
+</g>
+<rect x="593" y="388" width="469" height="68" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="827" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">磁盘 SSD（不可变有序文件 .sst）</text>
+<rect x="610" y="416" width="136" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+<text x="678" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">旧 SSTable (只读)</text>
+<rect x="758" y="416" width="286" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+<text x="901" y="430" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">新 SSTable: [3, 15, 77, 92, ...] 64MB 连续写</text>
+<g>
+  <rect x="734" y="471" width="186" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="827" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 纯顺序吞吐，拉满 SSD 物理极限！</text>
+</g>
+<rect x="40" y="530" width="1040" height="42" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="52" y="548" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#78350f">世界没有免费午餐：LSM 省下的写入代价，会在「后台合并（Compaction）与读放大」时讨债！写密集用 LSM，点查更新平衡用 B+ 树。</text>
+  
+</svg>

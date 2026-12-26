@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">“😀” 在 UTF-16 代理对、UTF-8 字节与 length() / codePointCount() 下的真实面目</title>
+  <desc id="desc">同一串 &quot;Hi😀!&quot;，人类数出 4 个字符，Java length() 返回 5，UTF-8 网络传输占 7 字节！</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">编码字节拆解图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">“😀” 在 UTF-16 代理对、UTF-8 字节与 length() / codePointCount() 下的真实面目</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同一串 &quot;Hi😀!&quot;，人类数出 4 个字符，Java length() 返回 5，UTF-8 网络传输占 7 字节！</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="444" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<rect x="48" y="118" width="1024" height="92" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+<g>
+  <rect x="64" y="152" width="184" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="156" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">① 人类视觉 · 4 个字符</text>
+</g>
+<rect x="274" y="132" width="132" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="340" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#0c4a6e">H</text>
+<text x="340" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#0369a1">U+0048</text>
+<rect x="422" y="132" width="132" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="488" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#0c4a6e">i</text>
+<text x="488" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#0369a1">U+0069</text>
+<rect x="570" y="132" width="268" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="704" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#0c4a6e">😀</text>
+<text x="704" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#0369a1">U+1F600（辅助平面，&gt; 0xFFFF）</text>
+<rect x="854" y="132" width="132" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+<text x="920" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#0c4a6e">!</text>
+<text x="920" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#0369a1">U+0021</text>
+<rect x="48" y="228" width="1024" height="120" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.7"/>
+<g>
+  <rect x="64" y="274" width="184" height="28" rx="14" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="156" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">② Java char[] · length()=5</text>
+</g>
+<rect x="274" y="246" width="132" height="62" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="340" y="261" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#64748b">[0]</text>
+<text x="340" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#1e293b">&#39;H&#39;</text>
+<text x="340" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">0x0048</text>
+<rect x="422" y="246" width="132" height="62" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="488" y="261" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#64748b">[1]</text>
+<text x="488" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#1e293b">&#39;i&#39;</text>
+<text x="488" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">0x0069</text>
+<rect x="570" y="246" width="128" height="62" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+<text x="634" y="261" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#9f1239">[2] 高代理</text>
+<text x="634" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#881337">0xD83D</text>
+<text x="634" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#9f1239">High Surrogate</text>
+<rect x="710" y="246" width="128" height="62" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+<text x="774" y="261" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#9f1239">[3] 低代理</text>
+<text x="774" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#881337">0xDE00</text>
+<text x="774" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#9f1239">Low Surrogate</text>
+<rect x="854" y="246" width="132" height="62" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="920" y="261" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#64748b">[4]</text>
+<text x="920" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#1e293b">&#39;!&#39;</text>
+<text x="920" y="296" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">0x0021</text>
+<line x1="704" y1="234" x2="704" y2="318" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3"/>
+<g transform="translate(704,242)"><circle cx="-5" cy="-4" r="3.5" fill="none" stroke="#be123c" stroke-width="1.6"/><circle cx="5" cy="-4" r="3.5" fill="none" stroke="#be123c" stroke-width="1.6"/><path d="M -2.5 -1.5 L 3.5 5 M 2.5 -1.5 L -3.5 5" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/></g>
+<g>
+  <rect x="585" y="318" width="238" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="704" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">substring(0, 3) 会把代理对腰斩，输出乱码 &quot;?&quot;！</text>
+</g>
+<rect x="48" y="366" width="1024" height="92" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+<g>
+  <rect x="64" y="398" width="184" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="156" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#78350f">③ UTF-8 字节流 · 共 7B</text>
+</g>
+<rect x="274" y="382" width="132" height="60" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="340" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#1e293b">48</text>
+<text x="340" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">1 字节</text>
+<rect x="422" y="382" width="132" height="60" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="488" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#1e293b">69</text>
+<text x="488" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">1 字节</text>
+<rect x="570" y="382" width="268" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="704" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#78350f">F0  9F  98  80</text>
+<text x="704" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#78350f">4 字节 · 老 MySQL utf8(3B) 存不下！</text>
+<rect x="854" y="382" width="132" height="60" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="920" y="405" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#1e293b">21</text>
+<text x="920" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">1 字节</text>
+<rect x="48" y="472" width="1024" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="60" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">正确工程姿势</text>
+<text x="60" y="509" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• 统计真实码点数：s.codePointCount(0, s.length())（返回 4）   • 遍历码点流：s.codePoints()   • 若家庭组合 Emoji 也算 1 个字：BreakIterator.getCharacterInstance()</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">避坑铁律：统计真实字符个数绝不能只信 s.length()；涉及 Emoji 存库时 MySQL 字符集必须选 utf8mb4（支持 4 字节）。</text>
+</svg>

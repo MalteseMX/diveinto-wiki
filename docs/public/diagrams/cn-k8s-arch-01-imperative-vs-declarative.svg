@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">命令式脚本 vs 声明式终态与调谐循环（恒温器隐喻）</title>
+  <desc id="desc">K8s 敢宣称拥有“自愈能力”，秘密就在永远围绕 Desired State 不断执行 Observe → Diff → Act 的控制闭环</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">核心哲学</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">命令式脚本 vs 声明式终态与调谐循环（恒温器隐喻）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">K8s 敢宣称拥有“自愈能力”，秘密就在永远围绕 Desired State 不断执行 Observe → Diff → Act 的控制闭环</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Imperative Script -->
+  <g filter="url(#sh)">
+  <rect x="46" y="112" width="486" height="422" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="46.9" y="112.9" width="484.2" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="46.9" y="136" width="484.2" height="12.9" fill="#ffe4e6"/>
+  <text x="289" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">❌ 命令式脚本（一次性动作，走完即忘）</text>
+  <line x1="47" y1="148.5" x2="531" y2="148.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  
+    <rect x="86" y="170" width="406" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="289" y="193" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">① SSH 停止旧容器</text>
+    <line x1="289" y1="216" x2="289" y2="236" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  
+    <rect x="86" y="236" width="406" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="289" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">② 依次在 3 台机起新容器</text>
+    <line x1="289" y1="282" x2="289" y2="302" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  
+    <rect x="86" y="302" width="406" height="46" rx="8" fill="#be123c" stroke="#e11d48" stroke-width="2"/>
+    <text x="289" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#ffffff">③ ⚡ 第 2 台机网络超时 / 节点宕机！</text>
+    <line x1="289" y1="348" x2="289" y2="368" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  
+    <rect x="86" y="368" width="406" height="46" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="289" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">④ 脚本卡死在半死中间态并退出</text>
+    
+  
+
+  <rect x="76" y="440" width="426" height="72" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="88" y="457" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">致命后果（脆弱的线性脚本）</text>
+<text x="88" y="477" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">• 重跑脚本可能重复创建或报错（非幂等）</text>
+<text x="88" y="493.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">• 半夜第 3 台机突然断电，没人负责把副本补回来！</text>
+
+  <!-- Right: Declarative Reconciliation Loop -->
+  <g filter="url(#sh)">
+  <rect x="562" y="112" width="512" height="422" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="562.9" y="112.9" width="510.2" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="562.9" y="136" width="510.2" height="12.9" fill="#d1fae5"/>
+  <text x="818" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✅ 声明式调谐循环（目标驱动，永恒自愈）</text>
+  <line x1="563" y1="148.5" x2="1073" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Desired state card -->
+  <rect x="614" y="164" width="408" height="48" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="818" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">Desired State：replicas = 3（类似空调设定 24℃）</text>
+
+  <!-- Circular 3-step loop -->
+  <circle cx="818" cy="330" r="88" fill="none" stroke="#059669" stroke-width="2.4" stroke-dasharray="6 4"/>
+
+  <!-- Node 1: Observe -->
+  <rect x="720" y="230" width="196" height="50" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="818" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">① Observe 观察</text>
+  <text x="818" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">Current = 2（Node B 挂了）</text>
+
+  <!-- Node 2: Diff -->
+  <rect x="862" y="326" width="186" height="52" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="955" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">② Diff 对比</text>
+  <text x="955" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">2 != 3 → 缺 1 个副本！</text>
+
+  <!-- Node 3: Act -->
+  <rect x="590" y="326" width="198" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="689" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">③ Act 纠偏</text>
+  <text x="689" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">立刻补建 1 个 Pod 到 Node C</text>
+
+  <!-- Curved directional arrows on loop -->
+  <path d="M 916 258 C 960 272, 976 294, 964 324" fill="none" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <path d="M 862 368 C 836 392, 800 392, 788 370" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <path d="M 674 324 C 668 290, 686 266, 718 258" fill="none" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+
+  <!-- Center badge -->
+  <text x="818" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">永不停歇</text>
+  <text x="818" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#047857">Reconcile</text>
+
+  <!-- Green summary badge -->
+  <rect x="588" y="440" width="460" height="72" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+  <text x="818" y="463" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">幂等 + 最终一致 + 电平触发（Level-Triggered）</text>
+  <text x="818" y="486" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#047857">哪怕控制器自己崩溃重启，重新读一眼 etcd 期望值就知道下一秒该补什么！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">电平触发（Level-Triggered）意味着即使错过某次事件通知，下一轮调谐仍能把当前态收敛回期望终态。</text>
+</svg>

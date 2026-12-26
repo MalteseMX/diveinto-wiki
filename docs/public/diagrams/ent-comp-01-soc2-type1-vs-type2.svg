@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">SOC 2 Type I（静态拍照）vs Type II（连续录像取证）对比图</title>
+  <desc id="desc">为什么欧美大客户采购常常不满足 Type I，非要等你熬过 3~12 个月拿出连续有效的 Type II？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴对比图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">SOC 2 Type I（静态拍照）vs Type II（连续录像取证）对比图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么欧美大客户采购常常不满足 Type I，非要等你熬过 3~12 个月拿出连续有效的 Type II？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="418" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Timeline axis Jan..Dec -->
+  <text x="56" y="120" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">一年审计时间轴（1 月 → 12 月）</text>
+  <line x1="68" y1="152" x2="1056" y2="152" stroke="#94a3b8" stroke-width="2.5"/>
+  <line x1="90" y1="146" x2="90" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="90" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">1月</text>
+<line x1="176" y1="146" x2="176" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="176" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">2月</text>
+<line x1="262" y1="146" x2="262" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="262" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">3月</text>
+<line x1="348" y1="146" x2="348" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="348" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">4月</text>
+<line x1="434" y1="146" x2="434" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="434" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">5月</text>
+<line x1="520" y1="146" x2="520" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="520" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">6月</text>
+<line x1="606" y1="146" x2="606" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="606" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">7月</text>
+<line x1="692" y1="146" x2="692" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="692" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">8月</text>
+<line x1="778" y1="146" x2="778" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="778" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">9月</text>
+<line x1="864" y1="146" x2="864" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="864" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">10月</text>
+<line x1="950" y1="146" x2="950" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="950" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">11月</text>
+<line x1="1036" y1="146" x2="1036" y2="158" stroke="#475569" stroke-width="1.5"/>
+    <text x="1036" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" fill="#64748b">12月</text>
+
+  <!-- Track 1: SOC 2 Type I -->
+  <rect x="48" y="176" width="1024" height="106" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <g>
+  <rect x="64" y="188" width="206" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="167" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">SOC 2 Type I · 静态拍照（某一天点快照）</text>
+</g>
+  <!-- Camera shutter highlight on March 15 -->
+  <rect x="278" y="218" width="44" height="50" rx="7" fill="#0369a1"/>
+  <text x="300" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="400" fill="#1e293b">📸</text>
+  <line x1="300" y1="158" x2="300" y2="218" stroke="#0369a1" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="344" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">审计师只在 “3 月 15 日” 这一天检查：</text>
+<text x="344" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#1e293b">“你的控制制度设计得对不对？MFA 开没开？数据库备份配没配？”（通常 1~2 个月能拿到，适合早期救急）</text>
+
+  <!-- Track 2: SOC 2 Type II -->
+  <rect x="48" y="302" width="1024" height="136" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <g>
+  <rect x="64" y="314" width="245" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="186.5" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">SOC 2 Type II · 连续录像取证（3~12 个月观察窗）</text>
+</g>
+  <!-- Video tape bar across Apr..Dec -->
+  <rect x="318" y="346" width="722" height="36" rx="18" fill="#047857"/>
+  <text x="679" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">🎥 持续 6~12 个月随机抽样检查过去每一天！</text>
+
+  <!-- Random audit sample pins -->
+  <g>
+  <rect x="341" y="394" width="118" height="20" rx="10" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="400" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">4/12 张三离职24h内收权?</text>
+</g>
+  <g>
+  <rect x="586" y="394" width="128" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="650" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#881337">8/03 PR#482 真的双人评审?</text>
+</g>
+  <g>
+  <rect x="854.5" y="394" width="111" height="20" rx="10" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="910" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">11月 恢复演练日志在哪?</text>
+</g>
+
+  <!-- Automated evidence probes bottom -->
+  <g>
+  <rect x="67" y="453" width="238" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="186" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">GitHub Branch Protection</text>
+</g>
+  <g>
+  <rect x="344" y="453" width="208" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="448" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#1e293b">IAM / SSO + SCIM</text>
+</g>
+  <g>
+  <rect x="592" y="453" width="208" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="696" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">CloudTrail 审计日志</text>
+</g>
+  <g>
+  <rect x="839" y="453" width="198" height="30" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="938" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">Vanta / Drata 自动取证</text>
+</g>
+  
+  <line x1="32" y1="518" x2="1088" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Type II 翻车重灾区：急修 Bug 偷偷关了分支保护直推 main，一旦被抽中就会写进刺眼的 Exception（例外缺陷）！</text>
+</svg>

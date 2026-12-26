@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 632" width="1120" height="632" role="img" aria-labelledby="t desc">
+  <title id="t">左右对比：IPv4 NAT 误充“门禁”的假安全 vs IPv6 端到端直达必须上默认拒绝防火墙</title>
+  <desc id="desc">破除“IPv6 很危险”与“关了 NAT 不用管安全”双重误解，建立有状态默认拒绝防火墙意识</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="632" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="630.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">网络安全</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">左右对比：IPv4 NAT 误充“门禁”的假安全 vs IPv6 端到端直达必须上默认拒绝防火墙</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">破除“IPv6 很危险”与“关了 NAT 不用管安全”双重误解，建立有状态默认拒绝防火墙意识</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: IPv4 + NAT Myth -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="500" height="438" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="32.75" y="98.75" width="498.5" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="32.75" y="124" width="498.5" height="12.75" fill="#fef3c7"/>
+  <text x="282" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">左栏 · IPv4 + NAT（假安全遮羞布）</text>
+  <line x1="33" y1="136.5" x2="531" y2="136.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <g>
+  <rect x="70" y="182" width="88" height="28" rx="14" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+  <text x="114" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">外部黑客</text>
+</g>
+  <line x1="158" y1="196" x2="244" y2="196" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="163.5" y="165" width="75" height="18" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="201" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#9f1239">敲公网 :3306</text>
+</g>
+
+  <rect x="248" y="152" width="146" height="90" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+  <text x="321" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">家用/办公路由器</text>
+  <text x="321" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">NAT 映射表</text>
+  <text x="321" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">查无 :3306 → 顺手丢</text>
+  <g>
+  <circle cx="394" cy="196" r="9" fill="#94a3b8"/>
+  <path d="M 390.58 192.58 L 397.42 199.42 M 397.42 192.58 L 390.58 199.42" fill="none" stroke="#ffffff" stroke-width="2.16" stroke-linecap="round"/>
+</g>
+
+  <rect x="418" y="162" width="94" height="70" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+  <text x="465" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#334155">内网主机</text>
+  <text x="465" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#64748b">192.168.1.5</text>
+
+  <!-- Big Myth warning -->
+  <rect x="54" y="264" width="456" height="106" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 3"/>
+  <g>
+  <circle cx="80" cy="292" r="10" fill="#e11d48"/>
+  <path d="M 76.2 288.2 L 83.8 295.8 M 83.8 288.2 L 76.2 295.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+  <text x="100" y="292" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">严重误区：NAT 根本不是安全边界！</text>
+  <text x="70" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 顺手丢包只是「多设备共用一个公网 IP」的意外副作用！</text>
+<text x="70" y="335.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 根本拦不住：内网木马主动外连泄密、UPnP 自动开洞端口映射</text>
+<text x="70" y="353" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">• 容易让研发产生虚假安全感，内网机器普遍弱口令、零主机加固</text>
+
+  <rect x="54" y="392" width="456" height="116" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="66" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">NAT 还顺便制造了一堆历史工程灾难</text>
+<text x="66" y="429" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• P2P 音视频 / 联机游戏 / 远程办公被迫折腾 STUN/TURN 打洞</text>
+<text x="66" y="445.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• 运营商 CGNAT 多层套娃，服务器看来源 IP 经常失真</text>
+<text x="66" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• 端口数量只有 65535，高并发网关出站容易端口耗尽</text>
+<text x="66" y="478.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• IPv6 回归端到端直连本是好事——前提是配上真正的防火墙！</text>
+
+  <!-- Right: IPv6 Two Sub-panels -->
+  <g filter="url(#sh)">
+  <rect x="556" y="98" width="532" height="204" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="556.8" y="98.8" width="530.4" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="556.8" y="120" width="530.4" height="12.8" fill="#ffe4e6"/>
+  <text x="822" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">右栏上 · 错误示范：IPv6 全球直达但无防火墙（裸奔！）</text>
+  <line x1="557" y1="132.5" x2="1087" y2="132.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="585" y="193" width="82" height="26" rx="13" fill="#e11d48" stroke="#9f1239" stroke-width="1"/>
+  <text x="626" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">公网黑客</text>
+</g>
+  <line x1="667" y1="206" x2="912" y2="184" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+  <line x1="667" y1="206" x2="912" y2="242" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="714" y="160.5" width="144" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="786" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#9f1239">无 ip6tables → 直捅 :22/:3306!</text>
+</g>
+  <rect x="742" y="204" width="110" height="52" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <text x="797" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">普通路由器</text>
+  <text x="797" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#be123c">裸放行转发</text>
+  <rect x="916" y="152" width="152" height="52" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="992" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">内网摄像头 IoT</text>
+  <text x="992" y="189" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#be123c">2408:...:cam:11</text>
+  <rect x="916" y="218" width="152" height="52" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="992" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">开发机 / 数据库</text>
+  <text x="992" y="255" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#be123c">2408:...:host:42</text>
+
+  <!-- Right bottom: Proper Stateful Firewall -->
+  <g filter="url(#sh)">
+  <rect x="556" y="318" width="532" height="218" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+  <rect x="556.85" y="318.85" width="530.3" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="556.85" y="340" width="530.3" height="12.85" fill="#d1fae5"/>
+  <text x="822" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">右栏下 · 正确正道：有状态默认拒绝防火墙 (Stateful)</text>
+  <line x1="557" y1="352.5" x2="1087" y2="352.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="585" y="387" width="82" height="26" rx="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="626" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">公网流量</text>
+</g>
+  <line x1="667" y1="392" x2="726" y2="392" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <circle cx="726" cy="392" r="8.5" fill="#e11d48"/>
+  <path d="M 722.77 388.77 L 729.23 395.23 M 729.23 388.77 L 722.77 395.23" fill="none" stroke="#ffffff" stroke-width="2.04" stroke-linecap="round"/>
+</g>
+  <g>
+  <rect x="636.5" y="362" width="91" height="16" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="682" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#9f1239">入站 NEW :22/:3306</text>
+</g>
+
+  <!-- Green Shield Wall -->
+  <rect x="742" y="366" width="168" height="106" rx="10" fill="#059669" stroke="#047857" stroke-width="1.6"/>
+  <g transform="translate(826,388) scale(0.85)">
+  <path d="M 0 -12 L 10 -7 L 10 1 C 10 7 5 11 0 13 C -5 11 -10 7 -10 1 L -10 -7 Z" fill="#065f46" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M -4 0 L -1 3.5 L 5 -3.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  <text x="752" y="414" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#ecfdf5">① 放行 ESTABLISHED,</text>
+<text x="752" y="428" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#d1fae5">   RELATED 回包</text>
+<text x="752" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fde68a">② 默认 DROP 入站 NEW</text>
+<text x="752" y="456" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#d1fae5">   (仅显式放行 80/443)</text>
+
+  <line x1="910" y1="420" x2="950" y2="420" stroke="#059669" stroke-width="2.2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <rect x="954" y="378" width="118" height="82" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="1013" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#065f46">安全内网</text>
+  <text x="1013" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">主动外连畅通</text>
+  <text x="1013" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">入站零暴露</text>
+
+  <g>
+  <rect x="676" y="492" width="292" height="24" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="822" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">交换机侧加配 RA Guard：防内网流氓路由器伪造路由劫持流量！</text>
+</g>
+
+  <!-- Bottom summary -->
+  <rect x="32" y="550" width="1056" height="44" rx="9" fill="#0f172a"/>
+  <text x="560" y="572" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#6ee7b7">安全性永远来自策略明确的有状态默认拒绝防火墙（nftables / ip6tables / 云安全组），绝不靠蹩脚的 NAT！</text>
+
+  <line x1="32" y1="590" x2="1088" y2="590" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="610" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">终极法则：安全性来自策略清晰的有状态防火墙（Default DROP），绝不来自为了省 IP 而发明的 NAT 地址翻译副作用！</text>
+</svg>

@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">Expand-Contract 零停机改表六步演进（以拆分 full_name 为例）</title>
+  <desc id="desc">严禁一条 ALTER TABLE 直接重命名或删列！拆成扩展、双写、回填、切读、停写、收缩六步，全程可无痛回滚</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">六步阶段演进图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Expand-Contract 零停机改表六步演进（以拆分 full_name 为例）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">严禁一条 ALTER TABLE 直接重命名或删列！拆成扩展、双写、回填、切读、停写、收缩六步，全程可无痛回滚</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="466" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  
+    <g filter="url(#sh)">
+  <rect x="44" y="116" width="326" height="176" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="44.7" y="116.7" width="324.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="44.7" y="138" width="324.6" height="12.7" fill="#d1fae5"/>
+  <rect x="54" y="123" width="52" height="20" rx="5" fill="#047857"/>
+  <text x="80" y="133" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Step 1</text>
+  <text x="115" y="133" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">Expand 加可空新列</text>
+  <line x1="45" y1="150.5" x2="369" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="56" y="164" width="98" height="32" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+      <text x="105" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">full_name ✓</text>
+<rect x="158" y="164" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="207" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">first_name NULL</text>
+<rect x="260" y="164" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="309" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">last_name NULL</text>
+    <text x="58" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 旧 App 读写 full_name</text>
+<text x="58" y="236" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 新列暂为空，零影响</text>
+    <g>
+  <rect x="162.5" y="259" width="89" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="207" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">✓ 可瞬间无损回滚</text>
+</g>
+    <line x1="371" y1="204" x2="391" y2="204" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+    <g filter="url(#sh)">
+  <rect x="392" y="116" width="326" height="176" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="392.7" y="116.7" width="324.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="392.7" y="138" width="324.6" height="12.7" fill="#d1fae5"/>
+  <rect x="402" y="123" width="52" height="20" rx="5" fill="#047857"/>
+  <text x="428" y="133" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Step 2</text>
+  <text x="463" y="133" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">双写 + 兼容读发版</text>
+  <line x1="393" y1="150.5" x2="717" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="404" y="164" width="98" height="32" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+      <text x="453" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">full_name (双写)</text>
+<rect x="506" y="164" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="555" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">first_name (双写)</text>
+<rect x="608" y="164" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="657" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">last_name (双写)</text>
+    <text x="406" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 写：同时写旧列 + 新列</text>
+<text x="406" y="236" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 读：优先新列，NULL 回退旧列</text>
+    <g>
+  <rect x="510.5" y="259" width="89" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="555" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">✓ 可瞬间无损回滚</text>
+</g>
+    <line x1="719" y1="204" x2="739" y2="204" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+    <g filter="url(#sh)">
+  <rect x="740" y="116" width="326" height="176" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="740.7" y="116.7" width="324.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="740.7" y="138" width="324.6" height="12.7" fill="#d1fae5"/>
+  <rect x="750" y="123" width="52" height="20" rx="5" fill="#047857"/>
+  <text x="776" y="133" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Step 3</text>
+  <text x="811" y="133" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">限流分批回填历史</text>
+  <line x1="741" y1="150.5" x2="1065" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="752" y="164" width="98" height="32" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+      <text x="801" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">full_name</text>
+<rect x="854" y="164" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="903" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">first_name (回填中)</text>
+<rect x="956" y="164" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="1005" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">last_name (回填中)</text>
+    <text x="754" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• WHERE id &gt; last_id LIMIT 1000</text>
+<text x="754" y="236" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 每批 sleep 50ms 盯主从延迟</text>
+    <g>
+  <rect x="858.5" y="259" width="89" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="903" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">✓ 可瞬间无损回滚</text>
+</g>
+    
+
+    <g filter="url(#sh)">
+  <rect x="44" y="312" width="326" height="176" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="44.7" y="312.7" width="324.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="44.7" y="334" width="324.6" height="12.7" fill="#d1fae5"/>
+  <rect x="54" y="319" width="52" height="20" rx="5" fill="#047857"/>
+  <text x="80" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Step 4</text>
+  <text x="115" y="329" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">核对一致 &amp; 切读新列</text>
+  <line x1="45" y1="346.5" x2="369" y2="346.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="56" y="360" width="98" height="32" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+      <text x="105" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">full_name (仍双写)</text>
+<rect x="158" y="360" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="207" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">first_name (权威)</text>
+<rect x="260" y="360" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="309" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">last_name (权威)</text>
+    <text x="58" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 校验 SQL 差异行 = 0</text>
+<text x="58" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• Flag 切只读新列，旧列仍兜底</text>
+    <g>
+  <rect x="162.5" y="455" width="89" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="207" y="465" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">✓ 可瞬间无损回滚</text>
+</g>
+    <line x1="371" y1="400" x2="391" y2="400" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+    <g filter="url(#sh)">
+  <rect x="392" y="312" width="326" height="176" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="392.7" y="312.7" width="324.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="392.7" y="334" width="324.6" height="12.7" fill="#e0f2fe"/>
+  <rect x="402" y="319" width="52" height="20" rx="5" fill="#0369a1"/>
+  <text x="428" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Step 5</text>
+  <text x="463" y="329" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">停写旧列 &amp; 观察期</text>
+  <line x1="393" y1="346.5" x2="717" y2="346.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="404" y="360" width="98" height="32" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+      <text x="453" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">full_name (冻结)</text>
+<rect x="506" y="360" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="555" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">first_name ✓</text>
+<rect x="608" y="360" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="657" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">last_name ✓</text>
+    <text x="406" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 发版停写 full_name</text>
+<text x="406" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 观察 3~7 天无报错再收缩</text>
+    <g>
+  <rect x="519" y="455" width="72" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="555" y="465" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">核查下游依赖</text>
+</g>
+    <line x1="719" y1="400" x2="739" y2="400" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+    <g filter="url(#sh)">
+  <rect x="740" y="312" width="326" height="176" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="740.7" y="312.7" width="324.6" height="34" rx="9" fill="#fef3c7"/>
+  <rect x="740.7" y="334" width="324.6" height="12.7" fill="#fef3c7"/>
+  <rect x="750" y="319" width="52" height="20" rx="5" fill="#d97706"/>
+  <text x="776" y="329" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">Step 6</text>
+  <text x="811" y="329" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">Contract 安全删旧列</text>
+  <line x1="741" y1="346.5" x2="1065" y2="346.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <rect x="752" y="360" width="98" height="32" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="801" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#64748b">(已删 full_name)</text>
+<rect x="854" y="360" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="903" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">first_name ✓</text>
+<rect x="956" y="360" width="98" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+      <text x="1005" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#064e3b">last_name ✓</text>
+    <text x="754" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 先查索引 / 视图 / CDC</text>
+<text x="754" y="432" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• lock_wait_timeout = 3s</text>
+    <g>
+  <rect x="858.5" y="455" width="89" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="903" y="465" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">⚠ 确认数仓无依赖</text>
+</g>
+    
+  <path d="M 896 292 L 896 302 L 207 302 L 207 312" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <rect x="44" y="500" width="1032" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="517" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">⚠ 执行 Step 6（删旧列）前必查清单</text>
+<text x="56" y="537" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#92400e">核查所有离线 BI 数仓、Debezium/Canal CDC 下游消费者、定时报表 SQL 是否仍引用 full_name；DDL 务必加 lock_wait_timeout = 3s，抢不到元数据锁主动放弃，严禁堵死线上！</text>
+  
+  <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">前 4 步永远保持旧列同步最新，任何时刻都能秒级切回旧版本；真正删列永远放在最后一步低峰期执行。</text>
+</svg>

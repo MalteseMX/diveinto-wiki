@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 578" width="1120" height="578" role="img" aria-labelledby="t desc">
+  <title id="t">ClickHouse Hash Join 内存真相：大表放右 OOM vs 小表放右 / Dictionary / 宽表打平</title>
+  <desc id="desc">牢记“左大右小”铁律，并理解为什么 Denormalization（宽表打平）是 ClickHouse 的头号建模信仰</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="578" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="576.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">JOIN 避坑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ClickHouse Hash Join 内存真相：大表放右 OOM vs 小表放右 / Dictionary / 宽表打平</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">牢记“左大右小”铁律，并理解为什么 Denormalization（宽表打平）是 ClickHouse 的头号建模信仰</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="104" width="430" height="382" rx="10" fill="#fff5f5" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="36.9" y="104.9" width="428.2" height="40" rx="9" fill="#ffe4e6"/>
+  <rect x="36.9" y="132" width="428.2" height="12.9" fill="#ffe4e6"/>
+  <text x="251" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 右表过大：Hash Join 内存爆炸 OOM</text>
+  <line x1="37" y1="144.5" x2="465" y2="144.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="64" y="168" width="158" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="143" y="193" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">左表：users</text>
+<text x="143" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">1M 行 · 流式扫描</text>
+<text x="248" y="201" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#881337">JOIN</text>
+<rect x="274" y="168" width="164" height="66" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="356" y="193" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">右表：orders</text>
+<text x="356" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">50M 行 · 50 GB!</text>
+<line x1="356" y1="234" x2="356" y2="276" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+<rect x="96" y="280" width="310" height="142" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+<rect x="98" y="302" width="306" height="118" rx="8" fill="#fecdd3"/>
+<line x1="84" y1="330" x2="418" y2="330" stroke="#be123c" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="251" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">RAM 内存上限红线</text>
+<text x="251" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#881337">Hash Table (50 GB)</text>
+<text x="251" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">💥 OOM: Memory limit exceeded!</text>
+<text x="251" y="452" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">默认机制：ClickHouse 会把【右表全量】塞进内存建哈希表！</text>
+<rect x="492" y="104" width="592" height="118" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<circle cx="522" cy="134" r="11" fill="#0369a1"/><text x="522" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">1</text>
+<text x="542" y="134" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">正解 ①：左大右小 + 右表先预过滤裁剪</text>
+<g>
+  <rect x="1014" y="122" width="54" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="1041" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">立竿见影</text>
+</g>
+<text x="542" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">orders 放左流式扫描；右表只用子查询投影 (user_id, city) 且加 WHERE，压缩到 &lt; 100 MB 轻松装下内存！</text>
+<rect x="492" y="236" width="592" height="118" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+<circle cx="522" cy="266" r="11" fill="#4338ca"/><text x="522" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">2</text>
+<text x="542" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#312e81">正解 ②：Dictionary 常驻内存字典复用</text>
+<g>
+  <rect x="1014" y="254" width="54" height="22" rx="11" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="1041" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">维表标配</text>
+</g>
+<text x="542" y="302" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">dictGet(&#39;dim_city&#39;, &#39;name&#39;, city_id) 直接查内存字典；一次构建、全集群所有查询共享复用，零重复建 Hash</text>
+<text x="542" y="321" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">Table！</text>
+<rect x="492" y="368" width="592" height="118" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<circle cx="522" cy="398" r="11" fill="#047857"/><text x="522" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">3</text>
+<text x="542" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">正解 ③：上游 Flink 提前打平宽表（头号信仰）</text>
+<g>
+  <rect x="960" y="386" width="108" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="1014" y="397" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">👑 性能极限 · 零 OOM</text>
+</g>
+<text x="542" y="434" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">在 Flink 流中将 orders + users + products 关联贴合成一张大宽表写入 ClickHouse → 查询只写单表 SELECT</text>
+<text x="542" y="453" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#334155">... FROM ob_orders！</text>
+<rect x="36" y="504" width="1048" height="38" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">兜底保命参数：若双大表 JOIN 实在避不开，启用 SET join_algorithm = &#39;grace_hash&#39; 允许溢写磁盘（牺牲速度换不崩库！）。</text>
+  <line x1="32" y1="536" x2="1088" y2="536" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">多表复杂 JOIN 是 ClickHouse 的短板；真需高频多表 JOIN，请考虑 Doris / StarRocks</text>
+</svg>

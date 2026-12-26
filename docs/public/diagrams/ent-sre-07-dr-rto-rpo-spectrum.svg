@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">灾备等级与 RTO / RPO 成本权衡光谱图</title>
+  <desc id="desc">没有“最好的容灾”，只有“业务能承受的停机与丢数窗口”和预算之间的工程权衡</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间窗口与光谱演进图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">灾备等级与 RTO / RPO 成本权衡光谱图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">没有“最好的容灾”，只有“业务能承受的停机与丢数窗口”和预算之间的工程权衡</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="434" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Axes hint -->
+  <text x="58" y="118" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">↑ 成本与架构复杂度陡升（越高越接近零停机、零丢数）</text>
+  <line x1="64" y1="486" x2="1068" y2="486" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="1064" y="504" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">容灾等级 →</text>
+
+  <!-- Highlight Sweet Spot badge above Tier 3 -->
+  <g>
+  <rect x="500.5" y="246" width="119" height="20" rx="10" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="560" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">★ 互联网主流性价比之王</text>
+</g>
+
+  
+    <rect x="64" y="392" width="180" height="88" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="154" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">备份恢复</text>
+    <text x="154" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">Backup &amp; Restore</text>
+    <rect x="78" y="444" width="152" height="24" rx="5" fill="#fff" stroke="#cbd5e1"/>
+    <text x="154" y="456" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">RTO: 小时 ~ 天</text>
+    
+    
+  
+
+    <rect x="266" y="344" width="180" height="136" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="356" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">温备 Pilot Light</text>
+    <text x="356" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">核心库同步，应用按需拉</text>
+    <rect x="280" y="396" width="152" height="24" rx="5" fill="#fff" stroke="#bae6fd"/>
+    <text x="356" y="408" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">RTO: 10~30 min</text>
+    <rect x="280" y="426" width="152" height="24" rx="5" fill="#fff" stroke="#bae6fd"/>
+    <text x="356" y="438" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#0c4a6e">RPO: 秒 ~ 分钟</text>
+    
+  
+
+    <rect x="468" y="274" width="184" height="206" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="560" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">同城双活 Multi-AZ</text>
+    <text x="560" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">性价比之王 · 同城 &lt;2ms</text>
+    <rect x="482" y="326" width="156" height="24" rx="5" fill="#fff" stroke="#a7f3d0"/>
+    <text x="560" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">RTO: 秒级</text>
+    <rect x="482" y="356" width="156" height="24" rx="5" fill="#fff" stroke="#a7f3d0"/>
+    <text x="560" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">RPO: ≈ 0 (强同步)</text>
+    <rect x="482" y="386" width="156" height="24" rx="5" fill="#fff" stroke="#a7f3d0"/>
+    <text x="560" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">成本: 2×</text>
+  
+
+    <rect x="674" y="214" width="184" height="266" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="766" y="236" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">两地三中心</text>
+    <text x="766" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#4338ca">防城市级灾 · 金融标配</text>
+    <rect x="688" y="266" width="156" height="24" rx="5" fill="#fff" stroke="#c7d2fe"/>
+    <text x="766" y="278" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">RTO: 10~30 min</text>
+    <rect x="688" y="296" width="156" height="24" rx="5" fill="#fff" stroke="#c7d2fe"/>
+    <text x="766" y="308" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#312e81">RPO: 异地秒~分</text>
+    <rect x="688" y="326" width="156" height="24" rx="5" fill="#fff" stroke="#c7d2fe"/>
+    <text x="766" y="338" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">成本: 3×</text>
+  
+
+    <rect x="880" y="150" width="184" height="330" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="972" y="172" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#4c1d95">异地多活单元化</text>
+    <text x="972" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#6d28d9">Cell 分片 · 大厂/支付巨头</text>
+    <rect x="894" y="202" width="156" height="24" rx="5" fill="#fff" stroke="#ddd6fe"/>
+    <text x="972" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#4c1d95">RTO: 秒级切区</text>
+    <rect x="894" y="232" width="156" height="24" rx="5" fill="#fff" stroke="#ddd6fe"/>
+    <text x="972" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#4c1d95">RPO: ≈ 0 (本区双写)</text>
+    <rect x="894" y="262" width="156" height="24" rx="5" fill="#fff" stroke="#ddd6fe"/>
+    <text x="972" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#78350f">成本: 4×~10×+</text>
+  
+
+  <!-- Physics constraint callout top-left -->
+  <rect x="64" y="146" width="382" height="118" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="76" y="163" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">⚡ 物理光速硬约束（为什么必须异步或单元化？）</text>
+<text x="76" y="183" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#92400e">• 北京 ↔ 上海直线 ≈ 1100km，光纤往返 RTT 物理下限</text>
+<text x="76" y="199.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#92400e">  约 15~30ms！（光速极限，花多少钱都突破不了！）</text>
+<text x="76" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#92400e">• 若跨城数据库强同步写 → 每次写事务多等 20ms+，</text>
+<text x="76" y="232.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#92400e">  直接拖垮全站吞吐 → 故异地默认异步或按 Cell 分片。</text>
+
+  <!-- RTO/RPO legend inside bottom-right empty? Put clean legend pill row -->
+  <g>
+  <rect x="174" y="494" width="172" height="20" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="260" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#0c4a6e">RTO = 最多能停多久（恢复时间目标）</text>
+</g>
+  <g>
+  <rect x="469.5" y="494" width="181" height="20" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">RPO = 最多能丢多少数据（恢复点目标）</text>
+</g>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">面试必答物理常识：同城光纤 &lt;2ms 可做强同步双活；跨城 1000km+ 光纤 RTT 15~30ms，只能异步复制或单元化多活。</text>
+</svg>

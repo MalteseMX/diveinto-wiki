@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="t desc">
+  <title id="t">同样存入 0x12345678：小端序 vs 大端序在内存格子里的摆法</title>
+  <desc id="desc">记忆口诀：「低地址放低字节 = 小端（x86/ARM）」，「低地址放高字节 = 大端（网络协议）」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="650" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="648.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右内存格子对照图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">同样存入 0x12345678：小端序 vs 大端序在内存格子里的摆法</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">记忆口诀：「低地址放低字节 = 小端（x86/ARM）」，「低地址放高字节 = 大端（网络协议）」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="510" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top 32-bit value card -->
+  <g filter="url(#sh)">
+  <rect x="300" y="114" width="520" height="102" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <rect x="300.9" y="114.9" width="518.2" height="28" rx="9" fill="#e2e8f0"/>
+  <rect x="300.9" y="130" width="518.2" height="12.9" fill="#e2e8f0"/>
+  <text x="560" y="128" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#0f172a">待写入内存的 4 字节整数：0x12345678</text>
+  <line x1="301" y1="142.5" x2="819" y2="142.5" stroke="#475569" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="342" y="156" width="102" height="44" rx="6" fill="#4f46e5"/>
+  <text x="393" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#ffffff">12</text>
+  <text x="393" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#e0e7ff">MSB 最高字节</text>
+
+  <rect x="452" y="156" width="102" height="44" rx="6" fill="#0284c7"/>
+  <text x="503" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#ffffff">34</text>
+
+  <rect x="562" y="156" width="102" height="44" rx="6" fill="#0d9488"/>
+  <text x="613" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#ffffff">56</text>
+
+  <rect x="672" y="156" width="102" height="44" rx="6" fill="#d97706"/>
+  <text x="723" y="172" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#ffffff">78</text>
+  <text x="723" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#fef3c7">LSB 最低字节</text>
+
+  <!-- Diverging arrows -->
+  <path d="M 420 218 L 296 254" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#arr-in)"/>
+  <path d="M 700 218 L 824 254" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+
+  <!-- Left: Big-Endian -->
+  <g filter="url(#sh)">
+  <rect x="54" y="258" width="486" height="196" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+  <rect x="54.9" y="258.9" width="484.2" height="34" rx="9" fill="#4f46e5"/>
+  <rect x="54.9" y="280" width="484.2" height="12.9" fill="#4f46e5"/>
+  <text x="297" y="275" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">大端序 Big-Endian（网络字节序）</text>
+  <line x1="55" y1="292.5" x2="539" y2="292.5" stroke="#4f46e5" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="297" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="600" fill="#3730a3">TCP / IP 协议 · Java DataOutputStream · JVM 字节码</text>
+  
+    <text x="132" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x100</text>
+    <rect x="82" y="348" width="100" height="52" rx="7" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+    <text x="132" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">12</text>
+  
+    <text x="242" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x101</text>
+    <rect x="192" y="348" width="100" height="52" rx="7" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+    <text x="242" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">34</text>
+  
+    <text x="352" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x102</text>
+    <rect x="302" y="348" width="100" height="52" rx="7" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+    <text x="352" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">56</text>
+  
+    <text x="462" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x103</text>
+    <rect x="412" y="348" width="100" height="52" rx="7" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+    <text x="462" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">78</text>
+  
+  <text x="297" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="600" fill="#312e81">人类阅读顺序：高字节 (12) 蹲在低地址 (0x100)</text>
+
+  <!-- Right: Little-Endian -->
+  <g filter="url(#sh)">
+  <rect x="580" y="258" width="486" height="196" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="580.9" y="258.9" width="484.2" height="34" rx="9" fill="#d97706"/>
+  <rect x="580.9" y="280" width="484.2" height="12.9" fill="#d97706"/>
+  <text x="823" y="275" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">小端序 Little-Endian（主机字节序）</text>
+  <line x1="581" y1="292.5" x2="1065" y2="292.5" stroke="#d97706" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="823" y="310" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="600" fill="#92400e">x86-64 CPU · ARM Linux · Apple Silicon · Windows</text>
+  
+    <text x="658" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x100</text>
+    <rect x="608" y="348" width="100" height="52" rx="7" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+    <text x="658" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">78</text>
+  
+    <text x="768" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x101</text>
+    <rect x="718" y="348" width="100" height="52" rx="7" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+    <text x="768" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">56</text>
+  
+    <text x="878" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x102</text>
+    <rect x="828" y="348" width="100" height="52" rx="7" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+    <text x="878" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">34</text>
+  
+    <text x="988" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0x103</text>
+    <rect x="938" y="348" width="100" height="52" rx="7" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+    <text x="988" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="17" font-weight="700" fill="#ffffff">12</text>
+  
+  <text x="823" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="600" fill="#78350f">低字节 (78) 蹲在起始地址：强转 uint8 直接读 0x100！</text>
+
+  <!-- Bottom Cross-machine flow -->
+  <rect x="54" y="476" width="1012" height="90" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="74" y="494" width="174" height="54" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text x="161" y="513" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">小端发送机 (x86)</text>
+  <text x="161" y="533" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#92400e">50 00 (port=80)</text>
+
+  <line x1="252" y1="521" x2="406" y2="521" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="282" y="510" width="94" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="329" y="521" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#115e59">htonl()</text>
+</g>
+
+  <rect x="412" y="494" width="296" height="54" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="560" y="513" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">TCP / IP 网络（统一大端序）</text>
+  <text x="560" y="533" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#4338ca">00 50 (约定俗成的普通话)</text>
+
+  <line x1="712" y1="521" x2="866" y2="521" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="742" y="510" width="94" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="789" y="521" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#115e59">ntohl()</text>
+</g>
+
+  <rect x="872" y="494" width="174" height="54" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text x="959" y="513" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">小端接收机 (ARM)</text>
+  <text x="959" y="533" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#92400e">50 00 (port=80)</text>
+
+  <rect x="170" y="574" width="780" height="26" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
+  <text x="560" y="587" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#be123c">⚠ 如果忘记字节序转换：端口 80 (0x0050) 会被对方读成 0x5000 = 20480！</text>
+
+  <line x1="32" y1="608" x2="1088" y2="608" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="628" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：字节序只影响「多字节整数/浮点」内部的字节排列，不影响单字节流（如 ASCII 与 UTF-8 字符串天生免疫）。</text>
+</svg>

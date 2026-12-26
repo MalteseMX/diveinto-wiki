@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
+  <title id="t">TiDB 计算存储分离全景架构图：无状态 SQL 层 + PD 调度授时大脑 + TiKV/TiFlash</title>
+  <desc id="desc">计算、存储、调度授时与列存分析四层彻底解耦，每一层都能按需独立弹性扩缩容</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="610" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="608.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">TiDB 计算存储分离全景架构图：无状态 SQL 层 + PD 调度授时大脑 + TiKV/TiFlash</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">计算、存储、调度授时与列存分析四层彻底解耦，每一层都能按需独立弹性扩缩容</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="350" y="98" width="420" height="44" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+</g>
+<text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">业务应用（兼容标准 MySQL 驱动） →  LB / VIP</text>
+<rect x="40" y="168" width="690" height="122" rx="10" fill="#f0f9ff" fill-opacity="0.5" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="5 3"/>
+<g>
+  <rect x="56" y="176" width="220" height="20" rx="10" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="166" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">无状态计算层（TiDB Server × N）</text>
+</g>
+<rect x="64" y="206" width="198" height="66" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="163" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">TiDB Server #1</text>
+<text x="163" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">SQL 解析 · 优化器 · 执行器</text>
+<line x1="560" y1="142" x2="163" y2="204" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<rect x="286" y="206" width="198" height="66" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="385" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">TiDB Server #2</text>
+<text x="385" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">SQL 解析 · 优化器 · 执行器</text>
+<line x1="560" y1="142" x2="385" y2="204" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<rect x="508" y="206" width="198" height="66" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="607" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">TiDB Server #3</text>
+<text x="607" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">SQL 解析 · 优化器 · 执行器</text>
+<line x1="560" y1="142" x2="607" y2="204" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="586" y="176" width="128" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="650" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">挂一台零丢数据！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="774" y="168" width="306" height="152" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <rect x="774.8" y="168.8" width="304.4" height="30" rx="9" fill="#ede9fe"/>
+  <rect x="774.8" y="186" width="304.4" height="12.8" fill="#ede9fe"/>
+  <text x="927" y="183" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">PD 集群（etcd + 控制面大脑）</text>
+  <line x1="775" y1="198.5" x2="1079" y2="198.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="792" y="220" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">• TSO 全局授时发号器（单调递增）</text>
+<text x="792" y="242" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">• 维护 Region 路由与副本拓扑</text>
+<text x="792" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">• 调度均衡（Leader/热点自动迁移）</text>
+<text x="792" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#4c1d95">• 3/5 节点 Raft 高可用选主</text>
+<line x1="730" y1="238" x2="772" y2="238" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="5 3" marker-start="url(#arr-vi)" marker-end="url(#arr-vi)"/>
+<g>
+  <rect x="723" y="203" width="58" height="18" rx="9" fill="#fff" stroke="#ddd6fe" stroke-width="1"/>
+  <text x="752" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#4c1d95">TSO / 路由</text>
+</g>
+<rect x="40" y="346" width="690" height="162" rx="10" fill="#ecfdf5" fill-opacity="0.55" stroke="#059669" stroke-width="1.5"/>
+<g>
+  <rect x="56" y="356" width="280" height="20" rx="10" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="196" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">TiKV 行存集群（RocksDB + Multi-Raft）</text>
+</g>
+<rect x="60" y="388" width="152" height="102" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="136" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">TiKV-1</text>
+<g>
+  <rect x="90" y="428" width="92" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="136" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">Coprocessor 下推</text>
+</g>
+<text x="136" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">RocksDB · Region</text>
+<rect x="228" y="388" width="152" height="102" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="304" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">TiKV-2</text>
+<g>
+  <rect x="258" y="428" width="92" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="304" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">Coprocessor 下推</text>
+</g>
+<text x="304" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">RocksDB · Region</text>
+<rect x="396" y="388" width="152" height="102" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="472" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">TiKV-3</text>
+<g>
+  <rect x="426" y="428" width="92" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="472" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">Coprocessor 下推</text>
+</g>
+<text x="472" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">RocksDB · Region</text>
+<rect x="564" y="388" width="152" height="102" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+<text x="640" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">TiKV-4</text>
+<g>
+  <rect x="594" y="428" width="92" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="640" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">Coprocessor 下推</text>
+</g>
+<text x="640" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#64748b">RocksDB · Region</text>
+<line x1="180" y1="290" x2="180" y2="344" stroke="#0369a1" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<line x1="385" y1="290" x2="385" y2="344" stroke="#0369a1" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<line x1="590" y1="290" x2="590" y2="344" stroke="#0369a1" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="228.5" y="307" width="313" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="385" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">gRPC 并发读写 / Coprocessor 计算下推（过滤在存储节点原地做）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="774" y="346" width="306" height="162" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="774.75" y="346.75" width="304.5" height="30" rx="9" fill="#fef3c7"/>
+  <rect x="774.75" y="364" width="304.5" height="12.75" fill="#fef3c7"/>
+  <text x="927" y="361" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">TiFlash 集群（列存 HTAP）</text>
+  <line x1="775" y1="376.5" x2="1079" y2="376.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="792" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">• 作为 Raft Learner 实时异步同步</text>
+<text x="792" y="420" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">• 行存自动转为列式向量存储</text>
+<text x="792" y="442" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">• 分析大查询（OLAP）绝不拖垮</text>
+<text x="792" y="464" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#78350f">  在线交易（OLTP）延迟！</text>
+<line x1="730" y1="428" x2="772" y2="428" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+<g>
+  <rect x="717" y="395" width="70" height="18" rx="9" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="752" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#78350f">Raft Learner</text>
+</g>
+<rect x="40" y="526" width="1040" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="52" y="544" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">★ Coprocessor 计算下推：绝不把 1 亿行全拉回 SQL 层过滤，而是让每台 TiKV 在本地先做完 WHERE / 聚合，只吐回几百字节汇总结果！</text>
+  
+</svg>

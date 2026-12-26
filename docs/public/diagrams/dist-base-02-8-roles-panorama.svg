@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">分布式微服务 8 大核心角色全景归位图</title>
+  <desc id="desc">一张图让零基础读者分清 ①~⑧ 各自蹲在哪里、干什么活，把全站板块 05~07 串成完整地图</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">全景归位</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">分布式微服务 8 大核心角色全景归位图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一张图让零基础读者分清 ①~⑧ 各自蹲在哪里、干什么活，把全站板块 05~07 串成完整地图</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="448" y="102" width="224" height="28" rx="14" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="560" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">App / Web / 小程序 用户请求</text>
+</g>
+<line x1="560" y1="130" x2="560" y2="152" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+<g filter="url(#sh)">
+  <rect x="262" y="154" width="596" height="52" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+</g>
+<g>
+  <circle cx="294" cy="180" r="12" fill="#0284c7"/>
+  <text x="294" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="320" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">API 网关（APISIX / Envoy / Kong）</text>
+<text x="576" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">统一鉴权 · 路由转发 · SSL 卸载 · 防刷限流</text>
+<g filter="url(#sh)">
+  <rect x="32" y="230" width="204" height="116" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+</g>
+<g>
+  <circle cx="58" cy="256" r="11" fill="#4f46e5"/>
+  <text x="58" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="78" y="256" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">注册中心</text>
+<text x="48" y="288" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">Nacos / etcd / K8s DNS</text>
+<text x="48" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">通讯录：记录每个服务</text>
+<text x="48" y="320" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">当前活着的 IP : Port</text>
+<g filter="url(#sh)">
+  <rect x="32" y="364" width="204" height="116" rx="11" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+</g>
+<g>
+  <circle cx="58" cy="390" r="11" fill="#7c3aed"/>
+  <text x="58" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="78" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#4c1d95">配置中心</text>
+<text x="48" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#6d28d9">Nacos / Apollo</text>
+<text x="48" y="438" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#6d28d9">公告栏：不重启机器动态</text>
+<text x="48" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#6d28d9">修改开关与限流阈值</text>
+<rect x="262" y="230" width="826" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<line x1="380" y1="206" x2="380" y2="264" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<line x1="236" y1="290" x2="262" y2="290" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-in)"/>
+<line x1="236" y1="422" x2="262" y2="422" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-vi)"/>
+<g filter="url(#sh)">
+  <rect x="292" y="266" width="146" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+</g>
+<text x="365" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">订单服务</text>
+<text x="365" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">3 实例</text>
+<g>
+    <path d="M 449 286 L 449 314 A 21 8 0 0 0 491 314 L 491 286 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="470" cy="286" rx="21" ry="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="470" y="301.68" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">DB</text>
+  </g>
+<g filter="url(#sh)">
+  <rect x="562" y="266" width="146" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+</g>
+<text x="635" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">库存服务</text>
+<text x="635" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">2 实例</text>
+<g>
+    <path d="M 719 286 L 719 314 A 21 8 0 0 0 761 314 L 761 286 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="740" cy="286" rx="21" ry="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="740" y="301.68" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">DB</text>
+  </g>
+<g filter="url(#sh)">
+  <rect x="832" y="266" width="146" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+</g>
+<text x="905" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">支付服务</text>
+<text x="905" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">2 实例</text>
+<g>
+    <path d="M 989 286 L 989 314 A 21 8 0 0 0 1031 314 L 1031 286 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="1010" cy="286" rx="21" ry="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="1010" y="301.68" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">DB</text>
+  </g>
+<g filter="url(#sh)">
+  <rect x="832" y="388" width="146" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+</g>
+<text x="905" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">积分服务</text>
+<text x="905" y="434" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">2 实例</text>
+<g>
+    <path d="M 989 408 L 989 436 A 21 8 0 0 0 1031 436 L 1031 408 Z" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <ellipse cx="1010" cy="408" rx="21" ry="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="1010" y="423.68" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">DB</text>
+  </g>
+<line x1="438" y1="299" x2="560" y2="299" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arr-teal)"/>
+<g>
+  <circle cx="498" cy="272" r="10.5" fill="#0f766e"/>
+  <text x="498" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">4</text>
+</g>
+<text x="498" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0f766e">RPC / HTTP 同步</text>
+<g>
+  <rect x="444" y="306" width="110" height="24" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="499" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">⑤ 熔断/限流/降级</text>
+</g>
+<rect x="292" y="394" width="468" height="52" rx="26" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<g>
+  <circle cx="322" cy="420" r="11" fill="#d97706"/>
+  <text x="322" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">6</text>
+</g>
+<text x="536" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">消息队列 MQ（Kafka / RocketMQ）· 解耦削峰异步投递</text>
+<line x1="365" y1="332" x2="365" y2="392" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+<line x1="760" y1="420" x2="830" y2="420" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+<path d="M 365 264 C 480 212, 760 212, 905 264" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 3"/>
+<g>
+  <rect x="516" y="218" width="238" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="635" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">⑦ 分布式事务（Saga / 事务消息 / Temporal）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="32" y="504" width="1056" height="58" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+</g>
+<g>
+  <circle cx="66" cy="533" r="12" fill="#7c3aed"/>
+  <text x="66" y="533" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">8</text>
+</g>
+<text x="92" y="525" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">全链路追踪（Tracing / OpenTelemetry / SkyWalking）</text>
+<text x="92" y="546" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#6d28d9">同一条 trace_id 串起网关 → 订单 → 库存 → MQ → 积分：查案神器，一眼定位跨 10 个服务到底慢在哪！</text>
+<line x1="365" y1="480" x2="365" y2="502" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arr-vi)"/>
+<line x1="635" y1="480" x2="635" y2="502" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arr-vi)"/>
+<line x1="905" y1="480" x2="905" y2="502" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arr-vi)"/>
+  <line x1="32" y1="578" x2="1088" y2="578" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="598" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">① 网关 ｜ ② 注册中心 ｜ ③ 配置中心 ｜ ④ RPC/HTTP ｜ ⑤ 熔断限流 ｜ ⑥ MQ ｜ ⑦ 分布式事务 ｜ ⑧ 全链路追踪</text>
+</svg>

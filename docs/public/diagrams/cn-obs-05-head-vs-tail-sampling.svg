@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">头部采样 vs 尾部采样：如何省 95% 成本且零漏抓报错</title>
+  <desc id="desc">头部采样在请求入口随机丢弃；尾部采样靠两层 Collector + TraceID 哈希汇聚，等结果出来再决定留不留</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">采样策略</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">头部采样 vs 尾部采样：如何省 95% 成本且零漏抓报错</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">头部采样在请求入口随机丢弃；尾部采样靠两层 Collector + TraceID 哈希汇聚，等结果出来再决定留不留</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="458" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: Head Sampling -->
+  <g filter="url(#sh)">
+  <rect x="46" y="112" width="470" height="428" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="46.7" y="112.7" width="468.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="46.7" y="134" width="468.6" height="12.7" fill="#ffe4e6"/>
+  <text x="281" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">左：Head 头部采样（入口抛硬币，闭眼瞎抽）</text>
+  <line x1="47" y1="146.5" x2="515" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="66" y="164" width="430" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="281" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">上游 1,000 条请求流</text>
+  <g>
+  <rect x="81" y="199" width="128" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="145" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">990 条绿快</text>
+</g>
+  <g>
+  <rect x="221" y="199" width="128" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="285" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">9 条红错</text>
+</g>
+  <g>
+  <rect x="361" y="199" width="122" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="422" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">1 条黄慢</text>
+</g>
+
+  <line x1="281" y1="230" x2="281" y2="266" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <rect x="136" y="270" width="290" height="58" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="281" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">🎲 入口 1% 随机骰子</text>
+  <text x="281" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">请求刚开始，还不知道它会不会报错或变慢！</text>
+
+  <line x1="206" y1="328" x2="168" y2="368" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="356" y1="328" x2="386" y2="368" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+
+  <rect x="68" y="372" width="194" height="86" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="165" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">存入后端：仅 10 条</text>
+  <text x="165" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">全是正常快请求</text>
+  <text x="165" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">（排查故障毫无用处）</text>
+
+  <rect x="284" y="372" width="212" height="86" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="390" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ LOST! 全被扔掉</text>
+  <text x="390" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#9f1239">9 条红错 + 1 条黄慢</text>
+  <text x="390" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">致命偶发故障漏抓率 ~99%！</text>
+
+  <rect x="66" y="478" width="430" height="46" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="78" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#1e293b">优点：实现极简、零内存缓存</text>
+<text x="78" y="515" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">但大促或偶发慢请求排查时，往往一条报错 Trace 都找不到。</text>
+
+  <!-- Right: Tail Sampling -->
+  <g filter="url(#sh)">
+  <rect x="534" y="112" width="540" height="428" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="534.7" y="112.7" width="538.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="534.7" y="134" width="538.6" height="12.7" fill="#d1fae5"/>
+  <text x="804" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">右：Tail 尾部采样（按 TraceID 汇聚，100% 留存错慢）</text>
+  <line x1="535" y1="146.5" x2="1073" y2="146.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="556" y="162" width="496" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="804" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">上游服务全量吐出 Span（不提前抛硬币）</text>
+
+  <line x1="804" y1="206" x2="804" y2="226" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Layer 1 -->
+  <rect x="556" y="230" width="496" height="58" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="804" y="249" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">Layer 1：OTel 网关层（Load Balancing Exporter）</text>
+  <g>
+  <rect x="624" y="261" width="360" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="804" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">hash(TraceID) 一致性哈希路由 → 同条链路进同一台机器！</text>
+</g>
+
+  <line x1="680" y1="288" x2="680" y2="312" stroke="#6366f1" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <line x1="928" y1="288" x2="928" y2="312" stroke="#6366f1" stroke-width="1.8" marker-end="url(#arr-in)"/>
+
+  <!-- Layer 2 -->
+  <rect x="556" y="316" width="496" height="72" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="804" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">Layer 2：采样 Collector 内存缓冲（等待整条 Trace 收齐）</text>
+  <rect x="576" y="348" width="246" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="699" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">error OR latency &gt; 1s → 100% 保留</text>
+  <rect x="836" y="348" width="196" height="30" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="934" y="363" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">ELSE 正常 → 只留 1%</text>
+
+  <line x1="699" y1="388" x2="699" y2="412" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="934" y1="388" x2="934" y2="412" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+
+  <rect x="556" y="416" width="496" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="804" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">✅ Tempo / Jaeger 存下：9 条红错 + 1 条黄慢（100%！）+ 10 条绿快</text>
+
+  <rect x="556" y="478" width="496" height="46" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="568" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">权衡代价：需前置按 TraceID 哈希 + 缓冲内存</text>
+<text x="568" y="515" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">换取“省 95% 存储费用 + 零漏抓致命偶发报错”，排查效率提升百倍！</text>
+  
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产常见组合：健康检查 /healthz 直接丢弃，正常流量 1%~5% 采样，所有 error 与高延迟请求 100% 留存。</text>
+</svg>

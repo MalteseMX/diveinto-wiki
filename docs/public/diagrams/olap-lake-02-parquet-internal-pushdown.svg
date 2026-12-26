@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">Parquet 文件内部三级结构与 Footer 谓词下推 / 列裁剪 S3 Range GET 示意图</title>
+  <desc id="desc">Row Group → Column Chunk → Page 嵌套布局，让查询引擎从 S3 大文件里只精准拉取所需字节</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="102" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="83" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Parquet 原理</text>
+  <text x="148" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Parquet 文件内部三级结构与 Footer 谓词下推 / 列裁剪 S3 Range GET 示意图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Row Group → Column Chunk → Page 嵌套布局，让查询引擎从 S3 大文件里只精准拉取所需字节</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="98" width="1048" height="38" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<g>
+  <rect x="48" y="106" width="57" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="76.5" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">SQL 查询</text>
+</g>
+<text x="126" y="117" text-anchor="start" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#0c4a6e">SELECT SUM(amount) FROM orders WHERE country = &#39;JP&#39; AND dt = &#39;2026-12-25&#39;</text>
+<g filter="url(#sh)">
+  <rect x="36" y="156" width="806" height="256" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="36.8" y="156.8" width="804.4" height="34" rx="9" fill="#f1f5f9"/>
+  <rect x="36.8" y="178" width="804.4" height="12.8" fill="#f1f5f9"/>
+  <text x="48" y="173" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">orders_202612.parquet（文件内三级嵌套：Row Group → Column Chunk → Page）</text>
+  <line x1="37" y1="190.5" x2="841" y2="190.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="50" y="204" width="88" height="42" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.2"/>
+<text x="94" y="219" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#9f1239">id (int64)</text>
+<text x="94" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">列裁剪跳过</text>
+<rect x="50" y="252" width="88" height="42" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="94" y="273" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">dt (date)</text>
+<rect x="50" y="300" width="88" height="42" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="94" y="321" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">country (str)</text>
+<rect x="50" y="348" width="88" height="42" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="94" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">amount (dec)</text>
+<text x="237" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Row Group 1 (dt: 12-01..12-10)</text>
+<rect x="148" y="204" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="237" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">不读取 (Projection)</text>
+<rect x="148" y="252" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="237" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#be123c">Min-Max 不匹配，跳过</text>
+<rect x="148" y="300" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="237" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">整组跳过</text>
+<rect x="148" y="348" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="237" y="369" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">整组跳过</text>
+<rect x="152" y="208" width="170" height="178" rx="6" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="5 3" stroke-opacity="0.5"/>
+<line x1="305" y1="211" x2="319" y2="225" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/><line x1="319" y1="211" x2="305" y2="225" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+<text x="423" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Row Group 2 (dt: 12-11..12-20)</text>
+<rect x="334" y="204" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="423" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">不读取 (Projection)</text>
+<rect x="334" y="252" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="423" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#be123c">Min-Max 不匹配，跳过</text>
+<rect x="334" y="300" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="423" y="321" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">整组跳过</text>
+<rect x="334" y="348" width="178" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="423" y="369" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">整组跳过</text>
+<rect x="338" y="208" width="170" height="178" rx="6" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="5 3" stroke-opacity="0.5"/>
+<line x1="491" y1="211" x2="505" y2="225" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/><line x1="505" y1="211" x2="491" y2="225" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+<text x="609" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">Row Group 3 (dt: 12-21..12-30)</text>
+<rect x="520" y="204" width="178" height="42" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="609" y="225" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">不读取 (Projection)</text>
+<rect x="520" y="252" width="178" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+<text x="609" y="267" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">Column Chunk</text>
+<text x="609" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">min=12-21 max=12-30 ✓</text>
+<rect x="520" y="300" width="178" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+<text x="609" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">Column Chunk</text>
+<text x="609" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">dict 含 &quot;JP&quot; ✓</text>
+<rect x="520" y="348" width="178" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+<text x="609" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">Column Chunk</text>
+<text x="609" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">S3 Range GET 拉取</text>
+<rect x="710" y="204" width="114" height="186" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="767" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#064e3b">Footer</text>
+<text x="767" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#047857">元数据尾</text>
+<text x="767" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#064e3b">Schema 定义</text>
+<text x="767" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#064e3b">RG 偏移量</text>
+<text x="767" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#064e3b">每列 min/max</text>
+<text x="767" y="331" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#064e3b">null_count</text>
+<text x="767" y="348" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#064e3b">Bloom Filter</text>
+<text x="767" y="365" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#064e3b">压缩编码信息</text>
+<g filter="url(#sh)">
+  <rect x="862" y="156" width="222" height="256" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="862.7" y="156.7" width="220.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="862.7" y="178" width="220.6" height="12.7" fill="#e0e7ff"/>
+  <text x="973" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">S3 Range GET 三步剪枝</text>
+  <line x1="863" y1="190.5" x2="1083" y2="190.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<circle cx="886" cy="214" r="10" fill="#047857"/><text x="886" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">1</text>
+<text x="904" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">先拉末尾 Footer</text>
+<text x="904" y="222.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">Range: bytes=-64KB</text>
+<text x="904" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">耗时极短，获取全文件地图</text>
+<circle cx="886" cy="276" r="10" fill="#be123c"/><text x="886" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">2</text>
+<text x="904" y="269" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">谓词下推 + 列裁剪</text>
+<text x="904" y="284.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">跳过 RG1、RG2（日期不符）</text>
+<text x="904" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">跳过 id 列（SELECT 未用）</text>
+<circle cx="886" cy="338" r="10" fill="#0369a1"/><text x="886" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">3</text>
+<text x="904" y="331" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">精确拉回 3 个小块</text>
+<text x="904" y="346.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">仅请求 RG3 的 dt/country/</text>
+<text x="904" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#1e293b">amount，字节数降至 0.2%~5%</text>
+<path d="M 862 214 L 838 214 L 838 242 L 826 242" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<path d="M 609 390 L 609 432 L 560 432" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-sk)"/>
+<rect x="36" y="428" width="676" height="106" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="52" y="447" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">局部放大：单个 Column Chunk 内部结构</text>
+<rect x="52" y="462" width="184" height="56" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="144" y="481" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">Dictionary Page</text>
+<text x="144" y="501" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">枚举值映射表：0→CN, 1→JP, 2→US</text>
+<rect x="248" y="462" width="220" height="56" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+<text x="358" y="481" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">Data Page 1 (RLE/Delta + Zstd)</text>
+<text x="358" y="501" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">页级统计：min / max / null_count</text>
+<rect x="480" y="462" width="216" height="56" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.3"/>
+<text x="588" y="481" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#134e4a">Data Page 2 (RLE/Delta + Zstd)</text>
+<text x="588" y="501" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#115e59">页级统计：可继续跳过无关页！</text>
+<rect x="728" y="428" width="356" height="106" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="740" y="445" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">生产实战关键：Sorting / Z-Order 排序</text>
+<text x="740" y="465" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">若写 Parquet 前未按高频过滤列（如 dt, tenant_id）排序：</text>
+<text x="740" y="481.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">每个 Row Group 的 min/max 会乱序大面积重叠，导致剪枝彻底失效</text>
+<text x="740" y="498" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">！</text>
+<text x="740" y="514.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">先排序再落盘，才能把跳过率拉满到 95%+。</text>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Parquet = 列式压缩 + 内嵌 Footer 统计索引，实现免下载全文件的 S3 Range GET 极速过滤</text>
+</svg>

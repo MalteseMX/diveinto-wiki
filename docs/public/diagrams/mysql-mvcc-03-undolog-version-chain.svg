@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">Undo Log 版本链：一行数据如何靠 DB_TRX_ID 与 DB_ROLL_PTR 留住“前世今生”</title>
+  <desc id="desc">聚簇索引叶子永远保存最新鲜的一行，所有历史修改都像倒挂的冰糖葫芦一样串在 Undo Log 中</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">MVCC 结构</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Undo Log 版本链：一行数据如何靠 DB_TRX_ID 与 DB_ROLL_PTR 留住“前世今生”</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">聚簇索引叶子永远保存最新鲜的一行，所有历史修改都像倒挂的冰糖葫芦一样串在 Undo Log 中</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="52" y="110" width="590" height="108" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="70" y="122" width="203" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="171.5" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">聚簇索引叶子页 · 最新版本（原地更新）</text>
+</g>
+<rect x="70" y="154" width="80" height="50" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="110" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#64748b">id</text>
+<text x="110" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#1e293b">1</text>
+<rect x="158" y="154" width="126" height="50" rx="7" fill="#fff" stroke="#059669" stroke-width="1.3"/>
+<text x="221" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#047857">name</text>
+<text x="221" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">&#39;大明&#39;</text>
+<rect x="292" y="154" width="148" height="50" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="366" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#92400e">DB_TRX_ID</text>
+<text x="366" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">102</text>
+<rect x="448" y="154" width="174" height="50" rx="7" fill="#fff" stroke="#7c3aed" stroke-width="1.3"/>
+<text x="535" y="168" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#6d28d9">DB_ROLL_PTR</text>
+<text x="535" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#4c1d95">↓ 指向 Undo A</text>
+<line x1="535" y1="204" x2="535" y2="266" stroke="#6d28d9" stroke-width="2.3" marker-end="url(#arr-vi)"/>
+<g>
+  <rect x="548" y="226" width="115" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="605.5" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">DB_ROLL_PTR 回滚指针</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="52" y="268" width="590" height="98" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+</g>
+<g>
+  <rect x="70" y="280" width="161" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="150.5" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#4c1d95">Undo Log 历史节点 A（上一版）</text>
+</g>
+<rect x="70" y="306" width="80" height="48" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="110" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#64748b">id</text>
+<text x="110" y="339" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">1</text>
+<rect x="158" y="306" width="126" height="48" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="221" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0369a1">name</text>
+<text x="221" y="339" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">&#39;小明&#39;</text>
+<rect x="292" y="306" width="148" height="48" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="366" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#92400e">DB_TRX_ID</text>
+<text x="366" y="339" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">101</text>
+<rect x="448" y="306" width="174" height="48" rx="7" fill="#fff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="535" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#6d28d9">DB_ROLL_PTR</text>
+<text x="535" y="339" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#4c1d95">↓ 指向 Undo B</text>
+<line x1="535" y1="366" x2="535" y2="422" stroke="#6d28d9" stroke-width="2.3" marker-end="url(#arr-vi)"/>
+<g filter="url(#sh)">
+  <rect x="52" y="424" width="590" height="98" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+</g>
+<g>
+  <rect x="70" y="436" width="208" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="174" y="447" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">Undo Log 历史节点 B（初始 INSERT 版本）</text>
+</g>
+<rect x="70" y="462" width="80" height="48" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="110" y="476" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#64748b">id</text>
+<text x="110" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">1</text>
+<rect x="158" y="462" width="126" height="48" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="221" y="476" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#64748b">name</text>
+<text x="221" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">&#39;阿明&#39;</text>
+<rect x="292" y="462" width="148" height="48" rx="7" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="366" y="476" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#92400e">DB_TRX_ID</text>
+<text x="366" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#78350f">90</text>
+<rect x="448" y="462" width="174" height="48" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="535" y="476" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#64748b">DB_ROLL_PTR</text>
+<text x="535" y="495" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1e293b">NULL (链尾终点)</text>
+<g filter="url(#sh)">
+  <rect x="676" y="110" width="408" height="256" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="676.75" y="110.75" width="406.5" height="38" rx="11" fill="#e0f2fe"/>
+  <rect x="676.75" y="136" width="406.5" height="12.75" fill="#e0f2fe"/>
+  <text x="880" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">🔍 快照读遍历规则（倒挂冰糖葫芦）</text>
+  <line x1="677" y1="148.5" x2="1083" y2="148.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="696" y="172" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">任何普通 SELECT（快照读）都从顶部最新版本开始：</text>
+<text x="696" y="191" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155"></text>
+<text x="696" y="210" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">① 拿当前版本的 DB_TRX_ID 去问 ReadView：</text>
+<text x="696" y="229" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">   「trx_id=102 这个版本，我能看吗？」</text>
+<text x="696" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">② 若能看 → 直接返回该版本结果！</text>
+<text x="696" y="267" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4c1d95">③ 若不能看 → 顺着 DB_ROLL_PTR 往下找更老一版！</text>
+<text x="696" y="286" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">   （102 ✗ → 101 ✗ → 90 ✓ 返回 &#39;阿明&#39;）</text>
+<text x="696" y="305" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155"></text>
+<text x="696" y="324" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">注：最老版本不再被任何活跃事务需要时，</text>
+<text x="696" y="343" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">由后台 Purge 线程异步清理回收空间！</text>
+<rect x="676" y="386" width="408" height="136" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="688" y="403" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">💡 二级索引没有版本链，怎么实现 MVCC？</text>
+<text x="688" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• 二级索引叶子只存 (索引列, 主键 id)，不存两个隐藏列！</text>
+<text x="688" y="439.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• 但在二级索引页头里记录了 PAGE_MAX_TRX_ID</text>
+<text x="688" y="456" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">  （最后修改本页的最大事务 ID）。</text>
+<text x="688" y="472.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">• 若 PAGE_MAX_TRX_ID ≥ ReadView.min_trx_id，说明本页</text>
+<text x="688" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">  可能存在不可见记录 → 立刻回聚簇索引走完整版本链判定！</text>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：长事务（BEGIN 后忘了 COMMIT）会阻止 Purge 回收整条 Undo 版本链，直接导致表空间与 undo 暴涨！</text>
+</svg>

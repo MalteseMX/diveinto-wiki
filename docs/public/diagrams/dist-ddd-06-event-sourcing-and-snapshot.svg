@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 600" width="1140" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">Event Sourcing 不可变账本：追加流、Snapshot 快照与加密碎纸机</title>
+  <desc id="desc">“只追加不更新”如何兼顾时光回溯与毫秒级读取，以及不删日志也能满足 GDPR 的妙招</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">事件溯源</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Event Sourcing 不可变账本：追加流、Snapshot 快照与加密碎纸机</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">“只追加不更新”如何兼顾时光回溯与毫秒级读取，以及不删日志也能满足 GDPR 的妙招</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Snapshot Camera Card above v100 -->
+  <g filter="url(#sh)">
+  <rect x="590" y="112" width="214" height="74" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+</g>
+  <text x="697" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">📷 Snapshot 快照</text>
+  <text x="697" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0369a1">v100, balance = 8500</text>
+  <line x1="697" y1="186" x2="697" y2="218" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+
+  <!-- Fast-forward green arc skipping v1~v99 -->
+  <path d="M 756 149 C 870 149, 960 175, 976 218" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="826" y="144" width="224" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="938" y="156" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">✓ 读路径直接从 v100 起飞重放！</text>
+</g>
+
+  <!-- Red dashed skip bracket over v1~v99 -->
+  <path d="M 52 204 L 52 192 L 580 192 L 580 204" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="316" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">跳过 v1 ~ v99（不必每次从头重放！）</text>
+
+  <!-- Optimistic lock badge on right -->
+  <g>
+  <rect x="842" y="298" width="224" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="954" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#4c1d95">写入带 expectedVersion 乐观锁</text>
+</g>
+
+  <!-- Event Store Immutable Ribbon -->
+  <rect x="32" y="210" width="1076" height="90" rx="12" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <rect x="52" y="220" width="126" height="68" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="115" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#475569">v1</text>
+    <text x="115" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#475569">开户</text>
+<text x="115" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#475569">(0)</text>
+    <line x1="178" y1="254" x2="196" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="196" y="220" width="126" height="68" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="259" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#92400e">v2</text>
+    <text x="259" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">+1000</text>
+<text x="259" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">🔒enc(name)</text>
+    <line x1="322" y1="254" x2="340" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="340" y="220" width="126" height="68" rx="8" fill="#e0f2fe" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="403" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0369a1">v3</text>
+    <text x="403" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">-300</text>
+<text x="403" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">消费</text>
+    <line x1="466" y1="254" x2="484" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="484" y="220" width="126" height="68" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="547" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#94a3b8">···</text>
+    <text x="547" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">96 条</text>
+<text x="547" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#94a3b8">历史</text>
+    <line x1="610" y1="254" x2="628" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="628" y="220" width="126" height="68" rx="8" fill="#dbeafe" stroke="#0284c7" stroke-width="2.4"/>
+    <text x="691" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#1d4ed8">v100</text>
+    <text x="691" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1d4ed8">快照点</text>
+<text x="691" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#1d4ed8">bal=8500</text>
+    <line x1="754" y1="254" x2="772" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="772" y="220" width="126" height="68" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="835" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#065f46">v101</text>
+    <text x="835" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#065f46">+50</text>
+<text x="835" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#065f46">返现</text>
+    <line x1="898" y1="254" x2="916" y2="254" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<rect x="916" y="220" width="126" height="68" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="979" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#065f46">v102</text>
+    <text x="979" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#065f46">-20</text>
+<text x="979" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#065f46">手续费</text>
+    
+  <text x="180" y="314" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">🔒 Event Store 不可变账本：只追加（Append-Only），严禁 UPDATE / DELETE！</text>
+
+  <!-- Bottom 3 Cards: Crypto-shredding, Projection, Time Travel -->
+  <!-- GDPR Crypto-Shredding -->
+  <line x1="259" y1="288" x2="204" y2="374" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g filter="url(#sh)">
+  <rect x="32" y="376" width="344" height="122" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+</g>
+  <text x="204" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#9f1239">✂️ 加密碎纸机（Crypto-Shredding）</text>
+  <text x="204" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">v2 中的姓名用专属 user_dek 加密存储</text>
+<text x="204" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">GDPR 要求“被遗忘权”时：直接销毁 user_dek！</text>
+<text x="204" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#881337">事件变永久乱码，不破账本哈希链完整性 ✓</text>
+
+  <!-- Projection -->
+  <line x1="691" y1="288" x2="570" y2="374" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+  <g filter="url(#sh)">
+  <rect x="398" y="376" width="344" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+</g>
+  <text x="570" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">📊 Projection 派生读模型</text>
+  <text x="570" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#065f46">订阅事件流实时维护余额列表 / ES 索引</text>
+<text x="570" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#065f46">新需求？从 v1 重放一遍就能造出全新报表！</text>
+<text x="570" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#065f46">读写完全解耦，天然支持 CQRS</text>
+
+  <!-- Time Travel -->
+  <line x1="403" y1="288" x2="936" y2="374" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-sk)"/>
+  <g filter="url(#sh)">
+  <rect x="764" y="376" width="344" height="122" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+</g>
+  <text x="936" y="404" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">⏪ 时光回溯（Audit / Debug）</text>
+  <text x="936" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">想知道“上周二余额是多少”？</text>
+<text x="936" y="451" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">只需重放到当时版本 v3：0 + 1000 - 300 = 700</text>
+<text x="936" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">金融 / 账务 / 审计场景的终极武器！</text>
+
+  <!-- Bottom note -->
+  <rect x="32" y="518" width="1076" height="38" rx="8" fill="#eef2ff" stroke="#818cf8"/>
+  <text x="570" y="537" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#312e81">代价警示：Event Sourcing 学习曲线陡、Schema 演进需 Upcaster；普通 CRUD 千万别硬上，只给财务账本 / 订单审计 / 协作白板等高价值域使用！</text>
+  
+  
+</svg>

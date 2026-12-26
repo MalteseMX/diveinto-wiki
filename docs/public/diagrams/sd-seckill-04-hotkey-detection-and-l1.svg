@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 536" width="1120" height="536" role="img" aria-labelledby="t desc">
+  <title id="t">顶流热 Key 实时探测（JD HotKey 思路）与秒级推送本地 L1 缓存架构</title>
+  <desc id="desc">不靠人工提前猜热点——在几百毫秒内自动嗅探突发热 Key 并把它死死挡在应用进程内存里</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="536" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="534.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">分布式闭环拓扑图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">顶流热 Key 实时探测（JD HotKey 思路）与秒级推送本地 L1 缓存架构</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">不靠人工提前猜热点——在几百毫秒内自动嗅探突发热 Key 并把它死死挡在应用进程内存里</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="394" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top: HotKey Detector Cluster -->
+  <g filter="url(#sh)">
+  <rect x="356" y="114" width="408" height="122" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="356.7" y="114.7" width="406.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="356.7" y="134" width="406.6" height="12.7" fill="#fef3c7"/>
+  <text x="560" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">HotKey 探测集群 (Worker + etcd/规则中心)</text>
+  <line x1="357" y1="146.5" x2="763" y2="146.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="560" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">② 按 Key 哈希汇总 100 台 Pod 上报计数</text>
+<text x="560" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#92400e">触发规则: item:888888 每秒 &gt; 3000 次 → 判定热 Key!</text>
+<text x="560" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#92400e">毫秒级反向广播推送给所有业务 Pod！</text>
+
+  <!-- Left: 100 Stateless App Pods with L1 cache -->
+  <g filter="url(#sh)">
+  <rect x="44" y="274" width="444" height="204" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="44.7" y="274.7" width="442.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="44.7" y="296" width="442.6" height="12.7" fill="#d1fae5"/>
+  <text x="266" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">100 台无状态业务 Pod（内嵌 SDK + L1 本地内存）</text>
+  <line x1="45" y1="308.5" x2="487" y2="308.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="64" y="324" width="194" height="50" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="161" y="341" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">① 本地滑动窗采样</text>
+<text x="161" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">每 500ms 异步批量上报</text>
+
+  <rect x="274" y="324" width="194" height="50" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="371" y="341" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">③ L1 Caffeine 缓存</text>
+<text x="371" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#064e3b">直返热 Key · TTL 2~5s</text>
+
+  <text x="266" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#064e3b">• 99.9% 热 Key 流量直接被应用进程内存挡住！</text>
+<text x="266" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#064e3b">• 无需提前人工猜测哪个明星商品会突然爆火</text>
+<text x="266" y="450" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#064e3b">• 探测集群挂掉不影响正常读写（优雅降级直连 Redis）</text>
+
+  <!-- Arrows between Pods and Detector -->
+  <path d="M 161 324 L 161 175 L 354 175" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="215" y="166.5" width="66" height="17" rx="8.5" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="248" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#0c4a6e">批量异步上报</text>
+</g>
+  <path d="M 560 236 L 560 264 L 371 264 L 371 322" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="429.5" y="247.5" width="77" height="17" rx="8.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="468" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#fff">秒级推送热点值!</text>
+</g>
+
+  <!-- Right: Redis Cluster (Protected!) -->
+  <g filter="url(#sh)">
+  <rect x="632" y="274" width="444" height="204" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="632.7" y="274.7" width="442.6" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="632.7" y="296" width="442.6" height="12.7" fill="#ffe4e6"/>
+  <text x="854" y="291" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">Redis Cluster（1 号分片免于被打爆!）</text>
+  <line x1="633" y1="308.5" x2="1075" y2="308.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <line x1="488" y1="376" x2="630" y2="376" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="523.5" y="351.5" width="73" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="560" y="360" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#064e3b">仅剩 0.1% 回源</text>
+</g>
+  <g>
+  <rect x="669" y="335" width="162" height="42" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="750" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">分片 1 (原濒临冒烟)</text>
+</g>
+  <g>
+  <rect x="879" y="335" width="162" height="42" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="960" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#0c4a6e">分片 2..N (均衡健康)</text>
+</g>
+  <text x="854" y="424" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#881337">以前：单分片 10 万 QPS 网卡打满拖死整集群！</text>
+  <text x="854" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#064e3b">现在：100 台 Pod 内存共同扛下，分片 CPU &lt; 10%！</text>
+  
+  <line x1="32" y1="494" x2="1088" y2="494" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="514" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">完整闭环：本地无阻塞采样上报 → 探测集群聚合判热 → 秒级推全集群写入 Caffeine L1 → Redis 瞬间解压。</text>
+</svg>

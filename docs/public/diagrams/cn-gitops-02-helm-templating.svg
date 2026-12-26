@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 562" width="1120" height="562" role="img" aria-labelledby="t desc">
+  <title id="t">Helm 模板化渲染与多环境覆盖：1 份共享 Chart 替代 900 份重复 YAML</title>
+  <desc id="desc">Chart 模板 + 分层 values 合成多环境清单，自带 Release 版本历史一键回滚</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="562" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="560.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Helm 模板</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Helm 模板化渲染与多环境覆盖：1 份共享 Chart 替代 900 份重复 YAML</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Chart 模板 + 分层 values 合成多环境清单，自带 Release 版本历史一键回滚</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="46" y="116" width="288" height="204" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="46.7" y="116.7" width="286.6" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="46.7" y="140" width="286.6" height="12.7" fill="#e0e7ff"/>
+  <text x="190" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">1 份共享 web-service Chart</text>
+  <line x1="47" y1="152.5" x2="333" y2="152.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="68" y="176" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#312e81">web-service/</text>
+<text x="68" y="202" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#312e81">├─ Chart.yaml       (版本元信息)</text>
+<text x="68" y="228" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#312e81">├─ templates/*.yaml (Go 模板)</text>
+<text x="68" y="254" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#312e81">└─ values.yaml      (默认参数)</text>
+<text x="190" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4338ca">替代 900 份重复复制的 YAML！</text>
+<g filter="url(#sh)">
+  <rect x="46" y="342" width="288" height="112" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="46.7" y="342.7" width="286.6" height="32" rx="9" fill="#fef3c7"/>
+  <rect x="46.7" y="362" width="286.6" height="12.7" fill="#fef3c7"/>
+  <text x="190" y="358" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">多环境差异覆盖参数（Values）</text>
+  <line x1="47" y1="374.5" x2="333" y2="374.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="62" y="385" width="256" height="22" rx="11" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="190" y="396" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">values-dev.yaml  (1 副本 / 小规格)</text>
+</g>
+<g>
+  <rect x="62" y="415" width="256" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="190" y="426" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">values-prod.yaml (6 副本 / HPA 开)</text>
+</g>
+<rect x="390" y="204" width="230" height="156" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+<text x="505" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">Helm 渲染引擎</text>
+<text x="505" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">Go Template 合并输出</text>
+<text x="410" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">优先级（低 → 高）：</text>
+<text x="410" y="312" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">1. values.yaml (默认)</text>
+<text x="410" y="330" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">2. -f values-prod.yaml</text>
+<text x="410" y="348" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">3. --set image.tag=v2.4.1</text>
+<line x1="336" y1="218" x2="388" y2="264" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<line x1="336" y1="398" x2="388" y2="318" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="678" y="116" width="396" height="120" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="678.7" y="116.7" width="394.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="678.7" y="138" width="394.6" height="12.7" fill="#e0f2fe"/>
+  <text x="876" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">Dev 命名空间 Release</text>
+  <line x1="679" y1="150.5" x2="1073" y2="150.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="766" y="174" width="220" height="28" rx="14" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="876" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">rev 1（1 副本 · 测试中）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="678" y="256" width="396" height="198" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="678.7" y="256.7" width="394.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="678.7" y="278" width="394.6" height="12.7" fill="#d1fae5"/>
+  <text x="876" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">Prod 命名空间 Release（完整版本历史）</text>
+  <line x1="679" y1="290.5" x2="1073" y2="290.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="702" y="311" width="96" height="30" rx="15" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="750" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">rev 1</text>
+</g>
+<g>
+  <rect x="828" y="311" width="96" height="30" rx="15" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="876" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">rev 2 ✓</text>
+</g>
+<g>
+  <rect x="954" y="311" width="96" height="30" rx="15" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="1002" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">rev 3 ×</text>
+</g>
+<line x1="800" y1="326" x2="826" y2="326" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<line x1="926" y1="326" x2="952" y2="326" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<path d="M 1002 344 C 1002 400, 876 400, 876 346" fill="none" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="853" y="393" width="172" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="939" y="404" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">helm rollback 2（秒级回退！）</text>
+</g>
+<line x1="622" y1="256" x2="676" y2="176" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+<line x1="622" y1="308" x2="676" y2="342" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="46" y="478" width="1028" height="48" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="58" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">安全提醒：严禁把明文数据库密码写进 values-prod.yaml 提交 Git！敏感项应接 External Secrets Operator / KMS 动态注入。</text>
+  
+</svg>

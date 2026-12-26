@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">ndots:5 暗坑现场：一次外部域名解析如何放大成 5~10 次 DNS 风暴！</title>
+  <desc id="desc">K8s 默认 ndots:5 导致点数少于 5 的外部域名先狂拼 4 遍内网 search 后缀，请求量直接放大 5~10 倍</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">DNS 暗坑</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ndots:5 暗坑现场：一次外部域名解析如何放大成 5~10 次 DNS 风暴！</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">K8s 默认 ndots:5 导致点数少于 5 的外部域名先狂拼 4 遍内网 search 后缀，请求量直接放大 5~10 倍</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="62" y="108" width="236" height="64" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+<text x="180" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">业务 Pod</text>
+<text x="180" y="147" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#4338ca">请求 api.mch.weixin.qq.com</text>
+<text x="180" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4338ca">点数 = 4 &lt; ndots:5！</text>
+<line x1="180" y1="172" x2="180" y2="416" stroke="#6366f1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="472" y="108" width="236" height="64" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="590" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">CoreDNS</text>
+<text x="590" y="147" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#92400e">search 后缀逐级尝试</text>
+<text x="590" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#d97706">每次同时发 A + AAAA</text>
+<line x1="590" y1="172" x2="590" y2="416" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 4"/>
+<rect x="842" y="108" width="236" height="64" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="960" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">上游公网 DNS</text>
+<text x="960" y="147" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">8.8.8.8 / 云 DNS</text>
+<text x="960" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#047857">权威解析外网域名</text>
+<line x1="960" y1="172" x2="960" y2="416" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="180" y1="204" x2="590" y2="204" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="247" y="180" width="276" height="22" rx="11" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="385" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#881337">① api.mch.weixin.qq.com.prod.svc.cluster.local</text>
+</g>
+<line x1="590" y1="217" x2="180" y2="217" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+<text x="602" y="210" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">✗ NXDOMAIN (A + AAAA ×2)</text>
+<line x1="180" y1="248" x2="590" y2="248" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="261" y="224" width="248" height="22" rx="11" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="385" y="235" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#881337">② api.mch.weixin.qq.com.svc.cluster.local</text>
+</g>
+<line x1="590" y1="261" x2="180" y2="261" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+<text x="602" y="254" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">✗ NXDOMAIN (A + AAAA ×2)</text>
+<line x1="180" y1="292" x2="590" y2="292" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="272.5" y="268" width="225" height="22" rx="11" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="385" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#881337">③ api.mch.weixin.qq.com.cluster.local</text>
+</g>
+<line x1="590" y1="305" x2="180" y2="305" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+<text x="602" y="298" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">✗ NXDOMAIN (A + AAAA ×2)</text>
+<line x1="180" y1="336" x2="590" y2="336" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="269.5" y="312" width="231" height="22" rx="11" fill="#ffffff" stroke="#fecdd3" stroke-width="1"/>
+  <text x="385" y="323" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#881337">④ api.mch.weixin.qq.com.&lt;other search&gt;</text>
+</g>
+<line x1="590" y1="349" x2="180" y2="349" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+<text x="602" y="342" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#be123c">✗ NXDOMAIN (A + AAAA ×2)</text>
+<line x1="180" y1="380" x2="590" y2="380" stroke="#047857" stroke-width="2.1" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="279" y="356" width="212" height="22" rx="11" fill="#ffffff" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="385" y="367" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#064e3b">⑤ api.mch.weixin.qq.com（终于裸查！）</text>
+</g>
+<line x1="590" y1="380" x2="960" y2="380" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="775" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#047857">转发公网 DNS</text>
+<line x1="960" y1="394" x2="180" y2="394" stroke="#047857" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="737.5" y="385" width="75" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="775" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 返回真实 IP</text>
+</g>
+<rect x="42" y="432" width="1036" height="98" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<rect x="42.8" y="432.8" width="1034.4" height="26" rx="9" fill="#d1fae5"/>
+<rect x="42.8" y="446" width="1034.4" height="12.8" fill="#d1fae5"/>
+<text x="560" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 三招立竿见影拆弹速查卡（消灭 80% 无效 DNS 查询）</text>
+<line x1="43" y1="458.5" x2="1077" y2="458.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="58" y="468" width="320" height="52" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+<text x="70" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">① 域名末尾加点号（FQDN）</text>
+<text x="70" y="503" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#047857">api.mch.weixin.qq.com. — 直接跳到第 ⑤ 步，零放大！</text>
+<rect x="398" y="468" width="320" height="52" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+<text x="410" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">② Pod 配 ndots: &quot;2&quot;</text>
+<text x="410" y="503" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#047857">dnsConfig.options: ndots=2 — 兼顾内网短名与外网不放大</text>
+<rect x="738" y="468" width="320" height="52" rx="7" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+<text x="750" y="484" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">③ 开启 NodeLocal DNSCache</text>
+<text x="750" y="503" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#047857">每台宿主机部署本地缓存代理 — 顺便消灭 conntrack 5s 超时坑！</text>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查线索：CoreDNS 监控发现大量 NXDOMAIN + 业务偶发 5s 超时（UDP conntrack 竞争），优先排查 ndots 与 NodeLocal DNSCache</text>
+</svg>

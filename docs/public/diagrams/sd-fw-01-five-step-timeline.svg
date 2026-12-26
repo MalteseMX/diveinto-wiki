@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 542" width="1120" height="542" role="img" aria-labelledby="t desc">
+  <title id="t">45 分钟系统设计面试时间分配与五步推进节奏</title>
+  <desc id="desc">告别“上来就狂画 15 个中间件”的冲动，用清晰的里程碑掌控整场节奏与深度追问</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="542" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="540.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴推进图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">45 分钟系统设计面试时间分配与五步推进节奏</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">告别“上来就狂画 15 个中间件”的冲动，用清晰的里程碑掌控整场节奏与深度追问</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="400" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Progress Spine -->
+  <rect x="44" y="138" width="1032" height="16" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  
+    <rect x="44" y="138" width="200" height="16" rx="8" fill="#0369a1"/>
+    <g>
+  <rect x="116" y="110.5" width="56" height="19" rx="9.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="144" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">0~5 min</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="44" y="174" width="200" height="224" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="44.7" y="174.7" width="198.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="44.7" y="198" width="198.6" height="12.7" fill="#e0f2fe"/>
+  <text x="144" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">① 需求澄清</text>
+  <line x1="45" y1="210.5" x2="243" y2="210.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="144" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#0369a1">核心产出物</text>
+    <text x="144" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">功能边界 + 非功能指标</text>
+<text x="144" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">(QPS/延迟/一致性/合规)</text>
+    <rect x="56" y="330" width="176" height="52" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-dasharray="4 2"/>
+    <text x="144" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">严禁跳过直接画框!</text>
+    
+
+    <rect x="252" y="138" width="200" height="16" rx="8" fill="#4338ca"/>
+    <g>
+  <rect x="321.5" y="110.5" width="61" height="19" rx="9.5" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="352" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">5~12 min</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="252" y="174" width="200" height="224" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="252.7" y="174.7" width="198.6" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="252.7" y="198" width="198.6" height="12.7" fill="#e0e7ff"/>
+  <text x="352" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">② 量级估算</text>
+  <line x1="253" y1="210.5" x2="451" y2="210.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="352" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#4338ca">核心产出物</text>
+    <text x="352" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">DAU → 峰值 QPS</text>
+<text x="352" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">5年磁盘 / 热点内存 / 带宽</text>
+    <rect x="264" y="330" width="176" height="52" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-dasharray="4 2"/>
+    <text x="352" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#312e81">定位唯一核心瓶颈!</text>
+    
+
+    <rect x="460" y="138" width="200" height="16" rx="8" fill="#0f766e"/>
+    <g>
+  <rect x="526.5" y="110.5" width="67" height="19" rx="9.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#134e4a">12~20 min</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="460" y="174" width="200" height="224" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="460.7" y="174.7" width="198.6" height="36" rx="9" fill="#ccfbf1"/>
+  <rect x="460.7" y="198" width="198.6" height="12.7" fill="#ccfbf1"/>
+  <text x="560" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">③ 接口与表结构</text>
+  <line x1="461" y1="210.5" x2="659" y2="210.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="560" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#115e59">核心产出物</text>
+    <text x="560" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">3~5 个核心 API</text>
+<text x="560" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">主表 Schema / 索引主键</text>
+    <rect x="472" y="330" width="176" height="52" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-dasharray="4 2"/>
+    <text x="560" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">先定数据再定架构!</text>
+    
+
+    <rect x="668" y="138" width="200" height="16" rx="8" fill="#047857"/>
+    <g>
+  <rect x="734.5" y="110.5" width="67" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="768" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">20~35 min</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="668" y="174" width="200" height="224" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <rect x="668.7" y="174.7" width="198.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="668.7" y="198" width="198.6" height="12.7" fill="#d1fae5"/>
+  <text x="768" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">④ 架构演进</text>
+  <line x1="669" y1="210.5" x2="867" y2="210.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="768" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#047857">核心产出物</text>
+    <text x="768" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">V0 单体 → V1 缓存/CDN</text>
+<text x="768" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">→ V2 异步削峰/分片多活</text>
+    <rect x="680" y="330" width="176" height="52" rx="7" fill="#ecfdf5" stroke="#059669" stroke-dasharray="4 2"/>
+    <text x="768" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">忌一上来堆 20 组件!</text>
+    
+
+    <rect x="876" y="138" width="200" height="16" rx="8" fill="#d97706"/>
+    <g>
+  <rect x="942.5" y="110.5" width="67" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="976" y="120" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">35~45 min</text>
+</g>
+    <g filter="url(#sh)">
+  <rect x="876" y="174" width="200" height="224" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="876.7" y="174.7" width="198.6" height="36" rx="9" fill="#fef3c7"/>
+  <rect x="876.7" y="198" width="198.6" height="12.7" fill="#fef3c7"/>
+  <text x="976" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">⑤ 瓶颈与兜底</text>
+  <line x1="877" y1="210.5" x2="1075" y2="210.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+    <text x="976" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#92400e">核心产出物</text>
+    <text x="976" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">单点故障 / 热点倾斜</text>
+<text x="976" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#1e293b">慢依赖降级 / 监控告警</text>
+    <rect x="888" y="330" width="176" height="52" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="4 2"/>
+    <text x="976" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">主动暴露权衡取舍!</text>
+    
+
+  <rect x="44" y="422" width="1032" height="66" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="56" y="439" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">🏆 高分面试官视角心法（把 45 分钟聊出 5 年实战感）</text>
+<text x="56" y="459" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">不要背“万能大杂烩模板”！每多画一个组件（Redis / Kafka / ES / 分片），必须大声说出：“它是为了解决上一步估算出来的哪个具体瓶颈，我愿意付出什么代价（一致性/成本/运维复杂度）？”</text>
+  
+  <line x1="32" y1="500" x2="1088" y2="500" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="520" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">黄金配比：需求+估算 12min → 数据模型 8min → 架构演进 15min → 瓶颈与故障兜底 10min。</text>
+</svg>

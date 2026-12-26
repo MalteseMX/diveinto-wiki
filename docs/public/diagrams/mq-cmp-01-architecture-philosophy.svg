@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">两大架构哲学对决：Kafka「日志流管道极简派」vs RocketMQ「交易业务全能派」</title>
+  <desc id="desc">从存储布局与出生基因出发，一秒看懂两者为什么各自长出了截然不同的特性树</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构哲学对决</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">两大架构哲学对决：Kafka「日志流管道极简派」vs RocketMQ「交易业务全能派」</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">从存储布局与出生基因出发，一秒看懂两者为什么各自长出了截然不同的特性树</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="98" width="1056" height="36" rx="9" fill="#4338ca"/>
+<text x="560" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">不是谁取代谁，而是 Streaming（流管道） vs Messaging（业务消息）的天生基因分工！</text>
+<g filter="url(#sh)">
+  <rect x="32" y="152" width="506" height="376" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="32.9" y="152.9" width="504.2" height="46" rx="9" fill="#0369a1"/>
+  <rect x="32.9" y="186" width="504.2" height="12.9" fill="#0369a1"/>
+  <text x="285" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">Apache Kafka（日志流管道极简派）</text>
+  <line x1="33" y1="198.5" x2="537" y2="198.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="285" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">出身基因：LinkedIn 海量网站日志与实时流管道</text>
+<rect x="58" y="238" width="454" height="58" rx="9" fill="#0c4a6e"/>
+<line x1="78" y1="267" x2="492" y2="267" stroke="#bae6fd" stroke-width="2" stroke-dasharray="14 10"/>
+<line x1="86" y1="254" x2="486" y2="254" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-sk)"/>
+<text x="285" y="281" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#e0f2fe">单 Partition 极致顺序追加 + sendfile 零拷贝</text>
+<g>
+  <rect x="68" y="314" width="144" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="140" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">百万级极致吞吐</text>
+</g>
+<g>
+  <rect x="228" y="314" width="144" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="300" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">PB 级持久化重放</text>
+</g>
+<g>
+  <rect x="126" y="354" width="318" height="28" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="285" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">Flink / CDC / Connect 大数据生态霸主</text>
+</g>
+<rect x="58" y="406" width="454" height="98" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="70" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">主动舍弃（极简内核的代价）</text>
+<text x="70" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">• 无原生业务事务 Half 消息（仅有封闭流事务）</text>
+<text x="70" y="459.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">• 无原生任意时间轮延迟队列 / 死信重投体系</text>
+<text x="70" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">• 单集群不擅长数万个独立活跃 Topic（随机写退化）</text>
+<circle cx="560" cy="340" r="22" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+<text x="560" y="340" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">VS</text>
+<g filter="url(#sh)">
+  <rect x="582" y="152" width="506" height="376" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="582.9" y="152.9" width="504.2" height="46" rx="9" fill="#d97706"/>
+  <rect x="582.9" y="186" width="504.2" height="12.9" fill="#d97706"/>
+  <text x="835" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">Apache RocketMQ（交易业务全能派）</text>
+  <line x1="583" y1="198.5" x2="1087" y2="198.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="835" y="218" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">出身基因：阿里双十一高可用核心交易与业务解耦</text>
+<rect x="608" y="238" width="454" height="58" rx="9" fill="#78350f"/>
+<text x="835" y="258" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#fef3c7">全局单 CommitLog 顺序写  +  20B ConsumeQueue 轻量索引</text>
+<g>
+  <rect x="684" y="272" width="68" height="16" rx="8" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="718" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">Topic A</text>
+</g>
+<g>
+  <rect x="801" y="272" width="68" height="16" rx="8" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="835" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">Topic B</text>
+</g>
+<g>
+  <rect x="905" y="272" width="94" height="16" rx="8" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="952" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#78350f">Topic 10000+</text>
+</g>
+<g>
+  <rect x="624" y="314" width="164" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="706" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">万级 Topic 稳如泰山</text>
+</g>
+<g>
+  <rect x="806" y="314" width="164" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="888" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">原生事务 Half 消息</text>
+</g>
+<g>
+  <rect x="635" y="354" width="166" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="718" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">5.0 时间轮秒级关单</text>
+</g>
+<g>
+  <rect x="820" y="354" width="184" height="28" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="912" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#78350f">%RETRY% / %DLQ% + 轨迹</text>
+</g>
+<rect x="608" y="406" width="454" height="98" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="620" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">主动权衡（业务全能的代价）</text>
+<text x="620" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">• 消费端多一层间接跳查（ConsumeQueue → CommitLog）</text>
+<text x="620" y="459.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">• 冷数据大规模回溯时容易出现随机读 I/O 放大</text>
+<text x="620" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">• 海外云托管与大数据流计算生态略弱于 Kafka</text>
+  
+</svg>

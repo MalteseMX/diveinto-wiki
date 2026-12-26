@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" role="img" aria-labelledby="t desc">
+  <title id="t">PCI-DSS 合规范围极限瘦身对比：自收卡号（SAQ D 地狱）vs 托管 Elements（SAQ A）</title>
+  <desc id="desc">只要改掉前端收卡号的传输路径，就能砍掉 90% 以上的合规审计范围与泄露风险</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="564" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="562.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右架构对比图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">PCI-DSS 合规范围极限瘦身对比：自收卡号（SAQ D 地狱）vs 托管 Elements（SAQ A）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">只要改掉前端收卡号的传输路径，就能砍掉 90% 以上的合规审计范围与泄露风险</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="422" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: SAQ D Hell -->
+  <g filter="url(#sh)">
+  <rect x="44" y="112" width="492" height="392" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="112.7" width="490.6" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="138" width="490.6" height="12.7" fill="#ffe4e6"/>
+  <text x="290" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">✕ 自收卡号：SAQ D 地狱（CDE 覆盖全集群!）</text>
+  <line x1="45" y1="150.5" x2="535" y2="150.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="64" y="168" width="452" height="252" rx="10" fill="none" stroke="#be123c" stroke-width="2" stroke-dasharray="7 4"/>
+  <g>
+  <rect x="191.5" y="158" width="197" height="20" rx="10" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="290" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#fff">CDE 合规红圈 = 整个自家机房 (~300+ 控制项!)</text>
+</g>
+
+  <g>
+  <rect x="150" y="190" width="280" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="290" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">普通 &lt;input&gt; 输入卡号 → 自家 JS</text>
+</g>
+  <line x1="290" y1="222" x2="290" y2="244" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="150" y="246" width="280" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="290" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">自家 Nginx 网关 → 业务订单服务</text>
+</g>
+  <line x1="290" y1="278" x2="290" y2="300" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="129" y="301" width="322" height="34" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="290" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">⚠ 卡号极易漏进 Error 日志 / Sentry / APM!</text>
+</g>
+  <line x1="290" y1="335" x2="290" y2="358" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="150" y="362" width="280" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="290" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">Redis / DB → 支付机构</text>
+</g>
+  <text x="290" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">年审成本数十万刀，一旦泄漏面临天价罚款与吊销收单资格！</text>
+
+  <!-- Right: SAQ A Minimal Scope -->
+  <g filter="url(#sh)">
+  <rect x="562" y="112" width="514" height="392" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="562.7" y="112.7" width="512.6" height="38" rx="9" fill="#d1fae5"/>
+  <rect x="562.7" y="138" width="512.6" height="12.7" fill="#d1fae5"/>
+  <text x="819" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">✓ 托管 Elements：SAQ A 极限瘦身（卡号零碰后端!）</text>
+  <line x1="563" y1="150.5" x2="1075" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Isolated Stripe iframe CDE box -->
+  <rect x="582" y="168" width="236" height="176" rx="10" fill="#fff" stroke="#6366f1" stroke-width="2" stroke-dasharray="6 3"/>
+  <g>
+  <rect x="627" y="158.5" width="146" height="19" rx="9.5" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="700" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" font-weight="700" fill="#fff">跨域隔离 iframe (js.stripe.com)</text>
+</g>
+  <text x="700" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">用户输入银行卡号</text>
+<text x="700" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#334155">自家 JS 永远读不到 DOM 值!</text>
+  <line x1="700" y1="234" x2="700" y2="266" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="661.5" y="242" width="77" height="16" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="700" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#312e81">TLS 直连 Stripe</text>
+</g>
+  <g>
+  <rect x="602" y="274" width="196" height="40" rx="7" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="700" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#312e81">Stripe PCI Level 1 金库</text>
+</g>
+
+  <!-- Token returns to business backend OUTSIDE CDE -->
+  <line x1="798" y1="294" x2="850" y2="294" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="804.5" y="266" width="39" height="16" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="824" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#064e3b">Token</text>
+</g>
+
+  <rect x="852" y="192" width="204" height="196" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+  <text x="954" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">自家业务后端（CDE 圈外!）</text>
+  <g>
+  <rect x="871" y="238" width="166" height="32" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="954" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">只收到 pm_1Qx8a2...</text>
+</g>
+  <text x="954" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">• 无卡号 → 零泄露风险</text>
+<text x="954" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">• 拿无害 Token 调扣款 API</text>
+<text x="954" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="400" fill="#64748b">• 仅需最简 SAQ A 自评</text>
+
+  <rect x="582" y="408" width="474" height="74" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2"/>
+<text x="594" y="425" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">PCI-DSS v4.0 新规提醒（6.4.3 / 11.6.1）</text>
+<text x="594" y="445" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">就算用托管 iframe，也必须做好宿主支付页的 CSP 与脚本完整性监控，防止第三方 JS</text>
+<text x="594" y="461.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#92400e">被挂马篡改（Magecart 攻击）！</text>
+  
+  <line x1="32" y1="522" x2="1088" y2="522" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="542" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">现代支付工程第一铁律：千万别让真实银行卡号（PAN）碰触你的服务器、网关或日志一字节！</text>
+</svg>

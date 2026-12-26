@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">并发任务编排对比：asyncio.gather 孤儿泄漏 vs TaskGroup 异常联动取消</title>
+  <desc id="desc">共同设定：job1 0.1s 成功 ｜ job2 0.2s 抛 ValueError ｜ job3 原本需要 0.5s</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">并发任务编排对比：asyncio.gather 孤儿泄漏 vs TaskGroup 异常联动取消</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">共同设定：job1 0.1s 成功 ｜ job2 0.2s 抛 ValueError ｜ job3 原本需要 0.5s</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="102" width="500" height="410" rx="10" fill="#fff" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="40.75" y="102.75" width="498.5" height="34" rx="9" fill="#fffbeb"/>
+  <rect x="40.75" y="124" width="498.5" height="12.75" fill="#fffbeb"/>
+  <rect x="50" y="109" width="46" height="20" rx="5" fill="#f59e0b"/>
+  <text x="73" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">旧默认</text>
+  <text x="105" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">asyncio.gather(job1, job2, job3)</text>
+  <line x1="41" y1="136.5" x2="539" y2="136.5" stroke="#fde68a" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="138" y1="158" x2="138" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="138" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.0s</text>
+<line x1="212.4" y1="158" x2="212.4" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="212.4" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.1s</text>
+<line x1="286.8" y1="158" x2="286.8" y2="338" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="286.8" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#be123c">0.2s</text>
+<line x1="361.2" y1="158" x2="361.2" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="361.2" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.3s</text>
+<line x1="435.6" y1="158" x2="435.6" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="435.6" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.4s</text>
+<line x1="510" y1="158" x2="510" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="510" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.5s</text>
+<text x="62" y="186" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">job1</text>
+<rect x="138" y="170" width="74.4" height="32" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="175.2" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">0.1s ✓</text>
+<text x="62" y="244" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">job2</text>
+<rect x="138" y="228" width="148.8" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="212.4" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">0.2s 抛 ValueError!</text>
+<text x="62" y="302" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">job3</text>
+<rect x="138" y="286" width="372" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="324" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">仍在偷跑至 0.5s（孤儿泄漏！）</text>
+<rect x="62" y="378" width="456" height="116" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="74" y="395" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">默认 gather 的隐患</text>
+<text x="74" y="415" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">• 0.2s 异常立刻抛回主流程，但不会自动 cancel job3</text>
+<text x="74" y="431.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">• job3 继续占数据库连接、继续扣上游大模型 Token！</text>
+<text x="74" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">• 适用例外：若允许部分降级成功，则传 return_exceptions=True</text>
+<g filter="url(#sh)">
+  <rect x="580" y="102" width="500" height="410" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="580.75" y="102.75" width="498.5" height="34" rx="9" fill="#ecfdf5"/>
+  <rect x="580.75" y="124" width="498.5" height="12.75" fill="#ecfdf5"/>
+  <rect x="590" y="109" width="36" height="20" rx="5" fill="#059669"/>
+  <text x="608" y="119" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">推荐</text>
+  <text x="635" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">async with asyncio.TaskGroup() as tg:</text>
+  <line x1="581" y1="136.5" x2="1079" y2="136.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<line x1="678" y1="158" x2="678" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="678" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.0s</text>
+<line x1="752.4" y1="158" x2="752.4" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="752.4" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.1s</text>
+<line x1="826.8" y1="158" x2="826.8" y2="338" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="826.8" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#be123c">0.2s</text>
+<line x1="901.2" y1="158" x2="901.2" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="901.2" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.3s</text>
+<line x1="975.6" y1="158" x2="975.6" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="975.6" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.4s</text>
+<line x1="1050" y1="158" x2="1050" y2="338" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="1050" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#64748b">0.5s</text>
+<text x="602" y="186" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">job1</text>
+<rect x="678" y="170" width="74.39999999999998" height="32" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="715.2" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">0.1s ✓</text>
+<text x="602" y="244" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">job2</text>
+<rect x="678" y="228" width="148.79999999999995" height="32" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="752.4" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">0.2s 抛 ValueError!</text>
+<text x="602" y="302" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#1e293b">job3</text>
+<rect x="678" y="286" width="148.79999999999995" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+<text x="752.4" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">正常运行</text>
+<rect x="830.5" y="286" width="63.299999999999955" height="32" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="3 2"/>
+<text x="861.8" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">收尾</text>
+<line x1="826.8" y1="260" x2="826.8" y2="285" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="883.4" y="291" width="110" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="938.4" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">⚡ CancelledError</text>
+</g>
+<rect x="602" y="378" width="456" height="116" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="614" y="395" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">TaskGroup 结构化并发（Python 3.11+ 推荐）</text>
+<text x="614" y="415" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">• job2 爆炸 → 立刻向 job3 发射 CancelledError 联动取消</text>
+<text x="614" y="431.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">• 等 job3 的 try/finally 收尾释放连接后才退出 async with</text>
+<text x="614" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">• 打包抛出 ExceptionGroup([ValueError])，用 except* 接住</text>
+<rect x="40" y="526" width="1040" height="36" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+<text x="560" y="544" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.7" font-weight="700" fill="#0c4a6e">选型口诀：全部成功才算成功 → 优先 TaskGroup；首页聚合允许部分降级 → 用 gather(..., return_exceptions=True)</text>
+  
+</svg>

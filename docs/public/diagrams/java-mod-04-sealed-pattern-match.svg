@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">sealed 密封类 + record + 模式匹配 switch 的编译期穷举安全网</title>
+  <desc id="desc">现代 Java 代数数据建模（ADT）：把“可能的形态”在编译期锁死，彻底告别脆弱的 instanceof 强转链与遗漏分支事故</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">结构映射流程图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">sealed 密封类 + record + 模式匹配 switch 的编译期穷举安全网</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">现代 Java 代数数据建模（ADT）：把“可能的形态”在编译期锁死，彻底告别脆弱的 instanceof 强转链与遗漏分支事故</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="438" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="48" y="120" width="400" height="318" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.9"/>
+  <rect x="48.95" y="120.95" width="398.1" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="48.95" y="144" width="398.1" height="12.95" fill="#e0e7ff"/>
+  <text x="248" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#312e81">① 封闭领域模型（编译期锁死所有子类）</text>
+  <line x1="49" y1="156.5" x2="447" y2="156.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g filter="url(#sh)">
+  <rect x="76" y="176" width="344" height="66" rx="10" fill="#fff" stroke="#6366f1" stroke-width="2"/>
+</g>
+<g transform="translate(98,209) scale(1)">
+  <path d="M -5 -2 L -5 -6 A 5 5 0 0 1 5 -6 L 5 -2" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7.5" y="-2" width="15" height="11" rx="2.5" fill="#6366f1"/>
+  <circle cx="0" cy="3.5" r="1.6" fill="#fff"/>
+</g>
+<text x="256" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#312e81">sealed interface Shape</text>
+<text x="256" y="221" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#4338ca">permits Circle, Rect, Point</text>
+<path d="M 140 242 L 140 278" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<path d="M 248 242 L 248 278" fill="none" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+<path d="M 356 242 L 356 278" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<rect x="66" y="280" width="114" height="68" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+<g>
+  <rect x="98.5" y="286" width="49" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="123" y="297" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#134e4a">record</text>
+</g>
+<text x="123" y="317" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#134e4a">Circle</text>
+<text x="123" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#115e59">(double r)</text>
+<rect x="191" y="280" width="114" height="68" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.6"/>
+<g>
+  <rect x="223.5" y="286" width="49" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="248" y="297" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">record</text>
+</g>
+<text x="248" y="317" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#0c4a6e">Rect</text>
+<text x="248" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#0369a1">(double w, h)</text>
+<rect x="316" y="280" width="114" height="68" rx="8" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+<g>
+  <rect x="348.5" y="286" width="49" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="373" y="297" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">record</text>
+</g>
+<text x="373" y="317" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">Point</text>
+<text x="373" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#047857">()</text>
+<rect x="118" y="370" width="260" height="50" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="248" y="387" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">+ 假设未来新增 Triangle 加入 permits</text>
+<text x="248" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">（未在右边 switch 补分支时 ↓）</text>
+<line x1="450" y1="274" x2="516" y2="274" stroke="#4338ca" stroke-width="2.4" marker-end="url(#arr-in)"/>
+<g>
+  <rect x="455.5" y="237" width="55" height="22" rx="11" fill="#fff" stroke="#6366f1" stroke-width="1"/>
+  <text x="483" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">解构匹配</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="520" y="120" width="552" height="318" rx="12" fill="#fff" stroke="#059669" stroke-width="1.9"/>
+  <rect x="520.95" y="120.95" width="550.1" height="36" rx="11" fill="#d1fae5"/>
+  <rect x="520.95" y="144" width="550.1" height="12.95" fill="#d1fae5"/>
+  <text x="796" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">② 模式匹配 switch(shape)（无需 default 遮丑！）</text>
+  <line x1="521" y1="156.5" x2="1071" y2="156.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="540" y="174" width="512" height="40" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="554" y="194" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="700" fill="#134e4a">case Circle(double r) when r == 0</text>
+<g>
+  <rect x="890" y="182" width="152" height="24" rx="12" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="966" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#134e4a">→ 退化点 (面积 0)</text>
+</g>
+<rect x="540" y="224" width="512" height="40" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="554" y="244" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="700" fill="#134e4a">case Circle(double r)</text>
+<g>
+  <rect x="890" y="232" width="152" height="24" rx="12" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="966" y="244" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#134e4a">→ Math.PI * r * r</text>
+</g>
+<rect x="540" y="274" width="512" height="40" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="554" y="294" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="700" fill="#0c4a6e">case Rect(double w, double h) when w == h</text>
+<g>
+  <rect x="890" y="282" width="152" height="24" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="966" y="294" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">→ 正方形 w * w</text>
+</g>
+<rect x="540" y="324" width="512" height="40" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="554" y="344" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="700" fill="#0c4a6e">case Rect(double w, double h)</text>
+<g>
+  <rect x="890" y="332" width="152" height="24" rx="12" fill="#fff" stroke="#0284c7" stroke-width="1"/>
+  <text x="966" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#0c4a6e">→ 长方形 w * h</text>
+</g>
+<rect x="540" y="374" width="512" height="40" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="554" y="394" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.1" font-weight="700" fill="#064e3b">case Point()</text>
+<g>
+  <rect x="890" y="382" width="152" height="24" rx="12" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="966" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#064e3b">→ 坐标点 (面积 0)</text>
+</g>
+<path d="M 248 420 L 248 456" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+<rect x="48" y="458" width="1024" height="60" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="60" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">编译期穷举安全网（Exhaustiveness Check）</text>
+<text x="60" y="495" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#9f1239">只要有人在 permits 里新增了 Triangle，却忘记在右侧 switch 补写 case Triangle(...) 分支 → javac 当场红线报错拒绝编译！不会把遗漏 Bug 带到线上（别手痒加 default 掩盖掉！）。</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">JDK 17 密封类 + JDK 16 record + JDK 21 switch 模式匹配与 record 解构，三剑合璧构建编译期零漏洞的领域状态机。</text>
+</svg>

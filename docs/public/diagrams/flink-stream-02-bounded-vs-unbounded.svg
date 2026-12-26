@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">“批是流的特例”：游泳池（有界流）vs 奔腾河流（无界流）与统一计算引擎</title>
+  <desc id="desc">Spark 早期把世界看成“微批”，Flink 反其道而行之：把一切数据都看成流，有终点的流就是批</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">流批一体世界观</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">“批是流的特例”：游泳池（有界流）vs 奔腾河流（无界流）与统一计算引擎</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Spark 早期把世界看成“微批”，Flink 反其道而行之：把一切数据都看成流，有终点的流就是批</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="108" width="492" height="292" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="36.75" y="108.75" width="490.5" height="40" rx="9" fill="#e0f2fe"/>
+  <rect x="36.75" y="136" width="490.5" height="12.75" fill="#e0f2fe"/>
+  <text x="282" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#0c4a6e">有界流（批处理）— 封闭矩形游泳池</text>
+  <line x1="37" y1="148.5" x2="527" y2="148.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="78" y="184" width="14" height="104" rx="3" fill="#0369a1"/>
+<rect x="472" y="184" width="14" height="104" rx="3" fill="#0369a1"/>
+<rect x="92" y="206" width="380" height="82" fill="#bae6fd" fill-opacity="0.65"/>
+<text x="85" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">起点 00:00</text>
+<text x="479" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">终点 24:00</text>
+<rect x="118" y="226" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<rect x="166" y="240" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<rect x="214" y="226" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<rect x="262" y="240" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<rect x="310" y="226" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<rect x="358" y="240" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<rect x="406" y="226" width="34" height="24" rx="5" fill="#0284c7" fill-opacity="0.85"/>
+<text x="282" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">Hive / Iceberg / CSV 历史离线文件</text>
+<text x="64" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">• 数据集有明确起止边界，数量有限</text>
+<text x="64" y="339" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">• 算完一次性输出终态结果，任务自动退出</text>
+<text x="64" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">• 典型场景：T+1 财务报表、月度账单对账</text>
+<g filter="url(#sh)">
+  <rect x="592" y="108" width="492" height="292" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="592.75" y="108.75" width="490.5" height="40" rx="9" fill="#ccfbf1"/>
+  <rect x="592.75" y="136" width="490.5" height="12.75" fill="#ccfbf1"/>
+  <text x="838" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#134e4a">无界流（流处理）— 奔腾不息的江河</text>
+  <line x1="593" y1="148.5" x2="1083" y2="148.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="634" y="184" width="14" height="104" rx="3" fill="#0f766e"/>
+<text x="641" y="170" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#134e4a">服务上线</text>
+<path d="M 648 208 Q 700 194 752 208 T 856 208 T 960 208 T 1044 208 L 1044 288 L 648 288 Z" fill="#99f6e4" fill-opacity="0.58"/>
+<line x1="664" y1="238" x2="1048" y2="238" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arr-teal)"/>
+<circle cx="684" cy="238" r="10" fill="#0d9488"/>
+<circle cx="752" cy="238" r="10" fill="#0d9488"/>
+<circle cx="820" cy="238" r="10" fill="#0d9488"/>
+<circle cx="888" cy="238" r="10" fill="#0d9488"/>
+<circle cx="956" cy="238" r="10" fill="#0d9488"/>
+<text x="1054" y="214" text-anchor="end" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#0f766e">… ∞</text>
+<text x="850" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">Kafka 订单流 / CDC Binlog / 实时埋点</text>
+<text x="620" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">• 只有起点没有终点，数据 7×24 小时源源不断</text>
+<text x="620" y="339" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">• 靠时间窗口持续增量输出阶段结果，任务常驻</text>
+<text x="620" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">• 典型场景：双十一大屏、实时反欺诈风控拦截</text>
+<path d="M 282 400 L 282 426 L 540 426 L 540 440" fill="none" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<path d="M 838 400 L 838 426 L 580 426 L 580 440" fill="none" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="136" y="442" width="848" height="66" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+</g>
+<text x="560" y="465" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13.6" font-weight="700" fill="#312e81">同一套 Flink Runtime / Flink SQL 流批一体引擎</text>
+<text x="560" y="489" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#4338ca">核心哲学：“批 = 加了终点边界的流” · 告别 Lambda 架构两套代码口径难对齐的噩梦</text>
+  <line x1="32" y1="518" x2="1088" y2="518" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="538" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Kappa 架构优势：同一份 Flink SQL 既能跑 7×24 实时流，也能在历史回溯重算时以批模式一次性跑完，口径 100% 一致</text>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Stream 轻量消息流架构：消费者组、PEL 待确认列表与 XACK 闭环</title>
+  <desc id="desc">相比 List 与 Pub/Sub，Redis Stream 支持持久化、多组广播订阅、组内竞争与崩溃接管重放</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="98" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="81" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Stream 架构</text>
+  <text x="144" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Stream 轻量消息流架构：消费者组、PEL 待确认列表与 XACK 闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">相比 List 与 Pub/Sub，Redis Stream 支持持久化、多组广播订阅、组内竞争与崩溃接管重放</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="442" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="174" width="170" height="120" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="42.7" y="174.7" width="168.6" height="36" rx="9" fill="#e0f2fe"/>
+  <rect x="42.7" y="198" width="168.6" height="12.7" fill="#e0f2fe"/>
+  <text x="127" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">生产者 Producer</text>
+  <line x1="43" y1="210.5" x2="211" y2="210.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="58" y="224" width="138" height="26" rx="13" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1"/>
+  <text x="127" y="237" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">XADD mq:order:paid</text>
+</g>
+<text x="127" y="268" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#d97706">MAXLEN ~ 100000</text>
+<line x1="212" y1="234" x2="260" y2="234" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="264" y="146" width="420" height="176" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+  <rect x="264.9" y="146.9" width="418.2" height="38" rx="9" fill="#ccfbf1"/>
+  <rect x="264.9" y="172" width="418.2" height="12.9" fill="#ccfbf1"/>
+  <text x="474" y="165" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">Stream: mq:order:paid（持久化消息日志）</text>
+  <line x1="265" y1="184.5" x2="683" y2="184.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="282" y="204" width="116" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="340" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#134e4a">1798...-0</text>
+<text x="340" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e293b">order:101</text>
+<line x1="398" y1="240" x2="412" y2="240" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+<rect x="412" y="204" width="116" height="72" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="470" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">1798...-1</text>
+<text x="470" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e293b">order:102</text>
+<line x1="528" y1="240" x2="542" y2="240" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+<rect x="542" y="204" width="116" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="600" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#134e4a">1798...-2</text>
+<text x="600" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="600" fill="#1e293b">order:103</text>
+<text x="474" y="302" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">时间轴按「时间戳-序号」单调递增，支持回溯与断点续读 →</text>
+<path d="M 684 206 L 728 206 L 728 186 L 764 186" fill="none" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<path d="M 684 268 L 728 268 L 728 408 L 764 408" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<text x="726" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#64748b">广播多订阅</text>
+<g filter="url(#sh)">
+  <rect x="768" y="112" width="308" height="214" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="768.8" y="112.8" width="306.4" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="768.8" y="136" width="306.4" height="12.8" fill="#e0e7ff"/>
+  <text x="922" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">消费者组 cg-email（组内竞争消费）</text>
+  <line x1="769" y1="148.5" x2="1075" y2="148.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="786" y="162" width="126" height="60" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="849" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">w1</text>
+<text x="849" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="600" fill="#be123c">拿走 msg-1 💥宕机</text>
+<rect x="932" y="162" width="126" height="60" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="995" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#312e81">w2</text>
+<text x="995" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="600" fill="#047857">消费 msg-2</text>
+<rect x="786" y="242" width="272" height="70" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="922" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">PEL（Pending Entries List 待确认列表）</text>
+<g>
+  <rect x="800" y="277" width="98" height="24" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="849" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">msg-1 (w1)</text>
+</g>
+<line x1="898" y1="289" x2="926" y2="289" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="930" y="277" width="114" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="987" y="289" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">XACK 移除</text>
+</g>
+<path d="M 995 222 L 995 242" fill="none" stroke="#be123c" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+<text x="963" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">超时接管</text>
+<rect x="264" y="344" width="420" height="92" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="276" y="361" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">崩了不丢消息的秘密：PEL + XACK + XAUTOCLAIM 闭环</text>
+<text x="276" y="381" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">① w1 调用 XREADGROUP 取走 msg-1 后，消息立即进入 cg-email 的 PEL</text>
+<text x="276" y="397.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">② w1 正常处理完调 XACK 才从 PEL 移除；若 w1 当场崩溃，消息留在 PEL</text>
+<text x="276" y="414" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">③ w2 可定期执行 XAUTOCLAIM 把超时未确认的 msg-1 接管重放！</text>
+<g filter="url(#sh)">
+  <rect x="768" y="350" width="308" height="92" rx="10" fill="#fff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="768.8" y="350.8" width="306.4" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="768.8" y="374" width="306.4" height="12.8" fill="#d1fae5"/>
+  <text x="922" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">消费者组 cg-points（独立进度）</text>
+  <line x1="769" y1="386.5" x2="1075" y2="386.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="922" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#064e3b">同样收到全部订单消息，互不干扰！</text>
+<text x="922" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">（各自维护 last-delivered-id 与 PEL）</text>
+<rect x="42" y="464" width="1034" height="58" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+<text x="60" y="493" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ 容量边界提示：Stream 数据全在内存中，生产务必配 MAXLEN ~ 100000 裁剪防撑爆！超大吞吐、长久积压与严苛事务请交给 Kafka / RocketMQ。</text>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话定位：中小规模异步解耦用 Redis Stream 很香；百万级吞吐与持久化堆积还是专业 MQ 的主场</text>
+</svg>

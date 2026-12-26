@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">为什么 App 自建 WebSocket 退到后台必死？三大系统保活时间轴对比</title>
+  <desc id="desc">绝不能指望业务 App 自己维持后台长连接；离线触达必须依赖操作系统内置的唯一共享推送通道</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">移动推送</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">为什么 App 自建 WebSocket 退到后台必死？三大系统保活时间轴对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">绝不能指望业务 App 自己维持后台长连接；离线触达必须依赖操作系统内置的唯一共享推送通道</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="436" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<line x1="224" y1="126" x2="224" y2="514" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="224" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">T = 0s（锁屏退后台）</text>
+<line x1="424" y1="126" x2="424" y2="514" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="424" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">T = 30s</text>
+<line x1="624" y1="126" x2="624" y2="514" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="624" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">T = 5min</text>
+<line x1="824" y1="126" x2="824" y2="514" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="824" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">T = 30min（深度静止）</text>
+<rect x="44" y="138" width="1030" height="114" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="126" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#1e293b">iOS 系统</text>
+<text x="126" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">iPhone / iPad</text>
+<rect x="224" y="158" width="84" height="36" rx="5" fill="#059669"/>
+<text x="266" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">前台 WS</text>
+<rect x="312" y="158" width="112" height="36" rx="5" fill="#f59e0b"/>
+<text x="368" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">后台缓冲收尾</text>
+<rect x="428" y="158" width="626" height="36" rx="5" fill="#e11d48"/>
+<text x="741" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fff">App 挂起冻结 (Suspended)：CPU 停发时间片，TCP Socket 被内核静默回收！</text>
+<line x1="224" y1="222" x2="1054" y2="222" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+<g>
+  <rect x="479" y="211" width="320" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="639" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">apsd 系统守护进程独占唯一长连接（APNs）</text>
+</g>
+<rect x="44" y="268" width="1030" height="114" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="126" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">海外原生 Android</text>
+<text x="126" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">Pixel / 三星等</text>
+<rect x="224" y="288" width="150" height="36" rx="5" fill="#059669"/>
+<text x="299" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">前台活跃 WS</text>
+<rect x="378" y="288" width="210" height="36" rx="5" fill="#f59e0b"/>
+<text x="483" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">Doze 深度休眠（断网+冻结锁）</text>
+<rect x="592" y="288" width="28" height="36" rx="3" fill="#059669"/>
+<rect x="624" y="288" width="210" height="36" rx="5" fill="#f59e0b"/>
+<text x="729" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">Doze 深度休眠</text>
+<rect x="838" y="288" width="28" height="36" rx="3" fill="#059669"/>
+<rect x="870" y="288" width="184" height="36" rx="5" fill="#f59e0b"/>
+<text x="962" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">Doze 深度休眠</text>
+<text x="606" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#064e3b">维护窗</text>
+<line x1="224" y1="352" x2="1054" y2="352" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+<g>
+  <rect x="484" y="341" width="310" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="639" y="352" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">GMS / FCM 系统级推送通道穿透 Doze 休眠</text>
+</g>
+<rect x="44" y="398" width="1030" height="118" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="126" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">国内安卓 ROM</text>
+<text x="126" y="464" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">MIUI / ColorOS 等</text>
+<rect x="224" y="418" width="176" height="36" rx="5" fill="#059669"/>
+<text x="312" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">前台活跃 WS</text>
+<g>
+  <rect x="397" y="422" width="42" height="28" rx="14" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="418" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">✂ 杀</text>
+</g>
+<rect x="444" y="418" width="610" height="36" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="749" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">省电管家强杀后台进程 + 禁止自启动 + 一键划卡清零（App 已彻底死亡）</text>
+<line x1="224" y1="484" x2="1054" y2="484" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+<g>
+  <rect x="429" y="473" width="420" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="639" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">HMS / MiPush / OPush / vPush 常驻服务直接弹横幅，无需启动 App!</text>
+</g>
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">架构铁律：前台活跃用 WS/SSE 极致低延迟；退后台 / 离线立刻切换至 APNs / FCM / 国产厂商系统通道</text>
+</svg>

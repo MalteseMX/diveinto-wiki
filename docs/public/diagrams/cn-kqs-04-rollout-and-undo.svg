@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">滚动更新与一键回滚：为什么发新版时用户零感知？</title>
+  <desc id="desc">Deployment 通过管理新旧两代 ReplicaSet，严格遵循“起新 → 探针验活 → 再杀旧”的优雅交替节奏</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">滚动更新</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">滚动更新与一键回滚：为什么发新版时用户零感知？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Deployment 通过管理新旧两代 ReplicaSet，严格遵循“起新 → 探针验活 → 再杀旧”的优雅交替节奏</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- 4 Time Slice Columns -->
+  
+      <g filter="url(#sh)">
+  <rect x="46" y="120" width="246" height="338" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="46.8" y="120.8" width="244.4" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="46.8" y="142" width="244.4" height="12.8" fill="#e0f2fe"/>
+  <text x="169" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#0c4a6e">T0 · 稳态 v1</text>
+  <line x1="47" y1="154.5" x2="291" y2="154.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+      <!-- RS-v1 row -->
+      <rect x="60" y="172" width="218" height="90" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="70" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">ReplicaSet v1（旧版保留）</text>
+      
+      <rect x="68" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="98" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+      <rect x="136" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="166" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+      <rect x="204" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="234" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+
+      <!-- RS-v2 row -->
+      <rect x="60" y="270" width="218" height="90" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+      <text x="70" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">ReplicaSet v2（新版）</text>
+      <text x="169" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">replicas: 0</text>
+
+      <!-- Note -->
+      <text x="169" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">3 个蓝 Pod</text>
+<text x="169" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">稳扛 100% 流量</text>
+      <g>
+  <rect x="62" y="420" width="214" height="24" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="169" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#0c4a6e">RS-v1: 3  ｜  RS-v2: 0</text>
+</g>
+
+      <line x1="292" y1="280" x2="306" y2="280" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+      
+    
+      <g filter="url(#sh)">
+  <rect x="306" y="120" width="246" height="338" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="306.8" y="120.8" width="244.4" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="306.8" y="142" width="244.4" height="12.8" fill="#e0e7ff"/>
+  <text x="429" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#312e81">T1 · apply 切 v2</text>
+  <line x1="307" y1="154.5" x2="551" y2="154.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+      <!-- RS-v1 row -->
+      <rect x="320" y="172" width="218" height="90" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="330" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">ReplicaSet v1（旧版保留）</text>
+      
+      <rect x="328" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="358" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+      <rect x="396" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="426" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+      <rect x="464" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="494" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+
+      <!-- RS-v2 row -->
+      <rect x="320" y="270" width="218" height="90" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+      <text x="330" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">ReplicaSet v2（新版）</text>
+      
+      <rect x="328" y="298" width="60" height="44" rx="7" fill="#f59e0b"/>
+      <text x="358" y="314" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v2</text>
+      <text x="358" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" fill="#ffffff">探针验活</text>
+    
+
+      <!-- Note -->
+      <text x="429" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">先起 1 个绿 Pod</text>
+<text x="429" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">等待 readinessProbe 200</text>
+      <g>
+  <rect x="322" y="420" width="214" height="24" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="429" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#312e81">3 个蓝 Pod 仍稳扛流量！</text>
+</g>
+
+      <line x1="552" y1="280" x2="566" y2="280" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+      
+    
+      <g filter="url(#sh)">
+  <rect x="566" y="120" width="246" height="338" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="566.8" y="120.8" width="244.4" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="566.8" y="142" width="244.4" height="12.8" fill="#d1fae5"/>
+  <text x="689" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#064e3b">T2 · 逐步滚动替换</text>
+  <line x1="567" y1="154.5" x2="811" y2="154.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+      <!-- RS-v1 row -->
+      <rect x="580" y="172" width="218" height="90" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="590" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">ReplicaSet v1（旧版保留）</text>
+      
+      <rect x="588" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="618" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+
+      <!-- RS-v2 row -->
+      <rect x="580" y="270" width="218" height="90" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+      <text x="590" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">ReplicaSet v2（新版）</text>
+      
+      <rect x="588" y="298" width="60" height="44" rx="7" fill="#059669"/>
+      <text x="618" y="314" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v2</text>
+      <text x="618" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" fill="#ffffff">Ready</text>
+    
+      <rect x="656" y="298" width="60" height="44" rx="7" fill="#059669"/>
+      <text x="686" y="314" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v2</text>
+      <text x="686" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" fill="#ffffff">Ready</text>
+    
+
+      <!-- Note -->
+      <text x="689" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">新绿 Ready → 杀 1 蓝</text>
+<text x="689" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="600" fill="#1e293b">再起第 2 个绿 Pod</text>
+      <g>
+  <rect x="582" y="420" width="214" height="24" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="689" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#064e3b">maxSurge / maxUnavailable 控速</text>
+</g>
+
+      
+      <line x1="812" y1="280" x2="826" y2="280" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+    
+      <g filter="url(#sh)">
+  <rect x="826" y="120" width="246" height="338" rx="10" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+  <rect x="827" y="121" width="244" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="827" y="142" width="244" height="13" fill="#ffe4e6"/>
+  <text x="949" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">T3 · 翻车一键止血</text>
+  <line x1="827" y1="154.5" x2="1071" y2="154.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+      <!-- RS-v1 row -->
+      <rect x="840" y="172" width="218" height="90" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="850" y="189" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">ReplicaSet v1（旧版保留）</text>
+      
+      <rect x="848" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="878" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+      <rect x="916" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="946" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+      <rect x="984" y="206" width="60" height="44" rx="7" fill="#0284c7"/>
+      <text x="1014" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">v1</text>
+    
+
+      <!-- RS-v2 row -->
+      <rect x="840" y="270" width="218" height="90" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+      <text x="850" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">ReplicaSet v2（新版）</text>
+      <text x="949" y="324" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">replicas: 0</text>
+
+      <!-- Note -->
+      <text x="949" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">kubectl rollout undo</text>
+<text x="949" y="402" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">秒级切回历史 RS-v1！</text>
+      <g>
+  <rect x="842" y="420" width="214" height="24" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="949" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#881337">老 ReplicaSet 定义一直在！</text>
+</g>
+
+      
+      
+    
+
+  <!-- Bottom note -->
+  <rect x="46" y="478" width="1028" height="54" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="560" y="497" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">💡 为什么 rollout undo 只需几秒钟？</text>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">因为每次发新版，Deployment 都会把旧版本 ReplicaSet 的定义安静留在集群历史里（默认保留最近 10 个版本），回滚只需把旧 RS 副本数重新拉回 3！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产铁律：必须配好 readinessProbe（就绪探针）与 preStop 优雅停机钩子，否则滚动更新仍会出现短暂 502。</text>
+</svg>

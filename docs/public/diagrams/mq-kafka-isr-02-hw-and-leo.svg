@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">LEO 与 HW（高水位）两轮 Fetch 同步逐帧推演（T1 → T4）</title>
+  <desc id="desc">为什么 Follower 的 HW 更新总是比 Leader 慢一拍？一切皆因它要等下一次 Fetch 才能得知新 HW</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">并发分帧</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">LEO 与 HW（高水位）两轮 Fetch 同步逐帧推演（T1 → T4）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么 Follower 的 HW 更新总是比 Leader 慢一拍？一切皆因它要等下一次 Fetch 才能得知新 HW</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="104" width="248" height="416" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="32.75" y="104.75" width="246.5" height="46" rx="10" fill="#f1f5f9"/>
+<rect x="32.75" y="138" width="246.5" height="12.75" fill="#f1f5f9"/>
+<text x="156" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">T1 · 写入 m0</text>
+<line x1="33" y1="150.5" x2="279" y2="150.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="156" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">Leader 落盘，尚未同步</text>
+<text x="48" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">Leader</text>
+<g>
+  <rect x="162" y="173" width="104" height="20" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="214" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">rLEO=0</text>
+</g>
+<rect x="68" y="204" width="50" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray=""/>
+<text x="93" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">m0</text>
+<rect x="122" y="204" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="147" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="48" y="262" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">LEO=1  HW=0</text>
+<line x1="68" y1="196" x2="68" y2="412" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+<g>
+  <rect x="41" y="295" width="54" height="18" rx="9" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="68" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">HW=0</text>
+</g>
+<g>
+  <rect x="54" y="324" width="204" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="156" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#0c4a6e">等待 Follower 拉取</text>
+</g>
+<text x="48" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">Follower 1</text>
+<rect x="68" y="384" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="93" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<rect x="122" y="384" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="147" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="48" y="444" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">LEO=0  HW=0</text>
+<rect x="46" y="462" width="220" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="58" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">Consumer 读不到 m0！</text>
+<rect x="302" y="104" width="248" height="416" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+<rect x="302.75" y="104.75" width="246.5" height="46" rx="10" fill="#fef3c7"/>
+<rect x="302.75" y="138" width="246.5" height="12.75" fill="#fef3c7"/>
+<text x="426" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">T2 · 第 1 次 Fetch</text>
+<line x1="303" y1="150.5" x2="549" y2="150.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+<text x="426" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">拉走 m0，但 HW 仍=0</text>
+<text x="318" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">Leader</text>
+<g>
+  <rect x="432" y="173" width="104" height="20" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="484" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">rLEO=0</text>
+</g>
+<rect x="338" y="204" width="50" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray=""/>
+<text x="363" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">m0</text>
+<rect x="392" y="204" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="417" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="318" y="262" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">LEO=1  HW=0</text>
+<line x1="338" y1="196" x2="338" y2="412" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 3"/>
+<g>
+  <rect x="311" y="295" width="54" height="18" rx="9" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="338" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">HW=0</text>
+</g>
+<g>
+  <rect x="324" y="324" width="204" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="426" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#0c4a6e">Fetch(0) → Resp([m0],hw=0)</text>
+</g>
+<text x="318" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">Follower 1</text>
+<rect x="338" y="384" width="50" height="38" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4" stroke-dasharray=""/>
+<text x="363" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">m0</text>
+<rect x="392" y="384" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="417" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="318" y="444" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#e11d48">LEO=1  HW=0 (滞后!)</text>
+<rect x="316" y="462" width="220" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+<text x="328" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#9f1239">F1 LEO=1 但 HW 仍=0！</text>
+<rect x="572" y="104" width="248" height="416" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="572.75" y="104.75" width="246.5" height="46" rx="10" fill="#f1f5f9"/>
+<rect x="572.75" y="138" width="246.5" height="12.75" fill="#f1f5f9"/>
+<text x="696" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">T3 · 第 2 次 Fetch</text>
+<line x1="573" y1="150.5" x2="819" y2="150.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="696" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">reqOffset=1 汇报已落盘</text>
+<text x="588" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">Leader</text>
+<g>
+  <rect x="702" y="173" width="104" height="20" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="754" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">rLEO=1</text>
+</g>
+<rect x="608" y="204" width="50" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray=""/>
+<text x="633" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">m0</text>
+<rect x="662" y="204" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="687" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="588" y="262" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">LEO=1  HW=1 ✓</text>
+<line x1="662" y1="196" x2="662" y2="412" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>
+<g>
+  <rect x="635" y="295" width="54" height="18" rx="9" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="662" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">HW=1</text>
+</g>
+<g>
+  <rect x="594" y="324" width="204" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="696" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#0c4a6e">Fetch(1) → Resp(空,hw=1)</text>
+</g>
+<text x="588" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">Follower 1</text>
+<rect x="608" y="384" width="50" height="38" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4" stroke-dasharray=""/>
+<text x="633" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">m0</text>
+<rect x="662" y="384" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="687" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="588" y="444" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">LEO=1  HW=0 (待更新)</text>
+<rect x="586" y="462" width="220" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="598" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">Leader HW=1，可读 m0！</text>
+<rect x="842" y="104" width="248" height="416" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="842.75" y="104.75" width="246.5" height="46" rx="10" fill="#f1f5f9"/>
+<rect x="842.75" y="138" width="246.5" height="12.75" fill="#f1f5f9"/>
+<text x="966" y="127" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">T4 · 对齐收尾</text>
+<line x1="843" y1="150.5" x2="1089" y2="150.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="966" y="138" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#475569">Follower 更新自己 HW=1</text>
+<text x="858" y="184" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">Leader</text>
+<g>
+  <rect x="972" y="173" width="104" height="20" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="1024" y="183" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">rLEO=1</text>
+</g>
+<rect x="878" y="204" width="50" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray=""/>
+<text x="903" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">m0</text>
+<rect x="932" y="204" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="957" y="223" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="858" y="262" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">LEO=1  HW=1 ✓</text>
+<line x1="932" y1="196" x2="932" y2="412" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>
+<g>
+  <rect x="905" y="295" width="54" height="18" rx="9" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="932" y="304" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#fff">HW=1</text>
+</g>
+<g>
+  <rect x="864" y="324" width="204" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="966" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="700" fill="#0c4a6e">双端 HW/LEO 完全对齐</text>
+</g>
+<text x="858" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">Follower 1</text>
+<rect x="878" y="384" width="50" height="38" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4" stroke-dasharray=""/>
+<text x="903" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">m0</text>
+<rect x="932" y="384" width="50" height="38" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="957" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#94a3b8">空</text>
+<text x="858" y="444" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#059669">LEO=1  HW=1 ✓</text>
+<rect x="856" y="462" width="220" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="868" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">双端对齐，状态一致！</text>
+<line x1="280" y1="312" x2="300" y2="312" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<line x1="550" y1="312" x2="570" y2="312" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+<line x1="820" y1="312" x2="840" y2="312" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">竖直虚线 = HW（高水位）屏障：左侧已提交（Consumer 可见），右侧未提交（对 Consumer 隐身）</text>
+</svg>

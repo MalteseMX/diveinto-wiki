@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Dubbo 服务暴露、订阅引用与直连调用全流程</title>
+  <desc id="desc">区分控制面与数据面，以及注册中心短暂挂掉时本地磁盘缓存的保命作用</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三角拓扑时序</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Dubbo 服务暴露、订阅引用与直连调用全流程</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">区分控制面与数据面，以及注册中心短暂挂掉时本地磁盘缓存的保命作用</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="378" y="104" width="364" height="102" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="379" y="105" width="362" height="36" rx="11" fill="#047857"/>
+  <rect x="379" y="128" width="362" height="13" fill="#047857"/>
+  <text x="560" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#fff">注册中心 (Nacos / ZooKeeper)</text>
+  <line x1="379" y1="140.5" x2="741" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g><text x="560" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">控制面（Control Plane）</text>
+<text x="560" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">仅负责服务地址登记与变更推送</text><g filter="url(#sh)">
+  <rect x="40" y="344" width="392" height="168" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="40.9" y="344.9" width="390.2" height="38" rx="11" fill="#0369a1"/>
+  <rect x="40.9" y="370" width="390.2" height="12.9" fill="#0369a1"/>
+  <text x="236" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#fff">Consumer（调用方）</text>
+  <line x1="41" y1="382.5" x2="431" y2="382.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g><text x="60" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#0c4a6e">Proxy → Cluster (LB + 容错)</text>
+<text x="60" y="424" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#0c4a6e">→ Filter → Netty Client</text><rect x="60" y="446" width="352" height="48" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/><text x="76" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#92400e">本地磁盘缓存文件（保命快照）</text>
+<text x="76" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#b45309">注册中心宕机 ≠ 业务立刻全挂，旧流量仍可直连运行！</text><g filter="url(#sh)">
+  <rect x="688" y="344" width="392" height="168" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="688.9" y="344.9" width="390.2" height="38" rx="11" fill="#4338ca"/>
+  <rect x="688.9" y="370" width="390.2" height="12.9" fill="#4338ca"/>
+  <text x="884" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#fff">Provider（服务方）</text>
+  <line x1="689" y1="382.5" x2="1079" y2="382.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g><rect x="708" y="398" width="352" height="94" rx="8" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.3"/><g>
+  <rect x="722" y="412" width="124" height="22" rx="11" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="784" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">① Export 启动</text>
+</g><text x="722" y="448" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#312e81">ServiceImpl → 封装 Invoker</text>
+<text x="722" y="467" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#312e81">打开 Netty Server 监听端口 :20880</text><path d="M 864 342 L 864 155 L 746 155" fill="none" stroke="#4338ca" stroke-width="2.2" marker-end="url(#arr-in)"/><g>
+  <rect x="766" y="235" width="196" height="26" rx="13" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="864" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">② Register 上报 IP:Port</text>
+</g><path d="M 196 342 L 196 144 L 374 144" fill="none" stroke="#0369a1" stroke-width="2.2" marker-end="url(#arr-sk)"/><g>
+  <rect x="109" y="212" width="174" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="196" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">③ Subscribe 拉取列表</text>
+</g><path d="M 374 178 L 288 178 L 288 340" fill="none" stroke="#047857" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arr-em)"/><g>
+  <rect x="224" y="268" width="184" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="316" y="280" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">④ Notify 异步推送上下线</text>
+</g><line x1="436" y1="424" x2="682" y2="424" stroke="#d97706" stroke-width="4.2" marker-end="url(#arr-am)"/><g>
+  <rect x="449" y="379" width="222" height="26" rx="13" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="560" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">⑤ Invoke 直连 RPC（数据面）</text>
+</g><text x="560" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">完全不经过注册中心！</text><rect x="40" y="528" width="1040" height="30" rx="7" fill="#0f172a"/><text x="560" y="543" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#f8fafc">铁律：注册 / 订阅走控制面，真实 RPC 流量永远 Consumer 直连 Provider 数据面！</text>
+  
+</svg>

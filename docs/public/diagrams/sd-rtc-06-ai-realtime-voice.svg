@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">AI 实时语音全双工架构：WebRTC + VAD 打断 + 双引擎路线</title>
+  <desc id="desc">2025~2026 实时语音 Agent 如何做到「随时打断不串音」，并把响应延迟压缩进 660ms</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="159" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="111.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">全双工架构与延迟分解图</text>
+  <text x="205" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">AI 实时语音全双工架构：WebRTC + VAD 打断 + 双引擎路线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">2025~2026 实时语音 Agent 如何做到「随时打断不串音」，并把响应延迟压缩进 660ms</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: User Phone -->
+  <g filter="url(#sh)">
+  <rect x="32" y="106" width="184" height="282" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="32.7" y="106.7" width="182.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="32.7" y="128" width="182.6" height="12.7" fill="#e0f2fe"/>
+  <text x="124" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">用户手机 / 浏览器</text>
+  <line x1="33" y1="140.5" x2="215" y2="140.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="46" y="162" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">• 麦克风采集</text>
+<text x="46" y="183" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f766e">• AEC 回声消除</text>
+<text x="46" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">  防止 AI 听到自己</text>
+<text x="46" y="225" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">  喇叭放出来的声音</text>
+<text x="46" y="246" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">• Opus 20ms/帧</text>
+<text x="46" y="267" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">• 播放缓冲队列</text>
+<text x="46" y="288" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#334155">  (收到打断秒清空!)</text>
+  <g>
+  <rect x="86" y="345" width="76" height="22" rx="11" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="124" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">WebRTC UDP</text>
+</g>
+
+  <!-- Middle: Edge SFU + VAD -->
+  <g filter="url(#sh)">
+  <rect x="256" y="106" width="204" height="282" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="256.7" y="106.7" width="202.6" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="256.7" y="128" width="202.6" height="12.7" fill="#ccfbf1"/>
+  <text x="358" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">边缘 SFU 网关 (LiveKit)</text>
+  <line x1="257" y1="140.5" x2="459" y2="140.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="272" y="156" width="172" height="86" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="358" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">VAD + 语义端点检测</text>
+  <text x="358" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#115e59">Silero VAD + EOU 模型</text>
+  <text x="282" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#475569">区分「嗯嗯/咳嗽」与</text>
+<text x="282" y="230" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#475569">真正说完/真要打断</text>
+
+  <rect x="272" y="262" width="172" height="108" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="358" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">⚡ Barge-in 打断刹车</text>
+  <text x="282" y="304" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#881337">① Abort 当前 LLM 流</text>
+<text x="282" y="320.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#881337">② 清空待发 TTS 队列</text>
+<text x="282" y="337" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#881337">③ 通知端上清空播放缓冲</text>
+<text x="282" y="353.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#be123c">目标: 150~250ms 静音</text>
+
+  <line x1="218" y1="196" x2="254" y2="196" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <line x1="254" y1="316" x2="218" y2="316" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="219" y="170" width="34" height="16" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1"/>
+  <text x="236" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#134e4a">上行</text>
+</g>
+  <g>
+  <rect x="219" y="328" width="34" height="16" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="236" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">中断</text>
+</g>
+
+  <!-- Right Lane A: Cascaded -->
+  <g filter="url(#sh)">
+  <rect x="500" y="106" width="586" height="134" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="500.7" y="106.7" width="584.6" height="30" rx="9" fill="#d1fae5"/>
+  <rect x="500.7" y="124" width="584.6" height="12.7" fill="#d1fae5"/>
+  <text x="793" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">路线 A · 经典级联流式管道（可控最强 · 成本低 · 易审计）</text>
+  <line x1="501" y1="136.5" x2="1085" y2="136.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="516" y="148" width="154" height="52" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+  <text x="593" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#064e3b">流式 STT</text>
+  <text x="593" y="185" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.9" font-weight="400" fill="#475569">Deepgram / Paraformer</text>
+
+  <line x1="672" y1="174" x2="704" y2="174" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="708" y="148" width="166" height="52" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="791" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">流式 LLM</text>
+  <text x="791" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#475569">TTFT ~200ms · 易接工具</text>
+
+  <line x1="876" y1="174" x2="908" y2="174" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="912" y="148" width="158" height="52" rx="10" fill="#fff" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="991" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">流式 TTS</text>
+  <text x="991" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.9" font-weight="700" fill="#0f766e">前 6 字立刻边合边推!</text>
+  <text x="516" y="221" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="600" fill="#065f46">✓ 优点：便宜、容易接 RAG/Tool Calling、方便合规文本审计与敏感词拦截</text>
+
+  <!-- Right Lane B: Native Speech-to-Speech -->
+  <g filter="url(#sh)">
+  <rect x="500" y="254" width="586" height="134" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <rect x="500.7" y="254.7" width="584.6" height="30" rx="9" fill="#ede9fe"/>
+  <rect x="500.7" y="272" width="584.6" height="12.7" fill="#ede9fe"/>
+  <text x="793" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">路线 B · 端到端原生多模态语音模型（延迟最低 · 情感最强）</text>
+  <line x1="501" y1="284.5" x2="1085" y2="284.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="516" y="298" width="554" height="52" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="793" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">音频 Token 直接输入  →  原生多模态大模型  →  直接输出音频 Token</text>
+  <text x="793" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#6d28d9">跳过 STT / TTS 两次文字转译瓶颈 · 保留笑声 / 叹气 / 语气起伏（延迟 ~300ms）</text>
+  <text x="516" y="371" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="600" fill="#5b21b6">⚠ 代价：单价更贵；工具调用可靠性与严格文本风控审核比级联管道更难治理</text>
+
+  <path d="M 462 184 L 498 184" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <path d="M 462 324 L 498 324" fill="none" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr-vi)"/>
+
+  <!-- Bottom Latency Budget Bar -->
+  <g filter="url(#sh)">
+  <rect x="32" y="412" width="1054" height="118" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <rect x="32.7" y="412.7" width="1052.6" height="30" rx="9" fill="#e2e8f0"/>
+  <rect x="32.7" y="430" width="1052.6" height="12.7" fill="#e2e8f0"/>
+  <text x="559" y="427" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f172a">路线 A 端到端毫秒级延迟预算尺（总计 ≈ 660ms，贴近真人停顿节奏）</text>
+  <line x1="33" y1="442.5" x2="1085" y2="442.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="52.0" y="458" width="59.5" height="38" rx="6" fill="#0284c7"/>
+        <text x="82.7" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">上行 RTC</text>
+        <text x="82.7" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#f1f5f9">40ms</text>
+  <rect x="113.5" y="458" width="228.5" height="38" rx="6" fill="#0f766e"/>
+        <text x="228.7" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">VAD 判停</text>
+        <text x="228.7" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#f1f5f9">150ms</text>
+  <rect x="343.9" y="458" width="151.6" height="38" rx="6" fill="#059669"/>
+        <text x="420.7" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">流式 STT</text>
+        <text x="420.7" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#f1f5f9">100ms</text>
+  <rect x="497.5" y="458" width="305.3" height="38" rx="6" fill="#4f46e5"/>
+        <text x="651.2" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">LLM TTFT</text>
+        <text x="651.2" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#f1f5f9">200ms</text>
+  <rect x="804.8" y="458" width="182.4" height="38" rx="6" fill="#7c3aed"/>
+        <text x="897.0" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">流式 TTS</text>
+        <text x="897.0" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#f1f5f9">120ms</text>
+  <rect x="989.2" y="458" width="74.8" height="38" rx="6" fill="#d97706"/>
+        <text x="1027.6" y="471" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">下行播放</text>
+        <text x="1027.6" y="486" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" fill="#f1f5f9">50ms</text>
+  <text x="560" y="513" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#334155">40 + 150 + 100 + 200 + 120 + 50 = 660 ms（远优于传统整段录音上传转文字的 3~5 秒尴尬冷场）</text>
+
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">落地铁律：凡是对外商用客服/金融语音，优先用「级联流式 + VAD」控成本与合规；情感陪伴/极限拟人场景再考虑原生语音模型。</text>
+</svg>

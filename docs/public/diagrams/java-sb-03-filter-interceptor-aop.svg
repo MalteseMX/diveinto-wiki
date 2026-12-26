@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 626" width="1120" height="626" role="img" aria-labelledby="t desc">
+  <title id="t">Filter、Interceptor 与 AOP 三层洋葱包裹关系对比</title>
+  <desc id="desc">想好你要拿什么上下文再选层：字节流找 Filter、方法注解找 Interceptor、Java 参数与非 Web 方法找 AOP</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="626" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="624.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">同心圆分层包含图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Filter、Interceptor 与 AOP 三层洋葱包裹关系对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">想好你要拿什么上下文再选层：字节流找 Filter、方法注解找 Interceptor、Java 参数与非 Web 方法找 AOP</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="102" width="1048" height="398" rx="18" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.2"/>
+<g>
+  <rect x="54" y="110" width="184" height="24" rx="12" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="146" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">最外层 · Filter（Servlet 规范层）</text>
+</g>
+<text x="318" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">能拿到原始 ServletRequest / Response 字节流，但不知道会进哪个 Java 类和方法</text>
+<text x="56" y="149" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">适用：CORS 跨域 · 全链路 TraceId 注入 · 请求/响应体脱敏日志 · 字符编码 · Spring Security 过滤链</text>
+<rect x="92" y="170" width="936" height="304" rx="16" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+<g>
+  <rect x="105" y="180" width="250" height="24" rx="12" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="230" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">中间层 · HandlerInterceptor（Spring MVC 层）</text>
+</g>
+<text x="422" y="192" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">能拿到 HandlerMethod 方法签名与注解，但拿不到反序列化后的 DTO 参数值和返回值</text>
+<text x="112" y="219" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#4338ca">适用：登录态校验 · 接口权限 · 接口级耗时 · 多租户上下文（afterCompletion 必须清理 ThreadLocal！）</text>
+<rect x="150" y="242" width="820" height="206" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<g>
+  <rect x="165" y="252" width="230" height="24" rx="12" fill="#6d28d9" stroke="#6d28d9" stroke-width="1"/>
+  <text x="280" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">最内层 · AOP @Aspect（Spring IoC 代理层）</text>
+</g>
+<text x="454" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#4c1d95">可拦任意 Spring Bean（含 MQ / 定时任务）· 拿到真实 Java 参数 / 返回值 / 异常</text>
+<text x="170" y="291" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#6d28d9">适用：@Transactional 事务 · 分布式锁 · 操作审计日志 · 接口限流 · 防重提交切面</text>
+<g filter="url(#sh)">
+  <rect x="356" y="318" width="408" height="100" rx="14" fill="#d1fae5" stroke="#047857" stroke-width="2.2"/>
+</g>
+<text x="560" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14.2" font-weight="700" fill="#064e3b">Controller / Service 目标业务方法</text>
+<text x="560" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">真正核心业务逻辑（纯粹、干净、无横切污染）</text>
+<line x1="20" y1="368" x2="354" y2="368" stroke="#0369a1" stroke-width="2.6" marker-end="url(#arr-sk)"/>
+<g>
+  <rect x="37.5" y="335" width="53" height="18" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="64" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">请求进入</text>
+</g>
+<g>
+  <rect x="88" y="383" width="64" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="120" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">preHandle</text>
+</g>
+<g>
+  <rect x="194" y="335" width="116" height="18" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="252" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#4c1d95">@Before / @Around前</text>
+</g>
+<line x1="766" y1="368" x2="1100" y2="368" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="827" y="335" width="82" height="18" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+  <text x="868" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#4c1d95">@After / 返回</text>
+</g>
+<g>
+  <rect x="958" y="383" width="80" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="998" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#312e81">post / after</text>
+</g>
+<g>
+  <rect x="1027.5" y="335" width="53" height="18" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="1054" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">响应返回</text>
+</g>
+<rect x="36" y="518" width="1048" height="58" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="56" y="534" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0f172a">完整洋葱进出顺序（严格对称嵌套）：</text>
+<g>
+  <rect x="45" y="545" width="102" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="96" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">Filter(前)</text>
+</g>
+<line x1="148" y1="556" x2="175" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="177" y="545" width="102" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="228" y="556" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">preHandle</text>
+</g>
+<line x1="280" y1="556" x2="307" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="309" y="545" width="102" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="360" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">AOP 前</text>
+</g>
+<line x1="412" y1="556" x2="439" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="441" y="545" width="102" height="22" rx="11" fill="#047857" stroke="#059669" stroke-width="1"/>
+  <text x="492" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">目标方法</text>
+</g>
+<line x1="544" y1="556" x2="571" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="573" y="545" width="102" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="624" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">AOP 后</text>
+</g>
+<line x1="676" y1="556" x2="703" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="705" y="545" width="102" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="756" y="556" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">postHandle</text>
+</g>
+<line x1="808" y1="556" x2="835" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="837" y="545" width="102" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1"/>
+  <text x="888" y="556" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#312e81">afterComp</text>
+</g>
+<line x1="940" y1="556" x2="967" y2="556" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="969" y="545" width="102" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="1020" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#0c4a6e">Filter(后)</text>
+</g>
+
+  <line x1="32" y1="584" x2="1088" y2="584" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="604" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记忆：Filter 管「门卫与流」、Interceptor 管「路由与登录」、AOP 管「方法与事务」</text>
+</svg>

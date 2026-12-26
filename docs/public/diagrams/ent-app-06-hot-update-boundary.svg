@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 544" width="1120" height="544" role="img" aria-labelledby="t desc">
+  <title id="t">移动端动态化与热更新合规红线光谱图</title>
+  <desc id="desc">一条渐变标尺 + 一张 App 分层剖面，3 秒记住哪些能随时改、哪些一碰就被商店拒审封号</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+    <linearGradient id="specGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="48%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="544" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="542.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="147" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="105.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">光谱标尺与分层剖面图</text>
+  <text x="193" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">移动端动态化与热更新合规红线光谱图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一条渐变标尺 + 一张 App 分层剖面，3 秒记住哪些能随时改、哪些一碰就被商店拒审封号</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="404" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Continuous Compliance Spectrum Bar -->
+  <text x="560" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">← 更安全合规（无需过审）                   审核红线渐变尺                   直接拒审 / 封号 →</text>
+  <rect x="64" y="140" width="992" height="24" rx="12" fill="url(#specGrad)"/>
+
+  <!-- 5 Pinned Tech Markers along the spectrum -->
+  
+    <line x1="140" y1="164" x2="140" y2="198" stroke="#047857" stroke-width="2.2"/>
+    <circle cx="140" cy="152" r="8" fill="#fff" stroke="#047857" stroke-width="3"/>
+    <rect x="56" y="204" width="168" height="114" rx="9" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+    <rect x="57" y="205" width="166" height="44" rx="8" fill="#d1fae5"/>
+    <text x="140" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">Feature Flag</text>
+<text x="140" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">/ 服务端配置</text>
+    <g>
+  <rect x="120.5" y="249.5" width="39" height="17" rx="8.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="140" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#fff">安全 ✓</text>
+</g>
+    <text x="140" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">开关/阈值/文案秒改</text>
+<text x="140" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">零客户端代码变动</text>
+  
+
+    <line x1="322" y1="164" x2="322" y2="198" stroke="#047857" stroke-width="2.2"/>
+    <circle cx="322" cy="152" r="8" fill="#fff" stroke="#047857" stroke-width="3"/>
+    <rect x="238" y="204" width="168" height="114" rx="9" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+    <rect x="239" y="205" width="166" height="44" rx="8" fill="#d1fae5"/>
+    <text x="322" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">SDUI 卡片</text>
+<text x="322" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">/ 换肤资源</text>
+    <g>
+  <rect x="302.5" y="249.5" width="39" height="17" rx="8.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="322" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#fff">安全 ✓</text>
+</g>
+    <text x="322" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">JSON 下发首页排版</text>
+<text x="322" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">原生组件安全渲染</text>
+  
+
+    <line x1="510" y1="164" x2="510" y2="198" stroke="#0f766e" stroke-width="2.2"/>
+    <circle cx="510" cy="152" r="8" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+    <rect x="426" y="204" width="168" height="114" rx="9" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+    <rect x="427" y="205" width="166" height="44" rx="8" fill="#ccfbf1"/>
+    <text x="510" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">常规 H5</text>
+<text x="510" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#134e4a">/ WebView</text>
+    <g>
+  <rect x="490.5" y="249.5" width="39" height="17" rx="8.5" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="510" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#fff">常用 ✓</text>
+</g>
+    <text x="510" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">大促会场/帮助中心</text>
+<text x="510" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">天然热更无需发版</text>
+  
+
+    <line x1="716" y1="164" x2="716" y2="198" stroke="#d97706" stroke-width="2.2"/>
+    <circle cx="716" cy="152" r="8" fill="#fff" stroke="#d97706" stroke-width="3"/>
+    <rect x="632" y="204" width="168" height="114" rx="9" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/>
+    <rect x="633" y="205" width="166" height="44" rx="8" fill="#fef3c7"/>
+    <text x="716" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">RN / Expo</text>
+<text x="716" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">JS OTA 热更</text>
+    <g>
+  <rect x="696.5" y="249.5" width="39" height="17" rx="8.5" fill="#d97706" stroke="#d97706" stroke-width="1"/>
+  <text x="716" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#fff">灰区 ⚠</text>
+</g>
+    <text x="716" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">Apple 3.3.2: 仅限</text>
+<text x="716" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">修 Bug 禁改核心功能!</text>
+  
+
+    <line x1="944" y1="164" x2="944" y2="198" stroke="#be123c" stroke-width="2.2"/>
+    <circle cx="944" cy="152" r="8" fill="#fff" stroke="#be123c" stroke-width="3"/>
+    <rect x="860" y="204" width="168" height="114" rx="9" fill="#fff" stroke="#e11d48" stroke-width="1.5"/>
+    <rect x="861" y="205" width="166" height="44" rx="8" fill="#ffe4e6"/>
+    <text x="944" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">原生二进制</text>
+<text x="944" y="237" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">.so/.dex/.dylib</text>
+    <g>
+  <rect x="924.5" y="249.5" width="39" height="17" rx="8.5" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="944" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#fff">封号 ✕</text>
+</g>
+    <text x="944" y="288" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">下发原生码/马甲包</text>
+<text x="944" y="305" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#64748b">绕审核直接下架封号!</text>
+  
+
+  <!-- Store Review Wall Cutting Between H5/OTA and Native -->
+  <line x1="826" y1="130" x2="826" y2="338" stroke="#be123c" stroke-width="2.8" stroke-dasharray="7 4"/>
+  <g>
+  <rect x="755.5" y="332" width="141" height="20" rx="10" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="826" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#fff">🚧 Apple / Google 商店审核死线</text>
+</g>
+
+  <!-- Visual Phone Cross-Section Layer Stack -->
+  <rect x="64" y="376" width="992" height="112" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="84" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">📱 一台手机里的 App 分层剖面（从外到内看谁能热更）：</text>
+  <rect x="84" y="416" width="234" height="54" rx="8" fill="#d1fae5" stroke="#059669"/>
+  <text x="201" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">云端 JSON 配置 / 资源层</text>
+<text x="201" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#047857">随时秒更 · 零风险</text>
+  <rect x="330" y="416" width="224" height="54" rx="8" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="442" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#134e4a">WebView / H5 活动层</text>
+<text x="442" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#115e59">远程 URL 秒更 · 推荐</text>
+  <rect x="566" y="416" width="224" height="54" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="678" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">JS 脚本解释层 (RN/Expo)</text>
+<text x="678" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#92400e">仅修 Bug · 签名校验+回滚</text>
+  <rect x="802" y="416" width="234" height="54" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="919" y="435" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">原生编译内核 (.so / .dex)</text>
+<text x="919" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="400" fill="#881337">严禁热更 · 老实走商店发版!</text>
+  
+  <line x1="32" y1="502" x2="1088" y2="502" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="522" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">口诀：外层靠「配置 + SDUI + H5」，中间 JS 热修只微调 Bug，最里层原生二进制老老实实走商店发版！</text>
+</svg>

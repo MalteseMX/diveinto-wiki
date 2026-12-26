@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">GIL 下两类多线程时间轴：纯 Python 计算串行争抢 vs I/O 等待真正重叠</title>
+  <desc id="desc">分清“并发交替”与“多核并行”：GIL 只锁 Python 字节码解释器，不锁操作系统等待与释放 GIL 的 C 扩展</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴并发图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">GIL 下两类多线程时间轴：纯 Python 计算串行争抢 vs I/O 等待真正重叠</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分清“并发交替”与“多核并行”：GIL 只锁 Python 字节码解释器，不锁操作系统等待与释放 GIL 的 C 扩展</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="100" width="1040" height="215" rx="10" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4"/>
+  <rect x="40.7" y="100.7" width="1038.6" height="34" rx="9" fill="#fff1f2"/>
+  <rect x="40.7" y="122" width="1038.6" height="12.7" fill="#fff1f2"/>
+  <rect x="50" y="107" width="57" height="20" rx="5" fill="#e11d48"/>
+  <text x="78.5" y="117" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">串行交替</text>
+  <text x="116" y="117" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">场景 A：纯 Python CPU 密集（双核 Core 0 / Core 1 交替争抢同一把 GIL）</text>
+  <line x1="41" y1="134.5" x2="1079" y2="134.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="893" y="106" width="173" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="979.5" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">16 核也只能用满约 1 核 + 切锁税</text>
+</g>
+<line x1="148" y1="146" x2="148" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="148" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0ms</text>
+<line x1="377" y1="146" x2="377" y2="278" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="377" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">5ms</text>
+<line x1="606" y1="146" x2="606" y2="278" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="606" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">10ms</text>
+<line x1="835" y1="146" x2="835" y2="278" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="835" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">15ms</text>
+<line x1="1064" y1="146" x2="1064" y2="278" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="1064" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">20ms</text>
+<text x="58" y="173" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">Core 0</text>
+<text x="58" y="189" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">Thread 1</text>
+<text x="58" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">Core 1</text>
+<text x="58" y="253" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">Thread 2</text>
+<rect x="148" y="162" width="222.10000000000002" height="34" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="259.05" y="179" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">持有 GIL · 执行字节码</text>
+<rect x="148" y="226" width="222.10000000000002" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="259.05" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">醒着但干瞪眼（等待 GIL）</text>
+<rect x="370.1" y="162" width="16.099999999999966" height="34" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+<rect x="386.2" y="226" width="212.90000000000003" height="34" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="492.65" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">持有 GIL · 执行字节码</text>
+<rect x="386.2" y="162" width="212.90000000000003" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="492.65" y="179" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">醒着但干瞪眼（等待 GIL）</text>
+<rect x="599.1" y="226" width="16.100000000000023" height="34" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+<rect x="615.2" y="162" width="212.89999999999998" height="34" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="721.6500000000001" y="179" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">持有 GIL · 执行字节码</text>
+<rect x="615.2" y="226" width="212.89999999999998" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="721.6500000000001" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">等待 GIL</text>
+<rect x="828.1" y="162" width="16.100000000000023" height="34" rx="3" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+<rect x="844.2" y="226" width="217.5" height="34" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="952.95" y="243" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">持有 GIL · 执行字节码</text>
+<rect x="844.2" y="162" width="217.5" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="952.95" y="179" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">等待 GIL</text>
+<g>
+  <rect x="265.5" y="139" width="223" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="377" y="148" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">switchinterval=5ms · gil_drop_request</text>
+</g>
+<text x="377" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">切锁/争抢开销</text>
+<text x="835" y="271" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">任意瞬间两核只有 1 格在真干活</text>
+<g filter="url(#sh)">
+  <rect x="40" y="332" width="1040" height="230" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+  <rect x="40.7" y="332.7" width="1038.6" height="34" rx="9" fill="#ecfdf5"/>
+  <rect x="40.7" y="354" width="1038.6" height="12.7" fill="#ecfdf5"/>
+  <rect x="50" y="339" width="57" height="20" rx="5" fill="#059669"/>
+  <text x="78.5" y="349" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">重叠并行</text>
+  <text x="116" y="349" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">场景 B：网络 I/O 等待 / 释放 GIL 的 C 扩展（真正重叠与多核并行）</text>
+  <line x1="41" y1="366.5" x2="1079" y2="366.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="893" y="338" width="173" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="979.5" y="349" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">I/O 越慢，多线程重叠收益越惊人</text>
+</g>
+<line x1="148" y1="378" x2="148" y2="532" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="148" y="546" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">0ms</text>
+<line x1="377" y1="378" x2="377" y2="532" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="377" y="546" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">5ms</text>
+<line x1="606" y1="378" x2="606" y2="532" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="606" y="546" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">10ms</text>
+<line x1="835" y1="378" x2="835" y2="532" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="835" y="546" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">15ms</text>
+<line x1="1064" y1="378" x2="1064" y2="532" stroke="#e2e8f0" stroke-width="1" stroke-dasharray=""/>
+<text x="1064" y="546" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">20ms</text>
+<text x="58" y="400" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">Core 0</text>
+<text x="58" y="416" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">Thread 1</text>
+<text x="58" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">Core 1</text>
+<text x="58" y="470" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#64748b">Thread 2</text>
+<text x="58" y="508" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#134e4a">C 扩展</text>
+<text x="58" y="523" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#115e59">NumPy/SHA</text>
+<rect x="148" y="390" width="55" height="32" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="175.5" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">发请求</text>
+<rect x="205.3" y="390" width="606.8" height="32" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="509.8" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">主动释放 GIL → 等待 OS 内核 epoll / 网卡回包（完全不占锁）</text>
+<rect x="814.4" y="390" width="66.39999999999998" height="32" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="847.4" y="406" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">解析</text>
+<rect x="205.3" y="444" width="54.89999999999998" height="32" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="232.7" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">发请求</text>
+<rect x="262.5" y="444" width="618.3" height="32" rx="5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+<text x="571.6" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">无须等 5ms 立刻接过 GIL 发起请求 → 再次释放 GIL（与上方 I/O 彻底重叠！）</text>
+<rect x="883.1" y="444" width="66.39999999999998" height="32" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+<text x="916.1" y="460" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">解析</text>
+<line x1="203" y1="423" x2="221.3" y2="443" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="262.5" y="384" width="549.6" height="98" rx="6" fill="none" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5 3"/>
+<g>
+  <rect x="953.3" y="422" width="84" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="995.3" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">时间重叠省一半</text>
+</g>
+<rect x="148" y="497" width="913.7" height="28" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3"/>
+<text x="604.6" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#134e4a">NumPy / hashlib SHA-256 / PyTorch（Py_BEGIN_ALLOW_THREADS 释放 GIL）→ 多核同时满载真并行！</text>
+  <line x1="32" y1="578" x2="1088" y2="578" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="598" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">口诀：纯 Python CPU 密集 → 多进程 / Free-Threading；网络 I/O 密集 → 多线程 / asyncio；重数值计算 → C/Rust 扩展自动释放 GIL。</text>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">跨服务调用的「网络三态」陷阱：超时背后的三种真相</title>
+  <desc id="desc">打破“超时 = 失败”的致命直觉，理解分布式事务与幂等为何全围绕第三态展开</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">请求时序对照</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">跨服务调用的「网络三态」陷阱：超时背后的三种真相</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打破“超时 = 失败”的致命直觉，理解分布式事务与幂等为何全围绕第三态展开</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="34" y="120" width="204" height="332" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1.4"/>
+</g><text x="136" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#fff">订单服务</text>
+<text x="136" y="238" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#94a3b8">(Caller)</text>
+<text x="136" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="42" font-weight="700" fill="#fbbf24">?</text>
+<text x="136" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#cbd5e1">客户端视角完全相同：</text>
+<text x="136" y="310" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#f87171">Read Timeout (3s)</text><g filter="url(#sh)">
+  <rect x="268" y="114" width="604" height="102" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+</g><text x="286" y="136" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">泳道 A：请求在去程丢失</text><line x1="286" y1="176" x2="530" y2="176" stroke="#64748b" stroke-width="2.2" stroke-dasharray="5 3"/><g>
+  <rect x="458" y="164" width="204" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">× 半路丢包（未抵达钱包）</text>
+</g><g filter="url(#sh)">
+  <rect x="896" y="114" width="190" height="102" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+</g><text x="991" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#475569">钱包服务 (DB)</text>
+<text x="991" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">余额 = 100（未扣）</text><g filter="url(#sh)">
+  <rect x="268" y="236" width="604" height="102" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+</g><text x="286" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">泳道 B：对方慢处理 / GC 停顿</text><line x1="286" y1="288" x2="856" y2="288" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/><g>
+  <rect x="419" y="301" width="302" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="570" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">第 5 秒才执行完 SQL（订单早已 3s 超时撤退）</text>
+</g><g filter="url(#sh)">
+  <rect x="896" y="236" width="190" height="102" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+</g><text x="991" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#475569">钱包服务 (DB)</text>
+<text x="991" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">延迟后变 0（已扣）</text><g filter="url(#sh)">
+  <rect x="268" y="358" width="604" height="102" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+</g><text x="286" y="380" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">泳道 C：回包在返程丢失</text><line x1="286" y1="404" x2="856" y2="404" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/><line x1="856" y1="432" x2="560" y2="432" stroke="#be123c" stroke-width="2.2" stroke-dasharray="5 3"/><g>
+  <rect x="412" y="421" width="256" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="540" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">COMMIT 成功！绿色 OK 回包半路撞碎 ×</text>
+</g><g filter="url(#sh)">
+  <rect x="896" y="358" width="190" height="102" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+</g><text x="991" y="396" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#475569">钱包服务 (DB)</text>
+<text x="991" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">余额 = 0（已扣）</text><rect x="34" y="482" width="1052" height="50" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/><text x="560" y="507" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">核心结论：贸然回滚会吞用户钱，贸然重试会扣两次钱！一切分布式事务方案，都是在跟「超时 = 未知态」斗智斗勇。</text>
+  
+</svg>

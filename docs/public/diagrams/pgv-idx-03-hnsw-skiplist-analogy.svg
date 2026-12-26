@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">从 Redis 跳表（1D）类比过渡到 HNSW 多层导航小世界图</title>
+  <desc id="desc">高层稀疏长边快速空降，底层密集短边带优先队列（ef_search）精细搜寻</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">多层图网</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">从 Redis 跳表（1D）类比过渡到 HNSW 多层导航小世界图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">高层稀疏长边快速空降，底层密集短边带优先队列（ef_search）精细搜寻</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Left: 1D Redis SkipList analogy -->
+  <g filter="url(#sh)">
+  <rect x="36" y="112" width="288" height="362" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="36.7" y="112.7" width="286.6" height="36" rx="11" fill="#f1f5f9"/>
+  <rect x="36.7" y="136" width="286.6" height="12.7" fill="#f1f5f9"/>
+  <rect x="46" y="120" width="32" height="20" rx="5" fill="#475569"/>
+  <text x="62" y="130" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">1D</text>
+  <text x="197" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">类比：1D 跳表（高速公路）</text>
+  <line x1="37" y1="148.5" x2="323" y2="148.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <text x="52" y="172" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">L2 高铁</text>
+    <line x1="80" y1="196" x2="296" y2="196" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="80" cy="196" r="8" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/><circle cx="260" cy="196" r="8" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="80" y1="204" x2="80" y2="278" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="260" y1="204" x2="260" y2="278" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+  
+    <text x="52" y="262" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">L1 省道</text>
+    <line x1="80" y1="286" x2="296" y2="286" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="80" cy="286" r="8" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/><circle cx="165" cy="286" r="8" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/><circle cx="260" cy="286" r="8" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="80" y1="294" x2="80" y2="368" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="165" y1="294" x2="165" y2="368" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="260" y1="294" x2="260" y2="368" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+  
+    <text x="52" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">L0 村道</text>
+    <line x1="80" y1="376" x2="296" y2="376" stroke="#cbd5e1" stroke-width="1.5"/>
+    <circle cx="80" cy="376" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><circle cx="120" cy="376" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><circle cx="165" cy="376" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><circle cx="210" cy="376" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><circle cx="260" cy="376" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/><circle cx="296" cy="376" r="8" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+    
+  
+  <line x1="88" y1="196" x2="252" y2="196" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <line x1="260" y1="204" x2="260" y2="368" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <line x1="268" y1="376" x2="288" y2="376" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <text x="180" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">高层跨大步快速逼近</text>
+  <text x="180" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#64748b">底层短步精确定位目标</text>
+
+  <!-- Arrow between analogy and HNSW -->
+  <line x1="328" y1="286" x2="356" y2="286" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arr-teal)"/>
+
+  <!-- Right: HNSW 3D layers -->
+  
+      <polygon points="360,200 450,148 1046,148 956,200" fill="#eef2ff" fill-opacity="0.92" stroke="#6366f1" stroke-width="1.8"/>
+      <g>
+  <rect x="422" y="158" width="77" height="22" rx="11" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="460.5" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Layer 2 顶层</text>
+</g>
+      <text x="422" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#312e81">稀疏高铁网（节点最少）</text>
+      <line x1="520" y1="174" x2="690" y2="152" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="690" y1="152" x2="810" y2="176" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="810" y1="176" x2="926" y2="158" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="520" y1="174" x2="810" y2="176" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="520" y1="174" x2="926" y2="158" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arr-am)"/>
+      
+      <circle cx="520" cy="174" r="7" fill="#4338ca" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="520" y="159" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#312e81">Entry Point</text>
+      
+    
+      <circle cx="690" cy="152" r="5" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="810" cy="176" r="5" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="926" cy="158" r="5" fill="#6366f1" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+    
+  
+      <polygon points="360,312 450,260 1046,260 956,312" fill="#f0f9ff" fill-opacity="0.92" stroke="#0284c7" stroke-width="1.8"/>
+      <g>
+  <rect x="422" y="270" width="77" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="460.5" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Layer 1 中层</text>
+</g>
+      <text x="422" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0c4a6e">省道网（节点增多）</text>
+      <line x1="496" y1="286" x2="586" y2="272" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="586" y1="272" x2="690" y2="276" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="690" y1="276" x2="760" y2="294" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="760" y1="294" x2="830" y2="274" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="830" y1="274" x2="912" y2="284" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="912" y1="284" x2="966" y2="270" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="586" y1="272" x2="830" y2="274" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="690" y1="276" x2="912" y2="284" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="912" y1="284" x2="966" y2="270" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arr-am)"/>
+      
+      <circle cx="496" cy="286" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="586" cy="272" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="690" cy="276" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="760" cy="294" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="830" cy="274" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="912" cy="284" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="966" cy="270" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+    
+  
+      <polygon points="360,434 450,382 1046,382 956,434" fill="#ecfdf5" fill-opacity="0.92" stroke="#059669" stroke-width="1.8"/>
+      <g>
+  <rect x="422" y="392" width="77" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="460.5" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">Layer 0 底层</text>
+</g>
+      <text x="422" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#064e3b">全量 100% 节点 · 连边上限 2×m</text>
+      <line x1="470" y1="408" x2="520" y2="392" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="520" y1="392" x2="566" y2="412" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="566" y1="412" x2="612" y2="394" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="612" y1="394" x2="656" y2="410" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="656" y1="410" x2="704" y2="396" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="704" y1="396" x2="748" y2="414" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="748" y1="414" x2="790" y2="390" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="790" y1="390" x2="836" y2="412" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="836" y1="412" x2="876" y2="394" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="876" y1="394" x2="918" y2="410" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="918" y1="410" x2="954" y2="398" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="520" y1="392" x2="656" y2="410" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="704" y1="396" x2="836" y2="412" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="790" y1="390" x2="918" y2="410" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="836" y1="412" x2="954" y2="398" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="876" y1="394" x2="918" y2="410" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arr-am)"/><line x1="918" y1="410" x2="954" y2="398" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arr-am)"/>
+      
+      <circle cx="470" cy="408" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="520" cy="392" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="566" cy="412" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="612" cy="394" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="656" cy="410" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="704" cy="396" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="748" cy="414" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="790" cy="390" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="836" cy="412" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="876" cy="394" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="918" cy="410" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+      
+      
+    
+      <circle cx="954" cy="398" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+      
+      <text x="968" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#881337">Q 目标</text>
+    
+    
+
+  <!-- Vertical drop arrows between layers -->
+  <line x1="926" y1="165" x2="912" y2="277" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+  <line x1="966" y1="277" x2="918" y2="402" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-am)"/>
+
+  <rect x="36" y="492" width="1044" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="509" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">节点最高层数抽签规则（指数衰减概率）</text>
+<text x="48" y="529" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#92400e">每个新节点插入时按指数衰减概率随机决定它能升到第几层（就像抛硬币决定跳表高度），绝大多数老老实实待在 Layer 0！</text>
+
+  
+</svg>

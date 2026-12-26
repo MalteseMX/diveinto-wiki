@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">一次性 list 爆内存 vs 生成器 yield 惰性流水线</title>
+  <desc id="desc">直观建立「造整座山再吃」vs「要一口做一口」的流式计算直觉，同时埋下 asyncio 协程的伏笔</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一次性 list 爆内存 vs 生成器 yield 惰性流水线</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">直观建立「造整座山再吃」vs「要一口做一口」的流式计算直觉，同时埋下 asyncio 协程的伏笔</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- TOP ROW: Eager list -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="1052" height="168" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="34.9" y="102.9" width="1050.2" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="34.9" y="128" width="1050.2" height="12.9" fill="#ffe4e6"/>
+  <rect x="44" y="111" width="46" height="20" rx="5" fill="#be123c"/>
+  <text x="67" y="121" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">爆内存</text>
+  <text x="584" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">list 急切模式（Eager）：“先把整座大山造完，最后才咬 3 口”</text>
+  <line x1="35" y1="140.5" x2="1085" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="56" y="158" width="146" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="129" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">读全部 1000 万行</text>
+  <text x="129" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">readlines()</text>
+
+  <line x1="202" y1="191" x2="230" y2="191" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <!-- Giant red reservoir 1 -->
+  <rect x="234" y="150" width="212" height="82" rx="10" fill="#fecdd3" stroke="#be123c" stroke-width="2"/>
+  <rect x="242" y="164" width="196" height="58" rx="6" fill="#be123c"/>
+  <text x="340" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">巨大内存水库 #1</text>
+  <text x="340" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#fecdd3">[全装入 7.65MB+ / GB 级]</text>
+
+  <line x1="448" y1="191" x2="476" y2="191" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <rect x="480" y="158" width="92" height="66" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="526" y="191" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">全部过滤</text>
+
+  <line x1="572" y1="191" x2="600" y2="191" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <!-- Giant red reservoir 2 -->
+  <rect x="604" y="150" width="196" height="82" rx="10" fill="#fecdd3" stroke="#be123c" stroke-width="2"/>
+  <rect x="612" y="164" width="180" height="58" rx="6" fill="#be123c"/>
+  <text x="702" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#ffffff">巨大内存水库 #2</text>
+  <text x="702" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#fecdd3">[二次拷贝翻倍!]</text>
+
+  <line x1="802" y1="191" x2="830" y2="191" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <rect x="834" y="158" width="120" height="66" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="894" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">只取前 3 条</text>
+  <text x="894" y="202" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#9f1239">res[:3]</text>
+
+  <g>
+  <rect x="982" y="176" width="72" height="30" rx="15" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="1018" y="191" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">OOM!</text>
+</g>
+  <text x="560" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">浪费警告：前面 9,999,997 条全白读、白解析、白占内存，大日志直接把容器炸爆！</text>
+
+  <!-- BOTTOM ROW: Lazy yield pipeline -->
+  <g filter="url(#sh)">
+  <rect x="34" y="292" width="1052" height="192" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <rect x="34.9" y="292.9" width="1050.2" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="34.9" y="318" width="1050.2" height="12.9" fill="#d1fae5"/>
+  <rect x="44" y="301" width="67" height="20" rx="5" fill="#047857"/>
+  <text x="77.5" y="311" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">O(1) 内存</text>
+  <text x="594.5" y="311" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">yield 生成器惰性模式（Lazy）：“要一口做一口，管道里永远只躺着 1 条数据”</text>
+  <line x1="35" y1="330.5" x2="1085" y2="330.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Top pull arrow (RIGHT -> LEFT) -->
+  <line x1="874" y1="354" x2="124" y2="354" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="340.5" y="343.5" width="317" height="21" rx="10.5" fill="#ffffff" stroke="#0d9488" stroke-width="1"/>
+  <text x="499" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#134e4a">←  每次 next() 按需从右向左 PULL 1 条数据（共拉 3 次即刻收工！）</text>
+</g>
+
+  <!-- 4 compact pipeline nodes -->
+  
+    <rect x="58" y="380" width="170" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <text x="143" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">read_lines()</text>
+    <text x="143" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">yield 1 行</text>
+    <line x1="228" y1="413" x2="278" y2="413" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/><g>
+  <rect x="238" y="384.5" width="30" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="253" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">1条</text>
+</g>
+    <rect x="278" y="380" width="170" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <text x="363" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">filter_err()</text>
+    <text x="363" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">yield 1 条错误</text>
+    <line x1="448" y1="413" x2="498" y2="413" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/><g>
+  <rect x="458" y="384.5" width="30" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="473" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">1条</text>
+</g>
+    <rect x="498" y="380" width="170" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <text x="583" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">parse_json()</text>
+    <text x="583" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">yield 1 个 dict</text>
+    <line x1="668" y1="413" x2="718" y2="413" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/><g>
+  <rect x="678" y="384.5" width="30" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="693" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">1条</text>
+</g>
+    <rect x="718" y="380" width="170" height="66" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <text x="803" y="403" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">islice(..., 3)</text>
+    <text x="803" y="425" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#047857">集满 3 条就停!</text>
+    
+
+  <!-- Memory badge on far right -->
+  <rect x="908" y="380" width="158" height="66" rx="9" fill="#047857"/>
+  <text x="987" y="401" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">gen 对象自身 216 B</text>
+  <text x="987" y="421" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fde047">峰值内存仅 0.38 KB!</text>
+  <text x="987" y="437" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#a7f3d0">稳如老狗</text>
+
+  <text x="560" y="465" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">每次 yield 就像按下了「暂停键」，保留当前栈帧与局部变量位置；下次 next() 再原地恢复执行！</text>
+
+  <!-- Bottom Easter egg note -->
+  <rect x="34" y="502" width="1052" height="50" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="48" y="515" width="78" height="24" rx="12" fill="#38bdf8" stroke="#38bdf8" stroke-width="1"/>
+  <text x="87" y="527" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">通往 asyncio</text>
+</g>
+  <text x="162" y="527" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#f8fafc">记住这个「暂停栈帧 + 恢复执行」的超能力！Python 的 async / await 协程，正是从生成器 yield 进化而来的！</text>
+  
+  
+</svg>

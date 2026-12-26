@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="t desc">
+  <title id="t">ES 四级冷热分层架构（Hot-Warm-Cold-Frozen）与 ILM 自动流转全景</title>
+  <desc id="desc">把 80% 写入集中在 3% 热点数据上，让百 TB 级日志平台兼顾“写入不抖动 + 查询够快 + 账单暴降”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="576" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="574.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">ILM 分层</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">ES 四级冷热分层架构（Hot-Warm-Cold-Frozen）与 ILM 自动流转全景</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把 80% 写入集中在 3% 热点数据上，让百 TB 级日志平台兼顾“写入不抖动 + 查询够快 + 账单暴降”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g>
+  <rect x="32" y="103" width="224" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="144" y="116" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">⬇ Write Alias: logs-app-write</text>
+</g>
+<line x1="144" y1="129" x2="144" y2="162" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="294" y="102" width="786" height="30" rx="15" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="687" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">🔍 Read Alias / Data Stream：透明覆盖全部所需层级，上层查询代码零感知！</text>
+<line x1="374" y1="132" x2="374" y2="162" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-sk)"/>
+<line x1="604" y1="132" x2="604" y2="162" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-sk)"/>
+<line x1="834" y1="132" x2="834" y2="162" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="166" width="214" height="228" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="36.9" y="166.9" width="212.2" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="36.9" y="192" width="212.2" height="12.9" fill="#ffe4e6"/>
+  <text x="143" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.6" font-weight="700" fill="#881337">🔥 Hot（0~3 天）</text>
+  <line x1="37" y1="204.5" x2="249" y2="204.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="66" y="214" width="154" height="24" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1"/>
+  <text x="143" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">⚡ NVMe SSD 高速盘</text>
+</g>
+<text x="52" y="264" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">• 承担全部实时写入</text>
+<text x="52" y="282" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">• 高频最近日志检索</text>
+<text x="52" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#9f1239">• Rollover 触发条件：</text>
+<text x="52" y="318" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">  单主分片 ≥ 50GB</text>
+<text x="52" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">  或存活满 1 天</text>
+<line x1="250" y1="274" x2="274" y2="274" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+<g filter="url(#sh)">
+  <rect x="278" y="182" width="204" height="212" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="278.85" y="182.85" width="202.3" height="36" rx="11" fill="#fef3c7"/>
+  <rect x="278.85" y="206" width="202.3" height="12.85" fill="#fef3c7"/>
+  <text x="380" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">🌤 Warm（3~14 天）</text>
+  <line x1="279" y1="218.5" x2="481" y2="218.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="307" y="228" width="146" height="24" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="380" y="240" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">💾 普通 SSD</text>
+</g>
+<text x="294" y="274" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">• 只读状态（不再写入）</text>
+<text x="294" y="292" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">• forcemerge(1 seg)</text>
+<text x="294" y="310" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">• shrink 缩减主分片数</text>
+<text x="294" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">• 内存与文件句柄大幅下降</text>
+<line x1="482" y1="282" x2="506" y2="282" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="510" y="198" width="200" height="196" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+  <rect x="510.85" y="198.85" width="198.3" height="36" rx="11" fill="#e0f2fe"/>
+  <rect x="510.85" y="222" width="198.3" height="12.85" fill="#e0f2fe"/>
+  <text x="610" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">❄️ Cold（14~90 天）</text>
+  <line x1="511" y1="234.5" x2="709" y2="234.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="537" y="244" width="146" height="24" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="610" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">🗄 大容量 HDD/SSD</text>
+</g>
+<text x="526" y="290" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">• 低副本 / 降级归档</text>
+<text x="526" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">• best_compression 压缩</text>
+<text x="526" y="326" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">• 偶尔用于排障回溯</text>
+<text x="526" y="344" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#0369a1">• 成本远低于热节点</text>
+<line x1="710" y1="292" x2="734" y2="292" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arr-in)"/>
+<g filter="url(#sh)">
+  <rect x="738" y="214" width="214" height="180" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="738.85" y="214.85" width="212.3" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="738.85" y="238" width="212.3" height="12.85" fill="#e0e7ff"/>
+  <text x="845" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">🧊 Frozen（90~365 天）</text>
+  <line x1="739" y1="250.5" x2="951" y2="250.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="764" y="256" width="162" height="24" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="845" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">☁️ 对象存储 S3 / OSS</text>
+</g>
+<text x="754" y="300" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#4338ca">• Searchable Snapshots</text>
+<text x="754" y="317.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#4338ca">• 本地仅保留极薄缓存条</text>
+<text x="754" y="335" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#4338ca">• 查询时按需从云端拉块</text>
+<text x="754" y="352.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#4338ca">• 账单暴降 80%~90%!</text>
+<line x1="952" y1="304" x2="978" y2="304" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+<rect x="982" y="246" width="102" height="148" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="1033" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="22" font-weight="400" fill="#1e293b">🗑</text>
+<text x="1033" y="326" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#1e293b">Delete</text>
+<text x="1033" y="350" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#64748b">&gt; 365 天</text>
+<text x="1033" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">自动清除</text>
+<defs>
+      <linearGradient id="costGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#e11d48"/>
+        <stop offset="50%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#059669"/>
+      </linearGradient>
+      <linearGradient id="latGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#059669"/>
+        <stop offset="50%" stop-color="#0284c7"/>
+        <stop offset="100%" stop-color="#6366f1"/>
+      </linearGradient>
+    </defs>
+<rect x="36" y="422" width="1048" height="104" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="56" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#334155">存储成本（$$$ → $）：</text>
+<rect x="218" y="443" width="760" height="22" rx="11" fill="url(#costGrad)" opacity="0.88"/>
+<text x="256" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">$$$ 最贵（NVMe 全内存热缓存）</text>
+<text x="940" y="454" text-anchor="end" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">$ 极低（S3/OSS 冷存）</text>
+<text x="56" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#334155">查询延迟（ms → s）：</text>
+<rect x="218" y="485" width="760" height="22" rx="11" fill="url(#latGrad)" opacity="0.88"/>
+<text x="256" y="496" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">毫秒级响应（10~50ms）</text>
+<text x="940" y="496" text-anchor="end" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">秒级响应（1~10s 可接受）</text>
+  <line x1="32" y1="534" x2="1088" y2="534" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="554" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">现代 ES 最佳实践：用 Data Stream + ILM 托管滚动索引生命周期，绝不再写人工 cron 脚本删旧索引。</text>
+</svg>

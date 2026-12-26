@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 622" width="1120" height="622" role="img" aria-labelledby="t desc">
+  <title id="t">Fork 写时复制（COW）被 ob_refcnt 击穿原理 &amp; 内存暴涨排障决策树</title>
+  <desc id="desc">打通 5 年社招视角：把对象头 ob_refcnt 与 Linux COW、Gunicorn 多进程以及内存排障彻底串联起来</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="622" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="620.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构拓扑图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Fork 写时复制（COW）被 ob_refcnt 击穿原理 &amp; 内存暴涨排障决策树</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通 5 年社招视角：把对象头 ob_refcnt 与 Linux COW、Gunicorn 多进程以及内存排障彻底串联起来</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- TOP HALF: Fork COW destroyed by ob_refcnt -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="1052" height="248" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+  <rect x="34.85" y="102.85" width="1050.3" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="34.85" y="128" width="1050.3" height="12.85" fill="#f1f5f9"/>
+  <text x="560" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">上半场：Gunicorn 多进程 fork() 写时复制（COW）如何被「只读」的 ob_refcnt 击穿？</text>
+  <line x1="35" y1="140.5" x2="1085" y2="140.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Parent Master -->
+  <rect x="56" y="158" width="212" height="104" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="162" y="180" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">Gunicorn Master</text>
+  <text x="162" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#0369a1">加载大配置/词表/模型</text>
+  <rect x="78" y="216" width="168" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="162" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">共享物理页 Page #42</text>
+
+  <!-- fork arrows -->
+  <path d="M 268 190 L 348 178" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <path d="M 268 232 L 348 244" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="283" y="200.5" width="50" height="19" rx="9.5" fill="#ffffff" stroke="#0284c7" stroke-width="1"/>
+  <text x="308" y="210" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">fork()</text>
+</g>
+
+  <!-- Worker 1 & Worker 2 -->
+  <rect x="352" y="152" width="186" height="52" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="445" y="170" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">Worker 1 (子进程)</text>
+  <text x="445" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">只读访问 big_list[0]</text>
+
+  <rect x="352" y="216" width="186" height="52" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="445" y="234" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">Worker 2 (子进程)</text>
+  <text x="445" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">只读访问 big_list[0]</text>
+
+  <!-- COW dirty write trigger -->
+  <line x1="538" y1="178" x2="594" y2="194" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+  <line x1="538" y1="242" x2="594" y2="226" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-am)"/>
+
+  <rect x="598" y="156" width="234" height="108" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+  <text x="715" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">⚡ 页分裂复制（COW!）</text>
+  <text x="614" y="204" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">• 改写了 ob_refcnt (+1/-1)</text>
+<text x="614" y="220.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">• 改写了 GC 链表 gc_prev/next</text>
+<text x="614" y="237" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">→ 物理页变脏，被 OS 复制多份!</text>
+
+  <!-- Memory blow-up consequence -->
+  <line x1="832" y1="210" x2="862" y2="210" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+  <rect x="866" y="156" width="198" height="108" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="965" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#be123c">内存瞬间翻 N 倍！</text>
+  <text x="965" y="206" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#881337">Page #42 (W1 私有副本)</text>
+  <text x="965" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#881337">Page #42 (W2 私有副本)</text>
+  <text x="965" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">8 Worker ≈ 8 倍 RSS!</text>
+
+  <!-- Industrial fix bar inside top half -->
+  <rect x="56" y="284" width="1008" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <g>
+  <rect x="70" y="297" width="56" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="98" y="309" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">工业解法</text>
+</g>
+  <text x="162" y="309" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">在 Python 3.12 之前连读对象都会写脏物理页！gc.freeze()（把老对象移出 GC 链表）+ PEP 683 不朽对象正是为此而生的工业级解法！</text>
+
+  <!-- BOTTOM HALF: 4-Step OOM Triage Pipeline -->
+  <g filter="url(#sh)">
+  <rect x="34" y="368" width="1052" height="170" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.7"/>
+  <rect x="34.85" y="368.85" width="1050.3" height="36" rx="11" fill="#ccfbf1"/>
+  <rect x="34.85" y="392" width="1050.3" height="12.85" fill="#ccfbf1"/>
+  <text x="560" y="386" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">下半场：Python 容器内存暴涨 4 步排障决策树</text>
+  <line x1="35" y1="404.5" x2="1085" y2="404.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Step 1 -->
+  <rect x="54" y="422" width="184" height="86" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+  <text x="146" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">① 容器 RSS 上涨</text>
+  <text x="146" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">接近 Pod memory limit</text>
+  <text x="146" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#9f1239">先抓监控曲线形状</text>
+
+  <line x1="238" y1="465" x2="270" y2="465" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+  <!-- Step 2 -->
+  <rect x="274" y="422" width="204" height="86" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <text x="376" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">② 平台期 vs 线性爬升?</text>
+  <text x="376" y="469" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">平台期：多为预分配/碎片/COW</text>
+  <text x="376" y="488" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#be123c">线性飙升：铁定真泄漏!</text>
+
+  <line x1="478" y1="465" x2="510" y2="465" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+
+  <!-- Step 3: Split green tool cards -->
+  <rect x="514" y="418" width="242" height="42" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+  <text x="635" y="433" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">③a tracemalloc 快照 Diff</text>
+  <text x="635" y="449" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">排查 Python 堆对象分配行号</text>
+
+  <rect x="514" y="468" width="242" height="42" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+  <text x="635" y="483" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">③b memray 火焰图剖析</text>
+  <text x="635" y="499" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#047857">连 C/native 扩展堆一并抓现行!</text>
+
+  <line x1="756" y1="465" x2="788" y2="465" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 4: Root Causes -->
+  <rect x="792" y="418" width="274" height="92" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="929" y="436" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0f172a">④ 定位高频四大根因</text>
+  <text x="806" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#334155">• 无界全局 dict/list 缓存（缺 TTL/LRU）</text>
+<text x="806" y="473.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#334155">• 类方法裸贴 @lru_cache 钉死 self!</text>
+<text x="806" y="489" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#334155">• 跨代循环引用 / COW 脏页复制</text>
+
+  <!-- Bottom Red Rule -->
+  <rect x="34" y="556" width="1052" height="44" rx="10" fill="#be123c"/>
+  <g>
+  <rect x="50" y="567" width="56" height="22" rx="11" fill="#fde047" stroke="#fde047" stroke-width="1"/>
+  <text x="78" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0f172a">防坑红线</text>
+</g>
+  <text x="142" y="578" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#ffffff">严禁在类实例方法上裸贴 @lru_cache！它把 self 当缓存键永久钉死在全局字典里，导致整只对象（连同连接/大数组）永远无法释放！</text>
+  
+  
+</svg>

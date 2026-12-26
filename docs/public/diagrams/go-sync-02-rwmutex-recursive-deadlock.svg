@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">sync.RWMutex 恐怖三角死锁：同一协程递归 RLock 遇上等待中的 Lock</title>
+  <desc id="desc">彻底看透「读锁明明能共享，怎么自己拿完读锁再拿一次就把全服务卡死了」</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴并发图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">sync.RWMutex 恐怖三角死锁：同一协程递归 RLock 遇上等待中的 Lock</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底看透「读锁明明能共享，怎么自己拿完读锁再拿一次就把全服务卡死了」</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Time column guides -->
+  <line x1="278" y1="126" x2="278" y2="430" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="472" y1="126" x2="472" y2="430" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="668" y1="126" x2="668" y2="430" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="870" y1="126" x2="870" y2="430" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <g>
+  <rect x="255" y="111" width="46" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="278" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#064e3b">t1</text>
+</g>
+  <g>
+  <rect x="449" y="111" width="46" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="472" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">t2</text>
+</g>
+  <g>
+  <rect x="645" y="111" width="46" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="668" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#881337">t3</text>
+</g>
+  <g>
+  <rect x="947" y="111" width="82" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="988" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">t4 · 死锁</text>
+</g>
+
+  <!-- Lane Labels (Left column) -->
+  <rect x="38" y="155" width="162" height="60" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="119" y="177" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">协程 G1</text>
+  <text x="119" y="197" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">（递归读操作）</text>
+
+  <rect x="38" y="248" width="162" height="60" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="119" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">协程 W</text>
+  <text x="119" y="290" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">（写者想拿写锁）</text>
+
+  <rect x="38" y="340" width="162" height="68" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="119" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#1e293b">RWMutex 状态</text>
+  <text x="119" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">readerCount 计数器</text>
+
+  <!-- Horizontal lane baselines -->
+  <line x1="208" y1="185" x2="884" y2="185" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+  <line x1="208" y1="278" x2="884" y2="278" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+  <line x1="208" y1="374" x2="1072" y2="374" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- G1 holding first RLock bar -->
+  <rect x="278" y="171" width="390" height="28" rx="6" fill="#0284c7" fill-opacity="0.18" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="473" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">持有第 1 把 RLock（未释放！）</text>
+
+  <!-- t1: G1 RLock #1 -->
+  <g>
+  <rect x="238" y="138" width="80" height="22" rx="11" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="278" y="149" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">① RLock() 成功</text>
+</g>
+  <line x1="278" y1="199" x2="278" y2="348" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <rect x="212" y="352" width="132" height="44" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="278" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">readerCount = 1</text>
+  <text x="278" y="386" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">无写者等待</text>
+
+  <!-- t2: W calls Lock() -> hangs red signboard -->
+  <g>
+  <rect x="430" y="231" width="84" height="22" rx="11" fill="#d97706" stroke="#b45309" stroke-width="1"/>
+  <text x="472" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">② Lock() 尝试写</text>
+</g>
+  <rect x="472" y="264" width="398" height="28" rx="6" fill="#f59e0b" fill-opacity="0.24" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="671" y="278" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">挂红牌阻塞中：等 G1 放读锁！</text>
+  <line x1="472" y1="292" x2="472" y2="346" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+  <rect x="392" y="348" width="160" height="52" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="472" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">🚩 有写者等待中!</text>
+  <text x="472" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#9f1239">readerCount &lt; 0 (防写饿)</text>
+
+  <!-- t3: G1 calls RLock #2 -> sees red signboard -> blocked behind W! -->
+  <g>
+  <rect x="620" y="138" width="96" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="668" y="149" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">③ 递归 RLock() #2</text>
+</g>
+  <rect x="668" y="171" width="202" height="28" rx="6" fill="#e11d48" fill-opacity="0.2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="769" y="185" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">强制阻塞在 W 后!</text>
+  <line x1="668" y1="199" x2="668" y2="346" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+  <rect x="592" y="348" width="152" height="52" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="668" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">看到红牌 → 拦截新读</text>
+  <text x="668" y="386" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">把 G1 挂进等待队列</text>
+
+  <!-- Deadlock triangle badge cleanly separated right of t4! -->
+  <line x1="874" y1="185" x2="896" y2="185" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <line x1="874" y1="278" x2="896" y2="278" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g filter="url(#sh)">
+  <rect x="898" y="150" width="180" height="170" rx="12" fill="#881337" stroke="#4c0519" stroke-width="2"/>
+</g>
+  <text x="988" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffffff">🔒 永久死锁</text>
+  <text x="988" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fecdd3">G1 等 W 写完</text>
+  <text x="988" y="234" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#fda4af">⇅ 互相干瞪眼</text>
+  <text x="988" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fecdd3">W 等 G1 放第 1 把</text>
+  <g>
+  <rect x="927" y="281" width="122" height="22" rx="11" fill="#e11d48" stroke="#fff" stroke-width="1"/>
+  <text x="988" y="292" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#fff">100% 必死无解</text>
+</g>
+
+  <!-- Bottom note explaining Go's anti-starvation rule + fix -->
+  <rect x="38" y="446" width="1044" height="104" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="50" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">为什么 Go 要“禁止新读锁插队”？生产怎么 100% 根治这种三角死锁？</text>
+<text x="50" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#115e59">• 机制初衷：如果允许新读锁无限插队，连续不断的高并发读请求会让写者 W 永远拿不到锁（写饥饿），所以 Go 用 readerCount 减去 rwmutexMaxReaders 立红牌拦住新读锁。</text>
+<text x="50" y="499.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#115e59">• 隐藏杀伤：线上低并发压测永远不复现（因为没撞上 t2 的写者 W），一上线偶发写入就全服务卡死！</text>
+<text x="50" y="516" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#065f46">• 绿色铁律：对外导出函数负责加锁，内部复用逻辑统一拆成无锁私有函数 xxxLocked()，绝不嵌套重复 RLock()！</text>
+  
+  
+</svg>

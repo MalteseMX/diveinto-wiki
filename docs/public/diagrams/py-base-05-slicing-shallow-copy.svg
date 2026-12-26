@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 598" width="1120" height="598" role="img" aria-labelledby="t desc">
+  <title id="t">切片浅拷贝 orig[:] 与边遍历边 remove 漏删元素的下标错位机理</title>
+  <desc id="desc">同时打通「浅拷贝共享内层对象」与「删除左移导致隐藏迭代器跳过紧邻偶数」两大高频事故</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="598" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="596.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">切片浅拷贝 orig[:] 与边遍历边 remove 漏删元素的下标错位机理</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">同时打通「浅拷贝共享内层对象」与「删除左移导致隐藏迭代器跳过紧邻偶数」两大高频事故</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- TOP HALF: orig[:] shallow copy -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="1052" height="178" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="34.8" y="102.8" width="1050.4" height="36" rx="11" fill="#e0e7ff"/>
+  <rect x="34.8" y="126" width="1050.4" height="12.8" fill="#e0e7ff"/>
+  <text x="560" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#312e81">上半场：切片浅拷贝 copied = orig[:] 只复制第一层指针（内层依然共享！）</text>
+  <line x1="35" y1="138.5" x2="1085" y2="138.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- orig -->
+  <text x="56" y="162" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">orig @ 0xA000</text>
+  <rect x="56" y="174" width="68" height="36" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="90" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">[0] ptr</text><rect x="130" y="174" width="68" height="36" rx="5" fill="#eef2ff" stroke="#6366f1"/><text x="164" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#312e81">[1] ptr</text><rect x="204" y="174" width="68" height="36" rx="5" fill="#eef2ff" stroke="#6366f1"/><text x="238" y="192" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#312e81">[2] ptr</text>
+
+  <!-- copied -->
+  <text x="56" y="229" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#134e4a">copied @ 0xB000  (id 不同)</text>
+  <rect x="56" y="238" width="68" height="32" rx="5" fill="#ffe4e6" stroke="#e11d48"/><text x="90" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#881337">[0] ptr</text><rect x="130" y="238" width="68" height="32" rx="5" fill="#f0fdfa" stroke="#0d9488"/><text x="164" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">[1] ptr</text><rect x="204" y="238" width="68" height="32" rx="5" fill="#f0fdfa" stroke="#0d9488"/><text x="238" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">[2] ptr</text>
+
+  <!-- Converging red arrows from [0] to shared [1, 99] -->
+  <path d="M 124 174 Q 240 132 456 172" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <path d="M 90 270 L 90 273 Q 270 273 456 218" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="307" y="149" width="98" height="18" rx="9" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="356" y="158" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#ffffff">共享同一内层对象！</text>
+</g>
+
+  <!-- Shared inner lists -->
+  <rect x="460" y="162" width="186" height="66" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="553" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#9f1239">list @ 0xC100</text>
+  <text x="553" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#be123c">[1]  →  [1, 99]</text>
+
+  <rect x="668" y="162" width="108" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="722" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">0xC200</text>
+  <text x="722" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#334155">[2]</text>
+
+  <rect x="792" y="162" width="108" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="846" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#64748b">0xC300</text>
+  <text x="846" y="205" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#334155">[3]</text>
+
+  <rect x="916" y="158" width="152" height="98" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="928" y="175" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#312e81">实测结果</text>
+<text x="928" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">copied[0].append(99)</text>
+<text x="928" y="211.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">→ orig 也会看到</text>
+<text x="928" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">  [[1, 99], [2], [3]]</text>
+<text x="928" y="244.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.9" font-weight="400" fill="#4338ca">深层隔离须 deepcopy</text>
+
+  <!-- BOTTOM HALF: remove() during iteration 3 frames -->
+  <g filter="url(#sh)">
+  <rect x="34" y="298" width="1052" height="208" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="34.8" y="298.8" width="1050.4" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="34.8" y="322" width="1050.4" height="12.8" fill="#ffe4e6"/>
+  <text x="560" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">下半场：边遍历边 remove() 漏删惨案（隐藏迭代器下标 idx 不会跟着左移！）</text>
+  <line x1="35" y1="334.5" x2="1085" y2="334.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Frame 1 -->
+  <rect x="52" y="350" width="306" height="140" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <g>
+  <rect x="64" y="360" width="125" height="20" rx="10" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="126.5" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#ffffff">帧 ①  idx = 0 读取 2</text>
+</g>
+  <rect x="66" y="394" width="60" height="36" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/><text x="96" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#be123c">2</text><text x="96" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[0]</text><rect x="134" y="394" width="60" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/><text x="164" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#334155">4</text><text x="164" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[1]</text><rect x="202" y="394" width="60" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/><text x="232" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#334155">6</text><text x="232" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[2]</text><rect x="270" y="394" width="60" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/><text x="300" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#334155">8</text><text x="300" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="400" fill="#64748b">[3]</text>
+  <text x="205" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">删除 2 → 后面元素全体左移变成 [4, 6, 8]!</text>
+
+  <line x1="360" y1="420" x2="392" y2="420" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <!-- Frame 2 -->
+  <rect x="395" y="350" width="318" height="140" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <g>
+  <rect x="407" y="360" width="169" height="20" rx="10" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="491.5" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#ffffff">帧 ②  idx = 1 跨过 4，读到 6!</text>
+</g>
+  <rect x="422" y="394" width="70" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2"/><text x="457" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">4</text><text x="457" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#be123c">[0] 被跳过!</text><rect x="508" y="394" width="70" height="36" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="2" /><text x="543" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#be123c">6</text><text x="543" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">[1]</text><rect x="594" y="394" width="70" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" /><text x="629" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#334155">8</text><text x="629" y="441" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">[2]</text>
+  <text x="554" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">删除 6 → 数组继续左移变成 [4, 8]</text>
+
+  <line x1="715" y1="420" x2="747" y2="420" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+
+  <!-- Frame 3 -->
+  <rect x="750" y="350" width="318" height="140" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <g>
+  <rect x="762" y="360" width="167" height="20" rx="10" fill="#475569" stroke="#475569" stroke-width="1"/>
+  <text x="845.5" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#ffffff">帧 ③  idx = 2 越界 · 循环结束</text>
+</g>
+  <rect x="792" y="394" width="76" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/><text x="830" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">4</text><text x="830" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">[0] 漏删</text><rect x="886" y="394" width="76" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/><text x="924" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.6" font-weight="700" fill="#78350f">8</text><text x="924" y="441" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">[1] 漏删</text>
+  <rect x="978" y="394" width="70" height="36" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+    <text x="1013" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#94a3b8">越界停</text>
+  <text x="909" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#be123c">最终惨剧：遗留 [4, 8]（漏删整整一半！）</text>
+
+  <!-- Bottom Green Fix -->
+  <rect x="34" y="524" width="1052" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <g>
+  <rect x="48" y="537" width="58" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="77" y="549" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">绿色正解</text>
+</g>
+  <text x="140" y="549" text-anchor="start" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">永远不要边遍历边原地删改列表！用列表推导式过滤生成新列表：[n for n in nums if n % 2 != 0]</text>
+  
+  
+</svg>

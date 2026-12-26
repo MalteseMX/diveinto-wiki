@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" role="img" aria-labelledby="t desc">
+  <title id="t">M×N 胶水代码地狱 vs MCP（AI 界 USB-C）标准化三角架构</title>
+  <desc id="desc">一秒看懂 MCP 怎么把 16 条定制连线收敛成标准插口，以及 Host / Client / Server 各自干什么活</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="538.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比与架构图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">M×N 胶水代码地狱 vs MCP（AI 界 USB-C）标准化三角架构</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一秒看懂 MCP 怎么把 16 条定制连线收敛成标准插口，以及 Host / Client / Server 各自干什么活</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="398" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: M x N Spaghetti Hell -->
+  <g filter="url(#sh)">
+  <rect x="44" y="116" width="416" height="368" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <rect x="44.7" y="116.7" width="414.6" height="36" rx="9" fill="#ffe4e6"/>
+  <rect x="44.7" y="140" width="414.6" height="12.7" fill="#ffe4e6"/>
+  <text x="252" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">✕ 没有 MCP：M × N 胶水代码地狱 (4×4=16 条)</text>
+  <line x1="45" y1="152.5" x2="459" y2="152.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="60" y="170" width="104" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="112" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">自研 Agent</text>
+</g>
+<g>
+  <rect x="60" y="234" width="104" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="112" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">IDE 插件</text>
+</g>
+<g>
+  <rect x="60" y="298" width="104" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="112" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">桌面端</text>
+</g>
+<g>
+  <rect x="60" y="362" width="104" height="32" rx="6" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+  <text x="112" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">客服机器人</text>
+</g>
+  <g>
+  <rect x="340" y="170" width="100" height="32" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="390" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#1e293b">GitLab</text>
+</g>
+<g>
+  <rect x="340" y="234" width="100" height="32" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="390" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#1e293b">PostgreSQL</text>
+</g>
+<g>
+  <rect x="340" y="298" width="100" height="32" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="390" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#1e293b">Sentry</text>
+</g>
+<g>
+  <rect x="340" y="362" width="100" height="32" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="390" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#1e293b">Slack</text>
+</g>
+  <line x1="164" y1="186" x2="340" y2="186" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="186" x2="340" y2="250" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="186" x2="340" y2="314" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="186" x2="340" y2="378" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="250" x2="340" y2="186" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="250" x2="340" y2="250" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="250" x2="340" y2="314" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="250" x2="340" y2="378" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="314" x2="340" y2="186" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="314" x2="340" y2="250" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="314" x2="340" y2="314" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="314" x2="340" y2="378" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="378" x2="340" y2="186" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="378" x2="340" y2="250" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="378" x2="340" y2="314" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+<line x1="164" y1="378" x2="340" y2="378" stroke="#e11d48" stroke-opacity="0.55" stroke-width="1.3"/>
+  <g>
+  <rect x="157.5" y="433" width="189" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="252" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">换个工具或换个模型，全部重写定制适配！</text>
+</g>
+
+  <!-- Right: M + N MCP Standard Architecture -->
+  <g filter="url(#sh)">
+  <rect x="486" y="116" width="590" height="368" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="486.7" y="116.7" width="588.6" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="486.7" y="140" width="588.6" height="12.7" fill="#d1fae5"/>
+  <text x="781" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">✓ 接入 MCP（AI 界 USB-C）：M + N 标准三角架构</text>
+  <line x1="487" y1="152.5" x2="1075" y2="152.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Host Box containing Client -->
+  <rect x="508" y="176" width="236" height="220" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+  <text x="626" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">MCP Host（宿主应用）</text>
+  <text x="626" y="214" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">Claude Desktop / Cursor / 企业平台</text>
+  <text x="626" y="242" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#4338ca">• UI 交互 + 对话调度</text>
+<text x="626" y="259" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#4338ca">• 最高权限人工弹窗确认</text>
+
+  <rect x="526" y="282" width="200" height="96" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="626" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">MCP Client（协议客户端）</text>
+<text x="626" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#4338ca">与每个 Server 维持 1:1</text>
+<text x="626" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#4338ca">独立 JSON-RPC 2.0 会话</text>
+<text x="626" y="363" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#4338ca">握手能力协商 · 转发请求</text>
+
+  <!-- Standardized USB-C bus lines -->
+  <line x1="726" y1="314" x2="816" y2="216" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <line x1="726" y1="330" x2="816" y2="296" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <line x1="726" y1="346" x2="816" y2="376" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="747" y="265.5" width="50" height="17" rx="8.5" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="772" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" font-weight="700" fill="#fff">MCP 标准</text>
+</g>
+
+  <!-- MCP Servers with 3 Primitives -->
+  
+    <rect x="818" y="200" width="152" height="44" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="894" y="222" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#0c4a6e">postgres-mcp</text>
+  
+
+    <rect x="818" y="280" width="152" height="44" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="894" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#134e4a">github-mcp</text>
+  
+
+    <rect x="818" y="360" width="152" height="44" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="894" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#4c1d95">slack-mcp</text>
+  
+
+  <!-- 3 Primitives badge column -->
+  <g>
+  <rect x="984" y="208" width="80" height="28" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="1024" y="222" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#78350f">Tools</text>
+</g>
+  <g>
+  <rect x="984" y="288" width="80" height="28" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="1024" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#0c4a6e">Resources</text>
+</g>
+  <g>
+  <rect x="984" y="368" width="80" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="1024" y="382" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#4c1d95">Prompts</text>
+</g>
+
+  <g>
+  <rect x="636.5" y="433" width="289" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="781" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#064e3b">每个 Server 只需写 1 次，即可插进全世界所有支持 MCP 的 Host！</text>
+</g>
+  
+  <line x1="32" y1="498" x2="1088" y2="498" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="518" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">三大原语：Tools（模型可调用的动作函数）、Resources（只读上下文数据源）、Prompts（可复用模板）。</text>
+</svg>

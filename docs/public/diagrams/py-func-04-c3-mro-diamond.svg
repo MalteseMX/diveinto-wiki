@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 574" width="1120" height="574" role="img" aria-labelledby="t desc">
+  <title id="t">菱形继承 C3 MRO 线性化：super() 调的不是父类，而是名单里的下一位</title>
+  <desc id="desc">彻底看懂为什么 D().hi() 输出 D → B → C → A，且公共祖先 A 绝不会被重复执行两次</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="574" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="572.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">菱形继承 C3 MRO 线性化：super() 调的不是父类，而是名单里的下一位</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底看懂为什么 D().hi() 输出 D → B → C → A，且公共祖先 A 绝不会被重复执行两次</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: Diamond Inheritance Topology -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="454" height="378" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="34.8" y="102.8" width="452.4" height="38" rx="11" fill="#f1f5f9"/>
+  <rect x="34.8" y="128" width="452.4" height="12.8" fill="#f1f5f9"/>
+  <text x="261" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">菱形继承拓扑图：class D(B, C)</text>
+  <line x1="35" y1="140.5" x2="487" y2="140.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Inheritance arrows (child -> parent) -->
+  <line x1="162" y1="236" x2="232" y2="196" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="358" y1="236" x2="288" y2="196" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="232" y1="328" x2="162" y2="288" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <line x1="288" y1="328" x2="358" y2="288" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+
+  <!-- Nodes A, B, C, D -->
+  <rect x="206" y="152" width="108" height="44" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="260" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#78350f">class A</text>
+
+  <rect x="86" y="238" width="108" height="48" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="140" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#0c4a6e">class B(A)</text>
+
+  <rect x="326" y="238" width="108" height="48" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="380" y="262" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#4c1d95">class C(A)</text>
+
+  <rect x="196" y="328" width="128" height="48" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+  <text x="260" y="352" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#064e3b">class D(B, C)</text>
+
+  <!-- Anti-pattern dashed red loop warning -->
+  <path d="M 196 352 Q 52 352 52 210 Q 52 162 200 162" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <path d="M 324 352 Q 466 352 466 210 Q 466 162 320 162" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-ro)"/>
+  <rect x="58" y="396" width="406" height="66" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="261" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">✗ 常见误区：硬写 A.hi(self) 绕过 super()</text>
+  <text x="261" y="438" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#9f1239">会走出 D → B → A → C → A，导致 A 被重复执行两次！</text>
+
+  <!-- RIGHT: Flattened C3 MRO Linear Relay Track -->
+  <g filter="url(#sh)">
+  <rect x="510" y="102" width="576" height="378" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <rect x="510.9" y="102.9" width="574.2" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="510.9" y="128" width="574.2" height="12.9" fill="#d1fae5"/>
+  <text x="798" y="121" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">摊平后的 C3 MRO 线性接力跑道（super() 找名单下一位！）</text>
+  <line x1="511" y1="140.5" x2="1085" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <text x="798" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#064e3b">D.__mro__ = (D, B, C, A, object)</text>
+
+  <!-- Linear track nodes -->
+  
+    <rect x="536" y="204" width="72" height="66" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.7"/>
+    <text x="572" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#064e3b">① D</text>
+    <text x="572" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#047857">起点</text>
+    <line x1="608" y1="237" x2="650" y2="237" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+    <rect x="652" y="204" width="72" height="66" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.7"/>
+    <text x="688" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#0c4a6e">② B</text>
+    <text x="688" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">super()</text>
+    <line x1="724" y1="237" x2="766" y2="237" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+    <rect x="768" y="204" width="72" height="66" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.4"/>
+    <text x="804" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#4c1d95">③ C</text>
+    <text x="804" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">兄弟!</text>
+    <line x1="840" y1="237" x2="882" y2="237" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+    <rect x="884" y="204" width="72" height="66" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.7"/>
+    <text x="920" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#78350f">④ A</text>
+    <text x="920" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#92400e">仅1次</text>
+    <line x1="956" y1="237" x2="998" y2="237" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+    <rect x="1000" y="204" width="72" height="66" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.7"/>
+    <text x="1036" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#1e293b">object</text>
+    <text x="1036" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">终点</text>
+    
+
+  <!-- Special highlight callout pointing to B -> C -->
+  <path d="M 747 202 L 747 185" stroke="#e11d48" stroke-width="1.6"/>
+  <g>
+  <rect x="653" y="174" width="188" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="747" y="184" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">高能！B 的下一棒不是爹 A，而是兄弟 C！</text>
+</g>
+
+  <!-- Return汇总 bar -->
+  <path d="M 920 272 L 920 314 Q 920 322 910 322 L 582 322 Q 572 322 572 312 L 572 276" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="581" y="309" width="330" height="26" rx="13" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="746" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#134e4a">汇总返回：[&#39;D&#39;, &#39;B&#39;, &#39;C&#39;, &#39;A&#39;]（每个类精准执行 1 次！）</text>
+</g>
+
+  <!-- Code proof snippet -->
+  <rect x="536" y="362" width="524" height="98" rx="9" fill="#0f172a"/>
+  <text x="554" y="382" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#7dd3fc">class B(A):</text>
+<text x="554" y="400" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#e2e8f0">    def hi(self):</text>
+<text x="554" y="418" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#a7f3d0">        return [&#39;B&#39;] + super().hi()  # 查 self.__class__.__mro__ 找下一棒</text>
+<text x="554" y="436" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#fde68a">D().hi()  # → [&quot;D&quot;, &quot;B&quot;, &quot;C&quot;, &quot;A&quot;]  (若 C 不存在才是 B→A)</text>
+
+  <!-- Bottom engineering rule -->
+  <rect x="34" y="498" width="1052" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <g>
+  <rect x="48" y="512" width="58" height="24" rx="12" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="77" y="524" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">工程铁律</text>
+</g>
+  <text x="140" y="524" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">在业务代码里「能用组合绝不用多继承」！多继承仅建议用于轻量的 Mixin 能力拼装（如 LoggingMixin + JSONMixin）。</text>
+  
+  
+</svg>

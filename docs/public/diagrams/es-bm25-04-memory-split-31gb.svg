@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">64GB 服务器内存生死划分：30GB Heap + 34GB PageCache vs 错误 48GB Heap</title>
+  <desc id="desc">两大铁律：留一半物理内存给 Lucene OS PageCache；Heap 绝对不要越过 ~31GB 的 Compressed OOPs 悬崖</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存调优</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">64GB 服务器内存生死划分：30GB Heap + 34GB PageCache vs 错误 48GB Heap</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">两大铁律：留一半物理内存给 Lucene OS PageCache；Heap 绝对不要越过 ~31GB 的 Compressed OOPs 悬崖</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="56" y="106" width="468" height="300" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <rect x="56.8" y="106.8" width="466.4" height="34" rx="11" fill="#d1fae5"/>
+  <rect x="56.8" y="128" width="466.4" height="12.8" fill="#d1fae5"/>
+  <text x="290" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">✅ 黄金分配（64GB 物理内存）</text>
+  <line x1="57" y1="140.5" x2="523" y2="140.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="82" y="156" width="190" height="122" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+<text x="177" y="196" text-anchor="middle" dominant-baseline="central" class="mono" font-size="18" font-weight="700" fill="#134e4a">34 GB</text>
+<text x="177" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#134e4a">OS PageCache</text>
+<text x="177" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#115e59">Lucene 热段全进内存！</text>
+<rect x="82" y="284" width="190" height="106" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<text x="177" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="18" font-weight="700" fill="#064e3b">30 GB</text>
+<text x="177" y="342" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">JVM Heap</text>
+<g>
+  <rect x="98" y="358" width="158" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="177" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#ffffff">CompressedOops = ON</text>
+</g>
+<text x="290" y="172" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">PageCache 缓存：</text>
+<text x="290" y="189.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">• 热 Segment 倒排索引</text>
+<text x="290" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">• TermDict / DocValues</text>
+<text x="290" y="224.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#115e59">• 磁盘 I/O 命中率极高</text>
+<text x="290" y="296" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">JVM Heap 服务：</text>
+<text x="290" y="313.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• 协调归并 / Aggregation</text>
+<text x="290" y="331" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• Indexing Buffer / FST</text>
+<text x="290" y="348.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">• 4B 指针 → 可装更多对象!</text>
+<g filter="url(#sh)">
+  <rect x="596" y="106" width="468" height="300" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <rect x="596.8" y="106.8" width="466.4" height="34" rx="11" fill="#ffe4e6"/>
+  <rect x="596.8" y="128" width="466.4" height="12.8" fill="#ffe4e6"/>
+  <text x="830" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">❌ 致命反例（64GB 配 48GB Heap）</text>
+  <line x1="597" y1="140.5" x2="1063" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="622" y="156" width="190" height="58" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="717" y="177" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#78350f">~12 GB PageCache</text>
+<text x="717" y="197" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#be123c">频繁磁盘读 I/O 红灯！</text>
+<rect x="622" y="220" width="190" height="170" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="717" y="282" text-anchor="middle" dominant-baseline="central" class="mono" font-size="18" font-weight="700" fill="#881337">48 GB</text>
+<text x="717" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#881337">JVM Heap（过肥）</text>
+<g>
+  <rect x="636" y="332" width="162" height="20" rx="10" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="717" y="342" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#ffffff">CompressedOops = OFF</text>
+</g>
+<text x="717" y="370" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">8B 指针 + GC 长停顿卡死!</text>
+<text x="830" y="166" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">PageCache 被挤爆：</text>
+<text x="830" y="183" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 每次查询被迫落盘</text>
+<text x="830" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 延迟暴涨 10~50 倍！</text>
+<text x="830" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">指针膨胀灾难：</text>
+<text x="830" y="283.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 越过 ~31GB 后引用</text>
+<text x="830" y="301" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">  指针从 4B 变 8B</text>
+<text x="830" y="318.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 实际可装对象量暴跌</text>
+<text x="830" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">• 要到 ~48GB 才勉强回本!</text>
+<rect x="56" y="422" width="1008" height="122" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="76" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0f172a">Compressed OOPs 32GB 悬崖曲线（-Xmx vs 实际可装对象数量）</text>
+<line x1="110" y1="522" x2="650" y2="522" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<line x1="110" y1="522" x2="110" y2="458" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<path d="M 140 508 L 320 468 L 355 466 L 358 504 L 620 470" fill="none" stroke="#e11d48" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="320" cy="468" r="4.5" fill="#059669"/>
+<g>
+  <rect x="209" y="448" width="94" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="256" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">30GB 黄金甜点</text>
+</g>
+<line x1="356" y1="458" x2="356" y2="522" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="356" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">31~32GB 悬崖</text>
+<text x="140" y="534" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">24GB</text>
+<text x="320" y="534" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#064e3b">30GB</text>
+<text x="618" y="534" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#64748b">48GB</text>
+<rect x="682" y="446" width="360" height="80" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="694" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">⚙️ jvm.options / elasticsearch.yml 必配</text>
+<text x="694" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">-Xms30g -Xmx30g（严禁动态扩缩抖动）</text>
+<text x="694" y="499.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">bootstrap.memory_lock: true（严禁 OS Swap！）</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话：如果服务器是 64GB 内存，配 30GB Heap 比配 48GB Heap 查询更快、GC 更短、能装的对象反而更多！</text>
+</svg>

@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 566" width="1120" height="566" role="img" aria-labelledby="t desc">
+  <title id="t">动态数组倍增扩容全过程与「存钱罐」均摊 O(1) 直觉</title>
+  <desc id="desc">为什么 ArrayList / Go slice 偶尔触发 O(n) 拷贝，尾插的平均复杂度依然是 O(1)？</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="566" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="564.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">状态流转图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">动态数组倍增扩容全过程与「存钱罐」均摊 O(1) 直觉</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么 ArrayList / Go slice 偶尔触发 O(n) 拷贝，尾插的平均复杂度依然是 O(1)？</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Frame 1 -->
+  <g filter="url(#sh)">
+  <rect x="34" y="112" width="286" height="320" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="34.7" y="112.7" width="284.6" height="34" rx="9" fill="#fef3c7"/>
+  <rect x="34.7" y="134" width="284.6" height="12.7" fill="#fef3c7"/>
+  <text x="177" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">第 1 帧 · 容量 4 已塞满</text>
+  <line x1="35" y1="146.5" x2="319" y2="146.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="58" y="206" width="56" height="52" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="86" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#78350f">A</text>
+    <text x="86" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">[0]</text>
+  
+    <rect x="118" y="206" width="56" height="52" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="146" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#78350f">B</text>
+    <text x="146" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">[1]</text>
+  
+    <rect x="178" y="206" width="56" height="52" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="206" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#78350f">C</text>
+    <text x="206" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">[2]</text>
+  
+    <rect x="238" y="206" width="56" height="52" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.8"/>
+    <text x="266" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15" font-weight="700" fill="#78350f">D</text>
+    <text x="266" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#92400e">[3]</text>
+  
+  <g>
+  <rect x="109" y="165" width="136" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="177" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#9f1239">⚠ push(E) 触发扩容报警！</text>
+</g>
+  <rect x="52" y="312" width="250" height="96" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="64" y="329" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">存钱罐记账 (均摊分析)</text>
+<text x="64" y="349" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">前面每次 O(1) 尾插时，</text>
+<text x="64" y="365.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">我们多存下 2 枚“搬家金币”:</text>
+<text x="64" y="382" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">A(+2) B(+2) C(+2) D(+2)</text>
+<text x="64" y="398.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.7" font-weight="400" fill="#92400e">→ 此刻攒够 8 枚金币！</text>
+
+  <line x1="322" y1="258" x2="356" y2="258" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Frame 2 -->
+  <g filter="url(#sh)">
+  <rect x="360" y="112" width="392" height="320" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <rect x="360.7" y="112.7" width="390.6" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="360.7" y="134" width="390.6" height="12.7" fill="#ccfbf1"/>
+  <text x="556" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#134e4a">第 2 帧 · 申请容量 8 并搬家</text>
+  <line x1="361" y1="146.5" x2="751" y2="146.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <!-- Old array on top -->
+  
+    <rect x="384" y="176" width="40" height="36" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+    <text x="404" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#64748b">A</text>
+    <line x1="404" y1="214" x2="404" y2="266" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  
+    <rect x="428" y="176" width="40" height="36" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+    <text x="448" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#64748b">B</text>
+    <line x1="448" y1="214" x2="448" y2="266" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  
+    <rect x="472" y="176" width="40" height="36" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+    <text x="492" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#64748b">C</text>
+    <line x1="492" y1="214" x2="492" y2="266" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  
+    <rect x="516" y="176" width="40" height="36" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 2"/>
+    <text x="536" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#64748b">D</text>
+    <line x1="536" y1="214" x2="536" y2="266" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  
+  <g>
+  <rect x="585" y="183" width="126" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="648" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">单次搬运 O(n) · 金币付清!</text>
+</g>
+
+  <!-- New array cap 8 -->
+  
+    <rect x="384" y="270" width="40" height="44" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="404" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#134e4a">A</text>
+  
+    <rect x="428" y="270" width="40" height="44" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="448" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#134e4a">B</text>
+  
+    <rect x="472" y="270" width="40" height="44" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="492" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#134e4a">C</text>
+  
+    <rect x="516" y="270" width="40" height="44" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="536" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#134e4a">D</text>
+  
+    <rect x="560" y="270" width="40" height="44" rx="5" fill="#059669" stroke="#0f766e" stroke-width="2"/>
+    <text x="580" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#fff">E</text>
+  
+    <rect x="604" y="270" width="40" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="624" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#94a3b8">_</text>
+  
+    <rect x="648" y="270" width="40" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="668" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#94a3b8">_</text>
+  
+    <rect x="692" y="270" width="40" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="712" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13" font-weight="700" fill="#94a3b8">_</text>
+  
+  <text x="556" y="330" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#134e4a">新连续空间 (capacity: 4 → 8)，释放旧 4 格数组</text>
+  <rect x="378" y="350" width="356" height="62" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="390" y="367" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">为什么刚好付清？</text>
+<text x="390" y="387" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">旧数组 4 个元素搬迁各花 1 枚，新插 E 花 1 枚，均摊成本仍是常数 O(1)！</text>
+
+  <line x1="754" y1="258" x2="788" y2="258" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-em)"/>
+
+  <!-- Frame 3 -->
+  <g filter="url(#sh)">
+  <rect x="792" y="112" width="294" height="320" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="792.7" y="112.7" width="292.6" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="792.7" y="134" width="292.6" height="12.7" fill="#d1fae5"/>
+  <text x="939" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">第 3 帧 · 连续 O(1) 直填</text>
+  <line x1="793" y1="146.5" x2="1085" y2="146.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  
+    <rect x="809" y="210" width="29" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="823.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#334155">A</text>
+  
+    <rect x="842" y="210" width="29" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="856.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#334155">B</text>
+  
+    <rect x="875" y="210" width="29" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="889.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#334155">C</text>
+  
+    <rect x="908" y="210" width="29" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="922.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#334155">D</text>
+  
+    <rect x="941" y="210" width="29" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="955.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#334155">E</text>
+  
+    <rect x="974" y="210" width="29" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="988.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">F</text>
+  
+    <rect x="1007" y="210" width="29" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="1021.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">G</text>
+  
+    <rect x="1040" y="210" width="29" height="44" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="1054.5" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#064e3b">H</text>
+  
+  <g>
+  <rect x="882.5" y="165" width="113" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="939" y="176" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">F, G, H 全部 O(1) 直写</text>
+</g>
+  <rect x="810" y="290" width="258" height="118" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+<text x="822" y="307" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#0c4a6e">扩容系数实战</text>
+<text x="822" y="327" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">• Java ArrayList：1.5×</text>
+<text x="822" y="343.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">• Go Slice：先 2×，大后 1.25×</text>
+<text x="822" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">• C++ vector：1.5× ~ 2×</text>
+<text x="822" y="376.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">每次插新元素继续存币，</text>
+<text x="822" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0369a1">等 8 格满时又攒够下一次搬家！</text>
+
+  <!-- Bad contrast strip -->
+  <rect x="34" y="454" width="1052" height="58" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="560" y="474" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#9f1239">⚠ 反面教材：如果每次扩容傻乎乎只「+1 格」而不是乘 1.5× / 2×</text>
+  <text x="560" y="496" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="400" fill="#881337">连续插 n 次的总搬迁次数 = 1 + 2 + 3 + ... + n = n(n+1)/2  →  灾难级退化成 O(n²)！</text>
+
+  <line x1="32" y1="524" x2="1088" y2="524" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="544" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">工业小贴士：已知大概要装 10 万条数据时，提前 new ArrayList&lt;&gt;(100_000) 或 make([]T, 0, 100_000)，连一次搬家都省掉！</text>
+</svg>

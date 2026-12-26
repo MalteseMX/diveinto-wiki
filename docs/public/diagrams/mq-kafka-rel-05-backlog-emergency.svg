@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">千万级消息积压应急作战图：临时 10 倍扩容中转 Topic 破除 Partition 上限死锁</title>
+  <desc id="desc">为什么直接把 Pod 从 10 扩到 100 完全无效？如何用“轻量转发 + 10 倍车道”15 分钟化险为夷</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">应急救火</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">千万级消息积压应急作战图：临时 10 倍扩容中转 Topic 破除 Partition 上限死锁</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">为什么直接把 Pod 从 10 扩到 100 完全无效？如何用“轻量转发 + 10 倍车道”15 分钟化险为夷</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="32" y="100" width="1056" height="162" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+<rect x="32.75" y="100.75" width="1054.5" height="34" rx="11" fill="#ffe4e6"/>
+<rect x="32.75" y="122" width="1054.5" height="12.75" fill="#ffe4e6"/>
+<text x="560" y="117" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#9f1239">死锁现场：原 Topic 仅 10 个 Partition，积压 1,000 万条，盲目加到 100 个 Pod！</text>
+<line x1="33" y1="134.5" x2="1087" y2="134.5" stroke="#fda4af" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="56" y="152" width="224" height="86" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="168" y="180" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#881337">原 Topic（10 分区）</text>
+<text x="168" y="204" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#e11d48">积压 10,000,000 条！</text>
+<line x1="280" y1="195" x2="334" y2="195" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-ro)"/>
+<rect x="336" y="152" width="226" height="86" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="449" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#065f46">Pod 1 ~ 10（满载干活）</text>
+<text x="449" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">10 车道上限锁死！</text>
+<rect x="582" y="152" width="244" height="86" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="704" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#64748b">Pod 11 ~ 100（90 个全空转！）</text>
+<text x="704" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#e11d48">白烧机器钱，吞吐 0 提升</text>
+<rect x="846" y="146" width="222" height="98" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="858" y="163" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">追平时间估算对比</text>
+<text x="858" y="183" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">平时 10 车道：约 2.8 小时</text>
+<text x="858" y="199.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">临时 100 车道：约 15 分钟！</text>
+<text x="858" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">（提速 10 倍，火速止血）</text>
+<rect x="32" y="282" width="1056" height="254" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.6"/>
+<rect x="32.8" y="282.8" width="1054.4" height="34" rx="11" fill="#dcfce7"/>
+<rect x="32.8" y="304" width="1054.4" height="12.8" fill="#dcfce7"/>
+<text x="560" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#065f46">破局作战方案：三步快通道（10 倍分区临时中转 Topic）</text>
+<line x1="33" y1="316.5" x2="1087" y2="316.5" stroke="#86efac" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="56" y="342" width="196" height="104" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+<text x="154" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f172a">原 Topic（10 分区）</text>
+<text x="154" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#e11d48">积压 1,000 万条</text>
+<text x="154" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">（不再直接堆业务）</text>
+<line x1="252" y1="394" x2="288" y2="394" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<rect x="290" y="342" width="206" height="104" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<g>
+  <circle cx="312" cy="362" r="9.5" fill="#0284c7"/>
+  <text x="312" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">1</text>
+</g>
+<text x="400" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">纯转发搬运工</text>
+<text x="393" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0369a1">无 DB / 无 RPC / 无复杂逻辑</text>
+<text x="393" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#0c4a6e">只做极速拉取 → 轮询重投</text>
+<line x1="496" y1="394" x2="534" y2="394" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<rect x="536" y="334" width="244" height="120" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2.4"/>
+<g>
+  <circle cx="558" cy="354" r="9.5" fill="#059669"/>
+  <text x="558" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">2</text>
+</g>
+<text x="666" y="362" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">临时 Topic: rescue</text>
+<g>
+  <rect x="560" y="380" width="196" height="28" rx="6" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="658" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#ffffff">100 个 Partition（10 倍宽！）</text>
+</g>
+<text x="658" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#065f46">若需局部保序：转发保留原 Key</text>
+<line x1="780" y1="394" x2="818" y2="394" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
+<rect x="820" y="342" width="242" height="104" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<g>
+  <circle cx="842" cy="362" r="9.5" fill="#059669"/>
+  <text x="842" y="362" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">3</text>
+</g>
+<text x="948" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#065f46">100 个扩容消费 Pod</text>
+<text x="941" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">CPU 满载 100% 并发消化！</text>
+<text x="941" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">排空后缩容并切回原 Topic</text>
+<rect x="56" y="472" width="1006" height="48" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="68" y="490" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">⚠ 致命防线：开闸放水前，先评估下游 MySQL / Redis / 第三方接口能否扛住 10 倍写入压力！别把 MQ 积压瞬间转成数据库打挂！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">替代止血选项：若积压的是可丢弃的非核心日志（如旧埋点），直接 reset offset 跳到 latest，事后离线补算</text>
+</svg>

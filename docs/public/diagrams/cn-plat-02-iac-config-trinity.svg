@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Terraform / Pulumi 造房子 vs Ansible 精装修</title>
+  <desc id="desc">有 State 账本的 IaC 负责管云资源生老病死，无 Agent 的 Ansible 负责通过 SSH 幂等调优机器内部配置</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="96" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="80" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">IaC 黄金分工</text>
+  <text x="142" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Terraform / Pulumi 造房子 vs Ansible 精装修</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">有 State 账本的 IaC 负责管云资源生老病死，无 Agent 的 Ansible 负责通过 SSH 幂等调优机器内部配置</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Stage 1: Provisioning -->
+  <g filter="url(#sh)">
+  <rect x="46" y="114" width="334" height="326" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="46.85" y="114.85" width="332.3" height="36" rx="9" fill="#e0e7ff"/>
+  <rect x="46.85" y="138" width="332.3" height="12.85" fill="#e0e7ff"/>
+  <text x="213" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">① 造地基：Provisioning（云 API）</text>
+  <line x1="47" y1="150.5" x2="379" y2="150.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="64" y="168" width="298" height="72" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+  <text x="213" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">Terraform（声明式 HCL）</text>
+  <text x="213" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">行业标准 · 模块生态最丰富</text>
+
+  <rect x="64" y="252" width="298" height="72" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="213" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">Pulumi（真语言 TS / Go / Py）</text>
+  <text x="213" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">支持循环/单测/类型检查</text>
+
+  <rect x="64" y="342" width="298" height="80" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+<text x="76" y="359" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">核心特征：有 State 账本</text>
+<text x="76" y="379" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• 精确追踪云资源 DAG 依赖与生命周期</text>
+<text x="76" y="395.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• 漂移检测 + 一键 destroy</text>
+<text x="76" y="412" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">• 产出：VPC、RDS、光秃秃的 Ubuntu ECS</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="380" y1="276" x2="404" y2="276" stroke="#6366f1" stroke-width="2.2" marker-end="url(#arr-in)"/>
+
+  <!-- Stage 2: Configuration -->
+  <g filter="url(#sh)">
+  <rect x="408" y="114" width="326" height="326" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="408.85" y="114.85" width="324.3" height="36" rx="9" fill="#fef3c7"/>
+  <rect x="408.85" y="138" width="324.3" height="12.85" fill="#fef3c7"/>
+  <text x="571" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#78350f">② 精装修：Ansible（SSH 无 Agent）</text>
+  <line x1="409" y1="150.5" x2="733" y2="150.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="426" y="168" width="290" height="44" rx="7" fill="#ffffff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="571" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">Ansible 控制端（无 Agent 推送）</text>
+
+  <!-- SSH lines -->
+  
+    <line x1="571" y1="212" x2="476" y2="244" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+    <rect x="440" y="248" width="72" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+    <text x="476" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">VM/裸机</text>
+  
+    <line x1="571" y1="212" x2="571" y2="244" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+    <rect x="535" y="248" width="72" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+    <text x="571" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">VM/裸机</text>
+  
+    <line x1="571" y1="212" x2="666" y2="244" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
+    <rect x="630" y="248" width="72" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+    <text x="666" y="264" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">VM/裸机</text>
+  
+
+  <rect x="426" y="294" width="290" height="72" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="440" y="314" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.7" font-weight="400" fill="#1e293b">• apt install docker / node_exporter</text>
+<text x="440" y="332" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.7" font-weight="400" fill="#1e293b">• sysctl net.core.somaxconn=65535</text>
+<text x="440" y="350" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.7" font-weight="400" fill="#1e293b">• SSH 安全基线加固（幂等 ok / changed）</text>
+
+  <g>
+  <rect x="430" y="387" width="282" height="26" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="571" y="400" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#881337">注意：Ansible 无 State 账本，删行≠删机器</text>
+</g>
+
+  <!-- Arrow 2->3 -->
+  <line x1="734" y1="276" x2="758" y2="276" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  <!-- Stage 3: Modern Immutable Trend -->
+  <g filter="url(#sh)">
+  <rect x="762" y="114" width="312" height="326" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+  <rect x="762.85" y="114.85" width="310.3" height="36" rx="9" fill="#d1fae5"/>
+  <rect x="762.85" y="138" width="310.3" height="12.85" fill="#d1fae5"/>
+  <text x="918" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">③ 现代演进：不可变基础设施</text>
+  <line x1="763" y1="150.5" x2="1073" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <rect x="780" y="168" width="276" height="92" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="918" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">Packer + Terraform + K8s</text>
+  <text x="794" y="217" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 提前烤好黄金 VM 镜像 + 容器镜像</text>
+<text x="794" y="235" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#1e293b">• 改配置不再 SSH 登机器改文件，直接发新版！</text>
+
+  <rect x="780" y="278" width="276" height="142" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="918" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#134e4a">Ansible 今天退守哪些阵地？</text>
+  <text x="796" y="326" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#115e59">• 物理裸机 / IDC 机房初始化</text>
+<text x="796" y="347" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#115e59">• GPU AI 训练机驱动与环境配置</text>
+<text x="796" y="368" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#115e59">• 自建 Kafka / PG / ES 集群部署</text>
+<text x="796" y="389" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.9" font-weight="400" fill="#115e59">• 存量虚拟机批量内核参数调优</text>
+
+  <!-- Red Card Warning -->
+  <rect x="46" y="458" width="1028" height="72" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="560" y="482" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#881337">🟥 红牌警示：各自干最擅长的事，不要交叉越界！</text>
+  <text x="560" y="507" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">别用 Terraform 的 remote-exec 塞一堆 SSH 脚本代替 Ansible；也别用 Ansible 循环调云 API 管理 300 个云资源生命周期（没 State 账本删不干净）！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话分辨：要新建/销毁 VPC、RDS、集群 → Terraform/Pulumi；要进已有的 Linux 机器配软件/内核 → Ansible。</text>
+</svg>

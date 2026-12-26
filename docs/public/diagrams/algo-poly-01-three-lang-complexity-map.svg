@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">Java / Go / Python 算法手撕容器与易错陷阱矩阵</title>
+  <desc id="desc">红框标注面试白板最容易翻车的语言特性差异：Python 队列、Go 堆接口与切片底层共享</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">对比矩阵图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Java / Go / Python 算法手撕容器与易错陷阱矩阵</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">红框标注面试白板最容易翻车的语言特性差异：Python 队列、Go 堆接口与切片底层共享</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  
+    <rect x="42" y="114" width="184" height="40" rx="6" fill="#0f766e"/>
+    <text x="134" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">常见操作</text>
+  
+    <rect x="232" y="114" width="276" height="40" rx="6" fill="#0f766e"/>
+    <text x="370" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">Java (标准库)</text>
+  
+    <rect x="514" y="114" width="276" height="40" rx="6" fill="#0f766e"/>
+    <text x="652" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">Go (易错注意)</text>
+  
+    <rect x="796" y="114" width="282" height="40" rx="6" fill="#0f766e"/>
+    <text x="937" y="134" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">Python (易错注意)</text>
+  
+  
+      <rect x="42" y="162" width="184" height="50" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="134" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">动态数组</text>
+      
+      <rect x="232" y="162" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="370" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">ArrayList (add O(1)均摊)</text>
+      
+      <rect x="514" y="162" width="276" height="50" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+      <text x="652" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">slice append (共享底层数组!)</text>
+      
+      <rect x="796" y="162" width="282" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="937" y="187" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">list (append O(1)均摊)</text>
+      
+      <rect x="42" y="220" width="184" height="50" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="134" y="245" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">双端队列 (BFS)</text>
+      
+      <rect x="232" y="220" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="370" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">ArrayDeque (offer/poll O(1))</text>
+      
+      <rect x="514" y="220" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="652" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">slice 头删小心内存泄漏</text>
+      
+      <rect x="796" y="220" width="282" height="50" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+      <text x="937" y="245" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">collections.deque (禁 list.pop(0))</text>
+      
+      <rect x="42" y="278" width="184" height="50" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="134" y="303" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">优先队列 / 堆</text>
+      
+      <rect x="232" y="278" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="370" y="303" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">PriorityQueue (默认小顶堆)</text>
+      
+      <rect x="514" y="278" width="276" height="50" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+      <text x="652" y="303" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">container/heap (调包函数 Push)</text>
+      
+      <rect x="796" y="278" width="282" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="937" y="303" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">heapq (默认小顶堆 · 负数变大顶)</text>
+      
+      <rect x="42" y="336" width="184" height="50" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="134" y="361" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">哈希表 / 集合</text>
+      
+      <rect x="232" y="336" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="370" y="361" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">HashMap / HashSet</text>
+      
+      <rect x="514" y="336" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="652" y="361" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">map[K]V (无 Set 用 struct{})</text>
+      
+      <rect x="796" y="336" width="282" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="937" y="361" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">dict / set (O(1) 查找)</text>
+      
+      <rect x="42" y="394" width="184" height="50" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="134" y="419" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">字符串遍历/拼接</text>
+      
+      <rect x="232" y="394" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="370" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">StringBuilder / charAt</text>
+      
+      <rect x="514" y="394" width="276" height="50" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+      <text x="652" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">s[i] 是 byte (中文转 []rune)</text>
+      
+      <rect x="796" y="394" width="282" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="937" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">"".join(parts) (禁循环 +=)</text>
+      
+      <rect x="42" y="452" width="184" height="50" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="134" y="477" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">排序</text>
+      
+      <rect x="232" y="452" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="370" y="477" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">Arrays.sort / List.sort</text>
+      
+      <rect x="514" y="452" width="276" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="652" y="477" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">slices.Sort / SortFunc</text>
+      
+      <rect x="796" y="452" width="282" height="50" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="937" y="477" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#1e293b">list.sort (Timsort 稳定)</text>
+      
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">记忆口诀：Python BFS 必用 deque；Go 回溯保存结果必 copy() 切片；大顶堆统一取负值最稳。</text>
+</svg>

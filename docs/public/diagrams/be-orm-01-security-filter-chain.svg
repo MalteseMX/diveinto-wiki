@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 646" width="1120" height="646" role="img" aria-labelledby="t desc">
+  <title id="t">Spring Security 6 完整过滤链全景：从 Tomcat 进门到 @PreAuthorize 方法鉴权</title>
+  <desc id="desc">看清 DelegatingFilterProxy、FilterChainProxy 与五大核心 Filter 分工，彻底明白 401/403 为何进不到 @RestControllerAdvice</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="646" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="644.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="128" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="96" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Spring Security 6</text>
+  <text x="174" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Spring Security 6 完整过滤链全景：从 Tomcat 进门到 @PreAuthorize 方法鉴权</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">看清 DelegatingFilterProxy、FilterChainProxy 与五大核心 Filter 分工，彻底明白 401/403 为何进不到 @RestControllerAdvice</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- 4 Zone background columns -->
+  <g filter="url(#sh)">
+  <rect x="32" y="98" width="184" height="422" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="32.7" y="98.7" width="182.6" height="34" rx="9" fill="#e2e8f0"/>
+  <rect x="32.7" y="120" width="182.6" height="12.7" fill="#e2e8f0"/>
+  <text x="124" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0f172a">① Servlet 容器 (Tomcat)</text>
+  <line x1="33" y1="132.5" x2="215" y2="132.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g filter="url(#sh)">
+  <rect x="234" y="98" width="452" height="422" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="6 3"/>
+  <rect x="234.8" y="98.8" width="450.4" height="34" rx="9" fill="#ccfbf1"/>
+  <rect x="234.8" y="120" width="450.4" height="12.8" fill="#ccfbf1"/>
+  <text x="460" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#134e4a">② FilterChainProxy（Spring Security 过滤链）</text>
+  <line x1="235" y1="132.5" x2="685" y2="132.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g filter="url(#sh)">
+  <rect x="704" y="98" width="184" height="422" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="704.7" y="98.7" width="182.6" height="34" rx="9" fill="#e0f2fe"/>
+  <rect x="704.7" y="120" width="182.6" height="12.7" fill="#e0f2fe"/>
+  <text x="796" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">③ Spring MVC 层</text>
+  <line x1="705" y1="132.5" x2="887" y2="132.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g filter="url(#sh)">
+  <rect x="906" y="98" width="182" height="422" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+  <rect x="906.7" y="98.7" width="180.6" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="906.7" y="120" width="180.6" height="12.7" fill="#e0e7ff"/>
+  <text x="997" y="115" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">④ Service 方法代理</text>
+  <line x1="907" y1="132.5" x2="1087" y2="132.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Zone 1: Tomcat -->
+  <g>
+  <rect x="49" y="150" width="150" height="24" rx="12" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="124" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#6ee7b7">GET /api/orders</text>
+</g>
+  <text x="124" y="186" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#475569">Authorization: Bearer ...</text>
+  <line x1="124" y1="198" x2="124" y2="242" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <rect x="46" y="246" width="156" height="92" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+  <text x="124" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">DelegatingFilter</text>
+  <text x="124" y="291" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0f172a">Proxy</text>
+  <text x="124" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">Servlet → Spring 桥梁</text>
+
+  <!-- Zone 1 -> Zone 2 -->
+  <line x1="202" y1="292" x2="248" y2="292" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+  <!-- Zone 2: Chain #1 dimmed -->
+  <rect x="252" y="144" width="416" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="266" y="161" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#64748b">Chain #1: /actuator/** （监控放行链 · 淡灰略过）</text>
+
+  <!-- Chain #2 highlighted -->
+  <rect x="252" y="190" width="416" height="314" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <g>
+  <rect x="264" y="200" width="243" height="20" rx="10" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="385.5" y="210" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">Chain #2: /api/** （主业务鉴权链 · 真实执行顺序）</text>
+</g>
+
+  
+    <rect x="266" y="230" width="388" height="42" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+    <text x="278" y="244" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#134e4a">① SecurityContextHolderFilter</text>
+    <text x="278" y="261" dominant-baseline="central" class="sans" font-size="8.8" fill="#334155">准备空上下文容器，响应结束自动 clearContext() 防串号</text>
+    <line x1="460" y1="272" x2="460" y2="282" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  
+    <rect x="266" y="282" width="388" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+    <text x="278" y="296" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">② CorsFilter</text>
+    <text x="278" y="313" dominant-baseline="central" class="sans" font-size="8.8" fill="#334155">早于鉴权执行！先放行浏览器 OPTIONS 预检请求</text>
+    <line x1="460" y1="324" x2="460" y2="334" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  
+    <rect x="266" y="334" width="388" height="42" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+    <text x="278" y="348" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#064e3b">③ JwtAuthenticationFilter（自定义）</text>
+    <text x="278" y="365" dominant-baseline="central" class="sans" font-size="8.8" fill="#334155">继承 OncePerRequestFilter，验签并写入 Authentication</text>
+    <line x1="460" y1="376" x2="460" y2="386" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  
+    <rect x="266" y="386" width="388" height="42" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+    <text x="278" y="400" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">④ ExceptionTranslationFilter（大网兜）</text>
+    <text x="278" y="417" dominant-baseline="central" class="sans" font-size="8.8" fill="#334155">捕获安全异常：未登录 → 401 EntryPoint｜无权 → 403 Handler</text>
+    <line x1="460" y1="428" x2="460" y2="438" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  
+    <rect x="266" y="438" width="388" height="42" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+    <text x="278" y="452" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#78350f">⑤ AuthorizationFilter（SS6 新组件）</text>
+    <text x="278" y="469" dominant-baseline="central" class="sans" font-size="8.8" fill="#334155">校验 URL 规则（如 hasRole(&quot;ADMIN&quot;)），不过抛异常给④</text>
+    
+  
+
+  <!-- Zone 2 -> Zone 3 -->
+  <line x1="668" y1="458" x2="718" y2="332" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-sk)"/>
+
+  <!-- Zone 3: Spring MVC -->
+  <rect x="718" y="148" width="156" height="84" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <g>
+  <circle cx="736" cy="168" r="7" fill="#e11d48"/>
+  <path d="M 733.34 165.34 L 738.66 170.66 M 738.66 165.34 L 733.34 170.66" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+  <text x="749" y="168" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">高频误区警示</text>
+  <text x="728" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">Filter 层抛的 401/403</text>
+<text x="728" y="202" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">根本走不到这里的</text>
+<text x="728" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#9f1239">@RestControllerAdvice!</text>
+
+  <rect x="718" y="266" width="156" height="66" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="796" y="292" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">DispatcherServlet</text>
+  <text x="796" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">路由分发</text>
+  <line x1="796" y1="332" x2="796" y2="368" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+
+  <rect x="718" y="372" width="156" height="66" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="796" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">OrderController</text>
+  <text x="796" y="420" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">业务参数校验</text>
+
+  <!-- Zone 3 -> Zone 4 -->
+  <line x1="874" y1="405" x2="920" y2="405" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arr-in)"/>
+
+  <!-- Zone 4: AOP @PreAuthorize -->
+  <rect x="920" y="218" width="154" height="222" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="997" y="238" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">AOP 动态代理切面</text>
+  <rect x="932" y="256" width="130" height="58" rx="6" fill="#4f46e5"/>
+  <text x="997" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">@PreAuthorize</text>
+<text x="997" y="288" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8" font-weight="400" fill="#e0e7ff">hasAuthority(</text>
+<text x="997" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8" font-weight="400" fill="#e0e7ff">&#39;order:refund&#39;)</text>
+  <line x1="997" y1="314" x2="997" y2="344" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <rect x="932" y="348" width="130" height="74" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.3"/>
+  <text x="997" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#312e81">OrderService</text>
+  <text x="997" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">方法级二次精细鉴权</text>
+  <text x="997" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">不通过抛 AccessDenied</text>
+<text x="997" y="476" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">可由 ControllerAdvice</text>
+<text x="997" y="490" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#4338ca">或 ④ 大网兜统一接管</text>
+
+  <!-- Bottom finally clearContext return line -->
+  <path d="M 997 520 L 997 556 L 316 556 L 316 520" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="413" y="543" width="486" height="26" rx="13" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="656" y="556" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">finally 块强制回流执行 SecurityContextHolder.clearContext()（防止 Tomcat 线程池复用串号！）</text>
+</g>
+
+  <line x1="32" y1="604" x2="1088" y2="604" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="624" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排障铁律：Filter 层的 401/403 必须自定义 AuthenticationEntryPoint / AccessDeniedHandler；响应收尾务必 clearContext() 防串号。</text>
+</svg>

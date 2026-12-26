@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 556" width="1120" height="556" role="img" aria-labelledby="t desc">
+  <title id="t">LEGB 查找链与循环 lambda 延迟绑定惨案（为何全输出 3）</title>
+  <desc id="desc">亲眼看到 4 个 lambda 并不是各拍了照片，而是共同攥着同一格不断被覆盖的循环变量 cell</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="556" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="554.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">内存布局图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">LEGB 查找链与循环 lambda 延迟绑定惨案（为何全输出 3）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">亲眼看到 4 个 lambda 并不是各拍了照片，而是共同攥着同一格不断被覆盖的循环变量 cell</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- LEFT: LEGB Concentric Lookup Circles -->
+  <g filter="url(#sh)">
+  <rect x="34" y="102" width="382" height="424" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.7"/>
+  <rect x="34.85" y="102.85" width="380.3" height="40" rx="11" fill="#e0e7ff"/>
+  <rect x="34.85" y="130" width="380.3" height="12.85" fill="#e0e7ff"/>
+  <text x="225" y="122" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">LEGB 作用域查找链（由内向外）</text>
+  <line x1="35" y1="142.5" x2="415" y2="142.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Concentric circles -->
+  <circle cx="225" cy="296" r="144" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="225" cy="296" r="108" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+  <circle cx="225" cy="296" r="72" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <circle cx="225" cy="296" r="38" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+
+  <text x="225" y="168" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">B · Built-in（内置 len / print）</text>
+  <text x="225" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#0c4a6e">G · Global（模块顶层变量）</text>
+  <text x="225" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#78350f">E · Enclosing（外层闭包）</text>
+  <text x="225" y="290" text-anchor="middle" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#064e3b">L</text>
+  <text x="225" y="308" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#047857">Local 局部</text>
+
+  <!-- Outward lookup arrow -->
+  <line x1="225" y1="334" x2="225" y2="438" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+  <g>
+  <rect x="187.5" y="382.5" width="75" height="19" rx="9.5" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="225" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#312e81">先找到先停止!</text>
+</g>
+
+  <rect x="52" y="454" width="346" height="56" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="64" y="471" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">查找顺序 L → E → G → B</text>
+<text x="64" y="491" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">找不到则抛 NameError；修改 E 层变量需 nonlocal，修改 G 层需 global。</text>
+
+  <!-- RIGHT TOP: Late-binding closure trap -->
+  <g filter="url(#sh)">
+  <rect x="436" y="102" width="650" height="204" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <rect x="437" y="103" width="648" height="38" rx="11" fill="#ffe4e6"/>
+  <rect x="437" y="128" width="648" height="13" fill="#ffe4e6"/>
+  <rect x="446" y="111" width="32" height="20" rx="5" fill="#be123c"/>
+  <text x="462" y="121" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✗</text>
+  <text x="778" y="121" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.8" font-weight="700" fill="#881337">错误态：fns = [lambda: i for i in range(4)]（延迟绑定！）</text>
+  <line x1="437" y1="140.5" x2="1085" y2="140.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  
+    <rect x="460" y="152" width="110" height="26" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="515" y="165" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">fn0 (closure)</text>
+    <path d="M 570 165 Q 650 165 716 212" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <rect x="460" y="186" width="110" height="26" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="515" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">fn1 (closure)</text>
+    <path d="M 570 199 Q 650 199 716 212" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <rect x="460" y="220" width="110" height="26" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="515" y="233" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">fn2 (closure)</text>
+    <path d="M 570 233 Q 650 233 716 212" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <rect x="460" y="254" width="110" height="26" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.4"/>
+    <text x="515" y="267" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">fn3 (closure)</text>
+    <path d="M 570 267 Q 650 267 716 212" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+
+  <!-- Single shared cell i -->
+  <rect x="720" y="170" width="178" height="86" rx="10" fill="#4c0519" stroke="#be123c" stroke-width="2.2"/>
+  <text x="809" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#fecdd3">同一个 Cell 格子 i</text>
+  <text x="809" y="218" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#fde047">0→1→2→ 3</text>
+  <text x="809" y="241" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#fda4af">循环结束时已被刷成 3!</text>
+
+  <!-- Output callout -->
+  <rect x="914" y="170" width="154" height="86" rx="8" fill="#ffffff" stroke="#e11d48"/>
+  <text x="991" y="192" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">事后调用结果</text>
+  <text x="991" y="216" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#334155">[f() for f in fns]</text>
+  <text x="991" y="239" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#be123c">[3, 3, 3, 3] !</text>
+
+  <text x="761" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">真相：闭包捕获的是「变量格子（引用）」，不是定义那一刻的值快照！</text>
+
+  <!-- RIGHT BOTTOM: Fixed with default argument snapshot -->
+  <g filter="url(#sh)">
+  <rect x="436" y="322" width="650" height="204" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="437" y="323" width="648" height="38" rx="11" fill="#d1fae5"/>
+  <rect x="437" y="348" width="648" height="13" fill="#d1fae5"/>
+  <rect x="446" y="331" width="32" height="20" rx="5" fill="#047857"/>
+  <text x="462" y="341" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">✓</text>
+  <text x="778" y="341" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#064e3b">正确态：fns = [lambda i=i: i for i in range(4)]（默认参数快照）</text>
+  <line x1="437" y1="360.5" x2="1085" y2="360.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  
+    <rect x="460" y="372" width="110" height="26" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="515" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">fn0</text>
+    <line x1="570" y1="385" x2="716" y2="385" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+    <rect x="720" y="372" width="178" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="809" y="385" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">__defaults__ = (0,)</text>
+    <rect x="460" y="406" width="110" height="26" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="515" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">fn1</text>
+    <line x1="570" y1="419" x2="716" y2="419" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+    <rect x="720" y="406" width="178" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="809" y="419" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">__defaults__ = (1,)</text>
+    <rect x="460" y="440" width="110" height="26" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="515" y="453" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">fn2</text>
+    <line x1="570" y1="453" x2="716" y2="453" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+    <rect x="720" y="440" width="178" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="809" y="453" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">__defaults__ = (2,)</text>
+    <rect x="460" y="474" width="110" height="26" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="515" y="487" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">fn3</text>
+    <line x1="570" y1="487" x2="716" y2="487" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+    <rect x="720" y="474" width="178" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+    <text x="809" y="487" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#064e3b">__defaults__ = (3,)</text>
+
+  <rect x="914" y="390" width="154" height="86" rx="8" fill="#ffffff" stroke="#059669"/>
+  <text x="991" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">事后调用结果</text>
+  <text x="991" y="436" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#334155">[f() for f in fns]</text>
+  <text x="991" y="459" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#047857">[0, 1, 2, 3] ✓</text>
+
+  <text x="761" y="511" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">默认参数在「定义 lambda 瞬间」求值，拍下快照存进各自独立的 __defaults__ 元组（或用 functools.partial）</text>
+  
+  
+</svg>

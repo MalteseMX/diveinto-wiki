@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 642" width="1120" height="642" role="img" aria-labelledby="t desc">
+  <title id="t">建了索引却偷偷失效？7 大高频 SQL 踩坑原理速查墙</title>
+  <desc id="desc">所有索引失效的本质几乎都是同一句话：你破坏了 B+ 树按原值有序排列的二分查找前提</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="642" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="640.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">避坑速查</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">建了索引却偷偷失效？7 大高频 SQL 踩坑原理速查墙</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">所有索引失效的本质几乎都是同一句话：你破坏了 B+ 树按原值有序排列的二分查找前提</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="98" width="514" height="112" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="46" y="106" width="22" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="57" y="115.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">①</text>
+</g>
+<text x="74" y="115.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">索引列包函数</text>
+<rect x="46" y="132" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="54" y="144" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="54" y="161" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">WHERE YEAR(created_at) = 2026</text>
+<rect x="288" y="132" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="296" y="144" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="296" y="161" text-anchor="start" dominant-baseline="central" class="mono" font-size="7.9" font-weight="600" fill="#064e3b">WHERE created_at &gt;= &#39;2026-01-01&#39; AND &lt; &#39;2027-01-01&#39;</text>
+<text x="48" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">原因：B+ 树存的是原始列值，不存函数计算后的结果</text>
+<g filter="url(#sh)">
+  <rect x="570" y="98" width="514" height="112" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="580" y="106" width="22" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="591" y="115.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">②</text>
+</g>
+<text x="608" y="115.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">索引列做运算</text>
+<rect x="580" y="132" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="588" y="144" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="588" y="161" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">WHERE price * 10 &gt; 500</text>
+<rect x="822" y="132" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="830" y="144" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="830" y="161" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#064e3b">WHERE price &gt; 50</text>
+<text x="582" y="194" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">原因：把算术运算挪到右侧常量端，保持索引列裸露</text>
+<g filter="url(#sh)">
+  <rect x="36" y="224" width="514" height="112" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+</g>
+<g>
+  <rect x="46" y="232" width="22" height="19" rx="9.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="57" y="241.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">③</text>
+</g>
+<text x="74" y="241.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">隐式类型转换（phone 为 VARCHAR）</text>
+<g>
+  <rect x="386" y="232" width="84" height="19" rx="9.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="428" y="241.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">线上事故 Top 1!</text>
+</g>
+<rect x="46" y="258" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="54" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="54" y="287" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">WHERE phone = 13800138000</text>
+<rect x="288" y="258" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="296" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="296" y="287" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#064e3b">WHERE phone = &#39;13800138000&#39;</text>
+<text x="48" y="320" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#78350f">原因：规则是字符串转数字 → 暗中 CAST(phone AS SIGNED)！</text>
+<g filter="url(#sh)">
+  <rect x="570" y="224" width="514" height="112" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="580" y="232" width="22" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="591" y="241.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">④</text>
+</g>
+<text x="608" y="241.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">字符集 / 排序规则不一致</text>
+<rect x="580" y="258" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="588" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="588" y="287" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">JOIN 时 A 表 utf8mb4，B 表 utf8</text>
+<rect x="822" y="258" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="830" y="270" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="830" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#064e3b">全库统一 utf8mb4 + utf8mb4_0900_ai_ci</text>
+<text x="582" y="320" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">原因：跨编码比对会触发 CONVERT() 函数包住索引列</text>
+<g filter="url(#sh)">
+  <rect x="36" y="350" width="514" height="112" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="46" y="358" width="22" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="57" y="367.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">⑤</text>
+</g>
+<text x="74" y="367.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">前导模糊通配符 LIKE</text>
+<rect x="46" y="384" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="54" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="54" y="413" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">WHERE title LIKE &#39;%手机%&#39;</text>
+<rect x="288" y="384" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="296" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="296" y="413" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#064e3b">仅前缀 LIKE &#39;手机%&#39; 或切 ES / PG 全文索引</text>
+<text x="48" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">原因：字典按首字排序，不知道开头就无法二分定位</text>
+<g filter="url(#sh)">
+  <rect x="570" y="350" width="514" height="112" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="580" y="358" width="22" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="591" y="367.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">⑥</text>
+</g>
+<text x="608" y="367.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">OR 混入无索引列</text>
+<rect x="580" y="384" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="588" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="588" y="413" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">WHERE id = 10 OR remark = &#39;vip&#39;</text>
+<rect x="822" y="384" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="830" y="396" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="830" y="413" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#064e3b">给 remark 建索引，或拆成 UNION ALL</text>
+<text x="582" y="446" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">原因：找到 id=10 后仍要全表扫找 remark=&#39;vip&#39;</text>
+<g filter="url(#sh)">
+  <rect x="36" y="476" width="514" height="112" rx="9" fill="#fff" stroke="#94a3b8" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="46" y="484" width="22" height="19" rx="9.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="57" y="493.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#1e293b">⑦</text>
+</g>
+<text x="74" y="493.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#1e293b">优化器主动放弃索引（区分度低）</text>
+<rect x="46" y="510" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="54" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="54" y="539" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">WHERE status = 1 (全表 90% 都是 1)</text>
+<rect x="288" y="510" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="296" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="296" y="539" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="600" fill="#064e3b">正常现象！低区分度单列别单独建索引</text>
+<text x="48" y="572" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">原因：90% 回表随机 I/O 比顺序全表扫描慢得多！</text>
+<g filter="url(#sh)">
+  <rect x="570" y="476" width="514" height="112" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+</g>
+<g>
+  <rect x="580" y="484" width="22" height="19" rx="9.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="591" y="493.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">★</text>
+</g>
+<text x="608" y="493.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">快速自检口诀（EXPLAIN 必看）</text>
+<rect x="580" y="510" width="234" height="44" rx="6" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+<text x="588" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#be123c">✗ 反例</text>
+<text x="588" y="539" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#881337">type = ALL  /  Extra = Using where</text>
+<rect x="822" y="510" width="252" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="830" y="522" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">✓ 正解 / 改写</text>
+<text x="830" y="539" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.1" font-weight="600" fill="#064e3b">type = ref / range  /  key != NULL</text>
+<text x="582" y="572" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">上线前对核心 SQL 必跑 EXPLAIN，确认索引真被命中！</text>
+  <line x1="32" y1="600" x2="1088" y2="600" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="620" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">特别注意 ③：INT 列传字符串 &#39;123&#39; 转的是常量值通常不失效；VARCHAR 列传数字 123 转的是列值，必定全表扫描！</text>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">一台 4C8G 服务器里，Java / Go / Python / MySQL 各自把 8GB 内存花在了哪里？</title>
+  <desc id="desc">物理内存总高均为 8.0 GB，顶部固定预留约 0.8 GB 给 OS 内核 / SSH / 监控 Agent / PageCache</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">服务器选型</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">一台 4C8G 服务器里，Java / Go / Python / MySQL 各自把 8GB 内存花在了哪里？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">物理内存总高均为 8.0 GB，顶部固定预留约 0.8 GB 给 OS 内核 / SSH / 监控 Agent / PageCache</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="440" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<text x="171" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">Java / Spring Boot</text>
+<text x="171" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">总 RSS ≈ Heap × 1.3~1.6</text>
+<text x="425" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Go 微服务</text>
+<text x="425" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">高并发内存极省</text>
+<text x="679" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#4c1d95">Python (4 Workers)</text>
+<text x="679" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">prefork × 进程数翻倍</text>
+<text x="933" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">MySQL 独占机</text>
+<text x="933" y="143" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#64748b">BufferPool 占 60~70%</text>
+<text x="58" y="156" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#1e293b">8.0G</text>
+<text x="58" y="312" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">4.0G</text>
+<text x="58" y="468" text-anchor="end" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">0G</text>
+<rect x="72" y="312.0" width="198" height="156.0" fill="#bfdbfe" stroke="#0284c7" stroke-width="1"/><text x="171" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">JVM Heap (-Xmx4g) 4.0G</text>
+<rect x="72" y="300.3" width="198" height="11.7" fill="#c7d2fe" stroke="#6366f1" stroke-width="1"/>
+<rect x="72" y="276.9" width="198" height="23.4" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1"/><text x="171" y="288.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#4c1d95">DirectMemory 0.6G</text>
+<rect x="72" y="269.1" width="198" height="7.8" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/>
+<rect x="72" y="245.7" width="198" height="23.4" fill="#fecdd3" stroke="#e11d48" stroke-width="1"/><text x="171" y="257.40000000000003" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">CodeCache / GC 0.6G</text>
+<rect x="72" y="187.2" width="198" height="58.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/><text x="171" y="216.45000000000002" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">容器防 OOM 缓冲 1.5G</text>
+<rect x="72" y="156.0" width="198" height="31.2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="171" y="171.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#64748b">OS / Agent / Cache 0.8G</text>
+<rect x="326" y="436.8" width="198" height="31.2" fill="#a7f3d0" stroke="#059669" stroke-width="1"/><text x="425" y="452.40000000000003" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">活跃业务对象 0.8G</text>
+<rect x="326" y="405.6" width="198" height="31.2" fill="#d1fae5" stroke="#059669" stroke-width="1"/><text x="425" y="421.20000000000005" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#064e3b">GC 弹性冗余 (GOGC) 0.8G</text>
+<rect x="326" y="400.9" width="198" height="4.7" fill="#99f6e4" stroke="#0d9488" stroke-width="1"/>
+<rect x="326" y="187.2" width="198" height="213.7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/><text x="425" y="294.06" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">大量空闲 → 可改 4C4G 省钱!</text>
+<rect x="326" y="156.0" width="198" height="31.2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="425" y="171.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#64748b">OS / Agent / Cache 0.8G</text>
+<text x="425" y="382.92" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#134e4a">↑ 1 万 Goroutine 栈仅 ~30MB</text>
+<rect x="583.0" y="265.2" width="46.5" height="202.8" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="606.25" y="287.2" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">W1</text>
+<text x="606.25" y="321.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">解释器</text>
+<text x="606.25" y="337.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">NumPy</text>
+<text x="606.25" y="353.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Pydantic</text>
+<text x="606.25" y="369.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Torch</text>
+<text x="606.25" y="385.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">1.3G</text>
+<rect x="631.5" y="265.2" width="46.5" height="202.8" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="654.75" y="287.2" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">W2</text>
+<text x="654.75" y="321.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">解释器</text>
+<text x="654.75" y="337.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">NumPy</text>
+<text x="654.75" y="353.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Pydantic</text>
+<text x="654.75" y="369.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Torch</text>
+<text x="654.75" y="385.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">1.3G</text>
+<rect x="680.0" y="265.2" width="46.5" height="202.8" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="703.25" y="287.2" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">W3</text>
+<text x="703.25" y="321.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">解释器</text>
+<text x="703.25" y="337.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">NumPy</text>
+<text x="703.25" y="353.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Pydantic</text>
+<text x="703.25" y="369.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Torch</text>
+<text x="703.25" y="385.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">1.3G</text>
+<rect x="728.5" y="265.2" width="46.5" height="202.8" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="751.75" y="287.2" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#4c1d95">W4</text>
+<text x="751.75" y="321.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">解释器</text>
+<text x="751.75" y="337.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">NumPy</text>
+<text x="751.75" y="353.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Pydantic</text>
+<text x="751.75" y="369.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">Torch</text>
+<text x="751.75" y="385.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#6d28d9">1.3G</text>
+<rect x="580" y="187.2" width="198" height="78.0" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/><text x="679" y="226.2" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">剩余极危 · 易触发 OOM</text>
+<rect x="580" y="156.0" width="198" height="31.2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="679" y="171.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#64748b">OS / Agent / Cache 0.8G</text>
+<rect x="834" y="273.0" width="198" height="195.0" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/><text x="933" y="370.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">InnoDB Buffer Pool 5.0G</text>
+<rect x="834" y="226.2" width="198" height="46.8" fill="#fed7aa" stroke="#ea580c" stroke-width="1"/><text x="933" y="249.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#7c2d12">连接/排序/Redo 1.2G</text>
+<rect x="834" y="187.2" width="198" height="39.0" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/><text x="933" y="206.7" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">安全缓冲余量 1.0G</text>
+<rect x="834" y="156.0" width="198" height="31.2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="933" y="171.6" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#64748b">OS / Agent / Cache 0.8G</text>
+<g>
+  <rect x="72" y="479" width="198" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="171" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">切忌 -Xmx7g，否则秒杀 OOM</text>
+</g>
+<g>
+  <rect x="326" y="479" width="198" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="425" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">可选 4C4G 计算型 c 族省钱</text>
+</g>
+<g>
+  <rect x="580" y="479" width="198" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="679" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">别无脑开 2×CPU+1 个 Worker</text>
+</g>
+<g>
+  <rect x="834" y="479" width="198" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="933" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">连接暴涨时每连接缓冲会爆</text>
+</g>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">容量规划铁律：永远按“业务主内存 + 运行时开销 + 并发膨胀 + OS 余量”做账，绝不把单一参数配满物理内存</text>
+</svg>

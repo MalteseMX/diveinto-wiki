@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 560" width="1140" height="560" role="img" aria-labelledby="t desc">
+  <title id="t">Quartz JDBC 集群致命瓶颈：百台实例疯抢同一行 QRTZ_LOCKS</title>
+  <desc id="desc">第一代去中心化 DB 锁调度为何一到千级任务 / 百台 Pod 就把数据库拖垮</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="560" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="558.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构瓶颈</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Quartz JDBC 集群致命瓶颈：百台实例疯抢同一行 QRTZ_LOCKS</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">第一代去中心化 DB 锁调度为何一到千级任务 / 百台 Pod 就把数据库拖垮</text>
+  <line x1="32" y1="84" x2="1108" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Top row: 6 Pods (Tightly Coupled) -->
+  <text x="570" y="116" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">第一代去中心化集群：每台业务 Pod 既是「调度器」又是「执行器」（强耦合！）</text>
+
+  <g filter="url(#sh)">
+  <rect x="44" y="140" width="162" height="120" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+    <text x="125" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">业务 Pod-1</text>
+    <rect x="56" y="176" width="138" height="28" rx="5" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="125" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Quartz 调度线程</text>
+    <rect x="56" y="210" width="138" height="28" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="125" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#334155">业务重计算线程</text>
+    <text x="125" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#64748b">🔒 阻塞等待</text>
+    <line x1="125" y1="260" x2="570" y2="344" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="222" y="140" width="162" height="120" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+    <text x="303" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">业务 Pod-2</text>
+    <rect x="234" y="176" width="138" height="28" rx="5" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="303" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Quartz 调度线程</text>
+    <rect x="234" y="210" width="138" height="28" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="303" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#334155">业务重计算线程</text>
+    <text x="303" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#64748b">🔒 阻塞等待</text>
+    <line x1="303" y1="260" x2="570" y2="344" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="400" y="140" width="162" height="120" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+</g>
+    <text x="481" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">业务 Pod-3</text>
+    <rect x="412" y="176" width="138" height="28" rx="5" fill="#d1fae5" stroke="#059669"/>
+    <text x="481" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">Quartz 调度线程</text>
+    <rect x="412" y="210" width="138" height="28" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="481" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#334155">业务重计算线程</text>
+    <text x="481" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#059669">✓ 抢到锁执行</text>
+    <line x1="481" y1="260" x2="570" y2="344" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/><g filter="url(#sh)">
+  <rect x="578" y="140" width="162" height="120" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+    <text x="659" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">业务 Pod-4</text>
+    <rect x="590" y="176" width="138" height="28" rx="5" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="659" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Quartz 调度线程</text>
+    <rect x="590" y="210" width="138" height="28" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="659" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#334155">业务重计算线程</text>
+    <text x="659" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#64748b">🔒 阻塞等待</text>
+    <line x1="659" y1="260" x2="570" y2="344" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="756" y="140" width="162" height="120" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+    <text x="837" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">业务 Pod-5</text>
+    <rect x="768" y="176" width="138" height="28" rx="5" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="837" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Quartz 调度线程</text>
+    <rect x="768" y="210" width="138" height="28" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="837" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#334155">业务重计算线程</text>
+    <text x="837" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#64748b">🔒 阻塞等待</text>
+    <line x1="837" y1="260" x2="570" y2="344" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/><g filter="url(#sh)">
+  <rect x="934" y="140" width="162" height="120" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+</g>
+    <text x="1015" y="160" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">业务 Pod-6</text>
+    <rect x="946" y="176" width="138" height="28" rx="5" fill="#ffe4e6" stroke="#f43f5e"/>
+    <text x="1015" y="190" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#9f1239">Quartz 调度线程</text>
+    <rect x="946" y="210" width="138" height="28" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="1015" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#334155">业务重计算线程</text>
+    <text x="1015" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#64748b">🔒 阻塞等待</text>
+    <line x1="1015" y1="260" x2="570" y2="344" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-ro)"/>
+
+  <!-- Label on converging arrows -->
+  <g>
+  <rect x="388" y="293" width="364" height="26" rx="13" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="570" y="306" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#ffffff">SELECT ... FOR UPDATE 疯抢同一行悲观锁！</text>
+</g>
+
+  <!-- Bottom Center: Smoking MySQL QRTZ_LOCKS -->
+  <g filter="url(#sh)">
+  <rect x="258" y="346" width="624" height="118" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2.2"/>
+  <rect x="259.1" y="347.1" width="621.8" height="36" rx="11" fill="#ffe4e6"/>
+  <rect x="259.1" y="370" width="621.8" height="13.1" fill="#ffe4e6"/>
+  <text x="570" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#9f1239">🔥 MySQL（QRTZ_LOCKS 表 · 单行热点锁拥堵！）</text>
+  <line x1="259" y1="382.5" x2="881" y2="382.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Single hot row -->
+  <rect x="284" y="396" width="572" height="32" rx="6" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="304" y="412" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">SCHED_NAME = &#39;prod&#39;   |   LOCK_NAME = &#39;TRIGGER_ACCESS&#39;</text>
+  <g>
+  <rect x="726" y="401" width="120" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="786" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#ffffff">行锁排队 100+</text>
+</g>
+  <text x="570" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#9f1239">DB CPU 飙升 · 连接池耗尽 · 业务 Full GC / OOM 会直接拖垮整群调度！</text>
+
+  <!-- Bottom Right Breakthrough -->
+  <rect x="32" y="482" width="1076" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="44" y="499" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">核心破局方向</text>
+<text x="44" y="519" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#047857">把「调度大脑（只发指令不干重活）」和「业务肌肉（只执行重活不抢锁）」彻底物理拆开！→ 这就是第二代分布式调度中心 XXL-JOB！</text>
+  
+  
+</svg>

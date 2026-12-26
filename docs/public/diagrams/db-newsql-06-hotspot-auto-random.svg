@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">写热点血案：单调自增主键打爆末尾单 Region vs AUTO_RANDOM 均匀打散对比</title>
+  <desc id="desc">分布式有序 KV 数据库的头号建表铁律：绝不盲目照搬单机 MySQL 的连续自增主键</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">写热点血案：单调自增主键打爆末尾单 Region vs AUTO_RANDOM 均匀打散对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">分布式有序 KV 数据库的头号建表铁律：绝不盲目照搬单机 MySQL 的连续自增主键</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="40" y="102" width="505" height="396" rx="10" fill="#fff" stroke="#fecdd3" stroke-width="1.5"/>
+  <rect x="40.75" y="102.75" width="503.5" height="34" rx="9" fill="#fff1f2"/>
+  <rect x="40.75" y="124" width="503.5" height="12.75" fill="#fff1f2"/>
+  <text x="52" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 错误建表：AUTO_INCREMENT</text>
+  <line x1="41" y1="136.5" x2="544" y2="136.5" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="119" y="149" width="346" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="292" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">10,000 QPS 单调递增写入 (1001, 1002, 1003...)</text>
+</g>
+<path d="M 162 176 L 456 266" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 227 176 L 456 266" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 292 176 L 456 266" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 357 176 L 456 266" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<path d="M 422 176 L 456 266" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#arr-ro)"/>
+<rect x="64" y="270" width="104" height="158" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="116" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#64748b">TiKV-1</text>
+<rect x="88" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="88" y="384" width="56" height="6" rx="3" fill="#cbd5e1"/>
+<text x="116" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#64748b">CPU 5%</text>
+<rect x="180" y="270" width="104" height="158" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="232" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#64748b">TiKV-2</text>
+<rect x="204" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="204" y="384" width="56" height="6" rx="3" fill="#cbd5e1"/>
+<text x="232" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#64748b">CPU 5%</text>
+<rect x="296" y="270" width="104" height="158" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="348" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#64748b">TiKV-3</text>
+<rect x="320" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="320" y="384" width="56" height="6" rx="3" fill="#cbd5e1"/>
+<text x="348" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#64748b">CPU 5%</text>
+<rect x="412" y="270" width="104" height="158" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+<text x="464" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#881337">TiKV-4</text>
+<rect x="436" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#e11d48" stroke-width="1"/>
+<rect x="436" y="322" width="56" height="68" rx="3" fill="#e11d48"/>
+<text x="464" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#be123c">CPU 100%!</text>
+<g>
+  <rect x="156.5" y="449" width="271" height="26" rx="13" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="292" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">末尾 Region 99 被洪水打爆，前面 3 台机器全在围观！</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="575" y="102" width="505" height="396" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/>
+  <rect x="575.75" y="102.75" width="503.5" height="34" rx="9" fill="#ecfdf5"/>
+  <rect x="575.75" y="124" width="503.5" height="12.75" fill="#ecfdf5"/>
+  <text x="587" y="119" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">✓ 正确建表：AUTO_RANDOM / UUIDv4 / SHARD_ROW_ID_BITS</text>
+  <line x1="576" y1="136.5" x2="1079" y2="136.5" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="639" y="149" width="376" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="827" y="162" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">高位注入 5-bit 随机分片前缀 → 10,000 QPS 均匀打散</text>
+</g>
+<path d="M 692 176 L 651 266" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="599" y="270" width="104" height="158" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="651" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">TiKV-1</text>
+<rect x="623" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#059669" stroke-width="1"/>
+<rect x="623" y="366" width="56" height="24" rx="3" fill="#059669"/>
+<text x="651" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">25% QPS</text>
+<path d="M 782 176 L 767 266" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="715" y="270" width="104" height="158" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="767" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">TiKV-2</text>
+<rect x="739" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#059669" stroke-width="1"/>
+<rect x="739" y="366" width="56" height="24" rx="3" fill="#059669"/>
+<text x="767" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">25% QPS</text>
+<path d="M 872 176 L 883 266" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="831" y="270" width="104" height="158" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="883" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">TiKV-3</text>
+<rect x="855" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#059669" stroke-width="1"/>
+<rect x="855" y="366" width="56" height="24" rx="3" fill="#059669"/>
+<text x="883" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">25% QPS</text>
+<path d="M 962 176 L 999 266" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<rect x="947" y="270" width="104" height="158" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="999" y="298" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">TiKV-4</text>
+<rect x="971" y="318" width="56" height="72" rx="4" fill="#fff" stroke="#059669" stroke-width="1"/>
+<rect x="971" y="366" width="56" height="24" rx="3" fill="#059669"/>
+<text x="999" y="409" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#047857">25% QPS</text>
+<g>
+  <rect x="699" y="449" width="256" height="26" rx="13" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="827" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 4 台节点均衡吃满写流量，吞吐量线性扩展 4 倍！</text>
+</g>
+<rect x="40" y="512" width="1040" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="52" y="530" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">① AUTO_RANDOM 会让 ID 不连续且不再按插入时间递增（业务严禁依赖 ID 大小排序，请显式用 created_at！）；</text>
+<text x="52" y="546.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">② 若按时间建二级索引仍引发热点，可评估去掉无用索引，或加哈希前缀分桶（如 shard_id + created_at）。</text>
+  
+</svg>

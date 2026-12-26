@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">Thanos 大规模全局监控：Sidecar 上传冷存 + 全局去重</title>
+  <desc id="desc">无缝利旧现有 Prometheus：热数据查 Sidecar，冷数据落 S3/OSS，Querier 透明合并并自动去重双活副本</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="95" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="79.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">Thanos 架构</text>
+  <text x="141" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Thanos 大规模全局监控：Sidecar 上传冷存 + 全局去重</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">无缝利旧现有 Prometheus：热数据查 Sidecar，冷数据落 S3/OSS，Querier 透明合并并自动去重双活副本</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="452" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Top: Grafana + Querier -->
+  <rect x="66" y="116" width="196" height="68" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="164" y="141" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#78350f">Grafana 大盘</text>
+  <text x="164" y="162" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">标准 PromQL 查询</text>
+
+  <line x1="262" y1="150" x2="336" y2="150" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-am)"/>
+
+  <g filter="url(#sh)">
+  <rect x="340" y="108" width="460" height="84" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+</g>
+  <text x="570" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">Thanos Querier（全球统一查询入口）</text>
+  <text x="570" y="155" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#1e293b">完全兼容 PromQL · 并发扇出查热数据 (Sidecar) + 冷数据 (Store Gateway)</text>
+<text x="570" y="173" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#4338ca">核心绝活：HA 去重（Deduplication）合并 A1/A2 重复曲线！</text>
+
+  <rect x="836" y="116" width="228" height="68" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="950" y="140" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">Querier Frontend</text>
+  <text x="950" y="161" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#6d28d9">拆大查询 + Redis 结果缓存</text>
+  <line x1="800" y1="150" x2="836" y2="150" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-vi)" marker-end="url(#arr-vi)"/>
+
+  <!-- Middle: Hot layer (HA Prom + Sidecar) -->
+  <rect x="46" y="232" width="600" height="128" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="64" y="252" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">热数据层（Cluster A 双活 HA Prometheus · 查最近 2 小时热数据）</text>
+
+  
+    <rect x="68" y="270" width="264" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="200" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Prometheus A1</text>
+    <g>
+  <rect x="116" y="309" width="168" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="200" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">+ Thanos Sidecar</text>
+</g>
+  
+    <rect x="356" y="270" width="264" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="488" y="294" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#0c4a6e">Prometheus A2</text>
+    <g>
+  <rect x="404" y="309" width="168" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="488" y="320" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">+ Thanos Sidecar</text>
+</g>
+  
+
+  <!-- gRPC lines from Querier to Sidecars -->
+  <line x1="450" y1="192" x2="200" y2="270" stroke="#6366f1" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <line x1="540" y1="192" x2="488" y2="270" stroke="#6366f1" stroke-width="1.8" marker-end="url(#arr-in)"/>
+  <text x="278" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">gRPC 热查</text>
+
+  <!-- Store Gateway + Compactor -->
+  <rect x="676" y="232" width="398" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="875" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">Thanos Store Gateway（冷数据读代理）</text>
+  <text x="875" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#115e59">本地缓存轻量 index-header · 按需 HTTP Range 拉取 Block</text>
+  <line x1="680" y1="192" x2="810" y2="232" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <rect x="676" y="312" width="398" height="68" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="875" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">Thanos Compactor（单例后台管家）</text>
+  <text x="875" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">合并小 Block + 生成 5m / 1h 降采样（1 年曲线秒开！）</text>
+
+  <!-- Upload arrows Sidecar -> S3 -->
+  <line x1="200" y1="342" x2="200" y2="404" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="488" y1="342" x2="488" y2="404" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <text x="344" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">每 2 小时落盘不可变 Block → 上传冷存</text>
+
+  <!-- Store Gateway / Compactor <-> S3 -->
+  <line x1="800" y1="380" x2="800" y2="404" stroke="#0d9488" stroke-width="1.8" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <line x1="950" y1="380" x2="950" y2="404" stroke="#059669" stroke-width="1.8" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+
+  <!-- Bottom: Object Storage -->
+  <rect x="46" y="408" width="1028" height="62" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="560" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">S3 / OSS 廉价对象存储桶（低成本留存 2 年+ 历史监控数据）</text>
+  <text x="560" y="453" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">存储单价极低 · 无本地硬盘扩容焦虑 · 所有原始块不可变，天然适合高可靠冷存</text>
+
+  <!-- Dashed note: Receiver -->
+  <rect x="46" y="488" width="1028" height="44" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="58" y="506" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#312e81">💡 现代推模式演进：跨防火墙 / 边缘集群无法直连 Sidecar gRPC？改用 Thanos Receiver 接收 remote_write 推送！</text>
+  
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Thanos Compactor 务必保持单实例（StatefulSet replicas=1），防止并发压缩同一 Bucket 导致块冲突。</text>
+</svg>

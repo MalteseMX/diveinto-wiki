@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 626" width="1120" height="626" role="img" aria-labelledby="t desc">
+  <title id="t">Expand-Contract 零停机改表四部曲：不停服拆解迁移或重命名 orders.phone</title>
+  <desc id="desc">与 K8s 滚动发布严丝合缝的「先扩展兼容 → 再双写回填 → 再切读验证 → 最后收缩删旧」安全演化模型</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="626" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="624.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">零停机改表</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">Expand-Contract 零停机改表四部曲：不停服拆解迁移或重命名 orders.phone</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">与 K8s 滚动发布严丝合缝的「先扩展兼容 → 再双写回填 → 再切读验证 → 最后收缩删旧」安全演化模型</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  
+      <g filter="url(#sh)">
+  <rect x="32" y="102" width="248" height="374" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="32.8" y="102.8" width="246.4" height="46" rx="9" fill="#e0f2fe"/>
+  <rect x="32.8" y="136" width="246.4" height="12.8" fill="#e0f2fe"/>
+  <text x="156" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#0c4a6e">阶段 1 · Expand</text>
+  <line x1="33" y1="148.5" x2="279" y2="148.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+      <g>
+  <rect x="110" y="156" width="92" height="20" rx="10" fill="#0284c7" stroke="#0284c7" stroke-width="1"/>
+  <text x="156" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">扩展（只增不减）</text>
+</g>
+
+      <!-- DB Schema box -->
+      <rect x="48" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="156" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
+      <rect x="60" y="216" width="192" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+      <text x="156" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col  (保留)</text>
+      <rect x="60" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+      <text x="156" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (新增可空/默认)</text>
+
+      <!-- Bi-directional arrow between DB and App -->
+      <line x1="156" y1="272" x2="156" y2="306" stroke="#0369a1" stroke-width="2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+
+      <!-- App Version Box -->
+      <rect x="48" y="308" width="216" height="82" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+      <g>
+  <rect x="119.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="156" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">在线版本 v1</text>
+</g>
+      <text x="156" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">读写：仅 old_col</text>
+<text x="156" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">新列 0 感知</text>
+
+      <!-- Tip -->
+      <rect x="48" y="404" width="216" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="60" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">瞬间完成不锁大表！</text>
+<text x="60" y="438.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">随时可秒级回滚。</text>
+
+      <line x1="280" y1="289" x2="298" y2="289" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+    
+      <g filter="url(#sh)">
+  <rect x="298" y="102" width="248" height="374" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="298.8" y="102.8" width="246.4" height="46" rx="9" fill="#e0e7ff"/>
+  <rect x="298.8" y="136" width="246.4" height="12.8" fill="#e0e7ff"/>
+  <text x="422" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#312e81">阶段 2 · Dual-Write</text>
+  <line x1="299" y1="148.5" x2="545" y2="148.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+      <g>
+  <rect x="380" y="156" width="84" height="20" rx="10" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="422" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">双写 + 低速回填</text>
+</g>
+
+      <!-- DB Schema box -->
+      <rect x="314" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="422" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
+      <rect x="326" y="216" width="192" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+      <text x="422" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col  (全量)</text>
+      <rect x="326" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+      <text x="422" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (实时+回填)</text>
+
+      <!-- Bi-directional arrow between DB and App -->
+      <line x1="422" y1="272" x2="422" y2="306" stroke="#4338ca" stroke-width="2" marker-start="url(#arr-in)" marker-end="url(#arr-in)"/>
+
+      <!-- App Version Box -->
+      <rect x="314" y="308" width="216" height="82" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.3"/>
+      <g>
+  <rect x="385.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="422" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">滚动发布 v2</text>
+</g>
+      <text x="422" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">写：old + new 双写</text>
+<text x="422" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">读：仍走 old_col</text>
+
+      <!-- Tip -->
+      <rect x="314" y="404" width="216" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="326" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">后台分批脚本回填历史数据</text>
+<text x="326" y="438.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">（限速防主从延迟！）。</text>
+
+      <line x1="546" y1="289" x2="564" y2="289" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+    
+      <g filter="url(#sh)">
+  <rect x="564" y="102" width="248" height="374" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="564.8" y="102.8" width="246.4" height="46" rx="9" fill="#fef3c7"/>
+  <rect x="564.8" y="136" width="246.4" height="12.8" fill="#fef3c7"/>
+  <text x="688" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#78350f">阶段 3 · Switch Read</text>
+  <line x1="565" y1="148.5" x2="811" y2="148.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+      <g>
+  <rect x="646" y="156" width="84" height="20" rx="10" fill="#f59e0b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="688" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">切读 + 对账验证</text>
+</g>
+
+      <!-- DB Schema box -->
+      <rect x="580" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="688" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
+      <rect x="592" y="216" width="192" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+      <text x="688" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col  (对账一致)</text>
+      <rect x="592" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+      <text x="688" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (100% 齐备)</text>
+
+      <!-- Bi-directional arrow between DB and App -->
+      <line x1="688" y1="272" x2="688" y2="306" stroke="#d97706" stroke-width="2" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+
+      <!-- App Version Box -->
+      <rect x="580" y="308" width="216" height="82" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+      <g>
+  <rect x="651.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="688" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">滚动发布 v3</text>
+</g>
+      <text x="688" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">写：仍保持双写</text>
+<text x="688" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">读：切至 new_col!</text>
+
+      <!-- Tip -->
+      <rect x="580" y="404" width="216" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="592" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">保留 old_col 同步写入</text>
+<text x="592" y="438.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">留最后一条无痛回滚退路！</text>
+
+      <line x1="812" y1="289" x2="830" y2="289" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+    
+      <g filter="url(#sh)">
+  <rect x="830" y="102" width="248" height="374" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="830.8" y="102.8" width="246.4" height="46" rx="9" fill="#d1fae5"/>
+  <rect x="830.8" y="136" width="246.4" height="12.8" fill="#d1fae5"/>
+  <text x="954" y="125" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">阶段 4 · Contract</text>
+  <line x1="831" y1="148.5" x2="1077" y2="148.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+      <g>
+  <rect x="893.5" y="156" width="121" height="20" rx="10" fill="#059669" stroke="#059669" stroke-width="1"/>
+  <text x="954" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">收缩清理（观察几天后）</text>
+</g>
+
+      <!-- DB Schema box -->
+      <rect x="846" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="954" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
+      <rect x="858" y="216" width="192" height="20" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+      <text x="954" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#9f1239" text-decoration="line-through">old_col  (已 DROP)</text>
+      <rect x="858" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+      <text x="954" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (唯一权威)</text>
+
+      <!-- Bi-directional arrow between DB and App -->
+      <line x1="954" y1="272" x2="954" y2="306" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+
+      <!-- App Version Box -->
+      <rect x="846" y="308" width="216" height="82" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+      <g>
+  <rect x="917.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
+  <text x="954" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">稳定运行 v4</text>
+</g>
+      <text x="954" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">读写：仅 new_col</text>
+<text x="954" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">停写后确认零引用</text>
+
+      <!-- Tip -->
+      <rect x="846" y="404" width="216" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="858" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">最后才删 old_col，</text>
+<text x="858" y="438.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">全站零停机完美收官！</text>
+
+      
+    
+
+  <!-- Green rollback safety cushion arcs across stages -->
+  <path d="M 156 482 Q 289 514 422 482" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 3" marker-start="url(#arr-em)"/>
+  <path d="M 422 482 Q 555 514 688 482" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 3" marker-start="url(#arr-em)"/>
+  <path d="M 688 482 Q 821 514 954 482" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 3" marker-start="url(#arr-em)"/>
+  <g>
+  <rect x="390" y="493" width="330" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="555" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">每一阶段都有「回滚安全垫」：老版本代码与新表结构始终 100% 兼容</text>
+</g>
+
+  <!-- Anti-pattern red strip -->
+  <rect x="32" y="534" width="1056" height="40" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+  <g>
+  <circle cx="56" cy="554" r="9" fill="#e11d48"/>
+  <path d="M 52.58 550.58 L 59.42 557.42 M 59.42 550.58 L 52.58 557.42" fill="none" stroke="#ffffff" stroke-width="2.16" stroke-linecap="round"/>
+</g>
+  <text x="76" y="554" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#881337">反面灾难：一步到位执行 ALTER TABLE orders RENAME COLUMN phone TO mobile → 滚动期间老 Pod 瞬间报 Unknown column 全站崩盘！</text>
+
+  <line x1="32" y1="584" x2="1088" y2="584" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="604" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">永远记住：数据库变更必须「前向兼容上一个在线代码版本」，才能让滚动发布的每一秒都零报错、可随时秒级回滚！</text>
+</svg>

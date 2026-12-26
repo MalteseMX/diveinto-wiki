@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 564" width="1120" height="564" role="img" aria-labelledby="t desc">
+  <title id="t">pytest fixture 依赖注入与 scope 生命周期（session → module → function）</title>
+  <desc id="desc">看懂 yield setup/teardown 三层嵌套周期，写又快又稳、绝不互相污染的自动化测试</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="564" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="562.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="100" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="82" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">时间轴并发图</text>
+  <text x="146" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">pytest fixture 依赖注入与 scope 生命周期（session → module → function）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">看懂 yield setup/teardown 三层嵌套周期，写又快又稳、绝不互相污染的自动化测试</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- Timeline axis header -->
+  <rect x="34" y="102" width="1052" height="32" rx="16" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <line x1="146" y1="118" x2="1054" y2="118" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="86" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#334155">时间轴 →</text>
+  <g>
+  <rect x="219" y="108" width="82" height="20" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="260" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#334155">会话开始 setup</text>
+</g>
+  <g>
+  <rect x="510" y="108" width="100" height="20" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="560" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#334155">执行测试文件与用例</text>
+</g>
+  <g>
+  <rect x="840" y="108" width="100" height="20" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="890" y="118" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#334155">会话结束 teardown</text>
+</g>
+
+  <!-- Track 1: session scope -->
+  <text x="38" y="162" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#312e81">scope=&quot;session&quot;</text>
+  <text x="38" y="180" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#4338ca">全局仅 1 次</text>
+  <rect x="164" y="148" width="920" height="46" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8"/>
+  <rect x="168" y="152" width="166" height="38" rx="7" fill="#4338ca"/>
+  <text x="251" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">启动测试库 / 建表结构</text>
+  <text x="590" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#312e81">跨越全部 test_a、test_b、test_c、test_discount（共享同一重型引擎）</text>
+  <rect x="914" y="152" width="166" height="38" rx="7" fill="#4338ca"/>
+  <text x="997" y="171" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#ffffff">yield 后销毁测试库</text>
+
+  <!-- Track 2: module scope -->
+  <text x="38" y="230" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">scope=&quot;module&quot;</text>
+  <text x="38" y="248" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#0369a1">每文件 1 次</text>
+  <rect x="192" y="216" width="510" height="46" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+  <text x="447" y="239" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">test_orders.py：模块级夹具（如 TestClient / 预设静态字典）</text>
+  <rect x="720" y="216" width="336" height="46" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.7"/>
+  <text x="888" y="239" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">test_pricing.py：独立模块夹具</text>
+
+  <!-- Track 3: function scope -->
+  <text x="38" y="318" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">scope=&quot;function&quot;</text>
+  <text x="38" y="336" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">每用例独立隔离</text>
+
+  <!-- test_create_order (detailed) -->
+  <g filter="url(#sh)">
+  <rect x="196" y="286" width="300" height="112" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.9"/>
+</g>
+  <text x="346" y="304" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">test_create_order (注入 db + monkeypatch)</text>
+  <rect x="208" y="318" width="84" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="250" y="331" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#78350f">BEGIN</text>
+  <text x="250" y="345" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#92400e">yield 前</text>
+  <line x1="292" y1="336" x2="308" y2="336" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+  <rect x="310" y="318" width="76" height="36" rx="6" fill="#047857"/>
+  <text x="348" y="336" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">执行断言</text>
+  <line x1="386" y1="336" x2="402" y2="336" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-em)"/>
+  <rect x="404" y="318" width="80" height="36" rx="6" fill="#ffe4e6" stroke="#e11d48"/>
+  <text x="444" y="331" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#881337">ROLLBACK</text>
+  <text x="444" y="345" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#9f1239">yield 后</text>
+  <text x="346" y="377" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">脏数据瞬间蒸发，绝不污染下一个用例！</text>
+
+  <!-- test_b -->
+  <g filter="url(#sh)">
+  <rect x="514" y="286" width="184" height="112" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.6"/>
+</g>
+  <text x="606" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">test_b（全新事务）</text>
+  <g>
+  <rect x="524" y="325" width="164" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="606" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#064e3b">BEGIN → Run → ROLLBACK</text>
+</g>
+  <text x="606" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#64748b">与 test_create_order 零耦合</text>
+
+  <!-- parametrize fan-out bubble -->
+  <g filter="url(#sh)">
+  <rect x="724" y="286" width="330" height="112" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+</g>
+  <g>
+  <rect x="801" y="276" width="176" height="20" rx="10" fill="#0f766e" stroke="#0f766e" stroke-width="1"/>
+  <text x="889" y="286" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="700" fill="#ffffff">@pytest.mark.parametrize 扇出</text>
+</g>
+  <rect x="738" y="324" width="96" height="44" rx="7" fill="#ffffff" stroke="#0d9488"/>
+  <text x="786" y="340" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#134e4a">test_discount</text>
+  <text x="786" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#115e59">1 份代码模板</text>
+
+  <path d="M 834 346 L 876 318" fill="none" stroke="#0f766e" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+  <line x1="834" y1="346" x2="876" y2="346" stroke="#0f766e" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+  <path d="M 834 346 L 876 374" fill="none" stroke="#0f766e" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+
+  
+    <circle cx="888" cy="318" r="6" fill="#047857"/>
+    <g>
+  <rect x="896" y="307.5" width="140" height="21" rx="10.5" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="966" y="318" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">(0, 0)  ✓ PASS</text>
+</g>
+    <circle cx="888" cy="346" r="6" fill="#047857"/>
+    <g>
+  <rect x="896" y="335.5" width="140" height="21" rx="10.5" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="966" y="346" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">(100, 90)  ✓ PASS</text>
+</g>
+    <circle cx="888" cy="374" r="6" fill="#047857"/>
+    <g>
+  <rect x="896" y="363.5" width="140" height="21" rx="10.5" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="966" y="374" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#064e3b">(None, 100)  ✓ PASS</text>
+</g>
+
+  <!-- Dependency tip strip -->
+  <rect x="34" y="420" width="1052" height="44" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="560" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#334155">口诀：重型只读设施（容器 / 引擎 / 建表）放 session 省时间；可写状态清理（事务回滚 / 临时目录）放 function + yield 保隔离</text>
+
+  <!-- Bottom Flaky Test red rule -->
+  <rect x="34" y="480" width="1052" height="58" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="46" y="497" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#881337">红线铁律：任何测试之间绝不能依赖执行顺序！</text>
+<text x="46" y="517" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">用例 A 改完数据库没回滚，导致单独跑 B 能过、合起来跑 B 就挂 —— 这就是最典型的脆弱测试（Flaky Test）！用 pytest --randomly 随时打乱顺序验真身。</text>
+  
+  
+</svg>

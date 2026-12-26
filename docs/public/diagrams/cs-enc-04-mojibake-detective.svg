@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t desc">
+  <title id="t">中文乱码法医破案图：同一串字节，“拿错字典”会译出什么完全不同的鬼话？</title>
+  <desc id="desc">背下三个典型症状：古怪汉字（浣犲ソ）= UTF-8 当 GBK；西欧字母（ä½）= UTF-8 当 Latin-1；菱形问号（）= GBK 当 UTF-8</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="640" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="638.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨错配对照图</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">中文乱码法医破案图：同一串字节，“拿错字典”会译出什么完全不同的鬼话？</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">背下三个典型症状：古怪汉字（浣犲ソ）= UTF-8 当 GBK；西欧字母（ä½）= UTF-8 当 Latin-1；菱形问号（）= GBK 当 UTF-8</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="498" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Upper Track: UTF-8 bytes decoded wrongly -->
+  <rect x="44" y="108" width="1032" height="218" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <g>
+  <rect x="60" y="117" width="204" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="162" y="128" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">上链：原文按 UTF-8 编码</text>
+</g>
+
+  <rect x="64" y="176" width="110" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="119" y="200" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#0c4a6e">&quot;你好&quot;</text>
+  <text x="119" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">2 个汉字</text>
+
+  <line x1="176" y1="207" x2="242" y2="207" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="182" y="179" width="54" height="18" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="209" y="188" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#0c4a6e">UTF-8</text>
+</g>
+
+  <rect x="246" y="176" width="236" height="62" rx="10" fill="#0f172a"/>
+  <text x="364" y="199" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#38bdf8">E4 BD A0  E5 A5 BD</text>
+  <text x="364" y="223" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#94a3b8">6 个字节（文件本身没坏！）</text>
+
+  <!-- 3 decode branches -->
+  <path d="M 484 192 C 540 192, 540 148, 608 148" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="508" y="138" width="80" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="548" y="148" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">UTF-8 解</text>
+</g>
+  <rect x="612" y="124" width="444" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="642" y="148" text-anchor="start" dominant-baseline="central" class="sans" font-size="16" font-weight="700" fill="#065f46">你好  ✓</text>
+  <text x="750" y="148" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">拿对字典 · 3B + 3B 完美还原！</text>
+
+  <line x1="484" y1="207" x2="608" y2="207" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="508" y="197" width="80" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="548" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">GBK 解</text>
+</g>
+  <rect x="612" y="183" width="444" height="48" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="642" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="16" font-weight="700" fill="#be123c">浣犲ソ</text>
+  <text x="750" y="207" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#9f1239">按 2B+2B+2B 强拆成 3 个古怪汉字（可逆！）</text>
+
+  <path d="M 484 222 C 540 222, 540 266, 608 266" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="508" y="256" width="80" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="548" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#92400e">Latin-1 解</text>
+</g>
+  <rect x="612" y="242" width="444" height="48" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="642" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="16" font-weight="700" fill="#b45309">ä½ å¥½</text>
+  <text x="750" y="266" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">按 1B×6 强拆成西欧字符（典型浏览器/Tomcat错配）</text>
+
+  <!-- Lower Track: GBK bytes decoded wrongly -->
+  <rect x="44" y="346" width="1032" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <g>
+  <rect x="60" y="355" width="204" height="22" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="162" y="366" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#4c1d95">下链：原文按 GBK 编码</text>
+</g>
+
+  <rect x="64" y="398" width="110" height="62" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="119" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="18" font-weight="700" fill="#4c1d95">&quot;你好&quot;</text>
+  <text x="119" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">2 个汉字</text>
+
+  <line x1="176" y1="429" x2="242" y2="429" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-vi)"/>
+  <g>
+  <rect x="182" y="401" width="54" height="18" rx="9" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+  <text x="209" y="410" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#4c1d95">GBK</text>
+</g>
+
+  <rect x="246" y="398" width="236" height="62" rx="10" fill="#0f172a"/>
+  <text x="364" y="421" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#c4b5fd">C4 E3  BA C3</text>
+  <text x="364" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#94a3b8">4 个字节（Windows 常见）</text>
+
+  <path d="M 484 416 C 540 416, 540 398, 608 398" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="508" y="388" width="80" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="548" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#065f46">GBK 解</text>
+</g>
+  <rect x="612" y="374" width="444" height="48" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="642" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="16" font-weight="700" fill="#065f46">你好  ✓</text>
+  <text x="750" y="398" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">拿对字典 · 2B + 2B 完美还原！</text>
+
+  <path d="M 484 442 C 540 442, 540 462, 608 462" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <g>
+  <rect x="508" y="452" width="80" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="548" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">UTF-8 解</text>
+</g>
+  <rect x="612" y="438" width="444" height="54" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="642" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="14.5" font-weight="700" fill="#be123c">  (U+FFFD)</text>
+  <text x="794" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#9f1239">违反 110/1110/10 规则！</text>
+  <text x="794" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#be123c">原字节被覆盖成 EF BF BD，永久丢失！</text>
+
+  <!-- Red dashed warning -->
+  <rect x="44" y="526" width="1032" height="56" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="560" y="545" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#be123c">🚫 绝对禁止在代码里写 new String(str.getBytes(&quot;GBK&quot;), &quot;UTF-8&quot;) 碰运气乱转！</text>
+  <text x="560" y="567" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#881337">先用 hex dump 看磁盘/报文的原始字节（E4 BD A0 还是 C4 E3）；如果上游已把非法字节替换成 U+FFFD (EF BF BD)，神仙也救不回来了！</text>
+
+  <line x1="32" y1="598" x2="1088" y2="598" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="618" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">破案口诀：乱码不是文件坏了，而是编码字典与解码字典错位；全链路（源码/DB/HTTP头/终端）锁死 UTF-8 即可根治。</text>
+</svg>

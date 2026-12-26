@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
+  <title id="t">谁是垃圾？引用计数栽在「循环引用孤岛」，可达性分析一网打尽</title>
+  <desc id="desc">Java 选择从一组根对象出发做图遍历，彻底免疫相互引用死结；所有不可达对象哪怕抱团也会被整包清理</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="620" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="618.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="135" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="99.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比对象引用图</text>
+  <text x="181" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">谁是垃圾？引用计数栽在「循环引用孤岛」，可达性分析一网打尽</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Java 选择从一组根对象出发做图遍历，彻底免疫相互引用死结；所有不可达对象哪怕抱团也会被整包清理</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="102" width="384" height="400" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+<text x="228" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#881337">引用计数法（已淘汰）</text>
+<text x="228" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#9f1239">只看「有几个箭头指着我」，看不见整体孤岛</text>
+<rect x="148" y="174" width="160" height="38" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="228" y="193" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#64748b">外部变量 ref = null</text>
+<path d="M 192 212 L 146 286" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="134.5" y="238" width="55" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="162" y="248" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">✕ 已断开</text>
+</g>
+<rect x="56" y="268" width="344" height="144" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="228" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#9f1239">循环引用孤岛（外部完全无法访问）</text>
+<g filter="url(#sh)">
+  <circle cx="138" cy="344" r="34" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="138" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">对象 A</text>
+  <text x="138" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#881337">ref = 1</text>
+</g>
+<g filter="url(#sh)">
+  <circle cx="318" cy="344" r="34" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+  <text x="318" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">对象 B</text>
+  <text x="318" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#881337">ref = 1</text>
+</g>
+<path d="M 171 330 Q 228 304 285 330" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="199" y="306" width="58" height="18" rx="9" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="228" y="315" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">A.b = B</text>
+</g>
+<path d="M 285 358 Q 228 384 171 358" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+<g>
+  <rect x="199" y="364" width="58" height="18" rx="9" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="228" y="373" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#881337">B.a = A</text>
+</g>
+<rect x="56" y="428" width="344" height="56" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+<text x="228" y="448" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#881337">计数器永远为 1，永远无法回收！</text>
+<text x="228" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#9f1239">→ 持续产生内存泄漏，最终 OOM 崩溃</text>
+<circle cx="444" cy="302" r="19" fill="#0f172a"/>
+<text x="444" y="302" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">VS</text>
+<rect x="468" y="102" width="616" height="400" rx="14" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+<text x="776" y="130" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#0c4a6e">JVM 可达性分析（GC Roots 追根溯源）</text>
+<text x="776" y="152" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#0369a1">从绝对存活的根集合出发顺藤摸瓜；连不上的孤岛一律回收</text>
+<rect x="486" y="168" width="580" height="88" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+<g>
+  <rect x="500" y="168" width="124" height="20" rx="6" fill="#4338ca" stroke="#4338ca" stroke-width="1"/>
+  <text x="562" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#ffffff">GC Roots 四大常见根源</text>
+</g>
+<rect x="498" y="192" width="132" height="52" rx="7" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+<text x="564" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">① 虚拟机栈帧局部变量</text>
+<text x="564" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#4338ca">方法参数 / this / 临时变量</text>
+<rect x="640" y="192" width="132" height="52" rx="7" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+<text x="706" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">② 类的 static 字段</text>
+<text x="706" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#4338ca">方法区 / 元空间静态引用</text>
+<rect x="782" y="192" width="132" height="52" rx="7" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+<text x="848" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">③ 常量池引用</text>
+<text x="848" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#4338ca">如字符串常量引用</text>
+<rect x="924" y="192" width="132" height="52" rx="7" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+<text x="990" y="209" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">④ JNI / 线程 / 锁对象</text>
+<text x="990" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#4338ca">活跃线程 · synchronized 锁</text>
+<line x1="564" y1="244" x2="564" y2="294" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="706" y1="244" x2="706" y2="294" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="848" y1="244" x2="814" y2="300" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<line x1="990" y1="244" x2="990" y2="294" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <circle cx="564" cy="326" r="28" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="564" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Obj1</text>
+  <text x="564" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">存活</text>
+</g>
+<g filter="url(#sh)">
+  <circle cx="706" cy="326" r="28" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="706" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Obj2</text>
+  <text x="706" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">存活</text>
+</g>
+<g filter="url(#sh)">
+  <circle cx="812" cy="326" r="26" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="812" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Obj3</text>
+  <text x="812" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">存活</text>
+</g>
+<g filter="url(#sh)">
+  <circle cx="990" cy="326" r="26" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="990" y="320" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Obj4</text>
+  <text x="990" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">存活</text>
+</g>
+<line x1="592" y1="326" x2="676" y2="326" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<path d="M 706 354 L 642 406" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<path d="M 564 354 L 608 408" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <circle cx="628" cy="434" r="28" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="628" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Obj5</text>
+  <text x="628" y="444" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#064e3b">存活</text>
+</g>
+<g>
+  <rect x="476.5" y="447" width="99" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="526" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">引用链可达 → 保留</text>
+</g>
+<rect x="760" y="378" width="304" height="108" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g transform="translate(1029,394)" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="2" y1="5" x2="16" y2="5"/>
+    <path d="M6 5V3.2A1.2 1.2 0 0 1 7.2 2h3.6A1.2 1.2 0 0 1 12 3.2V5"/>
+    <path d="M4.2 5l1 12.2A1.4 1.4 0 0 0 6.6 18.5h4.8a1.4 1.4 0 0 0 1.4-1.3L13.8 5"/>
+    <line x1="7.5" y1="9" x2="7.5" y2="14.5"/>
+    <line x1="10.5" y1="9" x2="10.5" y2="14.5"/>
+  </g>
+<g filter="url(#sh)">
+  <circle cx="822" cy="424" r="27" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="822" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#475569">C</text>
+  <text x="822" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#475569">不可达</text>
+</g>
+<g filter="url(#sh)">
+  <circle cx="944" cy="424" r="27" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="944" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#475569">D</text>
+  <text x="944" y="434" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="400" fill="#475569">不可达</text>
+</g>
+<path d="M 848 414 Q 883 394 918 414" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<path d="M 918 434 Q 883 454 848 434" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+<g>
+  <rect x="807.5" y="457.5" width="151" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="883" y="468" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">无 GC Root 相连 → 一起回收！</text>
+</g>
+<rect x="36" y="516" width="1048" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="48" y="533" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">避坑提示：别指望 finalize() 自救对象！</text>
+<text x="48" y="553" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">对象若覆盖了古老的 finalize()，GC 前会多一次排队机会；但该方法已在 JDK 9 废弃并计划移除，执行时机不确定且拖慢回收——现代生产严禁依赖。</text>
+  <line x1="32" y1="578" x2="1088" y2="578" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="598" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话心法：判断是否垃圾不是看「被几个人引用」，而是看「还能不能顺着 GC Roots 找得到」</text>
+</svg>

@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 646" width="1120" height="646" role="img" aria-labelledby="t desc">
+  <title id="t">冯·诺依曼骨架与 CPU 执行一条指令的四步闭环</title>
+  <desc id="desc">代码与变量同住主内存，CPU 靠总线按 Fetch → Decode → Execute → Write Back 四拍不停循环</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="646" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="644.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="123" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="93.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构与流程联动图</text>
+  <text x="169" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">冯·诺依曼骨架与 CPU 执行一条指令的四步闭环</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">代码与变量同住主内存，CPU 靠总线按 Fetch → Decode → Execute → Write Back 四拍不停循环</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="506" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left: CPU Chip outer frame -->
+  <g filter="url(#sh)">
+    <rect x="52" y="114" width="398" height="424" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.2"/>
+    <rect x="52" y="114" width="398" height="36" rx="14" fill="#4f46e5"/>
+    <rect x="52" y="138" width="398" height="12" fill="#4f46e5"/>
+    <text x="251" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">CPU 芯片（中央处理器 · 3GHz ≈ 30亿拍/秒）</text>
+  </g>
+  <!-- Decorative chip pins left -->
+  <rect x="40" y="176" width="12" height="10" rx="2" fill="#818cf8"/>
+  <rect x="40" y="226" width="12" height="10" rx="2" fill="#818cf8"/>
+  <rect x="40" y="276" width="12" height="10" rx="2" fill="#818cf8"/>
+  <rect x="40" y="326" width="12" height="10" rx="2" fill="#818cf8"/>
+  <rect x="40" y="376" width="12" height="10" rx="2" fill="#818cf8"/>
+  <rect x="40" y="426" width="12" height="10" rx="2" fill="#818cf8"/>
+  <rect x="40" y="476" width="12" height="10" rx="2" fill="#818cf8"/>
+
+  <!-- CU + PC + IR -->
+  <g filter="url(#sh)">
+  <rect x="74" y="168" width="354" height="112" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="74.75" y="168.75" width="352.5" height="28" rx="9" fill="#e0e7ff"/>
+  <rect x="74.75" y="184" width="352.5" height="12.75" fill="#e0e7ff"/>
+  <text x="251" y="182" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#312e81">控制器 (CU) · 指挥大脑</text>
+  <line x1="75" y1="196.5" x2="427" y2="196.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="90" y="210" width="152" height="54" rx="7" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="166" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">PC 程序计数器</text>
+  <text x="166" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#0284c7">0x1000</text>
+  <rect x="258" y="210" width="154" height="54" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="335" y="227" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#78350f">IR 指令寄存器</text>
+  <text x="335" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#b45309">ADD R1, R2 → R3</text>
+
+  <!-- Registers -->
+  <g filter="url(#sh)">
+  <rect x="74" y="300" width="354" height="92" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="74.75" y="300.75" width="352.5" height="28" rx="9" fill="#ccfbf1"/>
+  <rect x="74.75" y="316" width="352.5" height="12.75" fill="#ccfbf1"/>
+  <text x="251" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#134e4a">通用寄存器组（贴身超快草稿纸 · 0.5ns）</text>
+  <line x1="75" y1="328.5" x2="427" y2="328.5" stroke="#0d9488" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="90" y="340" width="98" height="38" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="139" y="359" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#134e4a">R1 = 10</text>
+  <rect x="202" y="340" width="98" height="38" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="251" y="359" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#134e4a">R2 = 20</text>
+  <rect x="314" y="340" width="98" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="363" y="359" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#065f46">R3 = 30</text>
+
+  <!-- ALU -->
+  <g filter="url(#sh)">
+  <rect x="74" y="414" width="354" height="104" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <rect x="74.75" y="414.75" width="352.5" height="28" rx="9" fill="#d1fae5"/>
+  <rect x="74.75" y="430" width="352.5" height="12.75" fill="#d1fae5"/>
+  <text x="251" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">运算器 (ALU) · 算术与逻辑计算</text>
+  <line x1="75" y1="442.5" x2="427" y2="442.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <g>
+  <rect x="98" y="453" width="120" height="30" rx="15" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="158" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#064e3b">+  -  &amp;  |  &lt;&lt;</text>
+</g>
+  <g>
+  <rect x="236" y="452" width="164" height="32" rx="16" fill="#059669" stroke="#047857" stroke-width="1"/>
+  <text x="318" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#ffffff">10 + 20 = 30</text>
+</g>
+  <text x="251" y="500" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">所有高级语言 if / for / + 最终都落成 ALU 基础运算</text>
+
+  <!-- Internal CPU cycle arrows -->
+  <line x1="242" y1="237" x2="256" y2="237" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-sk)"/>
+  <!-- ② Decode: CU -> Registers / ALU -->
+  <path d="M 335 264 L 335 289 L 251 289 L 251 298" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="254" y="279" width="80" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="294" y="289" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#92400e">② Decode 译码</text>
+</g>
+  <!-- ③ Execute: R1, R2 -> ALU -->
+  <line x1="139" y1="378" x2="139" y2="412" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <line x1="251" y1="378" x2="251" y2="412" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="152" y="388" width="86" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="195" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#065f46">③ Execute 执行</text>
+</g>
+  <!-- ④ Write Back: ALU -> R3 -->
+  <path d="M 363 442 L 363 380" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <g>
+  <rect x="347" y="393.5" width="58" height="19" rx="9.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1"/>
+  <text x="376" y="403" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#115e59">④ 写回 R3</text>
+</g>
+
+  <!-- Right Top: Main Memory (RAM) -->
+  <g filter="url(#sh)">
+  <rect x="632" y="114" width="436" height="294" rx="14" fill="#f8fafc" stroke="#0284c7" stroke-width="2"/>
+  <rect x="633" y="115" width="434" height="36" rx="13" fill="#0284c7"/>
+  <rect x="633" y="138" width="434" height="13" fill="#0284c7"/>
+  <text x="850" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">主内存 (RAM) · 冯·诺依曼「程序与数据同存」</text>
+  <line x1="633" y1="150.5" x2="1067" y2="150.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+
+  <!-- Instruction Area -->
+  <rect x="652" y="168" width="396" height="106" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.4"/>
+  <text x="668" y="187" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0369a1">上半区 · 指令区（编译后的机器码）</text>
+  <rect x="668" y="201" width="364" height="30" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="680" y="216" text-anchor="start" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">0x1000:  ADD R1, R2 -&gt; R3</text>
+  <g>
+  <rect x="960.5" y="206" width="49" height="20" rx="10" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+  <text x="985" y="216" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="700" fill="#ffffff">当前 PC</text>
+</g>
+  <rect x="668" y="236" width="364" height="27" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="680" y="249.5" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.6" font-weight="400" fill="#475569">0x1004:  STORE R3 -&gt; [c]</text>
+
+  <!-- Data Area -->
+  <rect x="652" y="288" width="396" height="104" rx="9" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="668" y="308" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#047857">下半区 · 数据区（变量与对象）</text>
+  <rect x="668" y="324" width="112" height="52" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="724" y="341" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">0x2000</text>
+  <text x="724" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#134e4a">a = 10</text>
+  <rect x="794" y="324" width="112" height="52" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="850" y="341" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#64748b">0x2008</text>
+  <text x="850" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.5" font-weight="700" fill="#134e4a">b = 20</text>
+  <rect x="920" y="324" width="112" height="52" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+  <text x="976" y="341" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="400" fill="#047857">0x2010</text>
+  <text x="976" y="360" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12.2" font-weight="700" fill="#065f46">c = 30 ✓</text>
+
+  <!-- Right Bottom: I/O (SSD / NIC) -->
+  <g filter="url(#sh)">
+  <rect x="632" y="444" width="436" height="94" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="632.8" y="444.8" width="434.4" height="28" rx="11" fill="#f1f5f9"/>
+  <rect x="632.8" y="460" width="434.4" height="12.8" fill="#f1f5f9"/>
+  <text x="850" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#1e293b">外设与持久存储（I/O）</text>
+  <line x1="633" y1="472.5" x2="1067" y2="472.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <rect x="652" y="484" width="186" height="40" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="745" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#334155">SSD / NVMe 硬盘（断电保留）</text>
+  <rect x="862" y="484" width="186" height="40" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="955" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="600" fill="#334155">网卡 / 显示器 / 键盘</text>
+
+  <!-- System Buses between CPU and RAM -->
+  <line x1="454" y1="196" x2="628" y2="196" stroke="#0284c7" stroke-width="2.2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+  <g>
+  <rect x="478" y="185" width="126" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="541" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">地址总线 (0x1000)</text>
+</g>
+
+  <line x1="454" y1="254" x2="628" y2="254" stroke="#d97706" stroke-width="2.4" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
+  <g>
+  <rect x="472" y="243" width="138" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="541" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#92400e">① Fetch 取指入 IR</text>
+</g>
+
+  <line x1="454" y1="312" x2="628" y2="312" stroke="#475569" stroke-width="2" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="481" y="301" width="120" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="541" y="312" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#334155">控制总线 (读/写)</text>
+</g>
+
+  <line x1="454" y1="368" x2="628" y2="368" stroke="#059669" stroke-width="2.4" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="470" y="357" width="142" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="541" y="368" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#065f46">④ 写回数据总线 c=30</text>
+</g>
+
+  <!-- Vertical bus spur down to I/O -->
+  <path d="M 541 380 L 541 491 L 628 491" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+  <g>
+  <rect x="487" y="435.5" width="108" height="21" rx="10.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="541" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#475569">PCIe / DMA</text>
+</g>
+
+  <!-- Bottom pipeline strip -->
+  <rect x="52" y="554" width="1016" height="36" rx="9" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+  <text x="560" y="572" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.9" font-weight="600" fill="#115e59">流水线直觉：现代 CPU 主频 3GHz ≈ 每秒跳动 30 亿个时钟节拍，多条指令像工厂流水线重叠执行（取指的同时译码上一条、执行上两条）</text>
+
+  <line x1="32" y1="604" x2="1088" y2="604" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="624" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">本质心法：CPU 并不认识 Java/Go/Python，它只会循环「取机器码 → 译码 → 在 ALU 算 → 写回寄存器/内存」。</text>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">PostgreSQL vs Elasticsearch 六维真实能力边界</title>
+  <desc id="desc">千万行以内 PG + pg_trgm / pg_search 可省运维；跨过规模与隔离阈值后，6 大基因差异决定必须上 ES</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">六维对照图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">PostgreSQL vs Elasticsearch 六维真实能力边界</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">千万行以内 PG + pg_trgm / pg_search 可省运维；跨过规模与隔离阈值后，6 大基因差异决定必须上 ES</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <rect x="42" y="108" width="190" height="36" rx="6" fill="#334155"/>
+  <text x="137" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#fff">硬核维度</text>
+  <rect x="240" y="108" width="398" height="36" rx="6" fill="#d97706"/>
+  <text x="439" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#fff">PostgreSQL 真实边界（强扩展也难破）</text>
+  <rect x="646" y="108" width="432" height="36" rx="6" fill="#0f766e"/>
+  <text x="862" y="126" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#fff">Elasticsearch 架构原生优势 ★</text>
+  
+    <rect x="42" y="152" width="190" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="137" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">CJK 生态与打分</text>
+    <rect x="240" y="152" width="398" height="46" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="439" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" fill="#78350f">扩展碎片化，难热更词典/拼音/纠错</text>
+    <rect x="646" y="152" width="432" height="46" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="862" y="175" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#134e4a">原生 Analyzer + BM25 + function_score + 高亮</text>
+    
+    <rect x="42" y="206" width="190" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="137" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">高维分面聚合</text>
+    <rect x="240" y="206" width="398" height="46" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="439" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" fill="#78350f">行存 GROUP BY 扫堆表易打爆 I/O</text>
+    <rect x="646" y="206" width="432" height="46" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="862" y="229" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#134e4a">列式 DocValues 缓存毫秒算 10 维分面</text>
+    
+    <rect x="42" y="260" width="190" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="137" y="283" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">多节点水平扩展</text>
+    <rect x="240" y="260" width="398" height="46" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="439" y="283" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" fill="#78350f">单主写瓶颈，跨分片 BM25 难一致</text>
+    <rect x="646" y="260" width="432" height="46" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="862" y="283" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#134e4a">原生 Sharding 自动分散写入并归并打分</text>
+    
+    <rect x="42" y="314" width="190" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="137" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">更新与存储膨胀</text>
+    <rect x="240" y="314" width="398" height="46" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="439" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" fill="#78350f">频繁改文本引发表/GIN 膨胀与 Vacuum 抖动</text>
+    <rect x="646" y="314" width="432" height="46" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="862" y="337" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#134e4a">追加写不可变 Segment + 后台自动 Merge</text>
+    
+    <rect x="42" y="368" width="190" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="137" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">百 TB 日志成本</text>
+    <rect x="240" y="368" width="398" height="46" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="439" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" fill="#78350f">同构 SSD 存储账单爆炸</text>
+    <rect x="646" y="368" width="432" height="46" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="862" y="391" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#134e4a">Hot-Warm-Cold-Frozen 自动冷热分层进 S3</text>
+    
+    <rect x="42" y="422" width="190" height="46" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="137" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#1e293b">核心交易隔离</text>
+    <rect x="240" y="422" width="398" height="46" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="439" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" fill="#78350f">重搜索慢查询拖垮下单连接池</text>
+    <rect x="646" y="422" width="432" height="46" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="862" y="445" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#134e4a">独立集群故障隔离，ES 挂了不影响下单!</text>
+    
+  <rect x="42" y="484" width="1036" height="34" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="560" y="501" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">5 年架构师标准分工：PG 存强一致交易真相 → CDC 异步同步 → ES 承担复杂检索与多维分面读投影</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">反过来也记住：强事务一致读、高频小字段原地更新（点赞数/库存）绝不要放进 Elasticsearch。</text>
+</svg>

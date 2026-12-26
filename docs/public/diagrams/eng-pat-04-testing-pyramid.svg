@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" role="img" aria-labelledby="t desc">
+  <title id="t">健康的现代全栈测试金字塔 vs 倒金字塔反模式</title>
+  <desc id="desc">左栏正金字塔展示 70% 单元测试、20% Testcontainers 集成测试、10% Playwright E2E；右栏倒金字塔展示慢而脆的反模式。</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="520" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="518.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="24" width="136" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="100" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">左右分层金字塔对比</text>
+  <text x="182" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">健康的现代全栈测试金字塔 vs 脆又慢的倒金字塔反模式</text>
+  <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">合理的自动化测试分层，既能保证真实用户主链路稳如磐石，又能让 CI 在 1~2 分钟内给出秒级反馈</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Left Panel: Healthy Pyramid -->
+  <rect x="32" y="104" width="600" height="390" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="332" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#065f46">✓ 健康测试金字塔（推荐）</text>
+
+  <!-- Up/Down Tradeoff Arrows on far left -->
+  <line x1="68" y1="420" x2="68" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arr-up)"/>
+  <text x="55" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#475569" transform="rotate(-90 55 300)">越往上：越真实 · 越慢越贵</text>
+
+  <!-- Tier 3 Top: E2E 10% -->
+  <g filter="url(#sh)">
+    <polygon points="316,162 406,246 226,246" fill="#4f46e5"/>
+    <text x="316" y="213" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#ffffff">E2E ~10%</text>
+    <text x="316" y="232" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" fill="#e0e7ff">Playwright</text>
+  </g>
+  <line x1="382" y1="210" x2="432" y2="210" stroke="#4f46e5" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="434" y="178" width="182" height="62" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="446" y="198" class="sans" font-size="10.5" font-weight="700" fill="#312e81">十秒~分钟级 · 只守核心</text>
+  <text x="446" y="216" class="sans" font-size="9.8" fill="#475569">无头浏览器走通黄金主干：</text>
+  <text x="446" y="231" class="sans" font-size="9.5" fill="#4338ca">登录 → 加购 → 下单 → 回调</text>
+
+  <!-- Tier 2 Mid: Integration 20% -->
+  <g filter="url(#sh)">
+    <polygon points="220,254 412,254 452,340 180,340" fill="#0284c7"/>
+    <text x="316" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#ffffff">集成测试 ~20%</text>
+    <text x="316" y="308" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" fill="#e0f2fe">Testcontainers 真容器</text>
+    <text x="316" y="325" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" fill="#bae6fd">秒级反馈</text>
+  </g>
+  <line x1="438" y1="297" x2="454" y2="297" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="456" y="264" width="160" height="66" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+  <text x="468" y="285" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">真 MySQL/Redis/Kafka</text>
+  <text x="468" y="303" class="sans" font-size="9.5" fill="#475569">验 SQL 方言 · 事务回滚</text>
+  <text x="468" y="319" class="sans" font-size="9.5" fill="#475569">唯一索引 · 锁 · 序列化</text>
+
+  <!-- Tier 1 Base: Unit 70% -->
+  <g filter="url(#sh)">
+    <polygon points="174,348 458,348 510,446 122,446" fill="#059669"/>
+    <text x="316" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14.5" font-weight="700" fill="#ffffff">单元测试（Unit Test）~70%</text>
+    <text x="316" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" fill="#d1fae5">毫秒级 · 最低成本 · 配 Mock / Stub 隔离外部依赖</text>
+    <text x="316" y="428" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#ecfdf5">覆盖纯计算 · 金额精度 · 边界条件 · 状态机分支</text>
+  </g>
+
+  <!-- Down label under base -->
+  <line x1="126" y1="466" x2="506" y2="466" stroke="#059669" stroke-width="2" marker-end="url(#arr-dn)"/>
+  <text x="316" y="481" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">越往下：反馈越快 · 定位 Bug 行号越精准</text>
+
+  <!-- Right Panel: Ice-Cream Cone Anti-Pattern -->
+  <rect x="656" y="104" width="432" height="390" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.3"/>
+  <text x="872" y="132" text-anchor="middle" dominant-baseline="central" class="sans" font-size="15" font-weight="700" fill="#9f1239">× 倒金字塔反模式（“冰激凌筒”）</text>
+
+  <g filter="url(#sh)">
+    <polygon points="712,162 1032,162 968,284 776,284" fill="#e11d48"/>
+    <text x="872" y="204" text-anchor="middle" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#ffffff">海量手工 / UI 脆皮 E2E</text>
+    <text x="872" y="230" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" fill="#ffe4e6">跑一轮 45 分钟 · 动个按钮 CSS 全挂</text>
+    <text x="872" y="252" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#fecdd3">Selenium / 人工点点点占满发版日</text>
+  </g>
+  <polygon points="782,292 962,292 912,374 832,374" fill="#fb7185"/>
+  <text x="872" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#ffffff">少量联调</text>
+
+  <polygon points="838,382 906,382 882,440 862,440" fill="#fda4af"/>
+  <text x="872" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#881337">单测</text>
+
+  <rect x="688" y="450" width="368" height="32" rx="7" fill="#ffffff" stroke="#fda4af"/>
+  <text x="872" y="466" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#be123c">恶果：CI 慢到没人敢跑 · 误报多到直接跳过 · 根因极难查</text>
+</svg>

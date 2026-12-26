@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 616" width="1120" height="616" role="img" aria-labelledby="t desc">
+  <title id="t">精确验算 3 层 B+ 树如何装下约 2000 万行（及行大小、主键类型影响）</title>
+  <desc id="desc">掌握「扇出 × 扇出 × 每页行数」公式，就能一眼算穿任意一张生产大表的真实树高</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="616" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="614.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">数值推导</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">精确验算 3 层 B+ 树如何装下约 2000 万行（及行大小、主键类型影响）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">掌握「扇出 × 扇出 × 每页行数」公式，就能一眼算穿任意一张生产大表的真实树高</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="34" y="102" width="676" height="232" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" stroke-dasharray="6 4"/>
+<g>
+  <rect x="48" y="112" width="212" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="154" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">常驻 Buffer Pool 热目录（仅 ~18.7MB！）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="256" y="142" width="232" height="52" rx="8" fill="#fff" stroke="#059669" stroke-width="1.7"/>
+</g>
+<text x="372" y="160" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">第 1 层 · 根页 (16KB · 1 页)</text>
+<text x="372" y="179" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#475569">Key(8B) + Ptr(6B) = 14B · ~1,170 叉</text>
+<line x1="372" y1="194" x2="162" y2="244" stroke="#047857" stroke-width="1.4" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="86" y="246" width="152" height="56" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+</g>
+<text x="162" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">非叶子目录页</text>
+<text x="162" y="285" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">16KB · ~1,170 叉</text>
+<line x1="372" y1="194" x2="336" y2="244" stroke="#047857" stroke-width="1.4" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="260" y="246" width="152" height="56" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+</g>
+<text x="336" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">非叶子目录页</text>
+<text x="336" y="285" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">16KB · ~1,170 叉</text>
+<line x1="372" y1="194" x2="578" y2="244" stroke="#047857" stroke-width="1.4" marker-end="url(#arr-em)"/>
+<g filter="url(#sh)">
+  <rect x="502" y="246" width="152" height="56" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
+</g>
+<text x="578" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">非叶子目录页</text>
+<text x="578" y="285" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#475569">16KB · ~1,170 叉</text>
+<text x="457" y="274" text-anchor="middle" dominant-baseline="central" class="sans" font-size="22" font-weight="700" fill="#064e3b">…</text>
+<g>
+  <rect x="257.5" y="305" width="229" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
+  <text x="372" y="316" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#064e3b">第 2 层总计 ≈ 1,170 页 (1,170 × 16KB ≈ 18.7MB)</text>
+</g>
+<line x1="162" y1="302" x2="120" y2="364" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="56" y="366" width="128" height="66" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="120" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">叶子页 1</text>
+<text x="120" y="407" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#0369a1">16KB ≈ 16 行/页</text>
+<text x="120" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">(单行按 1KB 算)</text>
+<line x1="184" y1="399" x2="212" y2="399" stroke="#0369a1" stroke-width="1.4" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<line x1="336" y1="302" x2="276" y2="364" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="212" y="366" width="128" height="66" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="276" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">叶子页 2</text>
+<text x="276" y="407" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#0369a1">16KB ≈ 16 行/页</text>
+<text x="276" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">(单行按 1KB 算)</text>
+<line x1="340" y1="399" x2="368" y2="399" stroke="#0369a1" stroke-width="1.4" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
+<line x1="336" y1="302" x2="432" y2="364" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="368" y="366" width="128" height="66" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="432" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">叶子页 3</text>
+<text x="432" y="407" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#0369a1">16KB ≈ 16 行/页</text>
+<text x="432" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">(单行按 1KB 算)</text>
+<line x1="578" y1="302" x2="604" y2="364" stroke="#0369a1" stroke-width="1.4" marker-end="url(#arr-sk)"/>
+<g filter="url(#sh)">
+  <rect x="540" y="366" width="128" height="66" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<text x="604" y="388" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#0c4a6e">叶子页 N</text>
+<text x="604" y="407" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#0369a1">16KB ≈ 16 行/页</text>
+<text x="604" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">(单行按 1KB 算)</text>
+<text x="518" y="399" text-anchor="middle" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0c4a6e">…</text>
+<g>
+  <rect x="204.5" y="443" width="335" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="372" y="454" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">第 3 层总计 ≈ 1,368,900 个叶子数据页（双向链表相连 · 真实数据在此）</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="734" y="102" width="350" height="364" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="734.7" y="102.7" width="348.6" height="36" rx="10" fill="#f1f5f9"/>
+  <rect x="734.7" y="126" width="348.6" height="12.7" fill="#f1f5f9"/>
+  <text x="909" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#1e293b">精确算账板（3 层容量推导）</text>
+  <line x1="735" y1="138.5" x2="1083" y2="138.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="752" y="158" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">1) 非叶子节点单条大小：</text>
+<text x="752" y="178" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#312e81">   BIGINT(8B) + 指针(6B) = 14B</text>
+<text x="752" y="198" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#064e3b">   16,384 ÷ 14 ≈ 1,170 叉</text>
+<text x="752" y="218" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">   (扣 5B 记录头后实测约 800~850 叉)</text>
+<text x="752" y="238" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#334155"></text>
+<text x="752" y="258" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">2) 叶子页单页行数：</text>
+<text x="752" y="278" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#0c4a6e">   假设单行 ≈ 1KB → 16 行/页</text>
+<text x="752" y="298" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#334155"></text>
+<text x="752" y="318" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#1e293b">3) 3 层总容量公式：</text>
+<text x="752" y="338" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.4" font-weight="400" fill="#312e81">   1,170 × 1,170 × 16</text>
+<text x="752" y="358" text-anchor="start" dominant-baseline="central" class="mono" font-size="13.5" font-weight="700" fill="#064e3b">   ≈ 2,190 万行！</text>
+<rect x="750" y="382" width="318" height="70" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="762" y="399" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">为什么查任意行最多 1 次磁盘 I/O？</text>
+<text x="762" y="419" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">前两层仅 16KB + 18.7MB，全锁在 Buffer Pool 内存里！只需读最后</text>
+<text x="762" y="435.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">一层叶子页。</text>
+<rect x="34" y="486" width="1050" height="74" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+<g>
+  <rect x="48" y="496" width="173" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="134.5" y="507" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">敏感度警示：2000 万不是死数字！</text>
+</g>
+<rect x="48" y="522" width="320" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.1"/>
+<text x="58" y="537" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">瘦表 (200B/行 · BIGINT)：80 行/页 → 3 层可装 ~1 亿行!</text>
+<rect x="388" y="522" width="330" height="30" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.1"/>
+<text x="398" y="537" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">标准表 (1KB/行 · BIGINT)：16 行/页 → 3 层约 ~2,190 万行</text>
+<rect x="738" y="522" width="330" height="30" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.1"/>
+<text x="748" y="537" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">胖主键 (1KB/行 · UUID 36B)：扇出跌至 ~390 → 暴跌至 ~243 万行!</text>
+  <line x1="32" y1="574" x2="1088" y2="574" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="594" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">生产启示：控制单行宽度（别建大宽表）+ 选用短主键（BIGINT 8B 远优于 UUID 36B）= 树更矮、内存省一半！</text>
+</svg>

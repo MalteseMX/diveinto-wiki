@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="t desc">
+  <title id="t">缓存穿透 vs 缓存击穿 vs 缓存雪崩：三类洪峰路径与对应防线全景图</title>
+  <desc id="desc">一秒分清三者发病根因，绝不再把布隆过滤器、互斥重建锁和随机 TTL 答串场</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="600" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="598.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">三栏对比</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">缓存穿透 vs 缓存击穿 vs 缓存雪崩：三类洪峰路径与对应防线全景图</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">一秒分清三者发病根因，绝不再把布隆过滤器、互斥重建锁和随机 TTL 答串场</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="94" width="1064" height="460" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="42" y="114" width="330" height="374" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.7"/>
+  <rect x="42.85" y="114.85" width="328.3" height="38" rx="9" fill="#e0f2fe"/>
+  <rect x="42.85" y="140" width="328.3" height="12.85" fill="#e0f2fe"/>
+  <text x="207" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0c4a6e">① 缓存穿透（查不存在的数据）</text>
+  <line x1="43" y1="152.5" x2="371" y2="152.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="60" y="164" width="294" height="28" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="207" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#0c4a6e">大量 id=-1 / id=999999</text>
+</g>
+<line x1="207" y1="194" x2="207" y2="222" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+<rect x="70" y="226" width="274" height="56" rx="8" fill="#f8fafc" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="207" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">Redis 缓存层</text>
+<text x="207" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">Redis 直接洞穿（Miss！）</text>
+<line x1="207" y1="282" x2="207" y2="312" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+<rect x="70" y="316" width="274" height="54" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="207" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">🔥 MySQL 数据库</text>
+<text x="207" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">反复空查不存在记录！</text>
+<rect x="58" y="386" width="298" height="88" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="70" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">🛡 对应核心防线：</text>
+<text x="70" y="425" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">① 参数校验 / 登录鉴权拦截</text>
+<text x="70" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">② 缓存空值 null（配短 TTL）</text>
+<text x="70" y="461" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">③ 布隆过滤器前置拦截 ✓</text>
+<g filter="url(#sh)">
+  <rect x="394" y="114" width="330" height="374" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="394.85" y="114.85" width="328.3" height="38" rx="9" fill="#fef3c7"/>
+  <rect x="394.85" y="140" width="328.3" height="12.85" fill="#fef3c7"/>
+  <text x="559" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">② 缓存击穿（顶流热 Key 到期）</text>
+  <line x1="395" y1="152.5" x2="723" y2="152.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="412" y="164" width="294" height="28" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="559" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#78350f">50,000 QPS 瞄准 hot:iphone16</text>
+</g>
+<line x1="559" y1="194" x2="559" y2="222" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+<rect x="422" y="226" width="274" height="56" rx="8" fill="#f8fafc" stroke="#e11d48" stroke-width="1.5"/>
+<text x="559" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">Redis 缓存层</text>
+<text x="559" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">TTL = 0 瞬间失效！</text>
+<line x1="559" y1="282" x2="559" y2="312" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+<rect x="422" y="316" width="274" height="54" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="559" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">🔥 MySQL 数据库</text>
+<text x="559" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">单点洪峰压垮 MySQL！</text>
+<rect x="410" y="386" width="298" height="88" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="422" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">🛡 对应核心防线：</text>
+<text x="422" y="425" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">① 互斥锁单线程重建缓存</text>
+<text x="422" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">② 逻辑过期（后台异步续期）</text>
+<text x="422" y="461" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">③ 热点 Key 预热 / 永不过期</text>
+<g filter="url(#sh)">
+  <rect x="746" y="114" width="330" height="374" rx="10" fill="#fff" stroke="#e11d48" stroke-width="1.7"/>
+  <rect x="746.85" y="114.85" width="328.3" height="38" rx="9" fill="#ffe4e6"/>
+  <rect x="746.85" y="140" width="328.3" height="12.85" fill="#ffe4e6"/>
+  <text x="911" y="133" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">③ 缓存雪崩（大面积失效 / 宕机）</text>
+  <line x1="747" y1="152.5" x2="1075" y2="152.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<g>
+  <rect x="764" y="164" width="294" height="28" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="911" y="178" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#881337">海啸级全量业务请求</text>
+</g>
+<line x1="911" y1="194" x2="911" y2="222" stroke="#be123c" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+<rect x="774" y="226" width="274" height="56" rx="8" fill="#fee2e2" stroke="#e11d48" stroke-width="1.5"/>
+<text x="911" y="246" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#1e293b">Redis 缓存层</text>
+<text x="911" y="266" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">A: 批量同时 TTL=0  |  B: 整座宕机</text>
+<line x1="911" y1="282" x2="911" y2="312" stroke="#be123c" stroke-width="2.6" marker-end="url(#arr-ro)"/>
+<rect x="774" y="316" width="274" height="54" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+<text x="911" y="335" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">🔥 MySQL 数据库</text>
+<text x="911" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#9f1239">全站流量直砸数据库！</text>
+<rect x="762" y="386" width="298" height="88" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="774" y="404" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">🛡 对应核心防线：</text>
+<text x="774" y="425" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">① TTL = 基础值 + 随机抖动</text>
+<text x="774" y="443" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">② 本地 L1 二级缓存 Caffeine</text>
+<text x="774" y="461" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="400" fill="#1e293b">③ 集群高可用 + 熔断限流降级</text>
+<rect x="42" y="504" width="1036" height="40" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="560" y="524" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#312e81">底线思维：无论哪种灾难，最终受害者都是脆弱的 DB —— 架构上永远要给数据库留一道并发限流与熔断兜底！</text>
+  <line x1="32" y1="558" x2="1088" y2="558" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="578" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话速记：穿透 = 查无此人 · 击穿 = 单点爆款到期 · 雪崩 = 大片过期或缓存全挂</text>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 570" width="1120" height="570" role="img" aria-labelledby="t desc">
+  <title id="t">普通函数运行时动态绑定 this（左）vs 箭头函数定义时词法继承 this（右）</title>
+  <desc id="desc">彻底告别 JS this 玄学：普通函数看“怎么被调用”，箭头函数看“在哪里定义”</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="570" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="568.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">this 机制</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">普通函数运行时动态绑定 this（左）vs 箭头函数定义时词法继承 this（右）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">彻底告别 JS this 玄学：普通函数看“怎么被调用”，箭头函数看“在哪里定义”</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<rect x="36" y="112" width="506" height="364" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.7"/>
+<rect x="36.85" y="112.85" width="504.3" height="34" rx="11" fill="#ffe4e6"/>
+<rect x="36.85" y="134" width="504.3" height="12.85" fill="#ffe4e6"/>
+<text x="289" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#881337">普通函数：运行时动态绑定 this（极易丢指向！）</text>
+<line x1="37" y1="146.5" x2="541" y2="146.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="64" y="168" width="450" height="108" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="84" y="192" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">const obj = { name: &quot;Alice&quot;, run() {</text>
+<text x="84" y="210" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">  setTimeout(function() {</text>
+<text x="84" y="228" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#be123c">    console.log(this.name); // 崩！</text>
+<text x="84" y="246" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#881337">  }, 100);</text>
+<text x="84" y="264" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">}};  obj.run();</text>
+<line x1="190" y1="276" x2="190" y2="334" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4"/>
+<g>
+  <rect x="148.5" y="295" width="83" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="190" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">✗ 上下文断开！</text>
+</g>
+<rect x="64" y="338" width="450" height="78" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+<text x="289" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">回调被定时系统孤立调用（前面没有 obj. ）</text>
+<text x="289" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#be123c">严格模式: this === undefined（非严格: window）</text>
+<text x="289" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#881337">核心规律：普通函数看“调用时谁在点号前面”</text>
+<rect x="566" y="112" width="518" height="364" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/>
+<rect x="566.85" y="112.85" width="516.3" height="34" rx="11" fill="#d1fae5"/>
+<rect x="566.85" y="134" width="516.3" height="12.85" fill="#d1fae5"/>
+<text x="825" y="129" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#064e3b">箭头函数：定义时词法继承 this（锁死外层！）</text>
+<line x1="567" y1="146.5" x2="1083" y2="146.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+<rect x="594" y="168" width="462" height="108" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+<text x="614" y="192" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">const obj = { name: &quot;Alice&quot;, run() {</text>
+<text x="614" y="210" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">  setTimeout(() =&gt; {</text>
+<text x="614" y="228" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#047857">    console.log(this.name); // &quot;Alice&quot; ✓</text>
+<text x="614" y="246" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">  }, 100);</text>
+<text x="614" y="264" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="400" fill="#1e293b">}};  obj.run();</text>
+<line x1="720" y1="338" x2="720" y2="276" stroke="#047857" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+<g>
+  <rect x="673.5" y="295" width="93" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="720" y="306" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">🔒 锁扣回指 run()</text>
+</g>
+<rect x="594" y="338" width="462" height="78" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+<text x="825" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.3" font-weight="700" fill="#064e3b">箭头函数自己没有 this，直接捕获出生时的外层作用域</text>
+<text x="825" y="392" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#047857">this === obj  ｜  无 arguments  ｜  不能 new 构造</text>
+<text x="825" y="446" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">核心规律：箭头函数看“写代码时它被包在谁里面”</text>
+<rect x="36" y="492" width="1048" height="42" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
+<text x="48" y="510" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#115e59">口诀：回调 / map / 事件处理 / 定时器一律优先箭头函数；对象里要靠点号访问自身的方法用普通简写 inc() {} ！</text>
+  <line x1="32" y1="528" x2="1088" y2="528" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">小提醒：在对象字面量顶层直接写 inc: () =&gt; this.count++ 反而会错指外层 window/undefined，对象方法请用简写 inc() {}</text>
+</svg>

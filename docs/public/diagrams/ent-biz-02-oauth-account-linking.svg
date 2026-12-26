@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
+  <title id="t">多端第三方登录与账号绑定合并模型（User 与 Identity 解耦）</title>
+  <desc id="desc">把手机号/微信/Apple/Google 抽象成独立凭证表，用 email_verified 与二次所有权证明堵死账号劫持</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="590" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="588.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">账号体系</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">多端第三方登录与账号绑定合并模型（User 与 Identity 解耦）</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">把手机号/微信/Apple/Google 抽象成独立凭证表，用 email_verified 与二次所有权证明堵死账号劫持</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="98" width="1064" height="454" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+<g filter="url(#sh)">
+  <rect x="46" y="120" width="506" height="416" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="46.8" y="120.8" width="504.4" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="46.8" y="142" width="504.4" height="12.8" fill="#e0e7ff"/>
+  <text x="299" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">推荐模型：users 主表与 user_identities 凭证表解耦 (1:N)</text>
+  <line x1="47" y1="154.5" x2="551" y2="154.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="70" y="174" width="204" height="176" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6"/>
+<rect x="70.8" y="174.8" width="202.4" height="28" rx="9" fill="#e0f2fe"/>
+<rect x="70.8" y="190" width="202.4" height="12.8" fill="#e0f2fe"/>
+<text x="172" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.4" font-weight="700" fill="#0c4a6e">users (主表)</text>
+<line x1="71" y1="202.5" x2="273" y2="202.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+<text x="84" y="222" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">PK id (雪花/UUID)</text>
+<text x="84" y="242" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">   nickname</text>
+<text x="84" y="262" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">   avatar</text>
+<text x="84" y="282" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">   status</text>
+<text x="84" y="302" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#1e293b">   created_at</text>
+<g>
+  <rect x="83" y="322" width="178" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="172" y="332" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">不依赖任何外部渠道字段!</text>
+</g>
+<line x1="274" y1="222" x2="312" y2="222" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+<text x="293" y="208" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#312e81">1 : N</text>
+<rect x="316" y="174" width="214" height="210" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+<rect x="316.8" y="174.8" width="212.4" height="28" rx="9" fill="#e0e7ff"/>
+<rect x="316.8" y="190" width="212.4" height="12.8" fill="#e0e7ff"/>
+<text x="423" y="188" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#312e81">user_identities (凭证)</text>
+<line x1="317" y1="202.5" x2="529" y2="202.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="330" y="220" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#1e293b">PK id</text>
+<text x="330" y="239" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#0c4a6e">FK user_id → users.id</text>
+<text x="330" y="258" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#1e293b">   provider (wx/apple/..)</text>
+<text x="330" y="277" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#1e293b">   provider_uid (sub)</text>
+<text x="330" y="296" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#1e293b">   email_verified (bool)</text>
+<text x="330" y="315" text-anchor="start" dominant-baseline="central" class="mono" font-size="9" font-weight="400" fill="#1e293b">   raw_meta (openid等)</text>
+<g>
+  <rect x="327" y="351" width="192" height="22" rx="11" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+  <text x="423" y="362" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="700" fill="#fff">UNIQUE(provider, provider_uid)</text>
+</g>
+<g>
+  <rect x="58" y="412" width="120" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="118" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">🔑 微信 unionid</text>
+</g>
+<g>
+  <rect x="242" y="412" width="112" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="298" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">🔑 Apple sub</text>
+</g>
+<g>
+  <rect x="397" y="412" width="122" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="458" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">🔑 E.164 手机号</text>
+</g>
+<line x1="118" y1="412" x2="150" y2="354" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<line x1="298" y1="412" x2="210" y2="354" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<line x1="458" y1="412" x2="420" y2="386" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+<text x="299" y="492" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">多把钥匙都能安全解锁同一个全局唯一内部 users.id</text>
+<g filter="url(#sh)">
+  <rect x="576" y="120" width="496" height="170" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+  <rect x="576.9" y="120.9" width="494.2" height="34" rx="9" fill="#ffe4e6"/>
+  <rect x="576.9" y="142" width="494.2" height="12.9" fill="#ffe4e6"/>
+  <text x="824" y="137" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#881337">❌ 危险做法：按未验证邮箱静默自动合并</text>
+  <line x1="577" y1="154.5" x2="1071" y2="154.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="596" y="178" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">攻击者用某第三方登录，返回未经校验的邮箱 alice@example.com →</text>
+<text x="596" y="197" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#881337">后端直接按邮箱自动合并到受害者老账号 → 直接接管他人账号！</text>
+<g>
+  <rect x="654" y="242" width="340" height="28" rx="14" fill="#e11d48" stroke="#e11d48" stroke-width="1"/>
+  <text x="824" y="256" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#fff">🚨 经典漏洞：Pre-account Takeover 账号劫持</text>
+</g>
+<g filter="url(#sh)">
+  <rect x="576" y="312" width="496" height="224" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="577" y="313" width="494" height="34" rx="9" fill="#d1fae5"/>
+  <rect x="577" y="334" width="494" height="13" fill="#d1fae5"/>
+  <text x="824" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">✅ 安全做法：三步严谨绑定与合并守卫</text>
+  <line x1="577" y1="346.5" x2="1071" y2="346.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<text x="596" y="370" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">① 优先严格查 (provider, provider_uid) 精准命中老身份。</text>
+<text x="596" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">② 未命中且拟按邮箱关联时，必须同时满足：老账号邮箱已验证 + 第三方返回的 email_verified =</text>
+<text x="596" y="410" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">true（否则弹窗索要原密码/手机验证码二次证明！）。</text>
+<text x="596" y="430" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">③ 已登录 A 账号主动绑微信 B 时，若 B 已是独立资产账号 → 显式弹窗冲突提示或走事务级合并审批</text>
+<text x="596" y="450" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#064e3b">，严禁悄悄覆盖！</text>
+  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">设计铁律：users.id 永远是无业务含义的内部主键；绝不把手机号/openid/邮箱当主表主键</text>
+</svg>

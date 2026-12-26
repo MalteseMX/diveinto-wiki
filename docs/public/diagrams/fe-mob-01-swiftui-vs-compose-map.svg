@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" width="1120" height="580" role="img" aria-labelledby="t desc">
+  <title id="t">声明式 UI 双雄对照地图：Jetpack Compose ↔ SwiftUI</title>
+  <desc id="desc">现代 React / Vue 3 / Compose / SwiftUI 底层同源（UI = f(State)），核心原语一一对应</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="580" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="578.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右映射图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">声明式 UI 双雄对照地图：Jetpack Compose ↔ SwiftUI</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">现代 React / Vue 3 / Compose / SwiftUI 底层同源（UI = f(State)），核心原语一一对应</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <g>
+  <rect x="106" y="103" width="320" height="34" rx="17" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#064e3b">Jetpack Compose (Kotlin)</text>
+</g>
+  <g>
+  <rect x="694" y="103" width="320" height="34" rx="17" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0c4a6e">SwiftUI (Swift)</text>
+</g>
+  
+    <g>
+  <rect x="77" y="161" width="378" height="34" rx="17" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Column / Row / Box</text>
+</g>
+    <line x1="462" y1="178" x2="658" y2="178" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <g>
+  <rect x="665" y="161" width="378" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="178" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">VStack / HStack / ZStack</text>
+</g>
+    
+    <g>
+  <rect x="77" y="209" width="378" height="34" rx="17" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">remember { mutableStateOf() }</text>
+</g>
+    <line x1="462" y1="226" x2="658" y2="226" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <g>
+  <rect x="665" y="209" width="378" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">@State private var</text>
+</g>
+    
+    <g>
+  <rect x="77" y="257" width="378" height="34" rx="17" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">ViewModel + StateFlow</text>
+</g>
+    <line x1="462" y1="274" x2="658" y2="274" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <g>
+  <rect x="665" y="257" width="378" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="274" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">@Observable / ObservableObject</text>
+</g>
+    
+    <g>
+  <rect x="77" y="305" width="378" height="34" rx="17" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">Modifier.padding().background()</text>
+</g>
+    <line x1="462" y1="322" x2="658" y2="322" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <g>
+  <rect x="665" y="305" width="378" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="322" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">.padding().background()</text>
+</g>
+    
+    <g>
+  <rect x="77" y="353" width="378" height="34" rx="17" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">LazyColumn { items(...) }</text>
+</g>
+    <line x1="462" y1="370" x2="658" y2="370" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <g>
+  <rect x="665" y="353" width="378" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="370" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">List / LazyVStack</text>
+</g>
+    
+    <g>
+  <rect x="77" y="401" width="378" height="34" rx="17" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="266" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">LaunchedEffect(key) { }</text>
+</g>
+    <line x1="462" y1="418" x2="658" y2="418" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <g>
+  <rect x="665" y="401" width="378" height="34" rx="17" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="854" y="418" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">.task(id: key) { }</text>
+</g>
+    
+  <rect x="112" y="458" width="896" height="48" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="124" y="476" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">细节警示：两者的修饰符顺序都严格影响渲染！.padding().background() 先留白再填色，颠倒后结果完全不同。</text>
+  
+  <line x1="32" y1="538" x2="1088" y2="538" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="558" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">跨端选型：极致体验选原生双端；快速迭代业务型 App 可评估 Flutter / React Native / KMP。</text>
+</svg>

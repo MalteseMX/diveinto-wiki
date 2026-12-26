@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 594" width="1120" height="594" role="img" aria-labelledby="t desc">
+  <title id="t">文本分析三道工序与中文 Standard / ik_smart / ik_max_word 分词对比</title>
+  <desc id="desc">打通 Analyzer 三阶段流水线，理解“写用 ik_max_word、查用 ik_smart”的中文搜索最佳实践</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="594" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="592.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">中文分词流水线</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">文本分析三道工序与中文 Standard / ik_smart / ik_max_word 分词对比</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">打通 Analyzer 三阶段流水线，理解“写用 ik_max_word、查用 ik_smart”的中文搜索最佳实践</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="1048" height="162" rx="10" fill="#f8fafc" stroke="#6366f1" stroke-width="1.6"/>
+  <rect x="36.8" y="102.8" width="1046.4" height="34" rx="9" fill="#e0e7ff"/>
+  <rect x="36.8" y="124" width="1046.4" height="12.8" fill="#e0e7ff"/>
+  <text x="560" y="119" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#312e81">① Text Analysis 三道核心工序</text>
+  <line x1="37" y1="136.5" x2="1083" y2="136.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="56" y="152" width="184" height="92" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="148" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#1e293b">原始字符串</text>
+<text x="148" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">&quot;&lt;b&gt;清华大学&lt;/b&gt;</text>
+<text x="148" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#64748b">人工智能实验室&quot;</text>
+<line x1="242" y1="198" x2="266" y2="198" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="268" y="152" width="182" height="92" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+<text x="359" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#0c4a6e">1. Char Filter</text>
+<text x="359" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">字符过滤：</text>
+<text x="359" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#0369a1">去 HTML 标签 &lt;b&gt;</text>
+<line x1="452" y1="198" x2="476" y2="198" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="478" y="152" width="182" height="92" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="569" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#312e81">2. Tokenizer</text>
+<text x="569" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">分词器切词：</text>
+<text x="569" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#4338ca">按规则拆成词元流</text>
+<line x1="662" y1="198" x2="686" y2="198" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="688" y="152" width="182" height="92" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+<text x="779" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">3. Token Filter</text>
+<text x="779" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">词元过滤：转小写 /</text>
+<text x="779" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">去停用词 / 同义词</text>
+<line x1="872" y1="198" x2="896" y2="198" stroke="#4338ca" stroke-width="1.8" marker-end="url(#arr-in)"/>
+<rect x="898" y="152" width="166" height="92" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+<text x="981" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#064e3b">倒排 Terms</text>
+<text x="981" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">入库并附带：</text>
+<text x="981" y="219" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">position &amp; offset</text>
+<g filter="url(#sh)">
+  <rect x="36" y="282" width="1048" height="228" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="36.75" y="282.75" width="1046.5" height="36" rx="9" fill="#f1f5f9"/>
+  <rect x="36.75" y="306" width="1046.5" height="12.75" fill="#f1f5f9"/>
+  <text x="560" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.6" font-weight="700" fill="#1e293b">② 同一句中文 “&lt;b&gt;清华大学&lt;/b&gt;人工智能实验室” 在三种分词器下的输出对比</text>
+  <line x1="37" y1="318.5" x2="1083" y2="318.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+<rect x="54" y="334" width="128" height="40" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.4"/>
+<text x="118" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#881337">standard</text>
+<rect x="198" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="215" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">清</text>
+<rect x="238" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="255" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">华</text>
+<rect x="278" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="295" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">大</text>
+<rect x="318" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="335" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">学</text>
+<rect x="358" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="375" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">人</text>
+<rect x="398" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="415" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">工</text>
+<rect x="438" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="455" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">智</text>
+<rect x="478" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="495" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">能</text>
+<rect x="518" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="535" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">实</text>
+<rect x="558" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="575" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">验</text>
+<rect x="598" y="340" width="34" height="28" rx="5" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.1"/>
+<text x="615" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#881337">室</text>
+<g>
+  <rect x="994" y="343" width="72" height="22" rx="11" fill="#be123c" stroke="#be123c" stroke-width="1"/>
+  <text x="1030" y="354" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">× 碎片化失真</text>
+</g>
+<rect x="54" y="392" width="128" height="40" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+<text x="118" y="412" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#064e3b">ik_smart</text>
+<rect x="198" y="398" width="57" height="28" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="226.5" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">清华大学</text>
+<rect x="261" y="398" width="57" height="28" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="289.5" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">人工智能</text>
+<rect x="324" y="398" width="47" height="28" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.1"/>
+<text x="347.5" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">实验室</text>
+<g>
+  <rect x="899" y="401" width="167" height="22" rx="11" fill="#047857" stroke="#047857" stroke-width="1"/>
+  <text x="982.5" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">✓ 推荐用于查询 (search_analyzer)</text>
+</g>
+<rect x="54" y="450" width="128" height="40" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="118" y="470" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.6" font-weight="700" fill="#0c4a6e">ik_max_word</text>
+<rect x="198" y="456" width="57" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="226.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">清华大学</text>
+<rect x="261" y="456" width="37" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="279.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">清华</text>
+<rect x="304" y="456" width="37" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="322.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">华大</text>
+<rect x="347" y="456" width="37" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="365.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">大学</text>
+<rect x="390" y="456" width="57" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="418.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">人工智能</text>
+<rect x="453" y="456" width="37" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="471.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">人工</text>
+<rect x="496" y="456" width="37" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="514.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">智能</text>
+<rect x="539" y="456" width="47" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="562.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">实验室</text>
+<rect x="592" y="456" width="37" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.1"/>
+<text x="610.5" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">实验</text>
+<g>
+  <rect x="936" y="459" width="130" height="22" rx="11" fill="#0369a1" stroke="#0369a1" stroke-width="1"/>
+  <text x="1001" y="470" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#ffffff">✓ 推荐用于写入 (analyzer)</text>
+</g>
+<rect x="36" y="522" width="1048" height="36" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+<text x="48" y="540" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#92400e">生产提示：写用 ik_max_word（细粒度全覆盖高召回）+ 查用 ik_smart（粗粒度精准匹配）；远程热词库 ETag 变更后，仅作用于后续新写入文档！</text>
+  <line x1="32" y1="552" x2="1088" y2="552" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="572" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">写入多拆词保证搜得到（高召回），查询粗切词避免噪声干扰（高精度）</text>
+</svg>

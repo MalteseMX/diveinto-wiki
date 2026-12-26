@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 644" width="1120" height="644" role="img" aria-labelledby="t desc">
+  <title id="t">内存布局与 GC 哲学三维对比：JDK 25 ZGC vs Go 1.27 Green Tea GC vs CPython 3.15</title>
+  <desc id="desc">从「一个 int 占几字节」与「GC 停顿怎么控制」两大物理指标，看清谁扛超大堆、谁扛高密度容器</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="644" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="642.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">左右对比图</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">内存布局与 GC 哲学三维对比：JDK 25 ZGC vs Go 1.27 Green Tea GC vs CPython 3.15</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">从「一个 int 占几字节」与「GC 停顿怎么控制」两大物理指标，看清谁扛超大堆、谁扛高密度容器</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+
+  <!-- JAVA -->
+  <g filter="url(#sh)">
+  <rect x="38" y="102" width="334" height="464" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="38.9" y="102.9" width="332.2" height="42" rx="11" fill="#fef3c7"/>
+  <rect x="38.9" y="132" width="332.2" height="12.9" fill="#fef3c7"/>
+  <rect x="48" y="113" width="33" height="20" rx="5" fill="#d97706"/>
+  <text x="64.5" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">ZGC</text>
+  <text x="222.5" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#78350f">Java（JDK 25 LTS）</text>
+  <line x1="39" y1="144.5" x2="371" y2="144.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="56" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">① 一个 int 与普通对象的物理体格</text>
+  <!-- int 4B -->
+  <rect x="56" y="182" width="54" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="83" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">int</text>
+  <text x="83" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#0369a1">4 B</text>
+  <text x="120" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#475569">原生值类型 · 数组紧凑连续存放</text>
+  <!-- Object with header -->
+  <rect x="56" y="232" width="112" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="112" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">对象头 12~16B</text>
+  <text x="112" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">JEP 519 压至 8B</text>
+  <rect x="170" y="232" width="96" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="218" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">字段载荷</text>
+  <g>
+  <rect x="284" y="243" width="52" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="310" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">省 20%+</text>
+</g>
+  <line x1="54" y1="296" x2="356" y2="296" stroke="#e2e8f0"/>
+
+  <text x="56" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">② GC 核心：Generational ZGC</text>
+  <rect x="56" y="332" width="298" height="126" rx="9" fill="#fffbeb" stroke="#fde68a" stroke-width="1.4"/>
+  <text x="68" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 分代收集：年轻代高频轻扫、老年代少扫</text>
+<text x="68" y="371" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 染色指针 + 读屏障并发整理（零大停顿）</text>
+<text x="68" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• JDK 25 Mapped Cache 减少 RSS 虚高</text>
+<text x="68" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 几十 GB 超大堆依然稳态丝滑</text>
+  
+    <text x="66" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#475569">STW 停顿刻度尺</text>
+    <rect x="66" y="496" width="278" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="66" y="496" width="22" height="8" rx="4" fill="#047857"/>
+    <circle cx="88" cy="500" r="6" fill="#047857" stroke="#ffffff" stroke-width="2"/>
+    <text x="66" y="516" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">0ms</text>
+    <text x="205" y="516" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">10ms</text>
+    <text x="344" y="516" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">100ms+</text>
+    <g>
+  <rect x="72" y="526.5" width="266" height="21" rx="10.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="205" y="537" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">STW &lt; 1 ms（几乎不随大堆变慢）</text>
+</g>
+    
+
+  <!-- GO -->
+  <g filter="url(#sh)">
+  <rect x="393" y="102" width="334" height="464" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="393.9" y="102.9" width="332.2" height="42" rx="11" fill="#e0f2fe"/>
+  <rect x="393.9" y="132" width="332.2" height="12.9" fill="#e0f2fe"/>
+  <rect x="403" y="113" width="46" height="20" rx="5" fill="#0369a1"/>
+  <text x="426" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">GREEN</text>
+  <text x="584" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="13" font-weight="700" fill="#0c4a6e">Go（Go 1.27）</text>
+  <line x1="394" y1="144.5" x2="726" y2="144.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="411" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">① 一个 int 与 struct 的物理体格</text>
+  <rect x="411" y="182" width="76" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="449" y="194" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#0c4a6e">int (64b)</text>
+  <text x="449" y="209" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#0369a1">8 B</text>
+  <text x="497" y="200" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.5" font-weight="400" fill="#475569">无沉重对象头 · 紧密值布局</text>
+  <!-- Struct on stack -->
+  <rect x="411" y="232" width="68" height="44" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="445" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#0c4a6e">ID int64</text>
+  <rect x="480" y="232" width="68" height="44" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="514" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#0c4a6e">Age int</text>
+  <rect x="549" y="232" width="66" height="44" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="582" y="254" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#0c4a6e">Ok bool</text>
+  <g>
+  <rect x="637" y="243" width="54" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="664" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">尽量放栈</text>
+</g>
+  <line x1="409" y1="296" x2="711" y2="296" stroke="#e2e8f0"/>
+
+  <text x="411" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#0c4a6e">② GC 核心：三色标记 + Green Tea</text>
+  <rect x="411" y="332" width="298" height="126" rx="9" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.4"/>
+  <text x="423" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 编译器逃逸分析让小对象免劳 GC</text>
+<text x="423" y="371" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 并发三色标记 + 混合写屏障</text>
+<text x="423" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• Go 1.26+ 页级扫描 Green Tea GC</text>
+<text x="423" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">  (CPU 开销再降 10%~40%) + Swiss Map</text>
+  
+    <text x="421" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#475569">STW 停顿刻度尺</text>
+    <rect x="421" y="496" width="278" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="421" y="496" width="28" height="8" rx="4" fill="#0369a1"/>
+    <circle cx="449" cy="500" r="6" fill="#0369a1" stroke="#ffffff" stroke-width="2"/>
+    <text x="421" y="516" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">0ms</text>
+    <text x="560" y="516" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">10ms</text>
+    <text x="699" y="516" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">100ms+</text>
+    <g>
+  <rect x="427" y="526.5" width="266" height="21" rx="10.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="560" y="537" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#0c4a6e">STW 0.1 ~ 1 ms 级（最省内存）</text>
+</g>
+    
+
+  <!-- PYTHON -->
+  <g filter="url(#sh)">
+  <rect x="748" y="102" width="334" height="464" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <rect x="748.9" y="102.9" width="332.2" height="42" rx="11" fill="#d1fae5"/>
+  <rect x="748.9" y="132" width="332.2" height="12.9" fill="#d1fae5"/>
+  <rect x="758" y="113" width="46" height="20" rx="5" fill="#047857"/>
+  <text x="781" y="123" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#ffffff">RC+GC</text>
+  <text x="939" y="123" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12.2" font-weight="700" fill="#064e3b">Python（CPython 3.14/3.15）</text>
+  <line x1="749" y1="144.5" x2="1081" y2="144.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
+</g>
+  <text x="766" y="164" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">① 任何 int 都是 28B 堆对象 + 8B 指针</text>
+  <!-- 28B object -->
+  <rect x="766" y="182" width="66" height="44" rx="5" fill="#ffe4e6" stroke="#e11d48"/>
+  <text x="799" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#881337">refcnt</text>
+  <text x="799" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#9f1239">8 B</text>
+  <rect x="833" y="182" width="66" height="44" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="866" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#78350f">ob_type</text>
+  <text x="866" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#92400e">8 B</text>
+  <rect x="900" y="182" width="66" height="44" rx="5" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="933" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#312e81">lv_tag</text>
+  <text x="933" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#4338ca">8 B</text>
+  <rect x="967" y="182" width="44" height="44" rx="5" fill="#d1fae5" stroke="#059669"/>
+  <text x="989" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#064e3b">d[0]</text>
+  <text x="989" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#047857">4 B</text>
+  <rect x="1019" y="182" width="45" height="44" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="3 2"/>
+  <text x="1041.5" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#334155">ptr</text>
+  <text x="1041.5" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">+8B</text>
+
+  <rect x="766" y="236" width="298" height="44" rx="7" fill="#fff1f2" stroke="#e11d48"/>
+  <text x="915" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">警示：纯 Python 容器百万级对象占内存 5~15×！</text>
+  <text x="915" y="268" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">大数据务必下沉 NumPy / Arrow / Rust</text>
+  <line x1="764" y1="296" x2="1066" y2="296" stroke="#e2e8f0"/>
+
+  <text x="766" y="316" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">② GC 核心：引用计数 + 三代破环</text>
+  <rect x="766" y="332" width="298" height="126" rx="9" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"/>
+  <text x="778" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 主力：引用计数归零即刻释放资源句柄</text>
+<text x="778" y="371" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 辅助：三代分代 GC 阈值 (2000,10,10) 破环</text>
+<text x="778" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• PEP 683 不朽对象 (0xc0000000) 免写脏</text>
+<text x="778" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• Gen 2 Full GC 仍可能造成短时抖动</text>
+  
+    <text x="776" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#475569">STW 停顿刻度尺</text>
+    <rect x="776" y="496" width="278" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="776" y="496" width="95" height="8" rx="4" fill="#e11d48"/>
+    <circle cx="871" cy="500" r="6" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+    <text x="776" y="516" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">0ms</text>
+    <text x="915" y="516" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">10ms</text>
+    <text x="1054" y="516" text-anchor="end" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">100ms+</text>
+    <g>
+  <rect x="782" y="526.5" width="266" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="915" y="537" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#881337">日常即时释放 · Gen2 偶发抖动</text>
+</g>
+    
+
+  <!-- Bottom comparison verdict strip -->
+  <rect x="38" y="580" width="1044" height="42" rx="10" fill="#0f172a"/>
+  <g>
+  <rect x="54" y="590" width="320" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="214" y="601" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">大堆极限吞吐 &amp; 稳态最低抖动：Java ZGC</text>
+</g>
+  <g>
+  <rect x="400" y="590" width="310" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="555" y="601" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0c4a6e">最省内存高密度容器：Go (逃逸上栈)</text>
+</g>
+  <g>
+  <rect x="736" y="590" width="330" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="901" y="601" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">即时释放句柄但纯容器最贵：Python</text>
+</g>
+  
+  
+</svg>

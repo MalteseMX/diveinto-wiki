@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 608" width="1120" height="608" role="img" aria-labelledby="t desc">
+  <title id="t">经典 P0 线上惨案：一条慢查询 + 一句 ALTER TABLE，3 秒堵死整个连接池！</title>
+  <desc id="desc">真正杀人的不是 ALTER 本身，而是排在队头等待的 MDL 写锁把后面所有新读请求全拦在了门外</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-vi" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arr-cy" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0891b2"/>
+    </marker>
+
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="608" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="606.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">线上惨案</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">经典 P0 线上惨案：一条慢查询 + 一句 ALTER TABLE，3 秒堵死整个连接池！</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">真正杀人的不是 ALTER 本身，而是排在队头等待的 MDL 写锁把后面所有新读请求全拦在了门外</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  
+<text x="256" y="90" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#64748b">orders 表 · 已持有锁</text>
+<text x="644" y="90" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#9f1239">MDL 排队等待队列（FIFO 防饿死）</text>
+<g filter="url(#sh)">
+  <rect x="36" y="102" width="1048" height="90" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+</g>
+<g>
+  <rect x="50" y="112" width="34" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="67" y="122" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#0c4a6e">t1</text>
+</g>
+<text x="92" y="122" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#0c4a6e">Session A 慢查询/未提交事务占住 MDL 读锁</text>
+<text x="1068" y="122" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="600" fill="#475569">正常读业务尚不受影响</text>
+<rect x="50" y="140" width="318" height="38" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="209" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">Session A (MDL 读锁 · 长期未释放!)</text>
+<rect x="392" y="140" width="676" height="38" rx="7" fill="#fff" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="730" y="159" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">（队列为空）</text>
+<line x1="560" y1="192" x2="560" y2="208" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="208" width="1048" height="90" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+</g>
+<g>
+  <rect x="50" y="218" width="34" height="20" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="67" y="228" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#78350f">t2</text>
+</g>
+<text x="92" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#78350f">DBA 执行 ALTER TABLE orders ADD COLUMN memo ...</text>
+<text x="1068" y="228" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="600" fill="#475569">等待 A 提交后才能改表结构</text>
+<rect x="50" y="246" width="318" height="38" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="209" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">Session A (MDL 读锁)</text>
+<rect x="392" y="246" width="676" height="38" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="404" y="253" width="236" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="522" y="265" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">Session B · ALTER (MDL 写锁) ⛔ 被挡住排第 1 位!</text>
+</g>
+<line x1="560" y1="298" x2="560" y2="314" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="314" width="1048" height="90" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="50" y="324" width="34" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="67" y="334" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">t3</text>
+</g>
+<text x="92" y="334" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">几百个业务 SELECT / INSERT 正常涌入 → 全被 B 拦死!</text>
+<text x="1068" y="334" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="600" fill="#be123c">防写锁饿死机制：新读锁被迫排在写锁 B 屁股后面！</text>
+<rect x="50" y="352" width="318" height="38" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="209" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">Session A (MDL 读锁)</text>
+<rect x="392" y="352" width="676" height="38" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="404" y="359" width="228" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="518" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">Session B (写锁 · 阻塞闸门!)</text>
+</g>
+<text x="637" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">←</text>
+<g>
+  <rect x="642" y="359" width="72" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="678" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">C (读)</text>
+</g>
+<text x="719" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">←</text>
+<g>
+  <rect x="724" y="359" width="72" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="760" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">D (读)</text>
+</g>
+<text x="801" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">←</text>
+<g>
+  <rect x="806" y="359" width="128" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="870" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#1e293b">E (读)… × 300</text>
+</g>
+<line x1="560" y1="404" x2="560" y2="420" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+<g filter="url(#sh)">
+  <rect x="36" y="420" width="1048" height="90" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
+</g>
+<g>
+  <rect x="50" y="430" width="34" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="67" y="440" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.8" font-weight="700" fill="#881337">t4</text>
+</g>
+<text x="92" y="440" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#881337">3 秒内连接池撑爆 → 全站接口 504 雪崩!</text>
+<text x="1068" y="440" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.3" font-weight="600" fill="#be123c">应急恢复：kill A 或 kill B 后瞬间秒级通畅！</text>
+<rect x="50" y="458" width="318" height="38" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
+<text x="209" y="477" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">Active = 500/500 (满!)</text>
+<rect x="392" y="458" width="676" height="38" rx="7" fill="#fff" stroke="#e11d48" stroke-width="1.4"/>
+<g>
+  <rect x="404" y="465" width="283" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="545.5" y="477" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#881337">SHOW PROCESSLIST 满屏 Waiting for table metadata lock</text>
+</g>
+<rect x="36" y="524" width="1048" height="36" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+<text x="560" y="542" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#064e3b">✓ 防坑铁律：给在线 DDL 加上 lock_wait_timeout = 5s（拿不到写锁就主动放弃重试），或使用 gh-ost / pt-osc 无锁变更工具！</text>
+  <line x1="32" y1="566" x2="1088" y2="566" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="586" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">排查命令：SELECT * FROM information_schema.innodb_trx 找出长事务 + SHOW PROCESSLIST 定位 Waiting for table metadata lock</text>
+</svg>
