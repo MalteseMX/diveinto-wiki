@@ -12,7 +12,7 @@ description: 从 Go 泛型（any/comparable/~T）入门出发，全景拆解 syn
 > - 现代 Go 写 Web 服务：标准库 **`net/http` Go 1.22+ 增强路由**（`GET /users/{id}`）、**Gin 洋葱模型中间件**（`c.Next()` / `c.Abort()` / **`c.Copy()` 防竞态**），以及 **`encoding/json` 的三大隐形杀手坑**（未导出字段、`omitempty` 吞零值、大整数变 `float64` 丢精度！）。
 
 > [!NOTE] 说明：哪些代码本机实跑，哪些为第三方框架示意？
-> 仓库实验脚本 [`labs/go/basics/sync_and_http_demo.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/basics/sync_and_http_demo.go) **完全依赖 Go 1.27.5 标准库**（无需拉取外网依赖），在本地直接跑通并展示了全部真实输出；第 3.2 节中真实 Gin API 示例（`gin.Default()` 等）标注为「Gin 框架示意代码（需 `go get github.com/gin-gonic/gin`）」，实验脚本内用 25 行 `MiniContext` 精准复现了同样的洋葱模型 `Next / Abort / Copy` 机制。
+> 仓库实验脚本 [`labs/go/basics/sync_and_http_demo.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/basics/sync_and_http_demo.go) **完全依赖 Go 1.27.5 标准库**（无需拉取外网依赖），在本地直接跑通并展示了全部真实输出；第 3.2 节中真实 Gin API 示例（`gin.Default()` 等）标注为「Gin 框架示意代码（需 `go get github.com/gin-gonic/gin`）」，实验脚本内用 25 行 `MiniContext` 精准复现了同样的洋葱模型 `Next / Abort / Copy` 机制。
 
 ## 0. 写真实 Go 后端会立刻撞上哪些并发与 Web 大坑？
 
@@ -200,7 +200,7 @@ func AuthMiddleware() gin.HandlerFunc {
 
 ## 4. 跟着我跑一遍：Go 1.27.5 实跑验证全部特性
 
-在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs/go) 目录下执行：
+在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs/go) 目录下执行：
 
 ```bash
 cd labs/go

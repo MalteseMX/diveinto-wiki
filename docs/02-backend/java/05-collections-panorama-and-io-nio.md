@@ -192,7 +192,7 @@ Java 传统的 `java.io` 把流分成两大家族：
 
 ## 3. 亲手跑一遍！JDK 25 实跑实验（`CollectionsAndIoLab.java`）
 
-实验代码位于仓库 [`labs/java/basics/CollectionsAndIoLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/basics/CollectionsAndIoLab.java)：
+实验代码位于仓库 [`labs/java/basics/CollectionsAndIoLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/CollectionsAndIoLab.java)：
 
 ```bash
 cd labs/java/basics

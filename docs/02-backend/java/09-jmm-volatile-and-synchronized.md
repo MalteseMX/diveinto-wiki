@@ -78,7 +78,7 @@ if (plainRunning) {
 
 ### 1.2 跟着我跑一遍（实验一）：亲眼见证 `plainRunning` 死循环
 
-本仓库已把实验代码落盘在 [`labs/java/jmm/VisibilityDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jmm/VisibilityDemo.java)。核心逻辑非常干净：对照组 1 用普通 `boolean plainRunning = true`，对照组 2 只多加了一个关键字 `volatile boolean volatileRunning = true`。工作线程都设为守护线程（`setDaemon(true)`），这样即使对照组 1 陷入死循环，主线程超时 1500ms 打印诊断结论后 JVM 也能干脆退出，绝不会卡死你的终端。
+本仓库已把实验代码落盘在 [`labs/java/jmm/VisibilityDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jmm/VisibilityDemo.java)。核心逻辑非常干净：对照组 1 用普通 `boolean plainRunning = true`，对照组 2 只多加了一个关键字 `volatile boolean volatileRunning = true`。工作线程都设为守护线程（`setDaemon(true)`），这样即使对照组 1 陷入死循环，主线程超时 1500ms 打印诊断结论后 JVM 也能干脆退出，绝不会卡死你的终端。
 
 ```bash
 javac -encoding UTF-8 labs/java/jmm/VisibilityDemo.java
@@ -108,7 +108,7 @@ java -cp labs/java/jmm VisibilityDemo
 
 ### 2.1 `volatile` 到底干了什么？两把锁：可见性 + 禁止重排序
 
-我们先看一眼 `volatile` 在字节码层面到底长什么样。运行 [`labs/java/jmm/MonitorBytecodeDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jmm/MonitorBytecodeDemo.java) 编译后的反编译命令（注意本机 `javap` 在 JDK 的 `bin/` 目录下）：
+我们先看一眼 `volatile` 在字节码层面到底长什么样。运行 [`labs/java/jmm/MonitorBytecodeDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jmm/MonitorBytecodeDemo.java) 编译后的反编译命令（注意本机 `javap` 在 JDK 的 `bin/` 目录下）：
 
 ```bash
 javac -encoding UTF-8 labs/java/jmm/MonitorBytecodeDemo.java
@@ -186,7 +186,7 @@ javac -encoding UTF-8 labs/java/jmm/MonitorBytecodeDemo.java
 
 假设线程 A 和线程 B 同时在第 1 步读到了最新的 `100`（`volatile` 确实保证了它俩都读到最新值！），然后各自算成 `101`，先后写回内存——**两次自增合并成了一次，1 次更新永久丢失！** `volatile` 只能保证“每次单次读是最新的、单次写是刷出的”，**管不了这三步合起来的原子性**。
 
-我们来实跑 [`labs/java/jmm/AtomicityDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jmm/AtomicityDemo.java)：10 个线程各循环 10 万次自增，期望结果 `1,000,000`。
+我们来实跑 [`labs/java/jmm/AtomicityDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jmm/AtomicityDemo.java)：10 个线程各循环 10 万次自增，期望结果 `1,000,000`。
 
 ```bash
 java -cp labs/java/jmm AtomicityDemo
@@ -208,7 +208,7 @@ synchronized++  : 1000000 (lost=0, elapsed=147 ms)
 
 ### 2.3 指令重排序与 JMM 的灵魂契约：`happens-before`
 
-再来看前面那个鬼故事（[`labs/java/jmm/InstructionReorderDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jmm/InstructionReorderDemo.java)）。我们让两个线程并发执行 `a = 1; x = b;` 和 `b = 1; y = a;`：
+再来看前面那个鬼故事（[`labs/java/jmm/InstructionReorderDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jmm/InstructionReorderDemo.java)）。我们让两个线程并发执行 `a = 1; x = b;` 和 `b = 1; y = a;`：
 
 ```bash
 java -cp labs/java/jmm InstructionReorderDemo

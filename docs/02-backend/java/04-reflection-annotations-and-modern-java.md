@@ -175,7 +175,7 @@ Java 很早就自带了一套 `implements Serializable` + `ObjectOutputStream` �
 
 ## 4. 亲手跑一遍！JDK 25 实跑实验（`ModernJavaLab.java`）
 
-实验代码位于仓库 [`labs/java/basics/ModernJavaLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/basics/ModernJavaLab.java)：
+实验代码位于仓库 [`labs/java/basics/ModernJavaLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/ModernJavaLab.java)：
 
 ```bash
 cd labs/java/basics

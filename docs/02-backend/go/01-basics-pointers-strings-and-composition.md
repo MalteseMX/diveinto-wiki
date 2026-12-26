@@ -217,7 +217,7 @@ Go 的接口是**非侵入式（隐式）**的：只要一个类型实现了接�
 
 ## 6. 跟着我跑一遍：Go 1.27.5 实跑验证全部核心特性
 
-在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs/go) 目录下执行：
+在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs/go) 目录下执行：
 
 ```bash
 cd labs/go
@@ -265,7 +265,7 @@ Go 1.22+ 闭包捕获循环变量 i: [0, 1, 2]
 调用两次 IncByPointer() 后: 2
 ```
 
-(注：实验源文件位于 [`labs/go/basics/basics_demo.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/basics/basics_demo.go)，可随时自己改代码重跑对照！)
+(注：实验源文件位于 [`labs/go/basics/basics_demo.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/basics/basics_demo.go)，可随时自己改代码重跑对照！)
 
 ---
 

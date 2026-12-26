@@ -184,7 +184,7 @@ Dog d = dogs.get(0);         // BOOM! 你从狗笼子里抓出了一只猫！
 
 ## 4. 亲手跑一遍！JDK 25 实跑实验（`OopAndGenericsLab.java`）
 
-实验代码位于仓库 [`labs/java/basics/OopAndGenericsLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/basics/OopAndGenericsLab.java)：
+实验代码位于仓库 [`labs/java/basics/OopAndGenericsLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/OopAndGenericsLab.java)：
 
 ```bash
 cd labs/java/basics

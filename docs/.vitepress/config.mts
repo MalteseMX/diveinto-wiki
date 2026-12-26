@@ -64,11 +64,11 @@ export default defineConfig({
     sidebar,
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/MalteseMX/diveinto.wiki' },
+      { icon: 'github', link: 'https://github.com/MalteseMX/diveinto-wiki' },
     ],
 
     editLink: {
-      pattern: 'https://github.com/MalteseMX/diveinto.wiki/edit/main/docs/:path',
+      pattern: 'https://github.com/MalteseMX/diveinto-wiki/edit/main/docs/:path',
       text: '在 GitHub 上编辑此页',
     },
 

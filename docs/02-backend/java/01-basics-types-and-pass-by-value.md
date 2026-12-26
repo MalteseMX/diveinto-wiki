@@ -211,7 +211,7 @@ public static Integer valueOf(int i) {
 
 ## 5. 亲手跑一遍！JDK 25 实跑实验（`JavaBasicsLab.java`）
 
-所有理论不如亲眼看一次控制台输出。实验代码已落盘在仓库 [`labs/java/basics/JavaBasicsLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/basics/JavaBasicsLab.java)，你可以直接打开仓库用下面命令复现（本机环境为 **JDK 25.0.5.1 LTS**）：
+所有理论不如亲眼看一次控制台输出。实验代码已落盘在仓库 [`labs/java/basics/JavaBasicsLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/JavaBasicsLab.java)，你可以直接打开仓库用下面命令复现（本机环境为 **JDK 25.0.5.1 LTS**）：
 
 ```bash
 cd labs/java/basics

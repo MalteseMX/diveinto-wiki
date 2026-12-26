@@ -13,7 +13,7 @@ description: 彻底告别 pip 依赖地狱，掌握 Rust 驱动的极速工具 u
 > - 使用 `SQLAlchemy 2.0` 异步 ORM 时，为什么随便访问一个 `user.orders` 会炸出著名的 `MissingGreenlet`，以及如何用 `selectinload` / `joinedload` 彻底消灭拖垮数据库的 **N+1 查询惨案**？
 
 > [!NOTE] 说明：哪些代码可直接运行，哪些是工程示意？
-> 本文涉及 `uv`、`ruff`、`pytest`、`SQLAlchemy 2.0`、`Pydantic v2` 等**第三方生态工具**的配置与代码片段已明确标注为**「工程示意代码（需在独立项目中通过 `uv add` 安装对应依赖）」**；而第 5 节的实验脚本 [`labs/python/basics/03_unittest_and_sqlite_demo.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/basics/03_unittest_and_sqlite_demo.py) 完全基于 Python **纯标准库**（`sqlite3` + `unittest` + `unittest.mock`），在本机零依赖直接实跑并粘贴了真实输出！
+> 本文涉及 `uv`、`ruff`、`pytest`、`SQLAlchemy 2.0`、`Pydantic v2` 等**第三方生态工具**的配置与代码片段已明确标注为**「工程示意代码（需在独立项目中通过 `uv add` 安装对应依赖）」**；而第 5 节的实验脚本 [`labs/python/basics/03_unittest_and_sqlite_demo.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/basics/03_unittest_and_sqlite_demo.py) 完全基于 Python **纯标准库**（`sqlite3` + `unittest` + `unittest.mock`），在本机零依赖直接实跑并粘贴了真实输出！
 
 ## 0. 没有现代工程化工具链之前会多崩溃？
 
@@ -236,7 +236,7 @@ users = result.scalars().all()
 
 ## 5. 跟着我跑一遍：纯标准库验证 SQL 注入、回滚、N+1 与测试模式
 
-为了保证零第三方依赖在任何机器上都能一键复现，仓库准备了纯标准库实验脚本 [`labs/python/basics/03_unittest_and_sqlite_demo.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/basics/03_unittest_and_sqlite_demo.py)（用内置 `sqlite3` 还原参数化防注入、事务回滚和精确 SQL 追踪计数，用内置 `unittest` + `mock.patch` 模拟 `pytest` 的准备清理、参数化和隔离 Mock 模式）：
+为了保证零第三方依赖在任何机器上都能一键复现，仓库准备了纯标准库实验脚本 [`labs/python/basics/03_unittest_and_sqlite_demo.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/basics/03_unittest_and_sqlite_demo.py)（用内置 `sqlite3` 还原参数化防注入、事务回滚和精确 SQL 追踪计数，用内置 `unittest` + `mock.patch` 模拟 `pytest` 的准备清理、参数化和隔离 Mock 模式）：
 
 ```bash
 uv run --no-project --python 3.15 python labs/python/basics/03_unittest_and_sqlite_demo.py

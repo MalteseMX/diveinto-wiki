@@ -20,7 +20,7 @@ hero:
       link: /11-algorithms/00-complexity-and-data-structures
     - theme: alt
       text: GitHub
-      link: https://github.com/MalteseMX/diveinto.wiki
+      link: https://github.com/MalteseMX/diveinto-wiki
 
 features:
   - icon: 🧭
@@ -106,11 +106,11 @@ features:
 
 ## 实验代码与仓库
 
-配套可运行实验位于仓库 [`labs/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs) 目录（`go` / `java` / `python`）。克隆到本地后进入对应目录运行：
+配套可运行实验位于仓库 [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 目录（`go` / `java` / `python`）。克隆到本地后进入对应目录运行：
 
 ```bash
-git clone https://github.com/MalteseMX/diveinto.wiki.git
-cd diveinto.wiki/labs
+git clone https://github.com/MalteseMX/diveinto-wiki.git
+cd diveinto-wiki/labs
 ```
 
 </div>

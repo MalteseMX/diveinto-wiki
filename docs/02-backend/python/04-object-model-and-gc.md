@@ -77,7 +77,7 @@ typedef struct {
 
 ### 1.2 跟着我跑一遍：亲眼量出每个对象的真实体重
 
-空谈字节数没感觉，直接运行仓库里的实操脚本 [`labs/python/object-gc/01_pyobject_size_and_interning.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/object-gc/01_pyobject_size_and_interning.py)（Windows 上用 `uv run --no-project python`，macOS/Linux 可换用 `python3`）：
+空谈字节数没感觉，直接运行仓库里的实操脚本 [`labs/python/object-gc/01_pyobject_size_and_interning.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/object-gc/01_pyobject_size_and_interning.py)（Windows 上用 `uv run --no-project python`，macOS/Linux 可换用 `python3`）：
 
 ```bash
 uv run --no-project python labs/python/object-gc/01_pyobject_size_and_interning.py

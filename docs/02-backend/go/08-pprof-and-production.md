@@ -59,7 +59,7 @@ description: 告别线上盲猜！亲手制造并捕获 Go 1.27.5 真实的 200 
 
 ## 2. 现代核心原理深度解剖 + 三大真实排障现场实跑！
 
-本章所有实验代码都在仓库 [`labs/go/pprof/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/pprof/main.go)，零外部依赖。下面我们像真实的值班 SRE 一样，亲手制造三场事故并抓出真凶！
+本章所有实验代码都在仓库 [`labs/go/pprof/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/pprof/main.go)，零外部依赖。下面我们像真实的值班 SRE 一样，亲手制造三场事故并抓出真凶！
 
 ### 2.1 事故一：200 个 Goroutine 悄无声息泄漏（`goroutine.prof` 实测抓现行）
 
@@ -132,7 +132,7 @@ Showing nodes accounting for 201, 100% of 201 total
 
 ### 2.2 事故二：CPU 飙高 + 狂吃 281MB 临时内存（`cpu.prof` 与 `heap.prof` 实测抓现行）
 
-在 [`labs/go/pprof/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/pprof/main.go) 里写了一段非常像日常业务 Bug 的代码 `hotBadPath(25000)`：
+在 [`labs/go/pprof/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/pprof/main.go) 里写了一段非常像日常业务 Bug 的代码 `hotBadPath(25000)`：
 - 在循环里反复调用 **`regexp.MustCompile("\\d+")`**（实际上源码用的是原始字符串反引号正则 `\d+`——每次都重新解析编译正则状态机！）；
 - 用 **`s += "order-12345-"`** 连拼 40 次字符串（因为 Go 字符串不可变，每拼一次就申请一块更大的新内存再拷贝一遍，总共制造 **O(n²)** 垃圾分配！）。
 
@@ -249,7 +249,7 @@ Showing top 12 nodes out of 46
 ```go
 counter++ // 肉眼看是一行，CPU 底层却是 3 步：读旧值 → 加 1 → 写回！
 ```
-当 8 个 Goroutine 同时对着同一个 `counter` 各自狂加 100,000 次时（理论结果 **`800,000`**），来看仓库 [`labs/go/pprof/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/pprof/main.go) `-mode race` 在本机 Go 1.27.5 的**真实实测输出**：
+当 8 个 Goroutine 同时对着同一个 `counter` 各自狂加 100,000 次时（理论结果 **`800,000`**），来看仓库 [`labs/go/pprof/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/pprof/main.go) `-mode race` 在本机 Go 1.27.5 的**真实实测输出**：
 
 ```bash
 cd labs/go

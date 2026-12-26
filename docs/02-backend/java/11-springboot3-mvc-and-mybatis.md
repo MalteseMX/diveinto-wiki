@@ -12,7 +12,7 @@ description: 彻底打破“还没看懂 @RestController 怎么跑起来，就�
 > - 为什么生产代码强烈要求“构造器注入”而非到处写字段 `@Autowired`？为什么 `DTO` / `Entity` / `VO` 不能合并成一个类直接丢给前端？
 > - MyBatis 里 `#{}` 和 `${}` 差在底层哪一行 JDBC 动作？为什么几乎所有成熟团队都会主动**关闭 MyBatis 二级缓存**？分页插件和 `N+1` 查询怎样在悄无声息间拖垮数据库？
 
-> **说明**：本篇聚焦 Spring Boot 3（基于 Spring Framework 6 与 JDK 17+ 基线）及 MyBatis 的工程架构与源码机制，仓库本地实验目录 [`labs/java/basics/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs/java/basics) 不引入 Maven/Spring 外部依赖，因此文中代码均为清晰标注的**典型工程示意代码**，不展示虚构的框架启动日志。
+> **说明**：本篇聚焦 Spring Boot 3（基于 Spring Framework 6 与 JDK 17+ 基线）及 MyBatis 的工程架构与源码机制，仓库本地实验目录 [`labs/java/basics/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs/java/basics) 不引入 Maven/Spring 外部依赖，因此文中代码均为清晰标注的**典型工程示意代码**，不展示虚构的框架启动日志。
 
 ## 0. 没有 Spring Boot 之前，写一个“Hello World”接口有多劝退？
 

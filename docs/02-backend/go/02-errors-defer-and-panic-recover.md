@@ -184,7 +184,7 @@ for _, path := range paths {
 
 ## 4. 跟着我跑一遍：Go 1.27.5 实跑验证全部陷阱与真实崩溃现场
 
-在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs/go) 目录下执行：
+在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs/go) 目录下执行：
 
 ```bash
 cd labs/go

@@ -404,10 +404,10 @@ for (Node<K,V>[] tab = table;;) {
 ## 5. 跟着我跑一遍：JDK 25 集合底层实证实验
 
 光说不练假把式。仓库里已经准备好了两份可直接运行的 JDK 25 实验代码：
-- [`labs/java/collections/HashMapTreeifyAndResizeLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/collections/HashMapTreeifyAndResizeLab.java)
-- [`labs/java/collections/HashMapConcurrencyLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/collections/HashMapConcurrencyLab.java)
+- [`labs/java/collections/HashMapTreeifyAndResizeLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/collections/HashMapTreeifyAndResizeLab.java)
+- [`labs/java/collections/HashMapConcurrencyLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/collections/HashMapConcurrencyLab.java)
 
-打开终端切到 [`labs/java/collections/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs/java/collections) 目录，亲自编译并跑一遍（反射观测 `HashMap.table` 需要 `--add-opens` 放开模块访问权限）：
+打开终端切到 [`labs/java/collections/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs/java/collections) 目录，亲自编译并跑一遍（反射观测 `HashMap.table` 需要 `--add-opens` 放开模块访问权限）：
 
 ```powershell
 javac -encoding UTF-8 HashMapTreeifyAndResizeLab.java HashMapConcurrencyLab.java

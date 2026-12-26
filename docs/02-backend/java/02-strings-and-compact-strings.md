@@ -76,7 +76,7 @@ description: 从零彻底打通 Java String 的全部面试核心：为什么必
 
 ### 2.3 真刀真枪看字节码：`StringLab.bytecodeDemo` 的 `javap -v` 实证
 
-下面这段输出截取自我们在 **JDK 25** 上对 [`labs/java/basics/StringLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/basics/StringLab.java) 执行 `javap -c -p -v StringLab` 的**真实结果**：
+下面这段输出截取自我们在 **JDK 25** 上对 [`labs/java/basics/StringLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/StringLab.java) 执行 `javap -c -p -v StringLab` 的**真实结果**：
 
 ```text
   static java.lang.String bytecodeDemo(java.lang.String);
@@ -221,7 +221,7 @@ private int hash;             // 懒计算的 hashCode 缓存（默认 0）
 
 ## 6. 亲手跑一遍！JDK 25 实跑实验（`StringLab.java`）
 
-实验代码位于仓库 [`labs/java/basics/StringLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/basics/StringLab.java)，本机默认（开启 Compact Strings）与手动关闭对比命令如下：
+实验代码位于仓库 [`labs/java/basics/StringLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/StringLab.java)，本机默认（开启 Compact Strings）与手动关闭对比命令如下：
 
 ```bash
 cd labs/java/basics

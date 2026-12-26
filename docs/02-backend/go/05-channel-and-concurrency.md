@@ -190,7 +190,7 @@ type waitq struct {
 
 ### 2.6 动手实跑实验（Go 1.27.5 真实输出）
 
-实验代码已落盘在仓库的 [`labs/go/channel/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/channel/main.go)，克隆仓库后执行：
+实验代码已落盘在仓库的 [`labs/go/channel/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/channel/main.go)，克隆仓库后执行：
 
 ```bash
 cd labs/go

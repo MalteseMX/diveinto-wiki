@@ -175,7 +175,7 @@ Spring AOP 的“代理外套”有两种织造工艺：
 
 ### 2.3 跟着我跑一遍（零依赖实跑实验）：亲眼看懂自调用事务失效 + 三级缓存！
 
-不用拉几百 MB 的 Maven 依赖！我们把纯 JDK 实现的迷你 Spring 动态代理事务引擎和三级缓存写在了 [`labs/java/spring-proxy/MiniSpringTxDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/spring-proxy/MiniSpringTxDemo.java) 里。一键编译运行：
+不用拉几百 MB 的 Maven 依赖！我们把纯 JDK 实现的迷你 Spring 动态代理事务引擎和三级缓存写在了 [`labs/java/spring-proxy/MiniSpringTxDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/spring-proxy/MiniSpringTxDemo.java) 里。一键编译运行：
 
 ```bash
 javac -encoding UTF-8 labs/java/spring-proxy/MiniSpringTxDemo.java

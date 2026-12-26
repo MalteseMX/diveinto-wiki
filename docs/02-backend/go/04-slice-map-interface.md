@@ -212,7 +212,7 @@ type eface struct {
 
 ## 4. 动手实跑实验（Go 1.27.5 真实输出）
 
-实验代码已落盘在仓库 [`labs/go/datastructures/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/datastructures/main.go)，一键运行：
+实验代码已落盘在仓库 [`labs/go/datastructures/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/datastructures/main.go)，一键运行：
 
 ```bash
 cd labs/go

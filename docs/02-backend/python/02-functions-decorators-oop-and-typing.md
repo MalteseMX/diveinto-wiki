@@ -204,7 +204,7 @@ Python 用 **`C3 线性化算法`** 为每个类算出一张唯一、无重复�
 
 ## 5. 跟着我跑一遍：CPython 3.15 实跑验证全部核心机制
 
-直接运行仓库中的实操脚本 [`labs/python/basics/02_func_decorator_oop.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/basics/02_func_decorator_oop.py)：
+直接运行仓库中的实操脚本 [`labs/python/basics/02_func_decorator_oop.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/basics/02_func_decorator_oop.py)：
 
 ```bash
 uv run --no-project --python 3.15 python labs/python/basics/02_func_decorator_oop.py

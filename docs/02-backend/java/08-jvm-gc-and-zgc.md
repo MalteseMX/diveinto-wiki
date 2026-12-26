@@ -228,7 +228,7 @@ ZGC 的终极杀招就是：**连“搬家转移（Relocation）”都并发做�
 
 ## 5. 跟着我跑一遍：JDK 25 实跑 G1GC 与分代 ZGC 真实日志逐行解剖
 
-光背“G1 快、ZGC 微秒级”没用，直接打开终端跑仓库里的 [`labs/java/gc/GcAllocationAndPromotionLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/gc/GcAllocationAndPromotionLab.java)！
+光背“G1 快、ZGC 微秒级”没用，直接打开终端跑仓库里的 [`labs/java/gc/GcAllocationAndPromotionLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/gc/GcAllocationAndPromotionLab.java)！
 
 程序分三阶段制造真实压力：
 - **Phase 1**：连续分配 600 个 `256KB` 短命数组（约 150MB 瞬时垃圾）。

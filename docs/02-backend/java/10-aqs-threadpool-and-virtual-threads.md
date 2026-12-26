@@ -118,7 +118,7 @@ final boolean nonfairTryAcquire(int acquires) {
 
 ### 2.2 跟着我跑一遍（实验一）：公平锁真的比非公平锁慢这么多？
 
-很多人听说“默认非公平锁吞吐量更高”，但到底高多少？我们在 [`labs/java/concurrency/FairVsNonFairDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/concurrency/FairVsNonFairDemo.java) 里开了 4 个线程，各抢锁累加 20 万次（共 80 万次）。
+很多人听说“默认非公平锁吞吐量更高”，但到底高多少？我们在 [`labs/java/concurrency/FairVsNonFairDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/concurrency/FairVsNonFairDemo.java) 里开了 4 个线程，各抢锁累加 20 万次（共 80 万次）。
 
 ```bash
 javac -encoding UTF-8 labs/java/concurrency/FairVsNonFairDemo.java
@@ -225,7 +225,7 @@ private static int ctlOf(int rs, int wc) { return rs | wc;         } // 按位�
 
 ### 2.4 跟着我跑一遍（实验二）：实测 `ctl` 位运算与 10 个任务入池/拒绝全程
 
-运行 [`labs/java/concurrency/CtlAndPoolDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/concurrency/CtlAndPoolDemo.java)（配置 `core=2, max=4, queue=2`，最多同时接纳 `4 + 2 = 6` 个任务，一次灌入 10 个 300ms 任务）：
+运行 [`labs/java/concurrency/CtlAndPoolDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/concurrency/CtlAndPoolDemo.java)（配置 `core=2, max=4, queue=2`，最多同时接纳 `4 + 2 = 6` 个任务，一次灌入 10 个 300ms 任务）：
 
 ```bash
 javac -encoding UTF-8 labs/java/concurrency/CtlAndPoolDemo.java
@@ -305,7 +305,7 @@ TERMINATED (workers=0): ctl= 1610612736 | hex=0x60000000 | bin=011_0000000000000
 
 ### 2.6 跟着我跑一遍（实验三）：JDK 25 平台线程池 vs 虚拟线程震撼实测
 
-打开 [`labs/java/concurrency/VirtualThreadVsPlatformDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/concurrency/VirtualThreadVsPlatformDemo.java)：同一台 16 核机器上，一口气提交 **10,000 个 50ms 模拟 I/O 任务**，同时再额外验证 **2,000 个虚拟线程在 `synchronized` 块里 `sleep(50ms)`**！
+打开 [`labs/java/concurrency/VirtualThreadVsPlatformDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/concurrency/VirtualThreadVsPlatformDemo.java)：同一台 16 核机器上，一口气提交 **10,000 个 50ms 模拟 I/O 任务**，同时再额外验证 **2,000 个虚拟线程在 `synchronized` 块里 `sleep(50ms)`**！
 
 ```bash
 javac -encoding UTF-8 labs/java/concurrency/VirtualThreadVsPlatformDemo.java

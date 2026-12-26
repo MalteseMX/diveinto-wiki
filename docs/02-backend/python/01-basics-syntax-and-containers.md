@@ -214,7 +214,7 @@ Python 的切片极其优雅，遵循数学里的**左闭右开** `[start, stop)
 
 ## 5. 跟着我跑一遍：CPython 3.15 实跑验证全部知识点
 
-光看理论不过瘾，直接运行仓库中的实操脚本 [`labs/python/basics/01_syntax_containers.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/basics/01_syntax_containers.py)：
+光看理论不过瘾，直接运行仓库中的实操脚本 [`labs/python/basics/01_syntax_containers.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/basics/01_syntax_containers.py)：
 
 ```bash
 uv run --no-project --python 3.15 python labs/python/basics/01_syntax_containers.py

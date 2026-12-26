@@ -183,7 +183,7 @@ Go 用三套完全不同的优雅武器化解了所有场景：
 
 ### 2.5 动手实跑实验：逐字段解剖真实 `GODEBUG=schedtrace=1000` 日志
 
-实验代码已落盘在仓库 [`labs/go/gmp/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/gmp/main.go)：它先把 `GOMAXPROCS` 固定为 `4`（方便肉眼看清每个 P 的队列），然后瞬间启动 **300 个 CPU 计算型 Goroutine**（中途部分 `time.Sleep(150ms)` 制造阻塞唤醒切换）+ **100 个等待 Channel / 超时的 Goroutine**。
+实验代码已落盘在仓库 [`labs/go/gmp/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/gmp/main.go)：它先把 `GOMAXPROCS` 固定为 `4`（方便肉眼看清每个 P 的队列），然后瞬间启动 **300 个 CPU 计算型 Goroutine**（中途部分 `time.Sleep(150ms)` 制造阻塞唤醒切换）+ **100 个等待 Channel / 超时的 Goroutine**。
 
 为了不让 `go` 编译器本身的调度日志混进来，我们先编译成二进制再带环境变量运行：
 

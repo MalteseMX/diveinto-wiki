@@ -48,7 +48,7 @@ description: 同样是答 Redis 缓存击穿或 MySQL 索引，为什么有人�
 
 </DiagramSlot>
 
-最妙的是，你不需要为了凑这四层去死记话术！因为只要你是顺着本网站（尤其是配合 [技术选型地图](/00-roadmap/02-tech-selection-map) 与后面的 [`labs/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs) 实跑实验）一路理解过来的，这四层就是你脑子里**本来就长在一起的知识结构**。
+最妙的是，你不需要为了凑这四层去死记话术！因为只要你是顺着本网站（尤其是配合 [技术选型地图](/00-roadmap/02-tech-selection-map) 与后面的 [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 实跑实验）一路理解过来的，这四层就是你脑子里**本来就长在一起的知识结构**。
 
 ## 2. 四种核心表达心法：从“像学生”到“像并肩作战的同事”
 
@@ -107,7 +107,7 @@ description: 同样是答 Redis 缓存击穿或 MySQL 索引，为什么有人�
 
 很多同学简历上写“负责订单模块开发，使用了 MySQL、Redis、Kafka”，面试官问“你遇到的最难的问题是什么”，直接憋半天。
 
-你可以把你做过的哪怕很小的课程项目、开源贡献或者 [`labs/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs) 里的实验复盘，用 **「场景困境 → 方案对比 → 落地结果 → 反思演进」** 四句话重新梳理一遍：
+你可以把你做过的哪怕很小的课程项目、开源贡献或者 [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 里的实验复盘，用 **「场景困境 → 方案对比 → 落地结果 → 反思演进」** 四句话重新梳理一遍：
 1. **当时面临什么限制/痛点**（数据量、并发、弱网、内存、成本、合规）。
 2. **你考虑过哪两种以上方案，为什么选了这个、没选另一个**（体现权衡）。
 3. **上线或压测后出现了什么真实数据变化，或者踩了什么坑怎么定位修好的**（体现动手）。

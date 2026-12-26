@@ -110,7 +110,7 @@ Go 语言决定一个变量放在**栈（函数返回瞬间随栈指针移动免
 
 #### 动手实跑：`go build -gcflags="-m"` 抓 Go 1.27.5 真实编译裁决！
 
-实验代码位于仓库 [`labs/go/escape-gc/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/escape-gc/main.go)。我们亲手运行：
+实验代码位于仓库 [`labs/go/escape-gc/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/escape-gc/main.go)。我们亲手运行：
 
 ```bash
 cd labs/go
@@ -234,7 +234,7 @@ Go 的 GC 是**并发三色标记-清扫（Concurrent Tri-color Mark & Sweep）*
 
 #### 动手实跑：编译并采集 Go 1.27.5 真实 `GODEBUG=gctrace=1` 日志！
 
-实验代码位于仓库 [`labs/go/escape-gc/main.go`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/go/escape-gc/main.go)（循环分配短命 256KB 切片并留存部分 512KB “长期存活块”）。我们编译运行：
+实验代码位于仓库 [`labs/go/escape-gc/main.go`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/go/escape-gc/main.go)（循环分配短命 256KB 切片并留存部分 512KB “长期存活块”）。我们编译运行：
 
 ```powershell
 # Windows PowerShell

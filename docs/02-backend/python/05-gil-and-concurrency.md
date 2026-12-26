@@ -70,7 +70,7 @@ CPython 会在**两种时机**把 GIL 令牌交出去：
 
 GIL 保护的是**解释器内部单步操作**（比如 `ob_refcnt` 不断、内部字典桶链表不腐坏），它**根本不保护你代码里“读 → 算 → 写”这三步组合动作的业务原子性**！
 
-直接运行仓库实验 [`labs/python/gil/01_dis_race_condition.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/gil/01_dis_race_condition.py)：
+直接运行仓库实验 [`labs/python/gil/01_dis_race_condition.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/gil/01_dis_race_condition.py)：
 
 ```bash
 uv run --no-project python labs/python/gil/01_dis_race_condition.py
@@ -127,7 +127,7 @@ Python 3.15.3 (main, Dec 15 2026, 20:47:54) [MSC v.1952 64 bit (AMD64)]
 
 ### 2.2 迷思二：“多线程在 Python 里是废物？”——实测三类负载真相大白！
 
-我们直接运行仓库实验 [`labs/python/gil/02_cpu_vs_io_benchmark.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/gil/02_cpu_vs_io_benchmark.py)（本机 **16 核 CPU，开启默认 GIL**）：
+我们直接运行仓库实验 [`labs/python/gil/02_cpu_vs_io_benchmark.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/gil/02_cpu_vs_io_benchmark.py)（本机 **16 核 CPU，开启默认 GIL**）：
 
 ```bash
 uv run --no-project python labs/python/gil/02_cpu_vs_io_benchmark.py

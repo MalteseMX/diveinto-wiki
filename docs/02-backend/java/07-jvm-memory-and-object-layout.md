@@ -83,7 +83,7 @@ description: 顺着一行 new User() 追踪 JVM 运行时数据区、ClassLoader
 
 ### 跟着我跑一遍：`javap -v` 真实字节码解剖
 
-打开仓库里的实验文件 [`labs/java/jvm-layout/BytecodeAnatomyDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jvm-layout/BytecodeAnatomyDemo.java)，在终端编译并用 `javap -v -p` 反编译（`javap` 位于 JDK 的 `bin` 目录）：
+打开仓库里的实验文件 [`labs/java/jvm-layout/BytecodeAnatomyDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jvm-layout/BytecodeAnatomyDemo.java)，在终端编译并用 `javap -v -p` 反编译（`javap` 位于 JDK 的 `bin` 目录）：
 
 ```powershell
 cd labs/java/jvm-layout
@@ -325,8 +325,8 @@ protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundE
 ## 5. 跟着我跑一遍：类初始化顺序 + `jcmd` 实测 JDK 25 对象头字节数
 
 仓库里已备好两份可直接复现的源码：
-- [`labs/java/jvm-layout/ClassInitOrderDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jvm-layout/ClassInitOrderDemo.java)
-- [`labs/java/jvm-layout/ObjectLayoutAndHeaderDemo.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/jvm-layout/ObjectLayoutAndHeaderDemo.java)
+- [`labs/java/jvm-layout/ClassInitOrderDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jvm-layout/ClassInitOrderDemo.java)
+- [`labs/java/jvm-layout/ObjectLayoutAndHeaderDemo.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/jvm-layout/ObjectLayoutAndHeaderDemo.java)
 
 ### 5.1 实跑输出 1：亲眼验证 `<clinit>` 顺序与 3 大被动引用
 

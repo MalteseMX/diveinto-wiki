@@ -63,7 +63,7 @@ JDK 7~25 这一路演进下来，官方早把分散的小工具整合进了一�
 
 ### 2.1 犯罪现场制造
 
-打开 [`labs/java/troubleshooting/DeadlockLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/troubleshooting/DeadlockLab.java)：模拟最典型的电商并发事故——`worker-order-lock` 先锁订单再等库存；`worker-inventory-lock` 先锁库存再等订单。程序打印真实 PID，并自带 **30 秒安全自动退出定时器**，绝不会忘记清理挂死电脑。
+打开 [`labs/java/troubleshooting/DeadlockLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/troubleshooting/DeadlockLab.java)：模拟最典型的电商并发事故——`worker-order-lock` 先锁订单再等库存；`worker-inventory-lock` 先锁库存再等订单。程序打印真实 PID，并自带 **30 秒安全自动退出定时器**，绝不会忘记清理挂死电脑。
 
 ```bash
 javac -encoding UTF-8 labs/java/troubleshooting/DeadlockLab.java
@@ -142,7 +142,7 @@ Found 1 deadlock.
 
 ### 3.1 第一步：真实触发 `-Xmx64m` Heap OOM 崩溃
 
-打开 [`labs/java/troubleshooting/HeapOomLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/troubleshooting/HeapOomLab.java)：模拟线上最阴险的静态缓存泄漏——`private static final List<OrderPayload> LEAKED_CACHE = new ArrayList<>()` 只往里塞 1MB 对象，永远不淘汰清理。先跑崩溃模式：
+打开 [`labs/java/troubleshooting/HeapOomLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/troubleshooting/HeapOomLab.java)：模拟线上最阴险的静态缓存泄漏——`private static final List<OrderPayload> LEAKED_CACHE = new ArrayList<>()` 只往里塞 1MB 对象，永远不淘汰清理。先跑崩溃模式：
 
 ```bash
 "C:\Program Files\Java\jdk-25\bin\java.exe" -Xmx64m -cp labs/java/troubleshooting HeapOomLab
@@ -260,7 +260,7 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 
 ### 4.1 犯罪现场制造
 
-打开 [`labs/java/troubleshooting/CpuSpikeLab.java`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/java/troubleshooting/CpuSpikeLab.java)：启动 2 个正常 `sleep` 的健康线程 `healthy-worker-1/2`，以及 1 个在 `calculateFraudScoreLoop()` 方法里疯狂算三角函数的失控线程 `hot-spin-worker`（自带 30 秒安全退出）。
+打开 [`labs/java/troubleshooting/CpuSpikeLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/troubleshooting/CpuSpikeLab.java)：启动 2 个正常 `sleep` 的健康线程 `healthy-worker-1/2`，以及 1 个在 `calculateFraudScoreLoop()` 方法里疯狂算三角函数的失控线程 `hot-spin-worker`（自带 30 秒安全退出）。
 
 ```bash
 javac -encoding UTF-8 labs/java/troubleshooting/CpuSpikeLab.java

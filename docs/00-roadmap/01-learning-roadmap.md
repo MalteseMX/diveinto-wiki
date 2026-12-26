@@ -85,7 +85,7 @@ description: 从完全看不懂服务器部署的纯新手，到能独立扛起�
 
 另外，关于深度配比，这里提前给你交个底——**学会抓重点，不要平均用力**：
 
-1. **超深水区（配源码 + [`labs/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs) 本地实跑实验）**：Java 并发/JMM/JVM/GC/线上排障、Go 数据结构/Channel/GMP/逃逸分析/GC/`pprof`、Python 对象/GIL/`asyncio`。这些是面试里区分“背概念”和“真懂行”的核武器，电脑里只要装好环境，跟着跑一遍终端输出，记忆牢度顶得上死背十遍。
+1. **超深水区（配源码 + [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 本地实跑实验）**：Java 并发/JMM/JVM/GC/线上排障、Go 数据结构/Channel/GMP/逃逸分析/GC/`pprof`、Python 对象/GIL/`asyncio`。这些是面试里区分“背概念”和“真懂行”的核武器，电脑里只要装好环境，跟着跑一遍终端输出，记忆牢度顶得上死背十遍。
 2. **主干中间件（入门到进阶深度）**：MySQL、PostgreSQL、pgvector、Redis、MongoDB、Elasticsearch、ClickHouse、Neo4j、Kafka、RocketMQ、gRPC、Dubbo 3、Docker、Kubernetes。这些是全栈/后端岗位的绝对基本盘。
 3. **现代大厂关键拼图（讲透原理 + 配合主干实战）**：Canal/Debezium、Flink、Envoy/APISIX、Istio、etcd、Terraform/Helm/ArgoCD、Temporal、BFF/GraphQL。不用去背它们几百个冷门参数，重点搞懂“**没有它大厂会多痛苦、它底层怎么干活、生产里怎么和主干中间件打配合**”。
 4. **现代前端与移动端**：Vue 3、React 18/19 + Next.js、Jetpack Compose 与现代前端基础。用后端工程师熟悉的内存状态、观察者模式、增量更新来做类比，目标清晰——**能过校招面试、能自己写出干净的现代全栈项目**，绝不让你去死磕冷门老古董或资深前端才考的偏门黑魔法。
@@ -112,7 +112,7 @@ description: 从完全看不懂服务器部署的纯新手，到能独立扛起�
 
 这里还有两个极易踩坑的学习习惯，提前帮你避开：
 
-- **误区一：同时学三门后端语言平均用力。** 校招生最稳妥的策略是「一主一副」：主攻 Java（国内大厂业务盘最大）或 Go（云原生与基础设施盘最大），把其中一门连同它的 [`labs/`](https://github.com/MalteseMX/diveinto.wiki/tree/main/labs) 实验彻底跑透，另一门重点看横向对比章节即可；Python 则作为 AI 全栈、脚本自动化和快速原型的绝佳利器。
+- **误区一：同时学三门后端语言平均用力。** 校招生最稳妥的策略是「一主一副」：主攻 Java（国内大厂业务盘最大）或 Go（云原生与基础设施盘最大），把其中一门连同它的 [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 实验彻底跑透，另一门重点看横向对比章节即可；Python 则作为 AI 全栈、脚本自动化和快速原型的绝佳利器。
 - **误区二：只看文字，从不动手跑代码和画图。** 每看到一张图解，建议先停 10 秒钟，顺着流程与箭头在草稿纸上划两笔；进入板块 `02` 后端语言深水区后，一定要亲自打开终端把实验跑起来，亲眼看到“没加 `volatile` 的线程真的死循环了”“Go 的局部变量真的逃逸到堆上了”，那种震撼一次顶背书一百次。
 
 ## 4. 怎么判断自己“真的读懂了”？（检验标准）

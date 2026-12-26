@@ -44,7 +44,7 @@ description: 从生成器 yield 一路推演到 async/await、SelectorEventLoop/
 
 ### 1.1 跟着我跑一遍：亲眼扒开 `async def` 的底裤
 
-运行实验 [`labs/python/asyncio/01_yield_to_coroutine.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/asyncio/01_yield_to_coroutine.py)：
+运行实验 [`labs/python/asyncio/01_yield_to_coroutine.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/asyncio/01_yield_to_coroutine.py)：
 
 ```bash
 uv run --no-project python labs/python/asyncio/01_yield_to_coroutine.py
@@ -132,7 +132,7 @@ Python 3.15.3 (main, Dec 15 2026, 20:47:54) [MSC v.1952 64 bit (AMD64)]
 
 ### 2.3 跟着我跑一遍：亲眼制造“冻死事件循环”事故 & 两种修复 + `TaskGroup` 实测
 
-运行实验 [`labs/python/asyncio/02_blocking_vs_async_vs_thread.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/asyncio/02_blocking_vs_async_vs_thread.py)：
+运行实验 [`labs/python/asyncio/02_blocking_vs_async_vs_thread.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/asyncio/02_blocking_vs_async_vs_thread.py)：
 
 ```bash
 uv run --no-project python labs/python/asyncio/02_blocking_vs_async_vs_thread.py
@@ -189,7 +189,7 @@ Python 3.15.3 (main, Dec 15 2026, 20:47:54) [MSC v.1952 64 bit (AMD64)]
 1. **当你写 `async def` 路由**：FastAPI 认为你“保证里面全是非阻塞 `await` 操作”，于是**直接在唯一的事件循环主线程里执行它**。如果里面调了 `httpx.AsyncClient` / `asyncpg`，性能逆天；可如果你不小心在里面调了同步 `requests.get()` 或同步 `SQLAlchemy Session`，**恭喜你，全站当场串行冻死！**
 2. **当你写普通 `def` 路由**：FastAPI 知道你里面可能有阻塞代码，会自动通过 **`anyio.to_thread.run_sync()` 把这个请求丢进后台线程池执行**（AnyIO 默认容量通常为 **`40` 个线程**）！它不会冻死事件循环，但也意味着：**一旦 40 个慢接口请求同时把线程池占满，后续所有 `def` 路由全都要在门口排队！**
 
-立刻跑零依赖模拟实验 [`labs/python/asyncio/03_fastapi_def_vs_async_sim.py`](https://github.com/MalteseMX/diveinto.wiki/blob/main/labs/python/asyncio/03_fastapi_def_vs_async_sim.py)，亲眼看清这三种路由在同一波并发下的天壤之别：
+立刻跑零依赖模拟实验 [`labs/python/asyncio/03_fastapi_def_vs_async_sim.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/asyncio/03_fastapi_def_vs_async_sim.py)，亲眼看清这三种路由在同一波并发下的天壤之别：
 
 ```bash
 uv run --no-project python labs/python/asyncio/03_fastapi_def_vs_async_sim.py
