@@ -6,6 +6,7 @@ import PhotoSwipeLightbox from 'photoswipe/lightbox'
 import 'photoswipe/style.css'
 import DiagramSlot from './components/DiagramSlot.vue'
 import ArticleFooterCard from './components/ArticleFooterCard.vue'
+import GiscusComments from './components/GiscusComments.vue'
 import './custom.css'
 
 const LayoutWithPhotoSwipe = defineComponent({
@@ -64,7 +65,7 @@ const LayoutWithPhotoSwipe = defineComponent({
 
     return () =>
       h(DefaultTheme.Layout, null, {
-        'doc-after': () => h(ArticleFooterCard),
+        'doc-after': () => [h(ArticleFooterCard), h(GiscusComments)],
       })
   },
 })
