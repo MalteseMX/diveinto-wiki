@@ -5,7 +5,7 @@ description: 拆解飞书文档/Notion/Google Docs 与 Dropbox/Google Drive 背�
 
 # 多人实时协同编辑（OT vs CRDT / Yjs）与分布式网盘块级差量同步架构
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [对象存储与大文件直传](/09-enterprise-production/04-object-storage-and-media) 与 [分布式 IM 时序](/10-system-design/07-im-feed-shorturl-and-ugc)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [对象存储与大文件直传](/09-enterprise-production/04-object-storage-and-media) 与 [分布式 IM 时序](/10-system-design/07-im-feed-shorturl-and-ugc)
 > **核心内容**：
 > 1. 两个同事在同一毫秒编辑同一行文字，为什么朴素的“整篇覆盖（Last Write Wins）”和“加编辑锁”都会逼疯用户？
 > 2. **`OT`（Operation Transformation，Google Docs 路线）** 怎么靠中心服务器把并发操作坐标“扳正”？它为什么极其难写对？
@@ -57,6 +57,14 @@ description: 拆解飞书文档/Notion/Google Docs 与 Dropbox/Google Drive 背�
 1. **墓碑（Tombstone）内存膨胀**：在 CRDT 里，“删除一个字符”不能真把它从数据结构里物理抹掉（否则别人离线发来一个“插在被删字符后面”的操作就找不到锚点了！），只能给它打上 `deleted = true` 墓碑标记。一篇反复修改 5 万次的文档，真实正文只有 5KB，带上一堆墓碑可能膨胀到 **5MB**！
    - **解法**：使用 `Yjs` 的 **`Run-length encoding` 连续块合并压缩** + 服务端定期执行 **Snapshot 快照归档与垃圾回收**（在确保所有协作者都同步了某个历史版本后，安全清理老旧墓碑或定期切出新快照）。
 2. **并发插入同一位置的“乱序拼接”**：如果小明和小红同时在同一位置输入了 `"hi"` 和 `"ok"`，CRDT 用确定的全序规则（如按 `Lamport 时间戳` + `clientID` 字典序）保证全员最终都看到完全一致的 `"hiok"`（而不会变成 `"hoik"` 穿插糊成一团！）。
+
+```ts
+// Yjs（CRDT）客户端离线重连增量同步协议核心（基于 State Vector 状态向量）
+// Client A 与 Client B 重连时，无需传整篇文档，只交换各自“已见版本向量”：
+const stateVectorA = Y.encodeStateVector(docA);          // A 告诉 B：我已知 {client1: 12, client2: 5}
+const missingForA  = Y.encodeStateAsUpdate(docB, stateVectorA); // B 只打包 A 缺的那几字节增量
+Y.applyUpdate(docA, missingForA);                        // A 无冲突合并，幂等且与到达顺序无关！
+```
 
 | 对比维度 | **`OT`（Google Docs / Office 经典）** | **`CRDT`（Yjs / Automerge / Figma 变体）** |
 | :--- | :--- | :--- |
@@ -110,6 +118,28 @@ description: 拆解飞书文档/Notion/Google Docs 与 Dropbox/Google Drive 背�
 1. **元数据与数据块彻底分离**：`files` 表只记录 `file_id`、版本号以及有序的 `block_hashes: [h1, h2, h3...]`；真正不可变的数据块按 `sha256` 存在 S3/OSS（同时注意跨租户秒传必须防越权！参见 [对象存储安全秒传](/09-enterprise-production/04-object-storage-and-media)）。
 2. **多端长连接轻量通知**：服务端只给客户端推一条 50 字节的“文件 `doc_99` 更新到了 `v12`”通知，客户端再去拉取差异 `block_hashes` 并仅下载本地缺的那几块！
 3. **版本历史与垃圾回收**：保留最近 30 天每个版本的 `block_hashes` 清单，实现“任意时刻时光倒流恢复历史版本”，配合引用计数定期回收无任何版本引用的孤儿块。
+
+```go
+// FastCDC / 内容定义切块核心直觉（伪代码）
+// 用滑动窗口滚动哈希判断切点，只要哈希低 13 位全为 0（平均每 8KB 命中 1 次）就切一刀
+const (
+    minChunk = 2 * 1024 * 1024  // 最小 2MB，防切出太多碎片块
+    maxChunk = 8 * 1024 * 1024  // 最大 8MB，防极端情况单块过大
+    mask     = (1 << 22) - 1    // 平均约 4MB 触发一次切点
+)
+func findCutPoint(data []byte, start int) int {
+    pos := start + minChunk
+    var hash uint64
+    for pos < len(data) && pos-start < maxChunk {
+        hash = (hash << 1) + gearTable[data[pos]] // Gear 滚动哈希（比 Rabin 快得多）
+        if (hash & mask) == 0 {
+            return pos + 1
+        }
+        pos++
+    }
+    return min(pos, len(data))
+}
+```
 
 ---
 

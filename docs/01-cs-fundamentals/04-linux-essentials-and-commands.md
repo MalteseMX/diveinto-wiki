@@ -5,7 +5,7 @@ description: 从“一切皆文件”和目录地图出发，彻底搞懂 rwxr-x
 
 # Linux 零基础上手与高频排障命令全家桶
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 和 [网络最底层启蒙](/01-cs-fundamentals/03-network-basics-ip-nat-dns)（零基础也可直接顺读）
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [启蒙 ①：程序与终端](/00-roadmap/primer-01-programming-and-terminal)、[进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 和 [网络最底层启蒙](/01-cs-fundamentals/03-network-basics-ip-nat-dns)
 > **核心内容**：
 > - 为什么全世界 99% 的服务器、Docker 容器和 K8s 节点都跑在没有鼠标桌面的 Linux 上？“一切皆文件”和 `/etc`、`/var/log`、`/proc`、`/tmp` 各自是干嘛的？
 > - 一眼看穿 `-rwxr-xr-x` 与 `chmod 755`，以及 **inode 的底层真相**——彻底破解线上最经典的灵异事件：**“我明明 `rm -rf` 删掉了 10GB 日志，`df -h` 却显示磁盘还是 100% 满！”**
@@ -265,7 +265,7 @@ journalctl -u nginx -n 100 --no-pager   # 看 systemd 接管服务的完整启�
 
 ## 6. 面试进阶视角：从“会敲命令”到“理解操作系统内核”
 
-当你把上面命令用熟后，往 3~架构进阶社招迈进时，面试官往往会把 Linux 命令无缝切进内核原理（这也是后续几篇深水区的入口！）：
+当你把上面命令用熟后，往 架构进阶社招迈进时，面试官往往会把 Linux 命令无缝切进内核原理（这也是后续几篇深水区的入口！）：
 
 - **看到 `free -h` 里的 `buff/cache`** → 本质就是操作系统 **PageCache**（页缓存）——它既帮 MySQL/Kafka 加速读写，也可能在零拷贝 `sendfile()` 里省掉用户态拷贝（详见 [虚拟内存、PageCache 与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy)）。
 - **看到 `ss -tulnp` 里的 `Recv-Q / Send-Q` 与大量 `TIME_WAIT` 连接** → 直接衔接 TCP 全连接队列溢出与四次挥手（详见 [TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)）。
@@ -298,10 +298,10 @@ journalctl -u nginx -n 100 --no-pager   # 看 systemd 接管服务的完整启�
 **第 2 问（校招→1 年）：为什么很多同事敲 `free -h` 看到 `free` 只剩几百 MB 就吓得要重启扩容？应该看哪一列？**
 - **实战答法**：Linux 有一条黄金信条——“空闲的内存就是浪费的内存”。它会主动把暂时闲置的物理内存拿来做 **PageCache / Buffer（`buff/cache` 列）**，加速后续文件读写。这部分缓存绝大部分可以在应用需要内存时瞬间回收。所以判断系统是否真缺内存、快不快触发 OOM，应该盯 **`available` 列**（大约等于 `free` + 可回收缓存），而不是傻看 `free`。
 
-**第 3 问（1~3 年社招）：同样是终止进程，`kill`（`SIGTERM 15`）和 `kill -9`（`SIGKILL 9`）有什么本质区别？在 K8s 发版里怎么防请求报错？**
+**第 3 问（社招进阶）：同样是终止进程，`kill`（`SIGTERM 15`）和 `kill -9`（`SIGKILL 9`）有什么本质区别？在 K8s 发版里怎么防请求报错？**
 - **实战答法**：`SIGTERM(15)` 是“先礼后兵”，允许进程捕获信号做优雅停机（停止接收新请求、等在途请求/数据库事务跑完、关闭连接池、注销服务注册）；而 `SIGKILL(9)` 由内核直接接管强制抹杀，进程连捕获和清理的机会都没有，线上直接表现为客户端收到 `502`、事务中断或消息丢失。所以 K8s 滚动更新时会先发 `SIGTERM(15)` 并配合 `PreStop` 钩子留出摘流缓冲窗口，在宽限期（默认 30s）内让业务从容收尾，超时实在僵死才由内核发 `SIGKILL(9)` 兜底。
 
-**第 4 问（3~架构进阶）：一台服务报 `No space left on device`，但 `df -h` 显示磁盘只用了 40%，而且 `lsof +L1` 也空空如也，你还会想到什么原因？**
+**第 4 问（架构进阶）：一台服务报 `No space left on device`，但 `df -h` 显示磁盘只用了 40%，而且 `lsof +L1` 也空空如也，你还会想到什么原因？**
 - **实战答法**：第一时间敲 **`df -i`** 检查是不是 **inode 耗尽**！每个文件/目录都要占一个 inode 号，如果业务写了 Bug（比如没清理的临时会话文件、爬虫缓存或定时脚本错误输出）在某个目录下疯狂生成了几百万个只有几字节的小文件，容量没满但 inode 池已经被发空了，依然无法创建任何新文件。此外在特定云盘或容器 overlayfs 下，还要顺手确认是不是磁盘配额（Quota）、只读挂载（文件系统损坏触发 remount ro）或子挂载点隐藏问题。
 
 **衔接下一篇**：服务器、网络、字符和硬件全打通了，最后一个零基础“每日必用却最容易只知其然”的工程基石——**我们每天敲的 `git commit`、`rebase`、`reset` 底层到底在操纵什么文件？误删提交怎么像时光机一样救回来？** → [Git 底层原理与大厂团队协作实战](/01-cs-fundamentals/05-git-internals-and-collaboration)

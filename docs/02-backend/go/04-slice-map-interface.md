@@ -5,7 +5,7 @@ description: 深入 Go 1.27.5 runtime 源码，从第一性原理拆解 Slice �
 
 # Go 核心数据结构解剖：Slice 扩容陷阱、Map（Swiss Tables 演进）与 Interface nil 大坑
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先了解基础指针与数组概念（本文面向 Go 新手及转栈开发者，零基础顺畅可读）
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先了解基础指针与数组概念（本文面向 Go 新手及转栈开发者，零基础顺畅可读）
 > **核心内容**：
 > - `Slice` 到底是不是“动态数组”？为什么函数里改了切片元素外面跟着变，而 `append` 一下有时变、有时却神奇脱钩了？
 > - Go 1.18+ 的 Slice 平滑扩容公式（阈值 `256` + `roundupsize`）和 Go 1.27.5 实测里惊人的 `0 → 4` 栈上初始小缓冲优化是怎么回事？
@@ -286,7 +286,7 @@ created by main.demoMapBehavior in goroutine 1
   id="go-ds-05-map-concurrency-matrix"
   title="Go 并发场景 Map 选型矩阵：普通 map / RWMutex+map / 分片锁 / sync.Map"
   type="架构调度拓扑图"
-  goal="给出 进阶实战可直接拍板的本地并发缓存选型树"
+  goal="给出进阶实战可直接拍板的本地并发缓存选型树"
 >
 
 - **整体布局**：自上而下决策分支图，按「并发读写模式 + 核数竞争强度」分流到 4 个终点卡片。
@@ -311,4 +311,4 @@ created by main.demoMapBehavior in goroutine 1
 > - **高分答法**：我会区分版本来说，这样最准确：Go 1.24 之前是经典的 **`hmap + bmap` 桶拉链法**（每桶 8 槽、负载因子 6.5、渐进式扩容）；而从 **Go 1.24 起（含 Go 1.27.5）已经默认切换为 Swiss Tables**（源码在 `internal/runtime/maps`）——它改用开放寻址 + 每组 8 字节 **`ctrlGroup` 控制字**（位运算/SIMD 一次并行比对 8 个 H2 指纹），平均负载因子提升到 `7/8`（87.5%），并靠外层可扩展哈希 `directory` 按单张 `table` 局部拆分扩容，消灭了溢出桶指针跳跃和大表整体重排。遍历故意随机化（随机 `seed` + 随机起点），防止业务依赖内部顺序；并发写触发的是运行时 **`fatal error`**（底层用 `writing` 标志位检测），故意不可 `recover()`，避免内部哈希表结构损坏引发静默数据错乱。
 
 > **第 4 问（Lv3 架构实战）**：线上写一个 Go 统一错误框架时，为什么有人返回 `nil` 却触发了 `if err != nil`？在超高并发缓存场景下，`sync.Map` 一定是比 `sync.RWMutex + map` 更好的选择吗？
-> - **高分答法**：第一个问题是典型的 **`typed nil` 陷阱**：非空接口 `iface` 由 `(tab *itab, data unsafe.Pointer)` 两个机器字构成，只有两者全为 `0` 时 `err == nil` 才成立；如果函数声明返回具体指针 `*BizError`，返回 `nil` 再赋给 `error` 接口，`tab` 会被填入 `*BizError` 的方法表地址（非 0），`err == nil` 就是 `false`！工程铁律是错误返回签名统一写 `error`、成功直接 `return nil`。第二个问题，`sync.Map` 绝不是万金油——它通过 `read` 原子只读视图和 `dirty` 写隔离实现免锁读，只适合**读多写极少或键集合相对稳定**的场景；如果是写频繁、不断增删新 Key 的场景，它频繁触发 `dirty` 全量拷贝升级成 `read` 反而比 `RWMutex + map` 更慢、内存更抖！高并发读写均衡场景，大厂更常用**分片锁 Map（Sharded Map，如 32/64 分片）**打散锁争抢。
+> - **高分答法**：第一个问题是典型的 **`typed nil` 陷阱**：非空接口 `iface` 由 `(tab *itab, data unsafe.Pointer)` 两个机器字构成，只有两者全为 `0` 时 `err == nil` 才成立；如果函数声明返回具体指针 `*BizError`，返回 `nil` 再赋给 `error` 接口，`tab` 会被填入 `*BizError` 的方法表地址（非 0），`err == nil` 就是 `false`！工程铁律是错误返回签名统一写 `error`、成功直接 `return nil`。第二个问题，`sync.Map` 绝不是万金油——它通过 `read` 原子只读视图和 `dirty` 写隔离实现免锁读，只适合**读多写极少或键集合相对稳定**的场景；如果是写频繁、不断增删新 Key 的场景，它频繁触发 `dirty` 全量拷贝升级成 `read` 反而比 `RWMutex + map` 更慢、内存更抖！高并发读写均衡场景，大厂更常用**分片锁 Map（Sharded Map，如 32/64 分片）** 打散锁争抢。

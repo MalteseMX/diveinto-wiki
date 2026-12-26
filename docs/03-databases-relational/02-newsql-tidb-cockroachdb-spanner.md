@@ -5,7 +5,7 @@ description: 从传统 MySQL 分库分表 5 大地狱痛点出发，拆解现代
 
 # 分布式数据库 NewSQL：TiDB / CockroachDB / Spanner 真相
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 LSM-Tree 与 RocksDB](/03-databases-relational/01-lsm-tree-sstable-and-rocksdb)、[05 分库分表](/03-databases-relational/mysql/07-logs-ha-and-sharding)、[CAP/Raft 与 etcd](/06-rpc-distributed/06-cap-raft-and-etcd) 与 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 LSM-Tree 与 RocksDB](/03-databases-relational/01-lsm-tree-sstable-and-rocksdb)、[05 分库分表](/03-databases-relational/mysql/07-logs-ha-and-sharding)、[CAP/Raft 与 etcd](/06-rpc-distributed/06-cap-raft-and-etcd) 与 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)
 > **核心内容**：
 > - 为什么老一辈“**MySQL 分库分表**”被称为运维和业务的五大噩梦，而现代 **NewSQL** 到底凭哪三大核心突破宣称“像用单机 MySQL/PG 一样无限横向扩容”？
 > - 关系表在底层怎么被编码成有序 KV，**`Multi-Raft` + `Region`（如 `96MB`）** 怎么实现自动切分、热点迁移与跨可用区高可用？
@@ -95,7 +95,7 @@ SQL 表的二维结构，怎么塞进 TiKV 底层一维有序的 RocksDB KV 引�
 - TiKV 不再用“1 个大 Raft 组”管全库，而是把这根无限长的一维有序 Key 空间，按默认约 **`96MB`**（CockroachDB 默认 **`512MB`**，Spanner 动态按大小/负载 split）切成成千上万个连续小切片，叫做 **`Region`（TiKV）/ `Range`（CockroachDB）**！
 - **每一个 `Region` 都是一个独立的 Raft 复制组**，通常有 **3 个（或 5 个）副本**，打散放在不同物理机、甚至不同可用区（AZ）！
 - **自动水平扩容与热点治愈**：
-  1. 当某个 Region 写涨到 `144MB`（超出阈值），自动**一劈为二（Split）**变成两个 Region；
+  1. 当某个 Region 写涨到 `144MB`（超出阈值），自动**一劈为二（Split）** 变成两个 Region；
   2. `PD` 定期巡检各节点心跳，发现“Node A 上挤了 80 个写 Leader，Node D 刚扩容加进来只有 0 个！”——PD 立刻下发调度指令 **`AddPeer` → 同步快照追日志 → `TransferLeader` → `RemovePeer`**，在线平滑把一批 Region 和 Leader 搬去 Node D！
   3. **全过程业务零停机、应用一行代码都不用改！** 这彻底终结了手工分库分表里 `%8 → %16` 的惨绝人寰迁移噩梦。
 
@@ -249,7 +249,7 @@ SQL 表的二维结构，怎么塞进 TiKV 底层一维有序的 RocksDB KV 引�
 - 在单机 MySQL 上，一次事务里跑个循环 `for i in 1..200: SELECT ...`（经典的 N+1 查询），本机网络只要 `0.05ms × 200 = 10ms`，开发人员根本没察觉；
 - 搬上 NewSQL 后，每次 `SELECT` 要穿过 TiDB → PD/路由 → TiKV 跨网络跳好几毫秒，`3ms × 200 = 600ms` 当场慢成狗！**解决之道：消灭 N+1，合并批量 `IN` 查询、`JOIN` 下推、减少不必要的小交互往返。**
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 **每一篇架构长文最值钱的一段，往往是劝退！**
 
@@ -275,5 +275,5 @@ SQL 表的二维结构，怎么塞进 TiKV 底层一维有序的 RocksDB KV 引�
 > **连环第 3 问（社招进阶）**：分布式事务里，为什么普通服务器的 NTP 时钟不能用来发全局事务时间戳？Spanner、CockroachDB 和 TiDB 各自是怎么解决时钟这个终极难题的？
 - **自然作答思路**：NTP 受网络抖动影响误差可达几十到几百毫秒甚至回跳，会导致“后发起的事务拿到了更小的时间戳”，破坏外部一致性看到幽灵旧数据。三大玩家三条绝路：① **Spanner `TrueTime`** 砸钱上 GPS+原子钟把误差压在 `~7ms` 内，`TT.now()` 返回区间，提交时挑 `latest` 并强行 **`Commit Wait`** 等真实时间跨过去；② **CockroachDB `HLC`** 不买原子钟，结合 NTP 与逻辑位并允许 `max_offset`（如 250~500ms），写不傻等，读撞进不确定区间就触发 **`Read Restart`** 重试；③ **TiDB `TSO`** 在同城内干脆由中心 **`PD Leader`** 统一发 64 位单调递增号（高 46 位毫秒 + 低 18 位序号），简洁高效，但跨洲部署会受中心往返 RTT 约束。
 
-> **连环第 4 问（3~架构进阶）**：你们把一个高并发订单系统从 MySQL 迁到 TiDB 后，上线压测发现 10 台 TiKV 居然吞吐量还没原来单机好，而且监控里只有 1 台机器 CPU 100%，你第一反应排查什么？另外 Percolator 事务在 Primary 锁提交后如果 TiDB 宕机了会丢数据或死锁吗？
+> **连环第 4 问（架构进阶）**：你们把一个高并发订单系统从 MySQL 迁到 TiDB 后，上线压测发现 10 台 TiKV 居然吞吐量还没原来单机好，而且监控里只有 1 台机器 CPU 100%，你第一反应排查什么？另外 Percolator 事务在 Primary 锁提交后如果 TiDB 宕机了会丢数据或死锁吗？
 - **自然作答思路**：第一个现象 99% 是**单调自增主键（`AUTO_INCREMENT`）或按时间索引造成尾部单 Region 写热点**——所有连续递增的新行全扎进末尾唯一一个 Region，9 台陪跑 1 台烧穿！解法是用 `AUTO_RANDOM` 或打散前缀 / UUIDv4（或者查是不是业务逻辑把 `N+1` 循环带进了高 RTT 分布式库，合并批量 SQL）。第二个问题：Percolator 的巧妙之处就在 **`Primary 锁` 是唯一生死原子点**——一旦 Primary 锁提交落盘，哪怕 TiDB 立刻崩了、Secondary 锁没来得及清理，这个事务已经永久生效；后续任何读/写撞见残留的 Secondary 锁，只需顺着它记录的 `primary` 指针去查 Primary 的 `write CF` 状态，已提交就替它前滚提交（Roll Forward），未提交就全回滚（Roll Back），既不会丢也不会永久死锁！

@@ -5,7 +5,7 @@ description: 大厂音视频、多人会议与 AI 实时语音必考王牌篇：
 
 # 实时音视频 WebRTC 系统设计深度解剖
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：[网络底层 IP/NAT/DNS](/01-cs-fundamentals/03-network-basics-ip-nat-dns)、[TCP 与 HTTP/3 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)、[对象存储与 HLS 点播](/09-enterprise-production/04-object-storage-and-media)、[AI 全栈工程化](/09-enterprise-production/07-ai-fullstack-engineering)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：[网络底层 IP/NAT/DNS](/01-cs-fundamentals/03-network-basics-ip-nat-dns)、[TCP 与 HTTP/3 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)、[对象存储与 HLS 点播](/09-enterprise-production/04-object-storage-and-media)、[AI 全栈工程化](/09-enterprise-production/07-ai-fullstack-engineering)
 > **核心内容**：
 > 1. 为什么看球赛直播用 `HLS`/`RTMP`（延迟 2~10 秒），而视频通话和 **AI 实时语音** 必须用 **`WebRTC`**（端到端延迟 **`< 300ms`**），底层怎么靠 **UDP + SRTP + Jitter Buffer + NACK/FEC + GCC** 在丢包网络里依然清晰流畅。
 > 2. 两台藏在家里路由器后面的手机，到底怎么靠 **信令（SDP）+ `STUN` + `TURN` + `ICE`** 突破 NAT 封锁找到彼此——为什么对称型 NAT 会打洞失败并烧光公司的 TURN 带宽费。
@@ -224,7 +224,7 @@ description: 大厂音视频、多人会议与 AI 实时语音必考王牌篇：
 4. **AI 语音“说完停顿 1.5 秒才答”或“吸口气就被判定说完”**：纯靠音量能量阈值（传统 RMS VAD）极易在吵闹咖啡馆误触，且用户思考时停顿 0.4 秒就被抢答。**铁律**：升级为 **神经网络 VAD + 语义端点检测（Semantic EOU / Turn Detector）**——判断“我准备买两张票去……（停顿）”这句话语义显然没完，自动延长等待窗口；听到“今天天气怎么样？（停顿）”立刻 150ms 抢答！
 5. **排障利器别只会看控制台**：出现黑屏、卡顿、没声音时，Chrome 浏览器打开 **`chrome://webrtc-internals`** 是全栈工程师的 X 光机——能直接拉出每一路流的 `bytesSent`、`packetsLost`、`jitter`、`nackCount`、`availableOutgoingBitrate`、`ICE candidate pair`（一眼看清到底走的是 `host`/`srflx` 还是烧钱的 `relay`！）。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 - **什么时候该自建 `LiveKit` / `Mediasoup`，什么时候直接买云厂商（声网 / 腾讯云 TRTC / 即构 / Cloudflare Calls）？**
   - **自建开源 SFU（首选 `LiveKit`，Go 编写、云原生集群与 AI Agents 生态极强；极端定制控包选 C++ `Mediasoup`）**：适合团队有一定音视频/运维基建、日活规模可控、想掌控私有化合规数据或做深度 AI 语音网关融合的产品。但别低估全球跨洲低延迟路由、TURN 多地域节点部署、弱网测试矩阵（丢包/抖动/回声）的隐性人力成本！
@@ -234,7 +234,7 @@ description: 大厂音视频、多人会议与 AI 实时语音必考王牌篇：
 ## 5. 常见追问
 
 **第 1 问（校招基础）：实时视频通话为什么不用已经很成熟的 HLS、FLV 或直接走 TCP？WebRTC 到底凭什么快？**
-> 答题脉络：先切准矛盾——直播追求抗高并发和低成本分发（CDN），允许 2~10 秒延迟；互动通话超过 400ms 就会抢话冷场。TCP 有队头阻塞且丢包退避会猛降速。WebRTC 基于 **UDP** 宁丢旧帧保实时，同时叠上 **`SRTP`（`DTLS` 协商密钥）**保安全、小 **`Jitter Buffer`** 消乱序抖动、**`NACK` / `FEC`** 在延迟预算内局部抗丢包、**`GCC`** 基于延迟梯度提前降码率，稳稳做到 `< 300ms`。
+> 答题脉络：先切准矛盾——直播追求抗高并发和低成本分发（CDN），允许 2~10 秒延迟；互动通话超过 400ms 就会抢话冷场。TCP 有队头阻塞且丢包退避会猛降速。WebRTC 基于 **UDP** 宁丢旧帧保实时，同时叠上 **`SRTP`（`DTLS` 协商密钥）** 保安全、小 **`Jitter Buffer`** 消乱序抖动、**`NACK` / `FEC`** 在延迟预算内局部抗丢包、**`GCC`** 基于延迟梯度提前降码率，稳稳做到 `< 300ms`。
 
 **第 2 问（进阶穿透）：两台手机都在自家路由器后面，WebRTC 是怎么打通连接的？信令、STUN、TURN、ICE 各自干什么？**
 > 答题脉络：用“媒婆 + 照镜子 + 中转站 + 总指挥”四句话讲透。信令服务器（常见 WebSocket，协议自选）负责交换 **SDP** 能力清单和 **ICE Candidate**（配合 Trickle ICE 加速）；**STUN** 帮设备拿到公网映射地址 `srflx`，能打通约 80%~85% 的锥型 NAT；遇到严格企业**对称型 NAT**（对不同目的地换端口）打洞必败时，**`TURN`** 兜底中转（甚至退回 `TURNS TCP 443` 穿防火墙），而 **`ICE`** 负责并发探测并按 `host > srflx > relay` 优选。补充一句生产红线：TURN 必须用 HMAC 短期临时凭证防盗刷。
@@ -243,4 +243,4 @@ description: 大厂音视频、多人会议与 AI 实时语音必考王牌篇：
 > 答题脉络：直接上量化数字算账！10 人 720p@1.5Mbps 下，`Mesh` 让每台手机上传 `13.5Mbps`（`N×(N-1)` 连接数爆炸），`MCU` 把重解码/混流/重编码全压服务端导致算力成本暴涨 10~30 倍且无法 E2EE；现代主流 **`SFU`**（LiveKit/Mediasoup）只转发不重编码，配合 **Active Speaker 按需订阅 + `Simulcast` 大小流（或 `SVC` 单流分层）**，同时扛住低服务端成本、灵活前端布局和弱网个体隔离；百人跨国大房再叠**多区域 SFU 级联**。
 
 **第 4 问（2025~2026 王牌压轴）：让你设计一个支持随时打断的 AI 实时语音助手，全链路怎么设计？延迟预算怎么拆？**
-> 答题脉络：别再走 HTTP 整段上传下载。客户端用 WebRTC（免费白捡 `Opus` 20ms 帧 + **`AEC` 回声消除**防自嗨打断）连入边缘 SFU/AI 网关（如 LiveKit Agents），后端用 **神经网络 VAD + 语义端点检测（EOU）**精准判停，一旦触发有效 **Barge-in**，150ms 内并发 Abort LLM 流、清空 TTS 队列与客户端播放缓冲。同时清晰权衡两条引擎路线：经典级联流式管道（`STT → LLM → TTS`，成本低、方便接 RAG/Tool Call/合规审计，端到端拆账 ~600~800ms）vs 原生多模态音频模型（端到端更低延迟、保留情感语气，但单价更高且审计风控更复杂）。
+> 答题脉络：别再走 HTTP 整段上传下载。客户端用 WebRTC（免费白捡 `Opus` 20ms 帧 + **`AEC` 回声消除**防自嗨打断）连入边缘 SFU/AI 网关（如 LiveKit Agents），后端用 **神经网络 VAD + 语义端点检测（EOU）** 精准判停，一旦触发有效 **Barge-in**，150ms 内并发 Abort LLM 流、清空 TTS 队列与客户端播放缓冲。同时清晰权衡两条引擎路线：经典级联流式管道（`STT → LLM → TTS`，成本低、方便接 RAG/Tool Call/合规审计，端到端拆账 ~600~800ms）vs 原生多模态音频模型（端到端更低延迟、保留情感语气，但单价更高且审计风控更复杂）。

@@ -5,7 +5,7 @@ description: 彻底终结单机 crontab 与 @Scheduled 在 K8s 多副本下的�
 
 # 分布式定时任务专篇：从 Cron / Quartz 到 XXL-JOB、PowerJob 与时间轮引擎
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [单体到分布式微服务](/06-rpc-distributed/01-monolith-to-microservices) 与 [Temporal 持久化工作流引擎](/06-rpc-distributed/08-temporal-durable-execution)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [单体到分布式微服务](/06-rpc-distributed/01-monolith-to-microservices) 与 [Temporal 持久化工作流引擎](/06-rpc-distributed/08-temporal-durable-execution)
 > **核心内容**：
 > - 为什么本地跑得好好的 Linux `crontab` 或 Spring `@Scheduled`，一上 Kubernetes 多副本就立刻酿成 **4 倍重复扣费** 惨案？
 > - 从 **`Quartz`（数据库悲观锁）** → **`XXL-JOB`（调度/执行彻底解耦 + 双线程预读时间轮）** → **`ElasticJob` / `PowerJob`（去中心化 / MapReduce / DAG 工作流）** 的完整架构演进逻辑！
@@ -105,7 +105,7 @@ SELECT * FROM QRTZ_LOCKS WHERE SCHED_NAME = 'MyScheduler' AND LOCK_NAME = 'TRIGG
 1. **调度中心（`xxl-job-admin`）**：轻量、独立部署（多副本无状态 HA），**只干一件极其轻量的活——“记时间、选机器、发一次异步 HTTP 触发通知（几毫秒就返回！）”**，**绝不在自己进程里跑任何一行重业务代码！** 顺带把可视化控制台、Cron 配置、手动触发、失败重试、日志查看、告警邮件/Webhook 全部做成了丝滑的 Web 界面。
 2. **执行器（`xxl-job-executor`）**：以极轻的 SDK 嵌进你的 Spring Boot / Go / Python 微服务里，**定时（每 30 秒）向调度中心发 HTTP 心跳注册**（写入 `xxl_job_registry` 表，超过 **90 秒**无心跳自动剔除），收到触发指令后放进自己的业务线程池跑活，**跑完再异步回调 `/api/callback` 把最终成败结果报回调度中心！**
 
-**最值得 2~进阶实战背到骨子里的核心源码设计：XXL-JOB 双线程预读时间轮！**
+**最值得进阶实战背到骨子里的核心源码设计：XXL-JOB 双线程预读时间轮！**
 很多人好奇：“XXL-JOB 底层不也连着 MySQL 抢 `xxl_job_lock` 锁吗？凭什么它比 Quartz 快得多？”
 秘密全在于它的 **`JobScheduleHelper` 双线程协作机制**（把 DB 锁持有时间压到极短，并把精确秒级触发搬进内存！）：
 - **线程 1 · `scheduleThread`（每 ~1 秒扫描预读）**：
@@ -190,7 +190,7 @@ public void autoRenewVip() {
 
 ### 2.3 进化分支：`ElasticJob`（去中心化）与 `PowerJob`（DAG + MapReduce）
 
-XXL-JOB 虽香，但在 架构实战视野里它有 **3 个诚实短板**：① 中心化 Admin 依然受单库 `xxl_job_lock` 制约（极端十万级 QPS 触发场景）；② 分片广播是**静态死切**——如果 `shard 0` 恰好摊上了一个大客户占了 80% 的数据，结果 9 台机器 10 分钟早早下班，剩 1 台死扛 5 小时！③ **不支持复杂可视化 DAG 工作流编排**（比如“先跑任务 A → 并行跑 B 和 C → 都成功后汇总跑 D”）。
+XXL-JOB 虽香，但在架构实战视野里它有 **3 个诚实短板**：① 中心化 Admin 依然受单库 `xxl_job_lock` 制约（极端十万级 QPS 触发场景）；② 分片广播是**静态死切**——如果 `shard 0` 恰好摊上了一个大客户占了 80% 的数据，结果 9 台机器 10 分钟早早下班，剩 1 台死扛 5 小时！③ **不支持复杂可视化 DAG 工作流编排**（比如“先跑任务 A → 并行跑 B 和 C → 都成功后汇总跑 D”）。
 
 由此催生了两款极有代表性的进化方案：
 

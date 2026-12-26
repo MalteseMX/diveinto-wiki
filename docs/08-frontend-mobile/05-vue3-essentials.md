@@ -5,7 +5,7 @@ description: 面向后端转全栈的精炼指南：用观察者模式与依赖�
 
 # Vue 3 校招核心：组合式 API、Proxy 响应式与 Pinia
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[现代 JS/TS 核心、Vite 与 CORS](/08-frontend-mobile/04-modern-js-ts-and-vite)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[现代 JS/TS 核心、Vite 与 CORS](/08-frontend-mobile/04-modern-js-ts-and-vite)
 > **核心内容**：
 > 1. Vue 3 为什么用组合式 API（`<script setup>`），`ref` 和 `reactive` 怎么选才不会“改了数据界面不刷新”。
 > 2. Vue 3 响应式底层 `Proxy` + `track`/`trigger` 到底怎么自动更新页面，它比 Vue 2 的 `Object.defineProperty` 强在哪。

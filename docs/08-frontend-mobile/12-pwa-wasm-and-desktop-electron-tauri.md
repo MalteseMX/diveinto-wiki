@@ -5,7 +5,7 @@ description: 面向后端转全栈的边缘能力精炼指南：讲透 PWA 与 S
 
 # 现代前端边缘能力与桌面跨端
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[浏览器渲染与事件循环](/08-frontend-mobile/03-browser-and-event-loop)、[现代前端性能监控与工程化](/08-frontend-mobile/11-web-vitals-sourcemap-monorepo-i18n)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[浏览器渲染与事件循环](/08-frontend-mobile/03-browser-and-event-loop)、[现代前端性能监控与工程化](/08-frontend-mobile/11-web-vitals-sourcemap-monorepo-i18n)
 > **核心内容**：
 > 1. **`PWA` 与 `Service Worker`** 怎么在浏览器里充当“可编程反向代理”，三种离线缓存策略怎么选，以及怎么避免新版本永远卡在旧版死锁。
 > 2. **`Cookie` / `localStorage` / `sessionStorage` / `IndexedDB` / `Cache API`** 五大浏览器存储到底各有什么容积、同步阻塞与安全边界。
@@ -156,9 +156,9 @@ description: 面向后端转全栈的边缘能力精炼指南：讲透 PWA 与 S
 4. **Electron 安全灾难（`nodeIntegration: true`）**：如果在渲染进程直接开启 Node 集成且加载了不可信外链或被 XSS 注入，攻击者一句 `require('child_process').exec('...')` 就能直接控制用户整台电脑！**铁律**：永远关闭 `nodeIntegration`、开启 `contextIsolation: true` 与 `sandbox: true`，只通过 `preload` 脚本暴露最小白名单 IPC 方法；Electron 的 `Content-Security-Policy` 也务必锁紧。
 5. **Tauri 在 macOS / Linux 上“网页能跑，桌面端崩了”**：开发中一直用 Chrome 测，上线发现 macOS `WKWebView` 对某个 CSS 新特性、`File System Access API` 或录音权限表现和 Chromium 完全不同。**铁律**：CI 上务必打真包并在 macOS、Windows、Ubuntu 三平台跑核心 E2E 冒烟测试。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
-从 全栈工程的视野看，这些“边缘能力”共同遵循一条**清醒的克制原则**：
+从全栈工程的视野看，这些“边缘能力”共同遵循一条**清醒的克制原则**：
 
 - **不要为了做 PWA 而硬上 PWA**：如果业务是强依赖实时强一致性的交易后台，盲目给 API 加离线缓存反而制造脏数据客诉；只在真正有离线读/草稿恢复、弱网高频打开或桌面图标留存诉求的产品上启用 Service Worker。
 - **把 `IndexedDB` 当成“需要与服务端对账的本地副本”**：本地离线改了 5 条笔记，联网后怎么重放？必须自带**客户端幂等 ID + 版本号/时间戳或 CRDT 冲突解决策略**，这其实和后端分布式消息同步是同一套底层思维。
@@ -175,5 +175,5 @@ description: 面向后端转全栈的边缘能力精炼指南：讲透 PWA 与 S
 **第 3 问（底层直觉）：WebAssembly 是不是比 JavaScript 快得多？那我们能不能把业务全写成 Rust 编译成 WASM？**
 > 答题脉络：先肯定优势——静态强类型字节码、无 GC 停顿、可复用 C++/Rust 生态（如 Figma/FFmpeg.wasm）。再点出硬边界——WASM 不能直接碰 DOM，且与 JS 之间的内存值/字符串编解码有跨界通信开销；“数据少进少出、内部重算”才大幅领先，高频 CRUD 与 DOM 交互强行上 WASM 反而更慢。
 
-**第 4 问（3~全栈工程权衡）：公司要把现有的 React Web 应用做成桌面客户端，选 `Electron` 还是 `Tauri`？你会怎么跟老板论证？**
+**第 4 问（全栈工程权衡）：公司要把现有的 React Web 应用做成桌面客户端，选 `Electron` 还是 `Tauri`？你会怎么跟老板论证？**
 > 答题脉络：讲透本质架构差异——Electron 自带一份 Chromium + Node.js（安装包 100MB+、内存 150MB+ 起步，但渲染绝对一致、TS 同语言零切换）；Tauri 复用系统 WebView + Rust 壳（包仅几 MB、安全模型更紧、内存大幅降低，但需消化 Rust 成本并实测 `WKWebView`/`WebKitGTK` 兼容坑）。最后按产品定位拍板：重型协同/IDE/重多媒体选 Electron，轻量工具/AI 托盘助手选 Tauri。

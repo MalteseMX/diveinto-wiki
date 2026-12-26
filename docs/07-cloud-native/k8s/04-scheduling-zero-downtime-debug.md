@@ -5,7 +5,7 @@ description: 全面通关 K8s 生产运维深水区：scheduler 预选打分、r
 
 # 调度亲和性、HPA 弹性、零停机优雅停机（PreStop）与 Pod 故障排障手册
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 K8s 全景架构](/07-cloud-native/k8s/01-architecture-and-control-plane)、[02 工作负载与配置](/07-cloud-native/k8s/02-workloads-and-config) 与 [03 K8s 网络与 Service](/07-cloud-native/k8s/03-networking-service-ingress)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 K8s 全景架构](/07-cloud-native/k8s/01-architecture-and-control-plane)、[02 工作负载与配置](/07-cloud-native/k8s/02-workloads-and-config) 与 [03 K8s 网络与 Service](/07-cloud-native/k8s/03-networking-service-ingress)
 > **核心内容**：
 > - `kube-scheduler` 怎么在一百台机器里挑中“最合适的那一台”？`NodeAffinity`、`PodAntiAffinity`、污点与容忍（`Taints & Tolerations`）和 `PDB` 怎么打配合防全站单点团灭？
 > - 为什么 `requests` 和 `limits` 直接决定节点内存不够时**哪个倒霉蛋第一个被 OOM 宰杀**（**QoS 三级：`Guaranteed` / `Burstable` / `BestEffort`**）？以及为什么大厂 SRE 反复强调：**慎重设置 CPU `limits`！**（`CFS Throttling` 毛刺杀手）
@@ -83,7 +83,7 @@ description: 全面通关 K8s 生产运维深水区：scheduler 预选打分、r
 
 </DiagramSlot>
 
-### 2.2 颠覆直觉的生产共识：为什么顶级 SRE 都在劝你**“慎重设置 CPU `limits`！”**？
+### 2.2 颠覆直觉的生产共识：为什么顶级 SRE 都在劝你 **“慎重设置 CPU `limits`！”**？
 
 回到我们在 `docker/01` 亲眼看到的 `/sys/fs/cgroup/cpu.max` 真实输出：**`50000 100000`**！
 
@@ -155,7 +155,7 @@ description: 全面通关 K8s 生产运维深水区：scheduler 预选打分、r
 
 **结果一发版，监控曲线上照样精准蹦出十几条 `502 Bad Gateway`！为什么？**
 
-因为你撞上了 K8s 里最著名的**“并行异步竞态条件（Race Condition）”**！当一个老 Pod 被决定删除（进入 `Terminating`）的那 **第 `0` 毫秒**，**两条完全独立的链路同时并发开跑**：
+因为你撞上了 K8s 里最著名的 **“并行异步竞态条件（Race Condition）”**！当一个老 Pod 被决定删除（进入 `Terminating`）的那 **第 `0` 毫秒**，**两条完全独立的链路同时并发开跑**：
 - **链路 A（控制面 → 各节点 `kube-proxy` 摘流）**：`apiserver` 标 Pod 为 `Terminating` → `EndpointSlice Controller` 把老 Pod IP 踢出列表 → Watch 推给 100 台节点的 `kube-proxy` / Ingress Controller / Envoy → 刷新本机 `iptables/IPVS` 规则……**这一整圈跨网络异步传播，通常需要 `1 ~ 3 秒`！**
 - **链路 B（本机 `kubelet` → 老 Pod 停机）**：`kubelet` 收到通知，**几乎在同一毫秒立刻把 `SIGTERM` 拍到老容器脸上！**
 
@@ -175,7 +175,7 @@ description: 全面通关 K8s 生产运维深水区：scheduler 预选打分、r
     - 容器线：`t=0.05s` 立刻收到 `SIGTERM` → **`t=0.1s` 关闭监听端口退出！** → 在 **`t=0.1s ~ 2.5s`** 这段血红重叠空窗期画满闪电图标：**`新请求仍疯狂打向已关闭端口 → 连续 502 Bad Gateway！`**。
   - **下轨（完美错峰）**：
     - 摘流线：照常 `t=0~2.5s` 完成全网摘流。
-    - 容器线：`t=0s` 先执行 **`preStop: ["sh", "-c", "sleep 10"]`**（**阻塞 `SIGTERM` 10 秒！**期间容器继续**健康接完路上最后那批迷路的新请求**！）→ `t=10s` 全网流量早已彻底切走，`kubelet` 这时才发 **`SIGTERM`** → 应用安全停止监听、排空在途请求（比如 `t=10~14s`）、关闭 DB 连接池 → **`t=14s` 干净返回 `Exit 0`！**（旁注数学公式：`terminationGracePeriodSeconds (如 30s) >= preStop 秒数 (10s) + 应用排空最大耗时 (15s) + 余量 (5s)`！）。
+    - 容器线：`t=0s` 先执行 **`preStop: ["sh", "-c", "sleep 10"]`**（**阻塞 `SIGTERM` 10 秒！** 期间容器继续**健康接完路上最后那批迷路的新请求**！）→ `t=10s` 全网流量早已彻底切走，`kubelet` 这时才发 **`SIGTERM`** → 应用安全停止监听、排空在途请求（比如 `t=10~14s`）、关闭 DB 连接池 → **`t=14s` 干净返回 `Exit 0`！**（旁注数学公式：`terminationGracePeriodSeconds (如 30s) >= preStop 秒数 (10s) + 应用排空最大耗时 (15s) + 余量 (5s)`！）。
 - **关键流向与高亮**：右下角加一条无 Shell 镜像进阶贴士：「**用 `distroless` 没 `sh/sleep` 怎么办？** K8s 1.29+ 原生支持 **`lifecycle.preStop.sleep: { seconds: 10 }`**（GA 1.34，不需要容器里有 `sleep` 二进制！），或者直接在应用代码收到 `SIGTERM` 后自己先延迟 5~10 秒再关端口（同时注意保持 `/readyz` 返回 `503`）！」。
 
 </DiagramSlot>
@@ -250,7 +250,7 @@ spec:
 - **`137`**（`128 + 9`）：收到 **`SIGKILL (9)`** 强杀——**90% 是 `OOMKilled`**，也可能是超过 `terminationGracePeriodSeconds` 被强杀；
 - **`143`**（`128 + 15`）：收到 **`SIGTERM (15)`** 退出（常见于优雅停机退出或被发版/驱逐终止）。
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
 把这一整章浓缩成 **3 条 架构视角才真正吃透的反直觉权衡**：
 1. **“完美配置不存在，永远在成本与稳健之间做减法”**：给所有测试环境和小服务都硬上 `Guaranteed` + 3 AZ 反亲和 + `preStop: 30s`，会导致集群碎片率极高、账单翻倍且发版奇慢。正确姿势是 **分级 SLA**：核心支付/交易链路用 `Guaranteed`（内存）+ 跨 AZ `topologySpreadConstraints` + `PDB` + 严谨 `preStop`；普通内部后台与批处理大胆用 `Burstable`/`Spot` 抢占式实例压榨降本！

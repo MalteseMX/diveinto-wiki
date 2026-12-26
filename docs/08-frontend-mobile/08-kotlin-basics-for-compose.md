@@ -5,7 +5,7 @@ description: 精准面向 Java/Go/Python 后端同学的 Kotlin 降维速通：v
 
 # 后端转 Jetpack Compose 必备：Kotlin 核心语法与协程速通
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：读过任意一门后端语言（Java / Go / Python）即可，学完可无缝阅读 [Jetpack Compose 入门](/08-frontend-mobile/09-jetpack-compose-basics)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 现代校招与工程实战` ｜ **前置建议**：读过任意一门后端语言（Java / Go / Python）即可，学完可无缝阅读 [Jetpack Compose 入门](/08-frontend-mobile/09-jetpack-compose-basics)
 > **核心内容**：
 > 1. Kotlin 如何把 Java 里的“十亿美金错误 `NullPointerException`”关进编译期笼子（`String` vs `String?`、`?.`、`?:`、`let` 与禁区 `!!`）。
 > 2. **`data class`** 和 **`sealed interface`** 怎么配合穷尽 `when` 表达滴水不漏的 UI 状态机。
@@ -143,7 +143,7 @@ fun renderTitle(state: UiState): String = when (state) {
 - **整体布局**：左栏画一张 3 个字段组合出的 8 种状态真值表（标红多处非法矛盾组合）；右栏画一个封闭圆环 `sealed interface UiState` 含三个互斥叶子节点。
 - **核心元素与标注**：
   - 左栏：`isLoading=true` + `data!=null` + `error="500"`（红色警示：“不可能出现的脏状态！”）。
-  - 右栏：封闭边界框内只有 `Loading`（`data object`）、`Success(user: UserProfile)`、`Error(message: String)` 三个互斥状态；向右引出 `when (state)` 开关门，标明**“智能转换 Smart Cast + 编译期穷尽检查 Exhaustiveness”**。
+  - 右栏：封闭边界框内只有 `Loading`（`data object`）、`Success(user: UserProfile)`、`Error(message: String)` 三个互斥状态；向右引出 `when (state)` 开关门，标明 **“智能转换 Smart Cast + 编译期穷尽检查 Exhaustiveness”**。
 - **关键流向与高亮**：底部附类比：“等价于 Rust 的带负载 `enum` / Java 21+ 的 `sealed interface + switch 模式匹配`！”
 
 </DiagramSlot>
@@ -212,7 +212,7 @@ Column {
 
 手机端和后端有一个一模一样的死穴：**Android 只有一个 UI 主线程**（负责画屏幕，每 16ms 刷新一帧，卡超过 5 秒直接弹 ANR“应用无响应”崩溃！）。如果在主线程调网络或查数据库，界面立刻冻住。
 
-以前用回调套回调写成“回调地狱”，现代 Kotlin 用**协程（Coroutine）**让你用**同步顺序代码**写出**异步非阻塞**效果！如果你读过 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 或 [Go GMP 调度器](/02-backend/go/06-gmp-scheduler)、[Java 虚拟线程](/02-backend/java/10-aqs-threadpool-and-virtual-threads)，一秒就能抓住核心：
+以前用回调套回调写成“回调地狱”，现代 Kotlin 用**协程（Coroutine）** 让你用**同步顺序代码**写出**异步非阻塞**效果！如果你读过 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 或 [Go GMP 调度器](/02-backend/go/06-gmp-scheduler)、[Java 虚拟线程](/02-backend/java/10-aqs-threadpool-and-virtual-threads)，一秒就能抓住核心：
 
 1. **`suspend`（挂起，不阻塞线程！）**：`suspend fun fetchUser(): User` 并不是开新线程，而是告诉 Kotlin 编译器把这个函数拆成类似状态机的续体（**CPS, Continuation-Passing Style**）。遇到耗时 IO 时，协程主动保存当前进度然后“让出”线程，主线程立刻去画下一帧动画；等 IO 完成再把结果塞回来“恢复”执行下一行！
 2. **三大调度器 `Dispatchers`**：

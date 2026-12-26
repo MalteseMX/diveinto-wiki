@@ -431,7 +431,7 @@ db.orders.aggregate([
 3. **避免在在线高并发核心链路上跑大表 `$lookup`**：MongoDB 的核心优势是“零 JOIN 单文档读取”，拿它天天做 5 张千万级集合 `$lookup` 就是拿跑车去犁地！
 4. **更新操作严防整文档覆盖**：统一封装 `updateOne`/`updateMany` 并强制使用 `$set`、`$inc`、`$addToSet`，代码审查重点拦截 `replaceOne` 的滥用。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 1. **绝不把 Elasticsearch 当唯一主数据库！** ES 强在倒排索引搜索与多维聚合，但它是近实时（默认 1 秒延迟）、无跨文档强 ACID 事务、而且升级重建索引成本高。**现代标准架构永远是：MySQL / PostgreSQL 当唯一权威账本（Source of Truth）→ 通过 Binlog/WAL CDC（Canal / Debezium）准实时同步一份宽文档副本到 ES 专门扛搜索！**
 2. **MongoDB vs PostgreSQL `JSONB` 怎么选？** 如果你的业务 **80% 还是标准关系事务、偶尔有 20% 灵活扩展属性**，今天的 PostgreSQL `JSONB` + `GIN` 索引完全能一库搞定，省一套运维组件（参见 [PG 多样索引与 JSONB](/03-databases-relational/postgresql/03-indexes-jsonb-and-tuning)）；如果文档结构高度多态、写入吞吐巨大、且天生适合水平分片扩展（IoT、日志、内容草稿、游戏背包），再上 MongoDB。

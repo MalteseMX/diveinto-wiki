@@ -5,7 +5,7 @@ description: 全面解剖缓存穿透（布隆过滤器）/击穿（互斥锁 vs
 
 # Redis 生产实战大全：三灾防护、双写一致性终极演进、分布式锁争议与 BigKey / HotKey 治理
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 底层结构与线程模型](/04-databases-nosql-analytics/redis/01-data-structures-and-io)、[02 持久化与淘汰](/04-databases-nosql-analytics/redis/02-persistence-and-eviction) 和 [03 主从、哨兵与 Cluster](/04-databases-nosql-analytics/redis/03-replication-sentinel-cluster)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 底层结构与线程模型](/04-databases-nosql-analytics/redis/01-data-structures-and-io)、[02 持久化与淘汰](/04-databases-nosql-analytics/redis/02-persistence-and-eviction) 和 [03 主从、哨兵与 Cluster](/04-databases-nosql-analytics/redis/03-replication-sentinel-cluster)
 > **核心内容**：
 > - 缓存穿透、击穿、雪崩到底怎么一眼区分，布隆过滤器、互斥锁、逻辑过期各自该用在什么场景？
 > - 为什么“先更新缓存再更新库”和“先删缓存再更库”都会酿成脏数据惨案？生产级双写一致性终极解法长什么样？
@@ -283,7 +283,7 @@ return data
 
 </DiagramSlot>
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
 回头俯瞰整套 Redis 生产体系，所有看似零碎的方案都在遵循同一个 **“多层防线 + 诚实妥协”** 的架构心法：
 

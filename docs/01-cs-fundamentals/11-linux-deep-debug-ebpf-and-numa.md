@@ -5,7 +5,7 @@ description: 当监控大盘只告诉你“接口变慢了、CPU 飙了、连接
 
 # Linux 硬核排障与抓包实战：tcpdump / Wireshark / strace / perf 火焰图 / eBPF / NUMA
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [04 Linux 零基础与高频命令](/01-cs-fundamentals/04-linux-essentials-and-commands)、[01 进程线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 与 [04 TCP/IP 核心机制与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [04 Linux 零基础与高频命令](/01-cs-fundamentals/04-linux-essentials-and-commands)、[01 进程线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 与 [04 TCP/IP 核心机制与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)
 > **核心内容**：
 > - 接口超时、偶发断开、`Connection reset by peer` 却没日志时，怎么用 `tcpdump` 过滤抓包 + `Wireshark` 联动，一秒分清是谁发了 `[RST]`、有没有丢包重传和 `win 0` 零窗口冻结；
 > - 怎么用 `strace -tt -T -p` 抓出进程到底卡在哪个系统调用上，以及**为什么绝不能在高峰期对着核心生产进程直接裸挂 `strace`**；
@@ -26,7 +26,7 @@ description: 当监控大盘只告诉你“接口变慢了、CPU 飙了、连接
 3. **CPU 被意想不到的函数偷偷烧光**：表面上只有 `45%` 总 CPU，但某个单核已经 `100%` 跑满，到底是谁一直在那空转序列化还是疯狂做正则回溯？
 4. **硬件拓扑本身在拖后腿**：一台 64 核、256GB 内存的物理机，其实是由两颗 CPU 插槽拼起来的——跨插槽借内存，延迟直接翻倍，甚至一边爆满狂写 Swap，另一边闲得发慌。
 
-**核心结论**：Linux 硬核排障的灵魂不是背几十个神秘参数，而是建立**“从低开销到高入侵、从宏观到微观”的分层破案漏斗**——先靠低成本工具锁定嫌疑犯，再上精准手术刀捅破黑盒，**千万别一上来就拿大锤（比如在高峰期裸挂 `strace`）把正在喘气的线上服务直接敲死。**
+**核心结论**：Linux 硬核排障的灵魂不是背几十个神秘参数，而是建立 **“从低开销到高入侵、从宏观到微观”的分层破案漏斗**——先靠低成本工具锁定嫌疑犯，再上精准手术刀捅破黑盒，**千万别一上来就拿大锤（比如在高峰期裸挂 `strace`）把正在喘气的线上服务直接敲死。**
 
 ## 1. 第一步直觉方案与它的致命缺陷：别拿“万能命令”乱捅生产环境
 
@@ -316,7 +316,7 @@ bpftrace -e 'tracepoint:syscalls:sys_enter_fsync { @start[tid] = nsecs; }
 
 ### 2.5 硬件拓扑隐形杀手：`NUMA` 架构与数据库“诡异 Swap 惨案”
 
-前面的工具都在软件和网络里打转。最后这一刀，必须切到**物理主板硬件**上——这是从“3 年普通开发”迈向“架构进阶架构/数据库调优专家”的经典分水岭。
+前面的工具都在软件和网络里打转。最后这一刀，必须切到**物理主板硬件**上——这是从“常规业务开发”迈向“架构进阶/数据库调优专家”的经典分水岭。
 
 #### 为什么会出现 `NUMA`？（从 UMA 总线大堵车说起）
 
@@ -420,7 +420,7 @@ numactl --hardware
 - `eBPF` 严重依赖 Linux 内核版本与 **BTF（BPF Type Format）** 信息：生产跑现代云原生（Cilium / Tetragon / CO-RE 一次编译到处运行），强烈建议内核升级到 **`5.10 LTS` / `5.15 LTS` / `6.1 LTS`+**（至少 ≥ `4.19`）。
 - 权限最小化：过去常粗暴给容器开 `--privileged`，现代 Linux 5.8+ 应改为只授予 **`CAP_BPF` + `CAP_PERFMON` + `CAP_NET_ADMIN`**（按需组合），严控安全面。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 把这几件重武器放在一张横评表里，以后遇到任何疑难杂症 3 秒选出最优解：
 
@@ -447,5 +447,5 @@ numactl --hardware
 > **连环第 3 问（社招进阶）**：你刚才提到用 `eBPF` 替代 `strace`，那 eBPF 也是在内核里跑代码，凭什么它不会像传统内核模块一样把服务器搞崩，性能又为什么比 `strace` 高那么多？
 - **自然作答思路**：两点机制——安全靠 **`Verifier` 静态验证器**，字节码进内核前会被严格遍历所有分支，确认绝对不会死循环、指针绝不越界、栈不超过 512 字节且只能调白名单 Helper 函数，不合格直接拒载；性能靠 **JIT 编译成原生机器码 + `eBPF Maps` 原地聚合**，它直接挂在 `tracepoint / kprobe / XDP` 处就地把数据统计进直方图 Map，每秒只往用户态传几十个汇总结果，不像 `strace` 把每次调用都暂停并切回用户态拷贝文本。像 K8s 里的 Cilium 也是靠它挂在 TC/socket 层直接查哈希表转发，干掉性能随规则数线性退化的 `iptables`。
 
-> **连环第 4 问（3~架构进阶）**：我们有台 64 核 256GB 物理机跑核心 MySQL，明明 `free -h` 还有 100GB 空余内存，业务却突然卡顿并开始持续写 Swap，你第一时间怀疑什么？怎么查、怎么根治？
+> **连环第 4 问（架构进阶）**：我们有台 64 核 256GB 物理机跑核心 MySQL，明明 `free -h` 还有 100GB 空余内存，业务却突然卡顿并开始持续写 Swap，你第一时间怀疑什么？怎么查、怎么根治？
 - **自然作答思路**：典型的双路 **`NUMA` 架构内存倾斜（Swap Insanity）**！因为双路 CPU 每个 Socket 各管一半本地内存，Linux 默认 First-Touch 策略让大块 Buffer Pool 启动时几乎全挤在 Node 0 上；当 Node 0 爆满、Node 1 还空着 100GB 时，如果本地内存紧张或 `zone_reclaim_mode` 没关，内核宁可回收/换出 Node 0 热页也不跨 QPI/UPI 借 Node 1 的内存。我会立刻用 `numactl --hardware` 和 `numastat -p` 确认各 Node 分布与 `numa_miss`。根治分两种场景：像这种单大实例 MySQL/JVM，开 `numactl --interleave=all`（MySQL 用 `innodb_numa_interleave=ON`）让内存均匀打散两颗 Socket，并保证 `vm.zone_reclaim_mode=0`；如果是单机多实例分片且追求极致微秒级延迟，则反过来用 `--cpunodebind` + `--membind` 把每个实例严格锁死在单一 Node 上，彻底消除跨路 QPI 延迟翻倍。

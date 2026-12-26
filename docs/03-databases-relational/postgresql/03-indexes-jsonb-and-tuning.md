@@ -5,7 +5,7 @@ description: 全面拆解 PG 的 B-Tree/Hash/GIN/GiST/BRIN 与部分索引、JSO
 
 # PostgreSQL 瑞士军刀索引、JSONB、SSI 隔离与高并发生产调优全景
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [PG 堆表与多进程全景](/03-databases-relational/postgresql/01-why-pg-and-heap-table) 和 [PG MVCC 与 VACUUM 救灾](/03-databases-relational/postgresql/02-mvcc-and-vacuum)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [PG 堆表与多进程全景](/03-databases-relational/postgresql/01-why-pg-and-heap-table) 和 [PG MVCC 与 VACUUM 救灾](/03-databases-relational/postgresql/02-mvcc-and-vacuum)
 > **核心内容**：
 > - 为什么 B-Tree 遇到「JSON 数组包含查询」「会议室时间段不重叠」「模糊匹配」「100 亿行时序日志」全都要跪？PG 的 **GIN / GiST / BRIN / 部分索引** 各自到底是怎么破局的？
 > - `JSON` 和 `JSONB` 到底差在哪？`jsonb_ops` 和 `jsonb_path_ops` 怎么选？中文全文检索在 PG 里怎么踩坑避坑？
@@ -197,7 +197,7 @@ SELECT * FROM products WHERE attrs @> '{"brand": "Apple", "specs": {"ram": 16}}'
 
 ### 3.1 什么是“写偏斜（Write Skew）”？为什么 `REPEATABLE READ` 防不住它？
 
-经典的**“医院值班医生”事故**最容易秒懂：业务铁律要求——“任何时刻至少留 **1 名**医生在岗”。初始状态 `Alice` 和 `Bob` 两人都是 `on_call = true`。
+经典的 **“医院值班医生”事故**最容易秒懂：业务铁律要求——“任何时刻至少留 **1 名**医生在岗”。初始状态 `Alice` 和 `Bob` 两人都是 `on_call = true`。
 
 <DiagramSlot
   id="pg-idx-05-ssi-write-skew"
@@ -283,7 +283,7 @@ CREATE TABLE events_2026_02 PARTITION OF events
 | :--- | :---: | :---: | :--- |
 | **`shared_buffers`** | `128MB` | **`16GB`（内存 25%）** | PG 核心 8KB 页缓存。别设到 80%，记得给 OS PageCache 留足双缓冲空间！ |
 | **`effective_cache_size`** | `4GB` | **`48GB`（内存 75%）** | **不真实分配内存！** 只是告诉查询规划器“你大概率能从 shared_buffers + OS PageCache 命中多少数据”，鼓励它大胆走索引！ |
-| **`work_mem`** | `4MB` | **`16MB ~ 64MB`** | **最大 OOM 陷阱！** 它不是“每连接上限”，而是**“每个查询里的每个排序/Hash 节点各分一份”！** 算账：200 并发查询 × 平均 4 个 Hash/Sort 节点 × `64MB` = **`51.2GB` 直接打爆 64GB 机器触发 OOM！**（大报表可单独在会话级 `SET LOCAL work_mem = '512MB'`）。 |
+| **`work_mem`** | `4MB` | **`16MB ~ 64MB`** | **最大 OOM 陷阱！** 它不是“每连接上限”，而是 **“每个查询里的每个排序/Hash 节点各分一份”！** 算账：200 并发查询 × 平均 4 个 Hash/Sort 节点 × `64MB` = **`51.2GB` 直接打爆 64GB 机器触发 OOM！**（大报表可单独在会话级 `SET LOCAL work_mem = '512MB'`）。 |
 | **`maintenance_work_mem`** | `64MB` | **`1GB ~ 2GB`** | 给 `VACUUM`、`CREATE INDEX`（含 HNSW 建索引！）专用，别省这点钱。 |
 | **`random_page_cost`** | **`4.0`（老机械盘！）** | **`1.1`（SSD/NVMe）** | PG 诞生在机械盘时代，默认觉得随机读比顺序读贵 4 倍，经常吓得它放弃走索引改扫全表！现代 SSD 务必改 `1.1`。 |
 | **`max_connections`** | `100` | **`200 ~ 400` + PgBouncer** | 别硬拍 2000，把并发连接收敛交给 PgBouncer。 |

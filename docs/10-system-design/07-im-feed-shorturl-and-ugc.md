@@ -5,7 +5,7 @@ description: 一篇打通互联网面试最高频四大经典系统设计：分�
 
 # 社交与高频经典架构：分布式 IM、Feed 信息流、短链系统、UGC 内容审核与 AB 实验分层
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [IO 多路复用与 epoll](/01-cs-fundamentals/08-io-models-and-epoll)、[Redis 数据结构与 IO](/04-databases-nosql-analytics/redis/01-data-structures-and-io) 以及 [分布式 ID 与稳定性](/06-rpc-distributed/09-resilience-and-distributed-id)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [IO 多路复用与 epoll](/01-cs-fundamentals/08-io-models-and-epoll)、[Redis 数据结构与 IO](/04-databases-nosql-analytics/redis/01-data-structures-and-io) 以及 [分布式 ID 与稳定性](/06-rpc-distributed/09-resilience-and-distributed-id)
 > **核心内容**：
 > - **分布式 IM**：如何用 `epoll` 长连接 + 会话路由表扛住千万在线，并靠 `seqID` 与全链路 ACK 补洞做到消息**不丢、不重、不乱序**？
 > - **Feed 信息流**：为什么纯粹的“推模式”会被 5000 万粉大 V 炸穿，纯粹的“拉模式”会把读接口拖成蜗牛？工业界**推拉结合混合模型**怎么优雅破局？

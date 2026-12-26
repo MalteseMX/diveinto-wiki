@@ -5,7 +5,7 @@ description: 面向 B 端 SaaS、出海与金融场景的合规落地指南：�
 
 # 企业合规与安全认证全景：SOC 2 / ISO 27001 / PCI-DSS / HIPAA / 等保 2.0 与 XXE、HSTS 安全补全
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先阅读 [现代 Web 安全、鉴权与实用工程密码学](/01-cs-fundamentals/10-web-security-and-crypto) 与 [GDPR 与跨国数据主权架构](/10-system-design/02-gdpr-global-data-compliance)。
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先阅读 [现代 Web 安全、鉴权与实用工程密码学](/01-cs-fundamentals/10-web-security-and-crypto) 与 [GDPR 与跨国数据主权架构](/10-system-design/02-gdpr-global-data-compliance)。
 > **核心内容**：
 > 1. 为什么大客户在签合同前总要甩来一张上百行的安全问卷点名要 **`SOC 2 Type II`**、**`ISO 27001`** 或国内 **`等保 2.0 三级`**，以及怎么把这些听起来高大上的合规条款翻译成研发每天能落地的工程动作（最小权限、离职秒回收、变更双人审批、审计日志不可篡改）。
 > 2. **`PCI-DSS`** 刷卡合规最值钱的“避坑架构”：为什么中小平台一旦让原始信用卡号（`PAN`）或 `CVV` 经过自己的后端服务器，合规审计费就会瞬间暴涨十倍，而用 **托管输入（Elements）+ Tokenization** 能把范围压到极简的 **`SAQ A`**。
@@ -296,9 +296,9 @@ Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
-合规体系不是越重越好——初创团队如果只有 5 个人就硬堆全套重型金融审计流程，会把迭代速度活活拖死。架构视角的核心能力是**“分阶段投入 + 用架构设计消灭合规范围（Scope Reduction）”**：
+合规体系不是越重越好——初创团队如果只有 5 个人就硬堆全套重型金融审计流程，会把迭代速度活活拖死。架构视角的核心能力是 **“分阶段投入 + 用架构设计消灭合规范围（Scope Reduction）”**：
 
 - **把范围做小永远比把审计做重划算 100 倍**：
   - 宁愿付 Stripe 2.9% 手续费走 Hosted Elements 维持 **`SAQ A`**，也绝对不要为了省一点费率自存卡号掉进 **`SAQ D`**。

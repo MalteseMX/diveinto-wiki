@@ -5,7 +5,7 @@ description: 从“10,000 个 Topic 把 Kafka 磁盘写崩”的真实业务痛�
 
 # RocketMQ 架构演进与 CommitLog + ConsumeQueue + IndexFile 存储设计深度解剖
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [Kafka 架构演进与百万级吞吐底层秘密](/05-message-queues/kafka/01-architecture-and-high-throughput)（对照阅读，豁然开朗！）
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [Kafka 架构演进与百万级吞吐底层秘密](/05-message-queues/kafka/01-architecture-and-high-throughput)（对照阅读，豁然开朗！）
 > **核心内容**：
 > - 既然世界上已经有了性能炸裂的 Kafka，**阿里为什么还要专门造一个 Apache RocketMQ？**
 > - **`NameServer`** 凭什么敢甩掉 ZooKeeper 和 Raft，做成“各节点老死不相往来”的极简 **AP 无状态集群**？
@@ -40,7 +40,7 @@ description: 从“10,000 个 Topic 把 Kafka 磁盘写崩”的真实业务痛�
 
 ### 1.2 RocketMQ 5.0 重大演进：`Proxy` 无状态代理与轻量化多语言 SDK
 
-用过 RocketMQ 4.x 的老开发都有一个痛：它的 Java 客户端是个超级臃肿的**“胖客户端”**——路由缓存、负载均衡、重平衡协调、事务回查、消费重试逻辑全塞在业务 App 的 SDK 里！结果每想支持一门新语言（Go / Python / Rust / Node.js），社区就得把几万行复杂协议重造一遍，Bug 百出，升级一次还要所有业务方跟着改依赖重发版！
+用过 RocketMQ 4.x 的老开发都有一个痛：它的 Java 客户端是个超级臃肿的 **“胖客户端”**——路由缓存、负载均衡、重平衡协调、事务回查、消费重试逻辑全塞在业务 App 的 SDK 里！结果每想支持一门新语言（Go / Python / Rust / Node.js），社区就得把几万行复杂协议重造一遍，Bug 百出，升级一次还要所有业务方跟着改依赖重发版！
 
 **RocketMQ 5.0（2022+）** 迎来了云原生时代最漂亮的一次手术——在客户端和 Broker 之间新增了无状态的 **`Proxy` 层**：
 - **客户端极致瘦身**：Go / Java / Python / C++ 全都通过统一的 **gRPC / Protobuf 标准协议**轻装连接 `Proxy`，无需再操心复杂的路由变化与重平衡细节；
@@ -143,7 +143,7 @@ Broker 后台专门跑着一条轻量线程叫 **`ReputMessageService`（重放�
 2. **`Hash Slot` 槽位区（`500 万个 × 4 字节 ≈ 20MB`）**：对 `Topic#Key` 做哈希取模落进对应槽位，槽里存着**最新那条**匹配消息的 `Index 条目编号`（用来处理 Hash 冲突！）；
 3. **`Index Entry` 索引条目区（`2,000 万个 × 20 字节 ≈ 400MB`）**：每条 20B 记录 **`4B KeyHash + 8B CommitLog 物理偏移 + 4B 相对文件起始时间差 + 4B 前一条冲突项的条目编号（链表指针！）`**。
 
-发现没有？它用最朴素的**“数组 + 头插法拉链法哈希表”**直接落地在了 `mmap` 文件上！按 Key 查消息只需算一次 Hash → 读槽位 → 顺链表跳几步对比时间戳 → 瞬间挖出 100GB 历史日志里的那一条精确订单消息！
+发现没有？它用最朴素的 **“数组 + 头插法拉链法哈希表”** 直接落地在了 `mmap` 文件上！按 Key 查消息只需算一次 Hash → 读槽位 → 顺链表跳几步对比时间戳 → 瞬间挖出 100GB 历史日志里的那一条精确订单消息！
 
 <DiagramSlot
   id="mq-rmq-arch-03-commitlog-consumequeue-index"
@@ -272,7 +272,7 @@ Broker 后台专门跑着一条轻量线程叫 **`ReputMessageService`（重放�
   - **高分回答思路**：先讲痛点：Kafka 每个 Partition 独立物理文件，1 万 Topic × 8 分区就是 8 万活跃文件，并发写退化为磁盘随机写。RocketMQ 的神来之笔是**所有 Topic 消息全混着按顺序追加写进全局唯一的一组 `CommitLog`（1GB/个）**，死锁纯顺序写！再靠后台 `ReputMessageService` 异步构建两个小索引：① **`ConsumeQueue`（定长 20B：`8B CommitLog Offset + 4B Size + 8B Tag HashCode`）**，按 Topic/Queue 拆开支持 `O(1)` 乘法定位和零解包 Tag 过滤；② **`IndexFile`（约 400MB，40B 头 + 500万 Hash 槽 + 2000万 20B 链表条目）**，支持按业务 Key 和时间范围回溯查消息。
 
 - **第 3 问（Lv2→Lv3 公平辨析）**：听起来 `CommitLog` 这么神，那 RocketMQ 这种设计就没有缺点吗？
-  - **高分回答思路**：展现 架构视角客观视角！**读多了一层间接寻址 + 跨海量 Topic 时物理随机读放大！** Kafka 消费单分区直接顺着独立 `.log` 文件一口气顺序滑过去 + `sendfile` 零拷贝；RocketMQ 必须先读 `ConsumeQueue` 再跳进大锅 `CommitLog` 东抓一条西抓一条——热数据靠常驻 `PageCache`（加 `TransientStorePool` 堆外内存读写分离）掩盖差距，但一旦发生大规模冷数据回溯，性能不如 Kafka 极致！
+  - **高分回答思路**：展现 架构级的客观视角！**读多了一层间接寻址 + 跨海量 Topic 时物理随机读放大！** Kafka 消费单分区直接顺着独立 `.log` 文件一口气顺序滑过去 + `sendfile` 零拷贝；RocketMQ 必须先读 `ConsumeQueue` 再跳进大锅 `CommitLog` 东抓一条西抓一条——热数据靠常驻 `PageCache`（加 `TransientStorePool` 堆外内存读写分离）掩盖差距，但一旦发生大规模冷数据回溯，性能不如 Kafka 极致！
 
 - **第 4 问（Lv2 进阶）**：RocketMQ 的 `DefaultMQPushConsumer` 真的是 Broker 主动往消费者推消息吗？5.0 的 `Pop` 模式又解决了什么痛点？
   - **高分回答思路**：破除误区：**“假推真拉”！** 底层是客户端主动发起长轮询请求，没消息时 Broker **挂起最多 15 秒**，有新消息立刻唤醒返回，既低延迟又让消费端自己控流。再讲 **5.0 `Pop`**：打破传统“1 个队列只能给 1 个消费者”的紧箍咒，多个无状态 Pod 可并发 `Pop` 同一队列，靠 **`InvisibleTime` 不可见时间窗 + `Ack` 核销 + `ReviveQueue` 超时复活**彻底消除重平衡风暴与队列数扩容死锁！

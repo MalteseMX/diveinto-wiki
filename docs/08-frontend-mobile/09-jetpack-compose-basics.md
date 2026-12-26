@@ -5,7 +5,7 @@ description: 面向后端/Web 转 Android 零基础读者的精炼入门：用 R
 
 # Jetpack Compose 入门：类比 React/Vue 吃透声明式移动端 UI
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：建议先读过 [Vue 3 校招核心](/08-frontend-mobile/05-vue3-essentials) 或 [React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber)（用 Web 经验迁移学 Compose 效率翻倍！）
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 现代校招与工程实战` ｜ **前置建议**：建议先读过 [Vue 3 校招核心](/08-frontend-mobile/05-vue3-essentials) 或 [React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber)（用 Web 经验迁移学 Compose 效率翻倍！）
 > **核心内容**：
 > 1. 为什么现代 Android 开发全面转向 **Jetpack Compose**，它和 React/Vue 的底层映射关系是什么。
 > 2. `@Composable` 注解到底施了什么魔法（Kotlin 编译期转换 + Slot Table 槽表，不是简单注解）。
@@ -47,7 +47,7 @@ description: 面向后端/Web 转 Android 零基础读者的精炼入门：用 R
 
 新手常以为 `@Composable` 是个运行期反射注解（类似 Spring `@Service`）。**其实不是！**
 
-它是一个交给 **Kotlin 编译器插件（Compose Compiler）**的编译期标记——跟 Kotlin 协程的 `suspend` 关键字如出一辙！编译器在后台默默给每个 `@Composable` 函数塞进了一个隐藏参数 **`$composer: Composer`**。
+它是一个交给 **Kotlin 编译器插件（Compose Compiler）** 的编译期标记——跟 Kotlin 协程的 `suspend` 关键字如出一辙！编译器在后台默默给每个 `@Composable` 函数塞进了一个隐藏参数 **`$composer: Composer`**。
 
 ```kotlin
 // 你写的代码（极其清爽）

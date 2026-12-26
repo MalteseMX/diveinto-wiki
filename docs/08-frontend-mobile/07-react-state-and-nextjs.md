@@ -5,7 +5,7 @@ description: 面向后端转全栈的精炼指南：讲透 Context 重渲染痛�
 
 # React 状态管理（Zustand）与 Next.js 全栈架构
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber)
 > **核心内容**：
 > 1. 为什么把全局状态全塞进 React `Context` 会导致页面雪崩式重渲染，而 `Zustand` 怎么做到极简原子订阅。
 > 2. 服务端接口数据（Server State）和前端交互状态（Client State）为什么要分家治理。
@@ -31,7 +31,7 @@ React 内置的 `Context` 本质上是**跨层级的依赖透传通道**（像�
 
 ### 1.2 `Zustand`：像写微服务单例一样简单的原子 Store
 
-`Zustand` 已经成为现代 React 新项目的事实标准之一。它不需要你在根组件套一层 `<Provider>`，而是直接创建一个轻量 Store，靠 **Selector（选择器函数）**实现**精确到字段的订阅**：
+`Zustand` 已经成为现代 React 新项目的事实标准之一。它不需要你在根组件套一层 `<Provider>`，而是直接创建一个轻量 Store，靠 **Selector（选择器函数）** 实现**精确到字段的订阅**：
 
 ```ts
 import { create } from 'zustand'
@@ -129,8 +129,8 @@ function CartBadge() {
 
 - **整体布局**：左右两栏，每栏上下为 `服务端` 与 `浏览器端`，中间画一条网络传输线。示例场景：渲染一篇带代码高亮的博客文章 + 一个点赞按钮（仅按钮需交互）。
 - **核心元素与标注**：
-  - 左栏 **传统 SSR**：服务端用 `marked(200KB) + highlight.js(300KB)` 算出 HTML 发给浏览器（首屏快！），**但是！**为了执行 Hydration（水合，给页面绑事件），浏览器**依然要把那 500KB 解析库的 JS 全量下载并执行一遍！**（红字高亮痛点：“TTI 可交互时间依然慢！”）。
-  - 右栏 **RSC + Client Island**：`ArticleView`（服务端组件）在服务器直接用完 500KB 库，只把**轻量序列化组件描述（RSC Payload）**流式发给浏览器，**解析库 JS 永远留在服务器（浏览器 0KB！）**。只有叶子节点 `<LikeButton />`（标记 `'use client'`）的 2KB 交互 JS 被下载并水合！
+  - 左栏 **传统 SSR**：服务端用 `marked(200KB) + highlight.js(300KB)` 算出 HTML 发给浏览器（首屏快！），**但是！** 为了执行 Hydration（水合，给页面绑事件），浏览器**依然要把那 500KB 解析库的 JS 全量下载并执行一遍！**（红字高亮痛点：“TTI 可交互时间依然慢！”）。
+  - 右栏 **RSC + Client Island**：`ArticleView`（服务端组件）在服务器直接用完 500KB 库，只把**轻量序列化组件描述（RSC Payload）** 流式发给浏览器，**解析库 JS 永远留在服务器（浏览器 0KB！）**。只有叶子节点 `<LikeButton />`（标记 `'use client'`）的 2KB 交互 JS 被下载并水合！
 - **关键流向与高亮**：底部总结一句：“SSR 优化的是**首屏有画面（HTML）**，RSC 优化的是**浏览器别下载和执行用不着的 JS（Bundle 体积）**。”
 
 </DiagramSlot>
@@ -191,4 +191,4 @@ Next.js App Router 默认所有组件都是**服务端组件（RSC）**。只有
 
 ---
 
-> **上一篇**：[React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber) ｜ **下一篇**：[Jetpack Compose 入门：类比 React/Vue 吃透声明式移动端 UI](/08-frontend-mobile/09-jetpack-compose-basics)
+> **上一篇**：[React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber) ｜ **下一篇**：[Kotlin 极速入门（为 Compose 铺路）](/08-frontend-mobile/08-kotlin-basics-for-compose)

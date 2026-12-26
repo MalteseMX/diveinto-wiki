@@ -5,7 +5,7 @@ description: 全站压轴综合系统设计篇：彻底解剖 Redis ZSet 复合 
 
 # 亿级实时排行榜、百万行异步导出防 OOM 与企业级 AI RAG 知识库全栈大一统架构
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：这是全站知识的大熔炉！建议先读完 [Redis 数据结构](/04-databases-nosql-analytics/redis/01-data-structures-and-io)、[pgvector 混合检索](/03-databases-relational/pgvector/03-hybrid-search-and-rag)、[Temporal 持久化工作流](/06-rpc-distributed/08-temporal-durable-execution) 以及 [可观测性三支柱](/07-cloud-native/ecosystem/04-observability-pillars)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：这是全站知识的大熔炉！建议先读完 [Redis 数据结构](/04-databases-nosql-analytics/redis/01-data-structures-and-io)、[pgvector 混合检索](/03-databases-relational/pgvector/03-hybrid-search-and-rag)、[Temporal 持久化工作流](/06-rpc-distributed/08-temporal-durable-execution) 以及 [可观测性三支柱](/07-cloud-native/ecosystem/04-observability-pillars)
 > **核心内容**：
 > - 用 Redis `ZSet` 做排行榜时，**“同分按先到先排”** 怎么编码复合分数？为什么把 13 位毫秒时间戳塞进 `double` 会直接酿成**精度被吞、排名乱跳**的经典暗坑？**亿级用户**又该如何用 **Score 分段统计桶** 破局？
 > - 业务方导出 **100 万行订单 Excel** 时，为什么同步接口一定会 **OOMKilled + 504 超时**？如何靠 **任务合并防狂点 + 主键游标流式查库（消灭 `OFFSET 1000000`）+ 流式 CSV/SXSSF 分块直传 S3/OSS + 预签名链接** 做到只占 50MB 内存稳如泰山？
@@ -15,7 +15,7 @@ description: 全站压轴综合系统设计篇：彻底解剖 Redis ZSet 复合 
 
 如果前面的章节是帮你练好“刀枪剑戟”每一件单兵武器，这一篇就是真正上战场打的一场 **“海陆空联合作战”**。
 
-在当代一线大厂 3～全栈工程/后端终面里，面试官最喜欢把下面三类 **“看似平常、一上手就炸穿生产”** 的真实业务摆在桌上：
+在当代一线大厂 全栈/后端终面里，面试官最喜欢把下面三类 **“看似平常、一上手就炸穿生产”** 的真实业务摆在桌上：
 1. **亿级实时排行榜**（游戏天梯榜、直播打赏榜、步数榜）——考你对 **内存结构精度边界** 和 **海量数据近似/分桶拆分** 的掌控；
 2. **百万行数据异步导出**（财务报表、订单明细、运营对账）——考你对 **流式处理、深分页灾难、对象存储解耦与防 OOM 工程习惯** 的底蕴；
 3. **企业级 AI RAG 知识库全栈平台**——考你能不能把 **传统云原生后端、混合检索数据库、权限安全红线、SSE 流式网关与现代前端交互** 严丝合缝地焊接成一整套可观测、可计费、不泄密的现代全栈系统！
@@ -355,7 +355,7 @@ async function askRAG(question: string, token: string, onDelta: (text: string) =
 
 ---
 
-## 5. 选型权衡（Trade-off）与 进阶实战终局视角
+## 5. 选型权衡（Trade-off）与进阶实战终局视角
 
 | 场景 | 轻量级起步方案 | 大规模 / 企业级终极方案 | 进阶实战核心取舍点 |
 | --- | --- | --- | --- |

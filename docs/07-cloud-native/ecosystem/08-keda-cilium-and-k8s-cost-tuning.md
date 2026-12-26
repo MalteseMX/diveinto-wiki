@@ -5,7 +5,7 @@ description: 超越基础 Deployment/HPA：讲透如何用 KEDA 按消息积压�
 
 # KEDA 事件驱动扩缩容、Cilium eBPF 网络与 K8s 成本调优
 
-> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读《Kubernetes 核心架构与网络》《Prometheus 监控与可观测性》
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [K8s 网络与 Service](/07-cloud-native/k8s/03-networking-service-ingress)、[调度、零宕机与排障](/07-cloud-native/k8s/04-scheduling-zero-downtime-debug) 与 [可观测三大支柱](/07-cloud-native/ecosystem/04-observability-pillars)
 > **核心内容**：
 > 1. 为什么原生 **HPA（按 CPU/内存扩缩容）** 在消息队列消费、定时批处理和突发流量场景下经常“反应迟钝甚至缩不回去”；
 > 2. **KEDA** 是怎么直连 Kafka/Redis/SQS/Prometheus 指标，做到**有积压秒级扩容、没任务缩容到 0** 的；
@@ -71,6 +71,36 @@ spec:
 - **Socket 层直连绕行**：本机 Pod 调另一个 Service 时，甚至在 TCP `connect()` 阶段就直接把目标 IP 改成真实 Pod IP，连内核协议栈里的 NAT 转发路径都省掉了。
 - **Hubble 可观测性**：所有 L3/L4/L7 网络流、DNS 解析延迟、被策略丢弃的包都会实时上报，一句命令就能看清“是谁拦截了我的请求”。
 
+```yaml
+# Cilium L7 网络策略示例：仅允许 order-svc 调 payment-svc 的 POST /api/pay
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-order-to-pay
+spec:
+  endpointSelector:
+    matchLabels:
+      app: payment-svc
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: order-svc
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "POST"
+                path: "/api/pay"
+```
+
+```bash
+# 用 Hubble 实时抓被策略丢弃的包（排障神器，不用再盲翻 iptables！）
+hubble observe --namespace prod --verdict DROPPED --follow
+hubble observe --to-pod prod/payment-svc --http-status 500
+```
+
 <DiagramSlot
   id="cn-cilium-02-ebpf-datapath"
   title="传统 iptables O(N) 转发路径 vs Cilium eBPF O(1) Socket 直连对比"
@@ -96,6 +126,42 @@ spec:
 3. **节点池分层 + Spot/竞价实例**：无状态计算、离线批处理、CI Runner 放到便宜 60%~80% 的 Spot/抢占式实例上，配合 `PodDisruptionBudget (PDB)` 与多可用区打散保证高可用。
 4. **Karpenter 替代传统 Cluster Autoscaler**：按等待调度 Pod 的实际碎片规格动态选择最划算的机型（Bin-packing 装箱），几秒钟拉起新节点，并在低谷自动合并空余节点省钱。
 
+```yaml
+# Karpenter NodePool 示例：混用 Spot + 按需实例，空余节点自动回收
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default-pool
+spec:
+  template:
+    spec:
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["spot", "on-demand"]
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: ["c6i.xlarge", "c6i.2xlarge", "m6i.xlarge"]
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 60s
+```
+
+```bash
+# 查看 VPA 推荐模式建议（updateMode: "Off" 只出建议不重启 Pod）
+kubectl describe vpa order-svc-vpa -n prod
+# Recommendation:
+#   Container Recommendations:
+#     Container Name: order-svc
+#     Lower Bound:  { cpu: 150m, memory: 256Mi }
+#     Target:       { cpu: 320m, memory: 512Mi }   # <-- 按此校正 requests，常可立降 40~60% 账单
+#     Upper Bound:  { cpu: 900m, memory: 1Gi }
+```
+
 <DiagramSlot
   id="cn-cost-03-request-limit-binpack"
   title="K8s 资源过度申请造成的算力碎片 vs Bin-packing 合理装箱"
@@ -107,7 +173,7 @@ spec:
 - **关键流向与高亮**：左侧标红“真实利用率 20%，调度器误以为已满”，右侧标绿“利用率 80%，兼顾弹性与成本”。
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡与生产实战视角
 
 - **KEDA vs 原生 HPA**：单纯无状态 Web/API 接口（CPU 曲线和 QPS 强正相关）用原生 HPA 足够；异步队列消费、定时批处理、AI 推理 GPU 按队列缩容到 0，闭眼上 **KEDA**。
 - **Cilium vs Calico**：中小型集群（< 500 节点）Calico 足够稳定且团队心智熟；大规模集群、高安全性（L7 网络策略、WireGuard 透明加密）、想彻底摆脱 `iptables` 瓶颈与获得 Hubble 观测能力，首选 **Cilium**（确认节点内核 >= 5.10 体验最佳）。

@@ -5,7 +5,7 @@ description: 一次性打通后端工程三大高频失分重灾区：Spring Sec
 
 # 后端安全过滤链、三大语言 ORM 避坑与数据库版本化迁移实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [现代 Web 安全与实用密码学](/01-cs-fundamentals/10-web-security-and-crypto)、[Spring Boot 3 与 Web MVC 全链路](/02-backend/java/11-springboot3-mvc-and-mybatis) 与 [PostgreSQL 架构与堆表](/03-databases-relational/postgresql/01-why-pg-and-heap-table)；零基础读者也可按本文生活类比顺畅读懂全貌
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [现代 Web 安全与实用密码学](/01-cs-fundamentals/10-web-security-and-crypto)、[Spring Boot 3 与 Web MVC 全链路](/02-backend/java/11-springboot3-mvc-and-mybatis) 与 [PostgreSQL 架构与堆表](/03-databases-relational/postgresql/01-why-pg-and-heap-table)；零基础读者也可按本文生活类比顺畅读懂全貌
 > **核心内容**：
 > - 一个带着 JWT 的请求进入 Spring Boot 3 后，究竟如何穿过 **`DelegatingFilterProxy → FilterChainProxy → SecurityFilterChain`**？为什么 `@RestControllerAdvice` 抓不住 `401`、异步线程池会串号泄露别人的登录态？
 > - 为什么几乎所有团队都在 **“ORM 写得爽”和“SQL 跑得稳”** 之间反复踩坑？一次看透 Java（`JPA/Hibernate` vs `MyBatis` vs `jOOQ`）、Go（`GORM` vs `sqlc`）、TS（`Prisma` vs `Drizzle`）三大生态的底层机制与血泪陷阱。
@@ -204,7 +204,7 @@ ORM（Object-Relational Mapping，对象关系映射）的初衷极其美好：*
 
 先看懂 Hibernate 的“心跳发动机”——**Entity 四态机与持久化上下文（Persistence Context）**：
 - **`Transient`（瞬时态）**：刚 `new Order()` 出来的普通 Java 对象，数据库和 Session 都不知道它。
-- **`Persistent`（托管态）**：一旦 `repo.save(order)` 或 `findById()` 查出来，Hibernate 会把它放进**一级缓存（EntityManager，生命周期仅限当前事务）**并留一份快照。**神奇的脏检查（Dirty Checking）**就在这里：你在事务里只写了一句 `order.setStatus("PAID");`，哪怕没调用 `save()`，事务提交时 Hibernate 会自动比对对象和快照，偷偷帮你发出一条 `UPDATE orders SET status = 'PAID' WHERE id = ?`！
+- **`Persistent`（托管态）**：一旦 `repo.save(order)` 或 `findById()` 查出来，Hibernate 会把它放进**一级缓存（EntityManager，生命周期仅限当前事务）** 并留一份快照。**神奇的脏检查（Dirty Checking）** 就在这里：你在事务里只写了一句 `order.setStatus("PAID");`，哪怕没调用 `save()`，事务提交时 Hibernate 会自动比对对象和快照，偷偷帮你发出一条 `UPDATE orders SET status = 'PAID' WHERE id = ?`！
 - **`Detached`（游离态）**：事务结束或 `EntityManager` 关闭后，对象还在内存里，但已经脱离托管——修改它不会再同步回库。
 - **`Removed`（删除态）**：标记删除，等 Flush 时发出 `DELETE`。
 
@@ -379,7 +379,7 @@ LIMIT sqlc.arg(page_size);
 
 ---
 
-## 5. 选型权衡（Trade-off）与 进阶实战架构视角
+## 5. 选型权衡（Trade-off）与进阶实战架构视角
 
 当团队从 3 人长到 100 人，你的技术决策往往不再纠结“哪个框架更好用”，而是权衡**团队心智成本、故障爆炸半径与演进弹性**：
 
@@ -388,7 +388,7 @@ LIMIT sqlc.arg(page_size);
 2. **网关鉴权 vs 服务内 Spring Security 的职责切分**：
    50 个微服务不可能每个都在本地重写一套复杂的 OAuth2 / 限流 / 黑名单验签。现代大厂主流模式是：**API 网关（如 Envoy/APISIX，见 [现代云原生网关](/07-cloud-native/ecosystem/01-nginx-envoy-apisix)）统一完成外网 TLS 终止、JWT 签名校验与吊销检查**，向内网透传受信任的轻量身份头（或配合 [Istio 服务网格 mTLS](/07-cloud-native/ecosystem/02-istio-service-mesh) 防内网伪造）；而每个微服务内部的 Spring Security 依然保留——退居二线专注**细粒度业务权限与资源归属校验（防越权 IDOR）**，形成纵深防御！
 3. **迁移工具与 GitOps / 多租户隔离**：
-   在 SaaS 多租户架构（一租户一 Schema / 多库）下，盲目靠应用启动时跑迁移会把启动耗时拉到几十分钟。需要独立迁移执行器配合并发度限流，并通过**向后兼容检查（Schema Linter，如 Squawk / Atlas）**在 PR 阶段自动拦截 `DROP COLUMN`、无默认值 `NOT NULL`、非并发建索引等危险操作——把人治彻底升级为自动化卡点！
+   在 SaaS 多租户架构（一租户一 Schema / 多库）下，盲目靠应用启动时跑迁移会把启动耗时拉到几十分钟。需要独立迁移执行器配合并发度限流，并通过**向后兼容检查（Schema Linter，如 Squawk / Atlas）** 在 PR 阶段自动拦截 `DROP COLUMN`、无默认值 `NOT NULL`、非并发建索引等危险操作——把人治彻底升级为自动化卡点！
 
 ---
 

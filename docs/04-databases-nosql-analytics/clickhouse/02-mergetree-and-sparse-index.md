@@ -5,7 +5,7 @@ description: 深度拆解 ClickHouse 灵魂引擎 MergeTree 的磁盘目录结�
 
 # MergeTree 引擎家族、主键稀疏索引与物化视图实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 OLTP vs OLAP 与列式引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 OLTP vs OLAP 与列式引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine)
 > **核心内容**：
 > - ClickHouse 的 **`MergeTree`** 为什么名字里带个 **`Merge`（合并）**？它跟 LSM-Tree、以及刚学的 Lucene Segment 有什么神奇的血缘关系？
 > - **100 亿行数据**，MySQL 的 B+ 树索引要占好几十 GB 内存，而 ClickHouse 的 **`primary.idx` 稀疏索引** 竟然只需要区区 **`~20 MB`** 就能全放进内存、秒级跳过 99.9% 的数据！怎么做到的？
@@ -286,7 +286,7 @@ GROUP BY stat_date, channel;
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 1. **稀疏索引 vs B+ 树 vs 倒排索引**：没有绝对王者，只有完美匹配——
    - **B+ 树（MySQL）**：精准定位到**某 1 行**，适合高并发点查与单行事务改删，代价是索引极大、随机写入慢；
@@ -315,4 +315,4 @@ GROUP BY stat_date, channel;
 
 ---
 
-**下一篇预告**：懂了原理还不够，真正上生产后，ClickHouse 是一个**“用对了封神，用错了分分钟炸库”**的硬汉数据库！高频小批量 `INSERT` 触发 **`Too many parts` 拒写**、`ReplacingMergeTree` 查出重复鬼影、**`ALTER UPDATE` 写放大灾难**、以及 **右表全塞内存的 `JOIN` OOM**——请进入收官之作 [03 ClickHouse 生产五大红线事故与防炸库实战](/04-databases-nosql-analytics/clickhouse/03-production-pitfalls)！
+**下一篇预告**：懂了原理还不够，真正上生产后，ClickHouse 是一个 **“用对了封神，用错了分分钟炸库”** 的硬汉数据库！高频小批量 `INSERT` 触发 **`Too many parts` 拒写**、`ReplacingMergeTree` 查出重复鬼影、**`ALTER UPDATE` 写放大灾难**、以及 **右表全塞内存的 `JOIN` OOM**——请进入收官之作 [03 ClickHouse 生产五大红线事故与防炸库实战](/04-databases-nosql-analytics/clickhouse/03-production-pitfalls)！

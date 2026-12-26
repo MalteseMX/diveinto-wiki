@@ -5,7 +5,7 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 
 # 文件系统、磁盘 I/O 与 io_uring：为什么数据库敢说数据已经落盘？
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读《虚拟内存、PageCache 与零拷贝》《从阻塞 BIO 到 epoll》
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Linux 基础与常用命令](/01-cs-fundamentals/04-linux-essentials-and-commands)、[虚拟内存、PageCache 与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy) 与 [从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll)
 > **核心内容**：
 > 1. 文件名根本不是文件的本体——`inode`、目录项（`dentry`）与磁盘数据块是怎么协作找到你那 1KB 数据的；
 > 2. 为什么调了 `write()` 返回成功，拔掉电源数据还是丢了？`PageCache`、`fsync`、`fdatasync` 与 `O_DIRECT` 各自在干什么；
@@ -28,7 +28,7 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 1. **文件长大怎么办？** 你往文件 A 里追加 1 个字节，它后面已经紧挨着文件 B 了，难道把后面 900GB 的文件全部往后挪？
 2. **文件删除留下碎片怎么办？** 文件 B 删掉后留下 6 个空块，新来的文件 C 需要 7 个块，明明有空位却塞不下。
 
-为了解决“不连续也能拼成一个文件”，现代文件系统（如 Linux 默认的 `ext4`、`XFS`）把**“文件名”**和**“文件元信息与数据位置”**彻底拆开，重新发明了 **`inode`（Index Node，索引节点）**：
+为了解决“不连续也能拼成一个文件”，现代文件系统（如 Linux 默认的 `ext4`、`XFS`）把 **“文件名”** 和 **“文件元信息与数据位置”** 彻底拆开，重新发明了 **`inode`（Index Node，索引节点）**：
 
 - **目录项（dentry）**：只是一张极小的映射表——`文件名 -> inode 编号`（比如 `order.log -> #1048576`）。这就是为什么重命名文件（`mv`）在同一分区内几乎是瞬时完成的，因为只改了映射表，没搬数据！
 - **`inode`**：存放文件的真正身份证信息——权限、属主、大小、时间戳、硬链接计数，以及**数据块指针**（在 ext4 中叫 Extent 树：用 `[逻辑偏移, 物理起始块, 连续块数]` 表达连续区间，比老式三级间接块高效得多）。
@@ -52,7 +52,11 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 默认情况下，你调用 `read()` / `write()` 走的是 **Buffered I/O（缓冲 I/O）**：
 
 - **读路径**：先看内核 `PageCache`（以 4KB 页为单位缓存热点文件）里有没有。命中直接拷贝给用户态（微秒级）；未命中则触发缺页/磁盘读，顺带做**预读（Read-Ahead）**，把相邻数据也拉进缓存。
-- **写路径**：先把数据拷贝进 `PageCache`，将对应的页标为 **Dirty Page（脏页）**，然后 `write()` **立刻返回成功**！真正的落盘由内核后台 `flush` 线程按策略异步刷出（例如脏页占比达到 `vm.dirty_background_ratio` 或驻留超过 `vm.dirty_expire_centisecs`）。
+- **写路径**：先把数据拷贝进 `PageCache`，将对应的页标为 **Dirty Page（脏页）**，然后 `write()` **立刻返回成功**！真正的落盘由内核后台 `flush` 线程按策略异步刷出，Linux 常见默认值如下：
+  - `vm.dirty_background_ratio = 10`（脏页占可用内存 10% 时，后台线程悄悄开始异步刷盘，业务不阻塞）；
+  - `vm.dirty_ratio = 20`（脏页涨到 20% 时，**强行阻塞业务写线程**同步刷盘，引发线上毛刺！）；
+  - `vm.dirty_expire_centisecs = 3000`（脏页驻留满 30 秒必被后台刷出）。
+  - 数据库/高吞吐日志节点常调低比例或改用字节上限（如 `vm.dirty_background_bytes = 64MB`、`vm.dirty_bytes = 256MB`），把一次大抖动拆成小步持续平稳刷盘。
 
 这对普通日志、配置文件、静态资源是神级优化；但对 **MySQL InnoDB、PostgreSQL、RocksDB** 这类数据库，却会引发两个致命问题：
 1. **双重缓存（Double Buffering）**：数据库自己已经有 `Buffer Pool`（动辄占 70% 内存），内核又在 `PageCache` 里存一份一模一样的数据页，白白浪费内存。
@@ -86,13 +90,18 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 | 每次提交 `fdatasync()` + 组提交 | 0（单笔确认不丢） | 中高（靠批处理） | MySQL `innodb_flush_log_at_trx_commit=1` |
 | `O_DIRECT` + `O_DSYNC` | 0（绕过 PageCache） | 取决于 SSD 延迟 | 高安全要求 WAL / 存储引擎 |
 
+> **关键区分：`O_DSYNC` vs `O_SYNC` 与 `ext4` vs `XFS`**
+> - **`O_SYNC`**：每次 `write` 都强刷数据 **+** 全部元数据（含访问/修改时间戳），每次多 1 次随机元数据 I/O；**`O_DSYNC`** 只强刷数据及“读回数据所必需的元数据”（如文件大小变更），性能明显更好。
+> - **`ext4` vs `XFS`**：`ext4` 是通用默认稳妥选择，单文件上限 16TB；**`XFS`** 在大文件并发追加写、高核数扩展性和快速删除超大文件上更强，生产上大吞吐 **MySQL / ClickHouse / Kafka / Prometheus** 数据盘普遍优先选 `XFS`（注意 `XFS` 不支持在线缩小分区）。
+> - **术语补注**：`ext4 Journal` 是文件系统给元数据变更记的小账本（防断电文件目录损坏）；`FUA`（Force Unit Access）指令强迫硬盘跳过自身 DRAM 写缓存直落闪存颗粒；`seccomp` 是 Linux 容器限制进程能调用哪些系统调用的安全白名单。
+
 ### 2.3 为什么 SSD 怕随机小写入？写放大（Write Amplification）
 
 机械硬盘（HDD）怕随机 I/O 是因为磁头要寻道；固态硬盘（SSD）没有机械臂，按理说随机读写都快，但它有个物理怪癖：**可以按页（Page，如 4KB/16KB）读和写，却只能按块（Block，如 2MB/4MB）擦除，而且写入前必须先擦除！**
 
-当你修改 SSD 上一个 4KB 页时，SSD 内部的 **FTL（闪存转换层）** 只能把新数据写到另一个空白页，把旧页标为失效。等空白块快用完了，SSD 后台做 **GC（垃圾回收）**：把一个快满的块里还有效的数据读出来搬到别处，再把整个块擦除。这就导致**“应用层只写了 1GB，闪存颗粒实际被写入了 3GB~10GB”**——这就是**写放大（Write Amplification）**。
+当你修改 SSD 上一个 4KB 页时，SSD 内部的 **FTL（闪存转换层）** 只能把新数据写到另一个空白页，把旧页标为失效。等空白块快用完了，SSD 后台做 **GC（垃圾回收）**：把一个快满的块里还有效的数据读出来搬到别处，再把整个块擦除。这就导致 **“应用层只写了 1GB，闪存颗粒实际被写入了 3GB~10GB”**——这就是**写放大（Write Amplification）**。
 
-如果业务频繁做随机 4KB 原地修改，SSD 寿命骤降且延迟毛刺暴增。所以现代存储引擎（RocksDB、ClickHouse、Kafka）几乎都在往**顺序追加写（Append-Only / LSM-Tree）**靠拢，把随机修改变成连续的大块顺序写。
+如果业务频繁做随机 4KB 原地修改，SSD 寿命骤降且延迟毛刺暴增。所以现代存储引擎（RocksDB、ClickHouse、Kafka）几乎都在往**顺序追加写（Append-Only / LSM-Tree）** 靠拢，把随机修改变成连续的大块顺序写。
 
 ### 2.4 为什么 `epoll` 救不了磁盘 I/O，而 `io_uring` 可以？
 
@@ -125,9 +134,21 @@ Linux 5.1 引入的 **`io_uring`** 彻底换了思路：在用户态和内核态
    - **排查**：`df -i` 查看各分区 inode 使用率。防范方式是避免在单目录平铺百万级小图或小缓存文件，改用对象存储（S3/OSS）或二级哈希目录。
 3. **线上突然卡死、`load average` 飙到 50，但 CPU 使用率只有 5%！**
    - **根因**：大量线程卡在 `D` 状态等磁盘 I/O（常见于日志爆刷触发 `PageCache` 脏页同步回收、或硬盘出现坏道/云盘 IOPS 打满）。
-   - **排查**：`iostat -xz 1` 重点盯住 `%util`、`await`（单次 I/O 平均等待毫秒数）和 `r/s, w/s`；再用 `iotop -o` 揪出打满磁盘的罪魁进程。
+   - **排查**：`iostat -xz 1` 重点盯住 `%util`、`await`（单次 I/O 平均等待毫秒数）、`aqu-sz`（平均排队深度）和 `r/s, w/s`；再用 `iotop -o` 揪出打满磁盘的罪魁进程。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+```bash
+# 真实 iostat -xz 1 关键列解读（NVMe 盘正常延迟 < 1ms，SATA SSD < 5ms）
+Device   r/s    w/s    rkB/s    wkB/s  aqu-sz  await  %util
+nvme0n1  120  18400   1920.0 294400.0   28.4   1.52  96.80
+# 解读：w/s 达 1.84 万次写/秒且 %util≈97%、aqu-sz=28 → 写入已逼近饱和！
+# 注：高并发 NVMe 盘即使 %util=100% 也不一定慢，必须结合 await 和业务 P99 判断是否真阻塞。
+
+# 用 fio 压测 4KB 随机写 IOPS 与 io_uring 引擎对比
+fio --name=randwrite --filename=/data/test.bin --size=4G --bs=4k \
+    --rw=randwrite --ioengine=io_uring --iodepth=64 --direct=1 --runtime=30
+```
+
+## 4. 选型权衡与生产实战视角
 
 - **什么时候用 `Buffered I/O`？** 读多写少、热点集中、业务容忍依赖操作系统做统一内存调度（如 Kafka、静态资源服务器、普通日志）。
 - **什么时候用 `O_DIRECT`？** 自研/成熟存储引擎自带精细化缓存淘汰策略（LRU/Clock），并且需要严格把控 P99 尾延迟不被内核脏页刷新搅局（如 MySQL、PostgreSQL 可配置、RocksDB）。

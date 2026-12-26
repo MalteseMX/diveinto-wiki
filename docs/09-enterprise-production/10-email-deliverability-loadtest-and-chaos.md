@@ -5,7 +5,7 @@ description: 讲透为什么自建邮件服务器发验证码 99% 进垃圾箱�
 
 # 企业级邮件工程（SPF / DKIM / DMARC）、全栈性能压测（k6 / Locust）与混沌工程
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先阅读 [网络最底层启蒙（IP/NAT/DNS）](/01-cs-fundamentals/03-network-basics-ip-nat-dns)、[企业级上线与线上救火 SOP](/09-enterprise-production/06-release-sre-and-incident) 与 [可观测性三支柱](/07-cloud-native/ecosystem/04-observability-pillars)。
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先阅读 [网络最底层启蒙（IP/NAT/DNS）](/01-cs-fundamentals/03-network-basics-ip-nat-dns)、[企业级上线与线上救火 SOP](/09-enterprise-production/06-release-sre-and-incident) 与 [可观测性三支柱](/07-cloud-native/ecosystem/04-observability-pillars)。
 > **核心内容**：
 > 1. 为什么自己在云服务器上装个 Postfix 发注册验证码 **99% 会被 Gmail/QQ 邮箱直接扔进垃圾箱甚至拒收**？彻底看懂 **`SPF` + `DKIM` + `DMARC`** 三条 DNS 记录怎么给邮件装上防伪钢印，以及事务/营销子域名隔离、IP 预热和投诉率熔断红线。
 > 2. 怎么用 **`k6` / `Locust` / `JMeter`** 设计真正有效的四种压测（基准 / 负载 / 压力 / 浸泡抓内存泄漏！），尤其是大厂面试高频杀招——为什么 **封闭模型（VU）的“协调遗漏（Coordinated Omission）”会把 1000ms 的 P99 延迟撒谎美化成 80ms**，以及怎么定位真实容量拐点。
@@ -312,7 +312,7 @@ spec:
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 能力模块 | 小型初创/MVP 最优解 | 中大型成长期/一线大厂标配 | 关键代价与边界 |
 | --- | --- | --- | --- |

@@ -386,7 +386,7 @@ GET /_nodes/stats/indices/fielddata?fields=*&human
 ### 踩坑 5：对不需要打分和位置匹配的字段，浪费空间存 `norms` 与 `positions`
 很多纯用于搜索过滤或日志关键词检索的字段（比如某个 `tags_text`），其实不需要根据字段长度归一化打分（关掉 `norms: false`），也不需要查短语相邻匹配（`index_options: "docs"`），能狠狠省下 **15%~30%** 的倒排索引体积！
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 既然倒排索引和 Lucene 这么强，**能不能把 MySQL 扔掉，所有业务数据全存进 Elasticsearch？**
 **绝对不行！** 进阶实战看懂技术选型，核心在于一眼看穿它用什么“代价”换来了“快”：

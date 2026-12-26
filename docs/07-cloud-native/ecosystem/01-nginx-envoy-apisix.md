@@ -5,7 +5,7 @@ description: 从经典的 Master + Worker 多进程与 epoll 心脏讲起，亲�
 
 # 从 Nginx 到现代云原生网关 Envoy / APISIX：架构原理、动态热更新与七层流量治理
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [03 从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) 与 [04 TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [03 从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) 与 [04 TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)
 > **核心内容**：
 > - Nginx 凭什么用寥寥几 MB 内存扛住几十万并发连接？`Master + Worker`、反向代理、负载均衡与限流底层分别怎么运转？
 > - 为什么接入 **AI 大模型流式输出（SSE）** 时，Nginx 默认配置会把“打字机效果”硬生生憋成“卡死 10 秒后整段吐出”？怎么一行配置根治？
@@ -227,7 +227,7 @@ Envoy 最伟大的发明不是 C++ 性能，而是标准化了 **`xDS`（各种 
 
 </DiagramSlot>
 
-除了 `xDS`，Envoy 还有三项让 进阶实战直呼“真香”的生产级原生超能力：
+除了 `xDS`，Envoy 还有三项让进阶实战直呼“真香”的生产级原生超能力：
 - **原生 HTTP/2、HTTP/3 与 gRPC L7 负载均衡**：理解每一条 RPC Frame 边界，把同一条 HTTP/2 长连接里的多个并发请求均匀打散到不同后端 Pod！
 - **流量镜像（Traffic Mirroring / Shadowing）**：在线把真实生产流量复制一份异步发给测试环境 v2 版本，用户拿到的依然是稳定的 v1 响应，而你的新版本已经在零风险下承受了真实流量洗礼！
 - **主动异常节点摘除（Outlier Detection）**：类似熔断器，发现某台 Pod 连续 5 次返回 5xx，立刻将其临时踢出负载池 30 秒，比被动重试聪明得多。
@@ -320,9 +320,9 @@ Envoy 最伟大的发明不是 C++ 性能，而是标准化了 **`xDS`（各种 
 
 ---
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
-走到 3~架构进阶架构视角，面试官绝不会只问“Nginx 怎么配反向代理”，而是会甩出一张业务版图问你：**“我们公司有 Java、Go、Python 服务，部署在 K8s 上，还有 AI 大模型接口——网关选 Nginx、Envoy、APISIX、Kong 还是 Spring Cloud Gateway？为什么？”**
+走到架构进阶视角，面试官绝不会只问“Nginx 怎么配反向代理”，而是会甩出一张业务版图问你：**“我们公司有 Java、Go、Python 服务，部署在 K8s 上，还有 AI 大模型接口——网关选 Nginx、Envoy、APISIX、Kong 还是 Spring Cloud Gateway？为什么？”**
 
 ### 5.1 现代主流网关全景横向选型表
 
@@ -340,7 +340,7 @@ Envoy 最伟大的发明不是 C++ 性能，而是标准化了 **`xDS`（各种 
 
 ### 5.2 真实大厂常用的“分层双网关”最佳实践
 
-记住：**资深架构师从不迷信“一个网关打天下”**，大厂往往把**南北向流量（外部用户 ↔ 集群）**和**东西向流量（微服务 ↔ 微服务）**拆成清晰的分层：
+记住：**资深架构师从不迷信“一个网关打天下”**，大厂往往把**南北向流量（外部用户 ↔ 集群）** 和**东西向流量（微服务 ↔ 微服务）** 拆成清晰的分层：
 
 <DiagramSlot
   id="cn-gw-06-layered-gateway-topology"
@@ -373,7 +373,7 @@ Envoy 最伟大的发明不是 C++ 性能，而是标准化了 **`xDS`（各种 
 > 回答主线：直击本质——**Nginx 默认开启 `proxy_buffering on`**。它本意是让后端快点写完释放连接，但 SSE 每次吐的 Token 很小，缓冲区没攒满就不往浏览器发。排查时先直连后端 `curl -N` 确认后端确实在逐字吐，再定位到代理层，立刻关掉 `proxy_buffering off;`、`proxy_cache off;`、`gzip off;`，调大 `proxy_read_timeout` 防长思考断连，或者后端统一返回 `X-Accel-Buffering: no` 响应头。顺带提一句前端也要注意 Nginx 前面的 CDN / SLB 是不是也有响应缓冲！
 
 **第 3 问（进阶原理追问）：既然 Nginx 这么强，为什么你们后面上 K8s 了还要换成 Envoy 或者 APISIX？`nginx -s reload` 不是号称“优雅重载、不丢请求”吗？**
-> 回答主线：明确区分**“优雅”是有前提的**。在短连接为主的静态时代确实优雅；但 K8s 高频弹性伸缩和灰度发版下，改一条路由或变一个 Pod IP 都要全量重写 `nginx.conf` 并 `reload`。Master 会 fork 新 Worker 并让老 Worker 优雅退出，**可一旦在线有大量 WebSocket、gRPC、SSE 长连接，老 Worker 根本退不掉！** 高频 `reload` 下多代 Worker 叠在一起吃爆内存触发 OOM，硬配 `worker_shutdown_timeout` 又会周期性掐断用户连接。叠加开源 Nginx 启动期缓存 DNS、只能被动健康检查、写插件门槛高等短板，所以必须换用“**配置在内存里增量热切换、0 次 reload**”的现代云原生网关。
+> 回答主线：明确区分 **“优雅”是有前提的**。在短连接为主的静态时代确实优雅；但 K8s 高频弹性伸缩和灰度发版下，改一条路由或变一个 Pod IP 都要全量重写 `nginx.conf` 并 `reload`。Master 会 fork 新 Worker 并让老 Worker 优雅退出，**可一旦在线有大量 WebSocket、gRPC、SSE 长连接，老 Worker 根本退不掉！** 高频 `reload` 下多代 Worker 叠在一起吃爆内存触发 OOM，硬配 `worker_shutdown_timeout` 又会周期性掐断用户连接。叠加开源 Nginx 启动期缓存 DNS、只能被动健康检查、写插件门槛高等短板，所以必须换用“**配置在内存里增量热切换、0 次 reload**”的现代云原生网关。
 
 **第 4 问（深水区对比）：那 Envoy 和 APISIX 分别怎么做到“0 reload”？如果让你选，你会怎么拍板？**
 > 回答主线：拆开讲底层机制的差异——**`Envoy`** 是 C++ 多线程无锁架构，靠基于 gRPC 双向流的 **`xDS`（LDS/RDS/CDS/EDS/SDS + ADS 聚合防错序）** 把变更毫秒级推进内存做原子切换，原生 HTTP/2、HTTP/3、gRPC L7 均衡、流量镜像和异常摘除极其强悍，更适合作为 **Service Mesh 数据面** 或标准化 **`Gateway API` 底座**；**`APISIX`** 保留了 Nginx/OpenResty 高性能躯壳，把动态大脑交给 **`etcd` Watch** 毫秒级下发，配合 **`lua-resty-radixtree` 基数树（`O(路径长度)`）** 做到 10 万路由微秒级匹配，还能热插拔多语言/AI Token 限流插件，对希望快速落地统一业务 API 网关的多语言团队更友好（同时客观指出标准模式多了一套 `etcd` 运维成本）。如果是纯中小 Java 团队不涉及多语言，才退一步考虑 Spring Cloud Gateway。

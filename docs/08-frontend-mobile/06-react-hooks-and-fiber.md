@@ -5,10 +5,10 @@ description: 面向后端转全栈的精炼指南：用 MVCC 快照与协程时�
 
 # React 18/19 校招核心：Hooks 闭包陷阱、虚拟 DOM 与 Fiber
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[现代 JS/TS 核心](/08-frontend-mobile/04-modern-js-ts-and-vite)（强烈建议对比阅读 [Vue 3 校招核心](/08-frontend-mobile/05-vue3-essentials)）
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[现代 JS/TS 核心](/08-frontend-mobile/04-modern-js-ts-and-vite)（强烈建议对比阅读 [Vue 3 校招核心](/08-frontend-mobile/05-vue3-essentials)）
 > **核心内容**：
 > 1. React 核心公式 `UI = f(state)` 与 Vue 自动响应式有什么根本差异（“快照不可变”心智）。
-> 2. 面试最爱考的 `useEffect` **过时闭包陷阱（Stale Closure）**怎么产生的、怎么优雅修好。
+> 2. 面试最爱考的 `useEffect` **过时闭包陷阱（Stale Closure）** 怎么产生的、怎么优雅修好。
 > 3. `useState` 批处理、`useRef` 与 `useMemo/useCallback` 的真实使用边界，以及 React 19 省掉了哪些模板代码。
 > 4. 虚拟 DOM Diff 三原则，以及为什么 **Fiber 链表架构 + 时间切片**能让 10 万个节点更新时不卡死输入框。
 

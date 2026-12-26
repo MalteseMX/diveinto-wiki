@@ -5,7 +5,7 @@ description: 从生成器 yield 一路推演到 async/await、SelectorEventLoop/
 
 # asyncio 异步事件循环底层与现代 FastAPI 高并发工程实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) 与 [GIL 深度剖析](/02-backend/python/05-gil-and-concurrency)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) 与 [GIL 深度剖析](/02-backend/python/05-gil-and-concurrency)
 > **核心内容**：
 > - `async def` 到底返回了一个什么东西？为什么你只写 `coro = fetch()`，里面一行代码都不会执行？
 > - 只有 **1 个线程**的 `asyncio` 事件循环，凭什么能同时扛住上万个 HTTP / WebSocket / 大模型 SSE 长连接？`uvloop` 又比默认事件循环快在哪里？
@@ -377,4 +377,4 @@ async def chat_stream(
 
 ---
 
-**下一篇（板块 02 终篇）直达**：[Java vs Go vs Python 终极横向对比：并发、GC、工程维护与现代微服务选型](/02-backend/language-comparison)——站在 架构视角高度，把后端三剑客一次排兵布阵讲彻底！
+**下一篇（板块 02 终篇）直达**：[Java vs Go vs Python 终极横向对比：并发、GC、工程维护与现代微服务选型](/02-backend/language-comparison)——从架构视角高度，把后端三剑客一次排兵布阵讲彻底！

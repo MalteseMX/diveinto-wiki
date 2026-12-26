@@ -5,7 +5,7 @@ description: 告别纸上谈兵！在 JDK 25 亲手制造死锁、Heap OOM 泄�
 
 # Java 生产排障实战：现场制造并定位 CPU 飙高、死锁与 OOM
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [JVM 运行时内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout)、[JVM 垃圾回收从零推演到 ZGC](/02-backend/java/08-jvm-gc-and-zgc) 与 [AQS 与线程池](/02-backend/java/10-aqs-threadpool-and-virtual-threads)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [JVM 运行时内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout)、[JVM 垃圾回收从零推演到 ZGC](/02-backend/java/08-jvm-gc-and-zgc) 与 [AQS 与线程池](/02-backend/java/10-aqs-threadpool-and-virtual-threads)
 > **核心内容**：
 > - 凌晨 3 点收到 P0 告警，老手第一动作**不是**立刻上去查堆栈，而是做什么？（大厂救命止血 SOP）
 > - 亲手跑通 **三大经典故障实验室**：**双线程死锁**、**静态集合内存泄漏 OOM**、**单核 CPU 100% 死循环**，看懂每一行真实的 `jstack` / `jstat` / `jcmd` / `jmap` 输出！

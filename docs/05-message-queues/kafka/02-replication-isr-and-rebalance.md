@@ -5,7 +5,7 @@ description: 从单机磁盘损坏痛点出发，逐帧推演 ISR 动态集合�
 
 # Kafka 副本同步（ISR / HW / LEO / Epoch）与增量 Rebalance 机制
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 Kafka 架构演进与百万级吞吐底层秘密](/05-message-queues/kafka/01-architecture-and-high-throughput)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 Kafka 架构演进与百万级吞吐底层秘密](/05-message-queues/kafka/01-architecture-and-high-throughput)
 > **核心内容**：
 > - `AR`、`ISR`、`OSR` 是怎么动态运转的？为什么 Kafka 宁可放弃早期按“落后条数”踢出副本的规则，也要改用 **`replica.lag.time.max.ms`**？
 > - 什么是 `LEO`（日志末端偏移）与 **`HW`（高水位）**？为什么消费者**绝对不能读到 `offset >= HW` 的消息**？
@@ -36,7 +36,7 @@ description: 从单机磁盘损坏痛点出发，逐帧推演 ISR 动态集合�
 Kafka 给出了一个极聪明的折中方案——**`ISR`（In-Sync Replicas，同步副本集合）**：
 
 - **`AR`（Assigned Replicas）**：这个 Partition 最初被分配的所有副本集合，比如 `[Broker1, Broker2, Broker3]`；
-- **`ISR`（In-Sync Replicas）**：AR 里面**“最近一直紧跟着 Leader、没有掉队”**的健康副本子集（永远包含 Leader 自己）；
+- **`ISR`（In-Sync Replicas）**：AR 里面 **“最近一直紧跟着 Leader、没有掉队”** 的健康副本子集（永远包含 Leader 自己）；
 - **`OSR`（Out-of-Sync Replicas）**：掉队太久、被暂时踢出 ISR 的副本集合（`AR = ISR + OSR`）。
 
 **只有待在 `ISR` 里的“优等生”，才有资格参加下一任 Leader 的竞选！** 当某台机器（如 Broker 3）卡死时，它会被踢进 `OSR`，剩下的 `[Broker1, Broker2]` 照样正常工作，兼顾可用性与不丢数据；等 Broker 3 恢复健康、把落后的日志全部追平之后，它又会被重新迎回 `ISR`！
@@ -72,7 +72,7 @@ Kafka 给出了一个极聪明的折中方案——**`ISR`（In-Sync Replicas，
 现在我们来盯紧最关键的两个数字指针（假设一个分区里目前有消息 `0, 1, 2`）：
 
 - **`LEO`（Log End Offset，日志末端偏移量）**：表示**某个副本日志里“下一条即将写入的位置”**（即当前已有最大 Offset + 1）。每个副本（Leader 和每个 Follower）都维护自己的本地 LEO。如果副本存了 `0, 1, 2`，它的 `LEO = 3`。
-- **`HW`（High Watermark，高水位）**：表示**“已经被 ISR 中所有副本都确认备份完毕的安全线”**——数学上等于 **ISR 集合中所有副本的 `LEO` 最小值**！
+- **`HW`（High Watermark，高水位）**：表示 **“已经被 ISR 中所有副本都确认备份完毕的安全线”**——数学上等于 **ISR 集合中所有副本的 `LEO` 最小值**！
   - **黄金消费铁律**：**消费者永远只能读到 `offset < HW` 的消息！** 哪怕 Leader 自己已经收到了 `offset = 3, 4` 的新消息，只要还有哪怕一个 ISR 里的 Follower 没同步到，这些消息就处于“未提交（Uncommitted）”灰区，**对消费者完全隐身！**
   - *为什么？* 因为假设 Leader 刚收到 `offset=3` 没同步就宕机了，新选上来的 Leader 只有 `0, 1, 2`——如果消费者刚刚提前把 `3` 读走并扣了钱，那全世界就凭空多出一笔查无此单的幽灵交易！
 
@@ -145,7 +145,7 @@ Kafka 给出了一个极聪明的折中方案——**`ISR`（In-Sync Replicas，
 Kafka 0.11 引入了极其优雅的 **`Leader Epoch`** 机制——思路就跟中国古代修史一样：**每换一任新 Leader（朝代更迭），就把 `Epoch` 编号 `+1`！**
 
 每个副本都在本地额外维护一个极小的缓存文件 `leader-epoch-checkpoint`，里面按顺序记着一张极简的朝代清单：
-`(epoch, startOffset)` — 意思是**“从 `epoch` 这一任皇帝登基开始，写入的第一条消息的 Offset 是多少”**。
+`(epoch, startOffset)` — 意思是 **“从 `epoch` 这一任皇帝登基开始，写入的第一条消息的 Offset 是多少”**。
 
 比如：
 - `(Epoch=0, StartOffset=0)`：第 0 任 Leader 从 `0` 开始写；
@@ -196,7 +196,7 @@ Kafka 0.11 引入了极其优雅的 **`Leader Epoch`** 机制——思路就跟�
 
 ### 4.2 杀手级面试辨析：`heartbeat` 心跳线程 vs `max.poll.interval.ms`！
 
-很多 3 年社招都分不清这两个超时参数，线上配错必炸！
+很多社招进阶都分不清这两个超时参数，线上配错必炸！
 
 早期 Kafka（0.10 之前）心跳和拉取消息都在同一个业务主线程里。只要你有一条消息写 DB 慢了，就发不出心跳，直接被误杀。现代 Kafka 早就拆成了**双线程**：
 - **后台独立心跳线程**：每隔 **`heartbeat.interval.ms`（默认 3s）** 悄悄报一次平安。如果 Broker 连续 **`session.timeout.ms`（默认 45s）** 没听到心跳，说明这个进程**真的死了/网断了/长 GC 卡死了**，踢出组！
@@ -279,9 +279,9 @@ heartbeat.interval.ms=10000               # 一般设为 session.timeout.ms 的 
 3. **Follower 长期处于 `OSR`（监控指标 `UnderReplicatedPartitions > 0` 报警）**：
    - 切勿忽视这个黄金告警！它意味着你的某个分区已经**失去副本冗余保护**，此刻再死一台机器就会直接不可用甚至丢数据。常见根因：那台 Broker 磁盘坏道 I/O 变慢、跨机房带宽打满、或者该机器的 `num.replica.fetchers`（默认只有 1 个副本拉取线程！）扛不住高并发写入，生产大流量集群通常调到 `2 ~ 4`。
 
-## 6. 选型权衡（Trade-off）与 生产实战视角
+## 6. 选型权衡（Trade-off）与生产实战视角
 
-回头审视这一整章，你会发现 Kafka 在一致性协议和消费协同上做出的每一个设计，都精准贯彻了**“工程折中”**四个字：
+回头审视这一整章，你会发现 Kafka 在一致性协议和消费协同上做出的每一个设计，都精准贯彻了 **“工程折中”** 四个字：
 - **没有用昂贵的强一致 Raft 去做每一条数据消息的复制**（那样吞吐会被拖慢几倍），而是用**基于 ISR 动态集合 + 两阶段 `HW` + `Leader Epoch` 对表截断**，以极低的异步 Fetch 开销实现了既高吞吐、又绝不产生幽灵数据和副本分叉的精巧一致性！（KRaft 的 Raft 只用来管**变更极低频**的集群元数据。）
 - **Consumer Group 的演化**则像极了分布式系统进化的缩影：早期追求实现简单用了“Eager 全停推倒重来”；业务规模大了痛得受不了，才长出“Cooperative 增量协作”“静态成员”“服务端 KIP-848 统一算盘”。
 

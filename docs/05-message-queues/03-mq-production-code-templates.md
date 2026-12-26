@@ -5,7 +5,7 @@ description: 告别纯理论空谈：提供可直接抄进生产的 Kafka / Rock
 
 # 消息队列生产代码模板：幂等消费、本地消息表与死信重试（Java/Go/Python）
 
-> **阅读梯度**：`Lv1 校招夯基` → `Lv2 社招进阶` ｜ **前置建议**：建议先读《Kafka 生产可靠性全家桶》《RocketMQ 事务消息与死信队列》
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 社招进阶` ｜ **前置建议**：建议先读 [Kafka 生产可靠性全家桶](/05-message-queues/kafka/03-reliability-and-backlog) 与 [RocketMQ 事务消息与死信队列](/05-message-queues/rocketmq/02-transactions-delay-and-dlq)
 > **核心内容**：
 > 1. 为什么“先查 Redis 有没有再处理”在并发下会翻车，**数据库唯一约束 / 状态机 CAS** 才是防重底线；
 > 2. **Transactional Outbox（本地消息表）** 在代码里到底长什么样，怎么杜绝“数据库提交成功但发 MQ 失败”；
@@ -56,6 +56,49 @@ CREATE TABLE consumed_event (
     consumed_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 ```
+
+### Outbox Relay 异步投递器精简示例（Go，配合 `FOR UPDATE SKIP LOCKED`）
+
+```go
+// 多 Pod 并发扫表不抢同一行：利用 PostgreSQL/MySQL 8.0 SKIP LOCKED
+func flushOutboxBatch(ctx context.Context, db *sql.DB, publish func(topic, key string, payload []byte) error) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	rows, err := tx.QueryContext(ctx, `
+		SELECT id, event_id, topic, payload FROM outbox_event
+		WHERE status = 'PENDING'
+		ORDER BY id ASC LIMIT 50
+		FOR UPDATE SKIP LOCKED`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		var eventID, topic string
+		var payload []byte
+		if err := rows.Scan(&id, &eventID, &topic, &payload); err != nil {
+			return err
+		}
+		if err := publish(topic, eventID, payload); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	for _, id := range ids {
+		if _, err := tx.ExecContext(ctx, `UPDATE outbox_event SET status='SENT' WHERE id=$1`, id); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+```
+> **提示**：高吞吐场景推荐改用 CDC（Canal/Debezium）直接订阅 Binlog/WAL，免去轮询扫库开销；若是 **RocketMQ**，也可直接用原生 Half 事务消息 + 回查接口替代 Outbox 表（详见 [RocketMQ 事务消息与死信队列](/05-message-queues/rocketmq/02-transactions-delay-and-dlq)）。
 
 ## 2. 模板二：消费端幂等 + 手动提交（Java / Go / Python）
 
@@ -152,6 +195,7 @@ import time, random
 from confluent_kafka import Consumer
 
 def backoff_sleep(attempt: int, base: float = 0.5, cap: float = 30.0) -> None:
+    # 注意：同步 sleep 总时长绝不能逼近 max.poll.interval.ms（默认 5 分钟），否则触发 Rebalance
     delay = min(cap, base * (2 ** attempt))
     time.sleep(delay * random.uniform(0.5, 1.0))  # Full Jitter 防惊群
 

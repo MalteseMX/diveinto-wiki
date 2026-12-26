@@ -5,7 +5,7 @@ description: 深入拆解 Redo Log 循环写 WAL、Undo Log 与 Binlog 三大日
 
 # 断电了怎么办：三大日志、两阶段提交、主从复制、慢 SQL 调优与分库分表
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 架构全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)、[02 索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)、[03 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) 与 [04 锁与死锁](/03-databases-relational/mysql/06-locks-and-deadlock)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 架构全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)、[02 索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)、[03 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) 与 [04 锁与死锁](/03-databases-relational/mysql/06-locks-and-deadlock)
 > **核心内容**：
 > - 既然 `Redo Log` 已经能防断电了，为什么 MySQL 还要再维护一份 `Binlog`？**两阶段提交（2PC）** 到底是怎样靠一次“先 prepare、再写 Binlog、最后 commit”，把崩溃恢复和主从分裂死角彻底焊死的？
 > - 主从复制里最让人头疼的 **主从延迟（刚改完昵称刷新却变回旧名字）** 背后有哪几种根因，工业界最常用的 **5 种解法** 各自怎么取舍？
@@ -71,7 +71,7 @@ description: 深入拆解 Redo Log 循环写 WAL、Undo Log 与 Binlog 三大日
 
 Binlog 的 **`binlog_format`** 有三种模式：
 - **`STATEMENT`**：记原汁原味的 SQL 语句。**优点**：日志极小。**致命坑**：遇到 `NOW()`、`UUID()`、`RAND()` 或无序 `DELETE ... LIMIT 10` 时，从库重放和主库结果对不上！**且绝对不兼容 `RC` 隔离级别！**
-- **`ROW`（MySQL 5.7.7 / 8.0 现代默认！）**：不记 SQL，直接记录**“第几行修改前长啥样 → 修改后长啥样”**（如 `before_image` / `after_image`）。**优点**：绝对确定、主从零歧义、支持 `RC` 级别、完美支撑 **Canal / Debezium CDC 实时同步**！**缺点**：一条 `UPDATE t SET flag=1` 改 100 万行会爆出几百 MB Binlog，拖慢主从甚至打满磁盘！*(提示：MySQL 8.0 `binlog_row_image = minimal` 可只记变更列减小体积。)*
+- **`ROW`（MySQL 5.7.7 / 8.0 现代默认！）**：不记 SQL，直接记录 **“第几行修改前长啥样 → 修改后长啥样”**（如 `before_image` / `after_image`）。**优点**：绝对确定、主从零歧义、支持 `RC` 级别、完美支撑 **Canal / Debezium CDC 实时同步**！**缺点**：一条 `UPDATE t SET flag=1` 改 100 万行会爆出几百 MB Binlog，拖慢主从甚至打满磁盘！*(提示：MySQL 8.0 `binlog_row_image = minimal` 可只记变更列减小体积。)*
 - **`MIXED`**：折中混用——平时记 SQL，遇到可能不一致的函数自动切 `ROW`。现代云厂商和业务生产通常一律直接固定 **`ROW`**。
 
 **`sync_binlog`** 控制 Binlog 刷盘时机：
@@ -282,7 +282,7 @@ SELECT id, title, price, status FROM products ORDER BY id LIMIT 1000000, 10;
 
 - **垂直分库**：按业务领域拆分（把用户库、订单库、商品库拆到 3 台物理 MySQL 上）——**最先做、收益最大、副作用最小！**
 - **垂直分表**：把宽表里的大字段（如 `content TEXT`、`ext_json`）或极少查的低频列拆到扩展表，让主表变瘦、Buffer Pool 装下更多热行。
-- **水平分库 / 分表**：当**单表**数据量或并发写入突破单机极限，按某个**分片键（Sharding Key）**把同一张表的行散落到多个库（解决 **CPU/IO/磁盘/连接数瓶颈**）和多张表（解决 **单棵 B+ 树高度、DDL 耗时与锁争用**）中。
+- **水平分库 / 分表**：当**单表**数据量或并发写入突破单机极限，按某个**分片键（Sharding Key）** 把同一张表的行散落到多个库（解决 **CPU/IO/磁盘/连接数瓶颈**）和多张表（解决 **单棵 B+ 树高度、DDL 耗时与锁争用**）中。
 
 <DiagramSlot
   id="mysql-log-07-sharding-architecture"

@@ -5,7 +5,7 @@ description: 面向已熟悉 Jetpack Compose 或 React 的全栈工程师：一�
 
 # SwiftUI vs Jetpack Compose 极速对照入门（全栈移动端拼图）
 
-> **阅读梯度**：`Lv1 校招夯基` ｜ **前置建议**：建议先读《Jetpack Compose 声明式 UI 与重组》
+> **阅读梯度**：`Lv1 校招夯基` ｜ **前置建议**：建议先读 [Jetpack Compose 声明式 UI 与重组](/08-frontend-mobile/09-jetpack-compose-basics) 与 [Compose 状态与跨端选型](/08-frontend-mobile/10-jetpack-compose-state-and-crossplatform)
 > **核心内容**：
 > 1. 为什么 **React / Vue 3 / Jetpack Compose / SwiftUI** 底层全都是同一个公式：**`UI = f(State)`**；
 > 2. 从 Compose（Kotlin）切换到 SwiftUI（Swift）时，**布局容器、状态装饰器、列表与副作用**的一一对应关系；
@@ -97,4 +97,42 @@ struct TodoCounterScreen: View {
 
 1. **SwiftUI 的值类型优势与坑**：`View` 在 SwiftUI 里是轻量的 `struct`（值类型），频繁创建销毁几乎无 GC 压力；但注意 `@State` 必须标记为 `private`，它真正的存储由 SwiftUI 运行时托管在堆上。
 2. **修饰符顺序陷阱**：`.padding(16).background(.blue)` 是“先留白再填蓝（蓝色框变大）”；`.background(.blue).padding(16)` 是“先填蓝再往外推（文字紧贴蓝边）”。
-3. **跨端 vs 原生一句话选型**：重系统硬件/极极致动画/大厂主 App 用 **Compose + SwiftUI 原生双端**；追求一套代码快速上线 iOS+Android 的业务型 App，优先评估 **Flutter**、**React Native** 或 **Kotlin Multiplatform (KMP)**（共享业务逻辑层，UI 各用原生 Compose/SwiftUI）。
+3. **跨端 vs 原生一句话选型**：重系统硬件/极致动画/大厂主 App 用 **Compose + SwiftUI 原生双端**；追求一套代码快速上线 iOS+Android 的业务型 App，优先评估 **Flutter**、**React Native** 或 **Kotlin Multiplatform (KMP)**（共享业务逻辑层，UI 各用原生 Compose/SwiftUI）。
+
+## 4. 进阶状态与导航速查：`@Binding`、`@Observable` 与 `NavigationStack`
+
+```swift
+// 1. @Binding：把父视图的状态“双向引用”传给子控件（类似 Compose 传 value + onValueChange）
+struct VolumeSlider: View {
+    @Binding var level: Double
+    var body: some View { Slider(value: $level, in: 0...100) }
+}
+
+// 2. @Observable（iOS 17+，等价于 Compose ViewModel + StateFlow）
+@Observable
+final class ProfileStore {
+    var nickname = "Guest"
+}
+
+// 3. NavigationStack：类型安全栈式导航（对应 Compose Navigation）
+struct AppRootView: View {
+    @State private var path = NavigationPath()
+    var body: some View {
+        NavigationStack(path: $path) {
+            Button("查看详情") { path.append("item-42") }
+                .navigationDestination(for: String.self) { id in
+                    Text("详情页：\(id)")
+                }
+        }
+    }
+}
+```
+
+## 5. 常见追问
+
+- **第 1 问（校招）**：SwiftUI 里的 `View` 是 `struct`（值类型）而不是 `class`，那每次重求值 `body` 状态不会丢吗？
+  - *答法脉络*：`struct` 描述的只是轻量 UI 快照，会被 SwiftUI 频繁创建和销毁；真正的状态值由 **`@State` / `@Observable` 交给 SwiftUI 运行时托管在外部存储中**，框架按视图身份（Identity）把旧状态重新绑定回新 `struct`。
+- **第 2 问（全栈对照）**：SwiftUI 的 `.padding().background()` 和 Compose 的 `Modifier.padding().background()` 有什么坑？
+  - *答法脉络*：两者的链式修饰符都是**包裹式顺序生效**——先 `padding` 再 `background` 会让背景色把留白也填满；先 `background` 再 `padding` 则背景只包住文字、外圈是透明留白。
+- **第 3 问（跨端选型）**：一个小团队要同时做 iOS 和 Android，选 SwiftUI+Compose 原生双端还是 Flutter/RN/KMP？
+  - *答法脉络*：只有重度依赖原生性能、系统级小组件/锁屏生态或预算充足的大厂主 App 才上原生双端；普通业务型 SaaS/内容产品更适合 Flutter/RN 一套 UI 通吃，或用 **KMP** 共享网络/缓存/业务逻辑、UI 各自用原生 Compose 和 SwiftUI。

@@ -5,11 +5,11 @@ description: 彻底讲透 K8s 为何不直接调度容器非要发明 Pod（Paus
 
 # 核心资源对象演进：Pod（Pause 容器）、Deployment、StatefulSet、DaemonSet 与配置管理
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 K8s 控制面与工作节点全景架构](/07-cloud-native/k8s/01-architecture-and-control-plane)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 K8s 控制面与工作节点全景架构](/07-cloud-native/k8s/01-architecture-and-control-plane)
 > **核心内容**：
 > - 明明 Docker 容器就是最小运行单元，K8s 为什么非要多发明一层 **`Pod`**？神秘的 **`Pause`（沙箱）容器** 到底是怎么撑起 Istio Sidecar、日志收集等神仙模式的？
 > - 无状态服务为什么不直接写裸 Pod，而要 **`Deployment → ReplicaSet → Pod` 三级套娃**？
-> - 面对 MySQL、Kafka、Redis 这种**有状态（Stateful）**怪物，为什么 `Deployment` 直接跪地？**`StatefulSet` 的三件法宝**（稳定网络标识 + `Headless Service`、独立专属 PVC、有序启停）是怎么精准破局的？
+> - 面对 MySQL、Kafka、Redis 这种**有状态（Stateful）** 怪物，为什么 `Deployment` 直接跪地？**`StatefulSet` 的三件法宝**（稳定网络标识 + `Headless Service`、独立专属 PVC、有序启停）是怎么精准破局的？
 > - 面试超级高频的安全炸弹：**`Secret` 真的“加密”了吗？** `ConfigMap` 挂载环境变量 vs 挂载文件卷，`subPath` 为什么会让热更新当场失效？
 
 ## 0. 直接调度单容器，会撞上什么尴尬现场？
@@ -59,8 +59,8 @@ description: 彻底讲透 K8s 为何不直接调度容器非要发明 Pod（Paus
 </DiagramSlot>
 
 顺手认识 Pod 里另外两位非常有用的“特勤队友”：
-- **`Init Container`（初始化容器）**：在业务主容器启动之前**按严格顺序依次运行，且必须全部成功退出（`Exit 0`）**才会启动主容器！典型用途：等待上游数据库 DNS 就绪、下载配置文件/模型权重、执行目录权限修正。
-- **原生 `Sidecar Container`（K8s 1.28+ Beta / 1.29+ 默认开启 / 1.33 GA）**：以前普通 Sidecar 和主容器同时启动常遇到竞态（主容器抢先发请求时 Envoy 还没起好！），而且跑批 `Job` 的主容器干完活退出了，日志 Sidecar 却死赖着不退出导致整个 Job 永远卡住！现代 K8s 正式支持在 `initContainers` 里加 **`restartPolicy: Always`** 定义**原生 Sidecar**——它保证**先于主容器启动就绪、晚于主容器最后优雅退出！** 面试说出这一点绝对是 3~生产实战加分项！
+- **`Init Container`（初始化容器）**：在业务主容器启动之前**按严格顺序依次运行，且必须全部成功退出（`Exit 0`）** 才会启动主容器！典型用途：等待上游数据库 DNS 就绪、下载配置文件/模型权重、执行目录权限修正。
+- **原生 `Sidecar Container`（K8s 1.28+ Beta / 1.29+ 默认开启 / 1.33 GA）**：以前普通 Sidecar 和主容器同时启动常遇到竞态（主容器抢先发请求时 Envoy 还没起好！），而且跑批 `Job` 的主容器干完活退出了，日志 Sidecar 却死赖着不退出导致整个 Job 永远卡住！现代 K8s 正式支持在 `initContainers` 里加 **`restartPolicy: Always`** 定义**原生 Sidecar**——它保证**先于主容器启动就绪、晚于主容器最后优雅退出！** 面试说出这一点绝对是生产实战加分项！
 
 ## 2. 核心工作负载演进：为什么没人直接创建“裸 Pod”？
 
@@ -198,7 +198,7 @@ description: 彻底讲透 K8s 为何不直接调度容器非要发明 Pod（Paus
 
 ### 3.2 面试必考安全炸弹：`Secret` 真的“加密”了吗？
 
-> **绝对没有！！** 这是新手甚至很多 2 年社招最爱踩的致命误区！
+> **绝对没有！！** 这是新手甚至很多社招最爱踩的致命误区！
 
 打开任意一份 K8s `Secret` YAML，你会看到密码长得像 `ZGIgcGFzc3dvcmQ=`。**那根本不是加密（Encryption），只是人人都能一秒解码的 `Base64` 编码（Encoding）！** 随便在终端敲一句 `echo 'ZGIgcGFzc3dvcmQ=' | base64 -d`，你的数据库密码明文当场裸奔！而且**默认情况下，它就这么以接近明文的 Protobuf/JSON 直接躺在大脑 `etcd` 的硬盘文件里**！
 
@@ -238,7 +238,7 @@ description: 彻底讲透 K8s 为何不直接调度容器非要发明 Pod（Paus
 - **根因**：`etcd` 单对象默认大小上限约为 **1.5MB**（API 请求限制与 `etcd` `--max-request-bytes` 约束），塞进超大文件直接报 `Request entity too large` 甚至拖慢整个控制面 `List-Watch`！
 - **防坑铁律**：超过几百 KB 的静态资源、机器学习权重或词典，放对象存储（S3/OSS）由 `Init Container` 拉取，或打进只读镜像/挂共享对象存储卷，绝别塞进 `ConfigMap`。
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
 **终极灵魂拷问：既然 `StatefulSet` 这么强，大厂生产环境的核心数据库（MySQL / PostgreSQL / Redis）都直接跑在 K8s 的 `StatefulSet` 里吗？**
 

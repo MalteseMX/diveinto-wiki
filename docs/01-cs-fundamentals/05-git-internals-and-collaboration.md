@@ -261,10 +261,10 @@ git bisect reset               # 排查完记得复位！
 **第 2 问（校招→1 年）：`git merge` 和 `git rebase` 有什么区别？为什么团队总叮嘱“绝不能 rebase 已经 push 的公共分支”？**
 - **实战答法**：两者都能整合分叉分支。`merge` 会找共同祖先做三方合并，产生带两个父节点的 Merge Commit，忠实保留历史分叉且不改写旧哈希；`rebase` 会把当前分支的提交“摘下来”按新基底重演一遍，变成一条干净的直线，**但重演出来的所有提交都是全新的 SHA-1 哈希，改写了历史！** 如果对公共分支 `rebase` 并强推，其他同事本地拉着旧哈希继续开发就会产生灾难性的历史分裂和重复提交。所以原则是：**自己本地独享的功能分支可以用 `rebase` 整理清爽（配合安全的 `--force-with-lease`），一旦进入公共分支就绝不改写历史。**
 
-**第 3 问（1~3 年社招）：你刚不小心对一个已经合入 `main` 且推到远端的提交做了修改，结果发现线上崩了；以及另一天你本地手滑 `git reset --hard` 丢掉了刚写好的 3 个提交——这两种事故分别怎么处理？**
+**第 3 问（社招进阶）：你刚不小心对一个已经合入 `main` 且推到远端的提交做了修改，结果发现线上崩了；以及另一天你本地手滑 `git reset --hard` 丢掉了刚写好的 3 个提交——这两种事故分别怎么处理？**
 - **实战答法**：第一种（已推公共分支）绝不能用 `reset` 强推，必须用 **`git revert <commit>`** 新增一笔反向冲账提交，既让线上恢复正常又保护了全队历史一致；第二种（本地手滑 `hard reset` 丢掉已提交内容）不要慌，只要对象还没被 `git gc` 回收，立刻用 **`git reflog`** 查出 `HEAD` 移动前的历史哈希，再基于那个哈希切个救援分支就能 100% 起死回生！（但顺带提醒：从未 `commit` 过的工作区未跟踪改动，`reflog` 也救不回来。）
 
-**第 4 问（3~架构进阶）：如果一个 50 人的后端团队每周发版总是卡在“周五晚上疯狂解冲突”，你作为 Tech Lead 会怎么改造 Git 协作流程？**
-- **实战答法**：冲突爆发的本质是**“分支存活太久 + 合并粒度太大”**。我会推动团队从重型 Git Flow 转向 **Trunk-Based Development（短命特性分支 + 主干保护）**：第一，强制拆小 PR（单次评审尽量 `< 400` 行，寿命 `< 2` 天），没写完的业务代码用 **Feature Flag（功能开关）** 默认关闭但照常小步合入主干；第二，配置仓库分支保护禁止直推 `main`，必须过自动化 CI（单测/Lint/安全扫描/敏感密钥扫描）+ 至少 1~2 位同事 Code Review；第三，统一采用 `Squash and Merge` + `Conventional Commits` 规范，让主干历史既可读又可随时 `git bisect` 与精确一键 `revert`！
+**第 4 问（架构进阶）：如果一个 50 人的后端团队每周发版总是卡在“周五晚上疯狂解冲突”，你作为 Tech Lead 会怎么改造 Git 协作流程？**
+- **实战答法**：冲突爆发的本质是 **“分支存活太久 + 合并粒度太大”**。我会推动团队从重型 Git Flow 转向 **Trunk-Based Development（短命特性分支 + 主干保护）**：第一，强制拆小 PR（单次评审尽量 `< 400` 行，寿命 `< 2` 天），没写完的业务代码用 **Feature Flag（功能开关）** 默认关闭但照常小步合入主干；第二，配置仓库分支保护禁止直推 `main`，必须过自动化 CI（单测/Lint/安全扫描/敏感密钥扫描）+ 至少 1~2 位同事 Code Review；第三，统一采用 `Squash and Merge` + `Conventional Commits` 规范，让主干历史既可读又可随时 `git bisect` 与精确一键 `revert`！
 
-**板块零基础起步篇大满贯收官！** 恭喜你——从晶体管和 64B 缓存行，到 UTF-8 字符编码、IP/CIDR/NAT/DNS 网络找路、Linux inode 与救火命令，再到 Git 底层对象快照，你已经补齐了一线大厂全栈工程师最稳固的“起跑地基”！接下来请自信地推开计算机底层深水区的大门 → [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) · [虚拟内存与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy) · [BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) · [TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution) · [现代 Web 安全与工程密码学](/01-cs-fundamentals/10-web-security-and-crypto)
+**板块零基础起步篇大满贯收官！** 恭喜你——从晶体管和 64B 缓存行，到 UTF-8 字符编码、IP/CIDR/NAT/DNS 网络找路、Linux inode 与救火命令，再到 Git 底层对象快照，你已经补齐了一线大厂全栈工程师最稳固的“起跑地基”！接下来请自信地推开计算机底层深水区的大门 → [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) · [虚拟内存与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy) · [BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) · [TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution) · [现代 Web 安全与工程密码学](/01-cs-fundamentals/10-web-security-and-crypto) · [Linux 深度排障：eBPF 与 NUMA](/01-cs-fundamentals/11-linux-deep-debug-ebpf-and-numa)

@@ -5,7 +5,7 @@ description: 顺着“单机挂了怎么办 → 谁自动选新主 → 脑裂丢
 
 # 高可用与横向扩展演进：Redis 主从复制、Sentinel 哨兵防脑裂与 Cluster 16384 哈希槽
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [02 Redis 持久化与内存淘汰](/04-databases-nosql-analytics/redis/02-persistence-and-eviction)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [02 Redis 持久化与内存淘汰](/04-databases-nosql-analytics/redis/02-persistence-and-eviction)
 > **核心内容**：
 > - 主从复制网络抖了一下，为什么有时只是补传几 KB 数据，有时却把主库拖进全量 RDB 风暴直接雪崩？
 > - 哨兵（Sentinel）到底是怎么判定主库真挂了（SDOWN vs ODOWN），又是怎么在脑裂事故中靠 `min-replicas-to-write` 及时止损防丢数据的？
@@ -51,7 +51,7 @@ description: 顺着“单机挂了怎么办 → 谁自动选新主 → 脑裂丢
 
 > **高频易混概念一刀分清：`repl_backlog_buffer` vs `replication buffer`！**
 > - **`repl_backlog_buffer`**：**全局唯一**、**固定大小环形数组**、所有从库共享，专治“**断线重连判断能不能走增量 PSYNC**”。生产上 **1MB 默认值严重不够用！** 如果你的主库每秒产生 5MB 写流量，网络哪怕闪断 1 秒，1MB 缓冲就被覆写 5 遍，直接触发全量风暴！建议按 `公式 = 2 * 平均写入速率(MB/s) * 容忍断连秒数` 调大到 **64MB ~ 256MB**（如 `repl-backlog-size 128mb`）。
-> - **`replication buffer`**：**每个客户端/从库独占一份**、**链表动态增长**，专用于**“全量复制传 RDB 期间以及平时异步命令传输时的临时缓冲”**。如果从库太慢消费不过来，撑爆 `client-output-buffer-limit replica`（默认 `256mb 64mb 60`），主库会直接踹掉这个从库，随后重连又全量 → 死循环风暴！
+> - **`replication buffer`**：**每个客户端/从库独占一份**、**链表动态增长**，专用于 **“全量复制传 RDB 期间以及平时异步命令传输时的临时缓冲”**。如果从库太慢消费不过来，撑爆 `client-output-buffer-limit replica`（默认 `256mb 64mb 60`），主库会直接踹掉这个从库，随后重连又全量 → 死循环风暴！
 
 <DiagramSlot
   id="redis-ha-01-psync-backlog"
@@ -72,7 +72,7 @@ description: 顺着“单机挂了怎么办 → 谁自动选新主 → 脑裂丢
 
 主从复制做好后，还差一个 **24 小时值班不睡觉的“监工”——Sentinel（哨兵）**。哨兵本身就是一种运行在特殊模式下的独立 Redis 进程，**不存业务数据**，专门干三件事：**监控（Monitoring）**、**选主切换（Automatic Failover）**、**通知客户端（Notification）**。
 
-*(铁律：哨兵集群必须部署**奇数个节点（至少 3 个）**并分散在不同物理机/可用区上！否则 2 个哨兵一旦对半分票，永远选不出新领导。)*
+*(铁律：哨兵集群必须部署**奇数个节点（至少 3 个）** 并分散在不同物理机/可用区上！否则 2 个哨兵一旦对半分票，永远选不出新领导。)*
 
 三个定时器维持哨兵的千里眼顺风耳：
 - 每 **10 秒**向主从库发 `INFO`：摸清拓扑结构（自动发现新加进来的从库）。
@@ -247,7 +247,7 @@ Redis Cluster 最精妙的设计是引入了一层抽象——**哈希槽（Hash
 4. **惨案四：Sentinel 主从切主后，老代码还死攥着旧连接报 `READONLY`**
    - **根因**：客户端没接 Sentinel 感知驱动，或者容器 DNS 缓存未失效。切记**永远通过支持 Sentinel / Cluster 拓扑刷新的官方现代 SDK 直连**，并在异常重试里区分 `READONLY You can't write against a read only replica`。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 方案 | 写扩展能力 | 单机内存天花板 | 运维与代码改造成本 | 多 Key / Lua 支持 | 最佳适用场景 |
 | --- | --- | --- | --- | --- | --- |

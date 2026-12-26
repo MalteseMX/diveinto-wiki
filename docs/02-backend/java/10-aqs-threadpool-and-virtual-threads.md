@@ -5,7 +5,7 @@ description: 从 CAS 与 LockSupport 亲手搭出 AQS 同步队列，逐行拆�
 
 # AQS 源码逐行解剖、ReentrantLock、线程池与 Java 21~25 虚拟线程
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Java 并发底层基石：JMM、volatile 与 synchronized](/02-backend/java/09-jmm-volatile-and-synchronized) 与 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Java 并发底层基石：JMM、volatile 与 synchronized](/02-backend/java/09-jmm-volatile-and-synchronized) 与 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine)
 > **核心内容**：
 > - `ReentrantLock`、`Semaphore`、`CountDownLatch`、`ReadWriteLock` 底层为什么几乎全长在一个叫 **AQS** 的类上？（逐行拆透 `state` + CLH 双向队列 + `LockSupport.park/unpark`）
 > - 公平锁到底比非公平锁慢多少？（本机 JDK 25 实跑相差 **118 倍**！）
@@ -33,7 +33,7 @@ description: 从 CAS 与 LockSupport 亲手搭出 AQS 同步队列，逐行拆�
 2. **聪明进化（抢不到就去排队睡觉）**：
    - 谁抢到了就把 `state` 改成 `1`，记下 `exclusiveOwnerThread = 当前线程`。
    - **可重入怎么实现？** 如果又是自己回来抢锁，发现 `owner == 当前线程`，直接把 `state` 加 `1`（变成 `2`、`3`……）放行；解锁时减 `1`，只有减到 **`0`** 才真正放锁！
-   - 没抢到的线程怎么办？**别自旋烧 CPU 了！** 把自己包装成一个**节点（Node）**，用 CAS 尾插法挂进一条**双向链表队列（CLH 变体）**的尾巴，然后调 `LockSupport.park(this)` 安安心心睡觉（让出 CPU）！
+   - 没抢到的线程怎么办？**别自旋烧 CPU 了！** 把自己包装成一个**节点（Node）**，用 CAS 尾插法挂进一条**双向链表队列（CLH 变体）** 的尾巴，然后调 `LockSupport.park(this)` 安安心心睡觉（让出 CPU）！
    - 等持锁线程干完活放锁，把 `state` 归零后，顺手戳一下**队列里排在最前面的那个节点**——调 `LockSupport.unpark(next.waiter)` 把它叫醒起来抢锁！
 
 恭喜你，**你在 10 行脑海推演里，已经把 Java 并发包灵魂 `AbstractQueuedSynchronizer`（AQS）重新发明了一遍！**
@@ -111,7 +111,7 @@ final boolean nonfairTryAcquire(int acquires) {
 // -> 只有“队列为空”或“队头下一个恰好是我自己”时，才允许 CAS 抢锁！
 ```
 
-这里藏着**两个 3 年社招必考的灵魂细节**：
+这里藏着**两个 社招进阶必考的灵魂细节**：
 1. **为什么 `unpark` 查找后继节点时，常常要从 `tail` 往回顺着 `prev` 扫，而不是顺着 `next` 往后走？**
    看 CAS 尾插法入队那三步：`node.prev = oldTail;` → `CAS(tail, oldTail, node);` → `oldTail.next = node;`！**注意第 2 步和第 3 步不是原子的！** 如果线程刚做完第 2 步（`tail` 已经指向新节点，`node.prev` 已经绝对稳固可靠），CPU 还没来得及执行第 3 步（`oldTail.next` 暂时还是 `null`！），恰好这时持锁线程释放锁顺着 `next` 往后找——直接就漏掉了这个新节点！所以 AQS **宁可从 `tail` 沿着绝对可靠的 `prev` 指针往前倒推找最靠近 `head` 的有效节点**，绝不丢唤醒！
 2. **注意 JDK 8 和 JDK 17~25 的源码差异**：很多背老八股的人只会念 `Node.SIGNAL = -1`、`addWaiter`、`enq`、`acquireQueued`（那是 JDK 8 写法）。在 **JDK 17~25** 中，Doug Lea 重构精简了 AQS：`Node` 被拆成了 `ExclusiveNode` / `SharedNode` / `ConditionNode` 子类，状态字简化成正数位标志 `WAITING = 1`、`COND = 2`、`CANCELLED = 0x80000000`，主循环也统一收敛进了 `acquire(...)` 方法。但**底层核心思想（`state` + `CAS` + 尾插 `prev` 稳固 + `park`/`unpark`）二十年没变！**
@@ -160,7 +160,7 @@ isFair=true  | count=800000 | elapsed=11048 ms
 2. `maximumPoolSize`：最大线程数（正式工 + 临时外包工上限）
 3. `keepAliveTime` + `unit`：临时工空闲多久后裁员
 4. `workQueue`：任务等待队列（`ArrayBlockingQueue`、`LinkedBlockingQueue`、`SynchronousQueue` 等）
-5. `threadFactory`：造线程的工厂（**强烈建议给线程起有意义的业务名字！**排查 `jstack` 救命用）
+5. `threadFactory`：造线程的工厂（**强烈建议给线程起有意义的业务名字！** 排查 `jstack` 救命用）
 6. `handler`：拒绝策略（正式工+队列+临时工全爆满怎么办：`AbortPolicy` 抛异常默认 / `CallerRunsPolicy` 让提交者自己干实现天然背压 / `DiscardPolicy` 静默丢 / `DiscardOldestPolicy` 踢掉队头老任务）
 
 #### 核心绝活：为什么 Doug Lea 要把状态和线程数塞进**同一个** `AtomicInteger ctl`？
@@ -354,7 +354,7 @@ Web 容器和线程池里的线程是**循环复用**的。请求 A 把 `userCon
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 ### 4.1 线程池大小怎么配？（别再死背“N+1 / 2N”教条了！）
 

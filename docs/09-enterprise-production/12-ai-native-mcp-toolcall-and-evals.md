@@ -5,7 +5,7 @@ description: 2026 大厂 AI 全栈最核心必考王牌长文：打通 Function 
 
 # AI 原生开发与 Agent 核心协议：Tool Calling、Structured Outputs、MCP、LoRA vs RAG 与 Evals
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议已阅读 [现代 AI 全栈工程化实战（SSE/限流/RAG）](/09-enterprise-production/07-ai-fullstack-engineering) 与 [pgvector 混合检索与 RAG](/03-databases-relational/pgvector/03-hybrid-search-and-rag)。
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议已阅读 [现代 AI 全栈工程化实战（SSE/限流/RAG）](/09-enterprise-production/07-ai-fullstack-engineering) 与 [pgvector 混合检索与 RAG](/03-databases-relational/pgvector/03-hybrid-search-and-rag)。
 > **核心内容**：
 > 1. **破除最大误解**：大模型其实**根本不会自己发 HTTP 请求或查数据库**！完整拆解 **`Tool Calling / Function Calling`** 多轮循环怎么跑，以及 **`Structured Outputs` 约束解码（FSM/CFG Logits 掩码）** 如何从数学概率层 100% 锁死合法 JSON Schema。
 > 2. 为什么 2025~2026 全行业都拥抱 **`MCP`（Model Context Protocol，AI 界的 USB-C）**：怎么把 `M×N` 的工具适配地狱降成 `M+N`，看懂 **Host / Client / Server** 三角关系、**`Tools` / `Resources` / `Prompts`** 三大原语、远端 **`Streamable HTTP`** 取代旧 HTTP+SSE 的原因，以及 **Tool Poisoning（工具投毒）** 等全新安全红线。
@@ -69,7 +69,7 @@ description: 2026 大厂 AI 全栈最核心必考王牌长文：打通 Function 
 
 </DiagramSlot>
 
-来看看真实的**工具定义（JSON Schema）**与多轮报文长什么样（现代 OpenAI / Claude / DeepSeek / 通义千问等主流 API 均高度同构）：
+来看看真实的**工具定义（JSON Schema）** 与多轮报文长什么样（现代 OpenAI / Claude / DeepSeek / 通义千问等主流 API 均高度同构）：
 
 ```json
 // 1. 宿主传给大模型的工具说明书（Schema 越清晰、边界条件越严谨，模型越少传错参数）
@@ -230,7 +230,7 @@ MCP 底层使用 **`JSON-RPC 2.0`** 消息格式，支持两大主力传输层�
      - **`Answer Relevance`（答案相关性）**：回答到底有没有正面解决用户问的题，有没有答非所问啰嗦一通？
    - **第三层：`LLM-as-a-Judge`（大模型当裁判）**：对于“客服语气是不是专业共情”“研报总结是否抓住了核心矛盾”等软指标，请一个更强的推理模型按精细评分细则（Rubric，建议用 **0/1 二元通过率** 或 **1~5 分明确锚点**，少用模糊的“打个 1~10 分”！）来判卷。
 3. **重点防坑！`LLM-as-a-Judge` 三大臭名昭著的偏见与解法**：
-   - **位置偏见（Position Bias）**：让它对比“答案 A 和答案 B 哪个好”，大模型天生更偏向排在**第一个位置（或第二个）**的答案！→ **解法：`Swap Positions` 双盲互换位置各评一次**，两次结论一致才算赢，否则判平局！
+   - **位置偏见（Position Bias）**：让它对比“答案 A 和答案 B 哪个好”，大模型天生更偏向排在**第一个位置（或第二个）** 的答案！→ **解法：`Swap Positions` 双盲互换位置各评一次**，两次结论一致才算赢，否则判平局！
    - **自夸偏见（Self-Enhancement Bias）**：用 GPT 给 GPT 写的答案打分、用 Claude 给 Claude 打分，裁判会明显偏袒“自己同门风格”的句子！→ **解法：尽量用异构强模型当裁判，且隐去模型名称盲评，定期抽样 50 条用人工专家打分核对“裁判与人的一致率（Agreement / Cohen's Kappa）”！**
    - **啰嗦偏见（Verbosity Bias）**：大模型天生觉得“写得又长又分点 123 的回答看起来更厉害”，哪怕里面全是车轱辘废话！→ **解法：在 Rubric 明确写明“精炼准确得分高于冗余堆砌”，甚至把回答长度纳入惩罚检查！**
 
@@ -285,7 +285,7 @@ MCP 底层使用 **`JSON-RPC 2.0`** 消息格式，支持两大主力传输层�
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 关键架构决策 | 常见冲动误区 | 全栈工程的清醒权衡 |
 | --- | --- | --- |

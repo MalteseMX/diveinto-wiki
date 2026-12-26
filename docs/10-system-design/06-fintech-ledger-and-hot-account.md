@@ -5,9 +5,9 @@ description: 面向零基础到生产实战深度拆解金融账务核心设计�
 
 # 金融级防资损设计：复式记账、热点账户分片扣款、全链路幂等与 T+1 自动对账系统
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [MySQL 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc)、[MySQL 锁机制与死锁](/03-databases-relational/mysql/06-locks-and-deadlock) 以及 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [MySQL 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc)、[MySQL 锁机制与死锁](/03-databases-relational/mysql/06-locks-and-deadlock) 以及 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)
 > **核心内容**：
-> - 为什么正规支付与金融系统**绝对禁止**直接 `UPDATE account SET balance = balance - 100` 覆盖改余额，以及**复式记账（Double-Entry Accounting）**到底怎么保证全局一分钱都不可能凭空出现或消失？
+> - 为什么正规支付与金融系统**绝对禁止**直接 `UPDATE account SET balance = balance - 100` 覆盖改余额，以及**复式记账（Double-Entry Accounting）** 到底怎么保证全局一分钱都不可能凭空出现或消失？
 > - 为什么 `float` / `double` 存钱是极其低级的自杀行为？跨币种业务怎么设计金额存储？
 > - 双十一每秒 **10 万笔入账** 砸向同一个“平台总收款账户”打爆 InnoDB 行锁时，大厂哪 **4 种工业级解法** 能把吞吐拉高百倍？
 > - 线上遇到网关超时、银行重复回调、跨午夜切点，怎么靠 **幂等唯一键 + 单向状态机 + T+1 自动对账与差错自愈** 守住零资损底线？
@@ -56,7 +56,7 @@ description: 面向零基础到生产实战深度拆解金融账务核心设计�
 
 15 世纪意大利数学家卢卡·帕乔利总结出的 **复式记账（Double-Entry Accounting）**，至今仍是支付宝、Stripe、摩根大通核心账务系统的绝对基石。它的规矩极其优雅，只有三句话：
 1. **绝不存在孤立的“加钱”或“减钱”**：每一笔经济行为，都必须**同时**涉及至少两个账户——钱**从哪流出**、**流到哪去**；
-2. **借贷必相等（Sum(Debit) === Sum(Credit)）**：每一笔交易（Journal Transaction）生成的所有分录行（Journal Entries）中，记在**借方（Debit）**的总金额，**必须严格等于**记在**贷方（Credit）**的总金额！
+2. **借贷必相等（Sum(Debit) === Sum(Credit)）**：每一笔交易（Journal Transaction）生成的所有分录行（Journal Entries）中，记在**借方（Debit）** 的总金额，**必须严格等于**记在**贷方（Credit）** 的总金额！
 3. **分录账本只增不改（Append-Only / Immutable）**：历史分录一旦写入就**永不 `UPDATE`、永不 `DELETE`**。如果发现刚才记错了 100 元，绝不能去把那行改掉，而是新追加一笔反向的 **“红冲分录（Reversal Entry）”** 把错账冲平，再补一笔正确分录！
 
 <DiagramSlot
@@ -167,7 +167,7 @@ CREATE TABLE ledger_entries (
 
 **新手必须追问的一个关键难题：“子账户分片入账很爽，那如果是热点账户对外‘出账扣款’（例如大促百万人抢领品牌官方发出的 100 万红包预算户），分片后某个子户余额不够扣了怎么办？”**
 
-这就是区分普通八股选手和真正干过账务的 进阶实战的分水岭！答案有三层递进：
+这就是区分普通八股选手和真正干过账务的进阶实战的分水岭！答案有三层递进：
 1. **带重试路由的多子户扣款**：比如大品牌红包预算户 100 万元均分为 32 个子户（每户 3.125 万）。扣款时先随机挑一个子户执行 `UPDATE ... SET balance = balance - amt WHERE id = ? AND balance >= amt`；若受影响行数为 0（这个子户掏空了），立刻标记它耗尽并自动重试切换其他非空子户；
 2. **动态水线调拨（Rebalancing）**：后台轻量守护线程盯住各个子户余额，发现某个子户低于警戒线而其他子户还充裕时，立刻用标准内部转账分录把余额“倒”过来，保证高并发下绝不提前报余额不足；
 3. **最终收尾归集**：活动末期当总剩余金额极小时，停止分散路由，统一归集回单账户精准收口。
@@ -220,7 +220,7 @@ CREATE TABLE ledger_entries (
 
 哪怕你前面把复式记账、幂等键、状态机、分布式事务做得再像艺术品，只要你跟外部世界（银行、微信、支付宝、Stripe）打交道，线上**依然一定会发生微小概率的不一致**——比如对方回调服务器突然宕机 6 小时、你的机房出口光缆被挖掘机挖断、运维同学人工跑错了一个修复脚本、甚至上游银行自己出了一个罕见 BUG。
 
-所以**“事前防错”必须搭配“事后核对”**，这就是所有金融支付公司每天凌晨都在默默运转的心脏——**T+1 自动对账系统（Reconciliation System）**！
+所以 **“事前防错”必须搭配“事后核对”**，这就是所有金融支付公司每天凌晨都在默默运转的心脏——**T+1 自动对账系统（Reconciliation System）**！
 
 <DiagramSlot
   id="sd-fintech-05-t1-reconciliation-pipeline"
@@ -287,7 +287,7 @@ CREATE TABLE ledger_entries (
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 架构决策点 | 轻量级做法 | 金融级重武器做法 | 什么阶段该上哪套？ |
 | --- | --- | --- | --- |

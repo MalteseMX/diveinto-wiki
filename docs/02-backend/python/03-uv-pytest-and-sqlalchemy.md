@@ -13,12 +13,12 @@ description: 彻底告别 pip 依赖地狱，掌握 Rust 驱动的极速工具 u
 > - 使用 `SQLAlchemy 2.0` 异步 ORM 时，为什么随便访问一个 `user.orders` 会炸出著名的 `MissingGreenlet`，以及如何用 `selectinload` / `joinedload` 彻底消灭拖垮数据库的 **N+1 查询惨案**？
 
 > [!NOTE] 说明：哪些代码可直接运行，哪些是工程示意？
-> 本文涉及 `uv`、`ruff`、`pytest`、`SQLAlchemy 2.0`、`Pydantic v2` 等**第三方生态工具**的配置与代码片段已明确标注为**「工程示意代码（需在独立项目中通过 `uv add` 安装对应依赖）」**；而第 5 节的实验脚本 [`labs/python/basics/03_unittest_and_sqlite_demo.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/basics/03_unittest_and_sqlite_demo.py) 完全基于 Python **纯标准库**（`sqlite3` + `unittest` + `unittest.mock`），在本机零依赖直接实跑并粘贴了真实输出！
+> 本文涉及 `uv`、`ruff`、`pytest`、`SQLAlchemy 2.0`、`Pydantic v2` 等**第三方生态工具**的配置与代码片段已明确标注为 **「工程示意代码（需在独立项目中通过 `uv add` 安装对应依赖）」**；而第 5 节的实验脚本 [`labs/python/basics/03_unittest_and_sqlite_demo.py`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/python/basics/03_unittest_and_sqlite_demo.py) 完全基于 Python **纯标准库**（`sqlite3` + `unittest` + `unittest.mock`），在本机零依赖直接实跑并粘贴了真实输出！
 
 ## 0. 没有现代工程化工具链之前会多崩溃？
 
 很多学 Python 的同学觉得自己会写语法了，一进公司接手真实微服务却当场傻眼：
-1. **依赖地狱**：你在电脑全局环境 `pip install requests==2.32` 写新项目，回头一跑半年前的老项目——当场崩溃，因为老项目依赖 `requests==2.25`；更可怕的是你本地跑得好好的，部署到测试环境却报错，因为你忘记锁定**间接依赖（传递依赖）**的版本！
+1. **依赖地狱**：你在电脑全局环境 `pip install requests==2.32` 写新项目，回头一跑半年前的老项目——当场崩溃，因为老项目依赖 `requests==2.25`；更可怕的是你本地跑得好好的，部署到测试环境却报错，因为你忘记锁定**间接依赖（传递依赖）** 的版本！
 2. **测试全靠 `print`**：改完一行核心计费代码，不敢直接上线，只好启动服务用 Postman 手动点 5 次接口看眼返回 JSON，结果漏改了隔壁边界分支，半夜被告警电话叫醒。
 3. **异步 ORM 踩雷炸库**：用了 `FastAPI` + 异步数据库驱动，以为写了 `await session.execute(select(User))` 就万事大吉，结果一遍历 `user.orders` 要么直接抛 `MissingGreenlet` 崩溃，要么悄悄对数据库疯狂扫出 `1001` 条 SQL（1 条查用户 + 1000 条逐个查订单）！
 
@@ -164,7 +164,7 @@ def test_convert_to_cny(fake_rate, amount: float, expected: float):
 - **正例一：`selectinload(User.orders)`（一对多/多对多首选！）**
   - 先发 **1 条**查用户；再把这批 `user_id` 打包成 **1 条** `SELECT * FROM orders WHERE user_id IN (1, 2, ..., 100)`！总共永远只有 **`2` 条** SQL，且不会出现笛卡尔积数据膨胀！
 - **正例二：`joinedload(Order.user)`（多对一/一对一首选！）**
-  - 直接用一条 `LEFT JOIN` 把主表和关联表拉回来，总共 **`1` 条** SQL！但注意：如果拿 `joinedload` 去查“1 个用户挂 1000 个订单”且还要带 `LIMIT` 分页，会产生**行数膨胀（Cartesian explosion）**并要求显式加 `.unique()` 去重，**一对多场景请优先选 `selectinload`！**
+  - 直接用一条 `LEFT JOIN` 把主表和关联表拉回来，总共 **`1` 条** SQL！但注意：如果拿 `joinedload` 去查“1 个用户挂 1000 个订单”且还要带 `LIMIT` 分页，会产生**行数膨胀（Cartesian explosion）** 并要求显式加 `.unique()` 去重，**一对多场景请优先选 `selectinload`！**
 
 <DiagramSlot
   id="py-eng-04-nplusone-vs-selectinload"
@@ -287,7 +287,7 @@ OK
 
 ---
 
-## 6. 选型权衡（Trade-off）与 生产实战视角
+## 6. 选型权衡（Trade-off）与生产实战视角
 
 | 场景 | 推荐选择 | 为什么不用另一方案？ |
 | :--- | :--- | :--- |

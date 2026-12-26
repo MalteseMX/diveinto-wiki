@@ -5,7 +5,7 @@ description: 从零手写纯 JDK 迷你三级缓存与动态代理事务实验�
 
 # Spring / Spring Boot 3 核心原理：IoC 三级缓存、AOP 动态代理与事务失效真相
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：无严格前置，了解 Java 反射与接口即可；若想理解 `ThreadLocal` 事务上下文可顺带看 [AQS 与并发](/02-backend/java/10-aqs-threadpool-and-virtual-threads)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：无严格前置，了解 Java 反射与接口即可；若想理解 `ThreadLocal` 事务上下文可顺带看 [AQS 与并发](/02-backend/java/10-aqs-threadpool-and-virtual-threads)
 > **核心内容**：
 > - Spring 到底是怎么管着成百上千个 Bean 的？从零拆透 Bean 完整生命周期，以及 **为什么循环依赖非要搞出“三级缓存”**（两级到底哪一步会翻车？）
 > - AOP 动态代理底层 **JDK Proxy vs CGLIB** 到底差在哪？为什么 `proxy instanceof OrderServiceImpl` 会返回 `false`？
@@ -297,7 +297,7 @@ Spring 默认的 `@Service` / `@Controller` 全是**单例（Singleton）**—�
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 方案 | 代码侵入 | 控制粒度 | 能否避免自调用陷阱 | 进阶实战推荐场景 |
 | :--- | :---: | :---: | :---: | :--- |

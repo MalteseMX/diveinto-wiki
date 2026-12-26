@@ -1,19 +1,19 @@
 ---
 title: Elasticsearch 中文（CJK）分词、零停机重建与「PG 到底做不到什么」
-description: 站在 全栈工程/架构师视角，拆透中文分词（standard/ngram/IK/smart vs max_word/拼音/同义词）、零停机 Alias+Reindex 切流，以及 PostgreSQL 全文检索在真实生产中真正做不到的 6 件事。
+description: 拆透中文分词（standard/ngram/IK/smart vs max_word/拼音/同义词）、零停机 Alias+Reindex 切流，以及 PostgreSQL 全文检索在真实生产中真正做不到的 6 件事。
 ---
 
 # Elasticsearch 中文（CJK）分词、零停机重建与「PG 到底做不到什么」
 
 > **阅读梯度**：`Lv2 社招进阶` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [ES 倒排索引与 Lucene](/04-databases-nosql-analytics/elasticsearch/01-inverted-index-and-lucene)、[BM25 与集群调优](/04-databases-nosql-analytics/elasticsearch/03-bm25-and-cluster-tuning) 与 [PostgreSQL 索引与 JSONB](/03-databases-relational/postgresql/03-indexes-jsonb-and-tuning)
 > **核心内容**：
-> 1. 为什么 ES 默认的 `standard` 分词器在中文场景下几乎等于“单字切碎废品”，**IK（`ik_smart` vs `ik_max_word`）、Edge N-Gram、拼音与同义词**该怎么组合搭配；
+> 1. 为什么 ES 默认的 `standard` 分词器在中文场景下几乎等于“单字切碎废品”，**IK（`ik_smart` vs `ik_max_word`）、Edge N-Gram、拼音与同义词**该怎么组合搭配（附完整 JSON 定义）；
 > 2. 索引一旦上线后发现分词规则写错了，为什么不能原地改 `mapping`，**Alias 别名双索引 + Reindex 零停机无缝切换**的标准 SOP；
-> 3. 站在 架构实战视角客观评估：**PostgreSQL + `pg_trgm` / `zhparser` / `pg_search` 已经很强了，到底哪 6 件硬事是 PG 真正做不到（或代价高到离谱）、必须上 ES 的？**
+> 3. **PostgreSQL + `pg_trgm` / `zhparser` / `pg_search` 已经很强了，到底哪 6 件硬事是 PG 真正做不到（或代价高到离谱）、必须上 ES 的？**
 
-## 0. 为什么 资深面试官总爱问「PG 这么强，干嘛还用 ES？」
+## 0. 为什么资深面试官总爱问「PG 这么强，干嘛还用 ES？」
 
-近几年很多技术文章都在喊“Just use Postgres! 砍掉 Elasticsearch！”。如果你在 进阶实战面试里跟着喊口号“ES 太重了，PG 都能替代”，面试官立刻会反问你三个灵魂拷问：
+近几年很多技术文章都在喊“Just use Postgres! 砍掉 Elasticsearch！”。如果你在面试里跟着喊口号“ES 太重了，PG 都能替代”，面试官立刻会反问你三个灵魂拷问：
 - “中文搜 `蓝牙降噪耳机` 时，用户只打了 `降噪耳`，你的 PG `tsvector` 能召回吗？能做拼音首字母 `lyjzej` 和错别字容错吗？”
 - “商品库每天 2 亿次查询，同时要算 **品牌×价格段×发货地×评分 4 维度分面计数（Facets）**，还能扛住双 11 流量不拖垮交易主库吗？”
 - “我们要给全站 5000 万条文章改中文分词词典并重算倒排权重，**不能停机一秒钟**，你在 PG 里怎么零锁表完成？”
@@ -28,7 +28,7 @@ description: 站在 全栈工程/架构师视角，拆透中文分词（standard
 
 这会直接引发两个严重事故：
 1. **召回灾难（搜不准）**：搜 `"南京"` 只能碰运气靠位置短语；搜 `"市长"` 会莫名其妙匹配到 `"南京市 / 长江大桥"`！
-2. **倒排膨涨（性能差）**：高频单字（的/是/在/人/大/小）的倒排链表长达数百万，交集求算极慢。
+2. **倒排膨胀（性能差）**：高频单字（的/是/在/人/大/小）的倒排链表长达数百万，交集求算极慢。
 
 <DiagramSlot
   id="es-cjk-01-analyzer-pipeline"
@@ -50,13 +50,54 @@ description: 站在 全栈工程/架构师视角，拆透中文分词（standard
 真实电商/内容平台绝不会只给 `title` 配一个分词器，而是用 **`fields` 挂多个子字段**，同一份标题同时服务精确匹配、中文分词、前缀联想和拼音搜索：
 
 ```json
+PUT /products_v2
 {
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "edge_ngram_tok": {
+          "type": "edge_ngram",
+          "min_gram": 1,
+          "max_gram": 10,
+          "token_chars": ["letter", "digit"]
+        }
+      },
+      "filter": {
+        "pinyin_filter": {
+          "type": "pinyin",
+          "keep_first_letter": true,
+          "keep_full_pinyin": true,
+          "keep_original": false,
+          "remove_duplicated_term": true
+        },
+        "my_synonyms": {
+          "type": "synonym_graph",
+          "synonyms_path": "analysis/synonyms.txt",
+          "updateable": true
+        }
+      },
+      "analyzer": {
+        "my_pinyin": {
+          "tokenizer": "ik_smart",
+          "filter": ["pinyin_filter", "lowercase"]
+        },
+        "edge_ngram_idx": {
+          "tokenizer": "edge_ngram_tok",
+          "filter": ["lowercase"]
+        },
+        "ik_synonym_search": {
+          "tokenizer": "ik_smart",
+          "filter": ["lowercase", "my_synonyms"]
+        }
+      }
+    }
+  },
   "mappings": {
     "properties": {
       "title": {
         "type": "text",
         "analyzer": "ik_max_word",        // 写入时细粒度全切，绝不漏召回
-        "search_analyzer": "ik_smart",    // 查询时粗粒度切分，提升精准度
+        "search_analyzer": "ik_synonym_search", // 查询时粗粒度切分 + 可热更同义词
         "fields": {
           "keyword": { "type": "keyword", "ignore_above": 256 }, // 精确排序/聚合
           "pinyin":  { "type": "text", "analyzer": "my_pinyin" }, // 搜 lyjzej 命中
@@ -70,7 +111,13 @@ description: 站在 全栈工程/架构师视角，拆透中文分词（standard
 
 ### 1.2 线上高频 3 个 CJK 暗坑
 
-1. **新词/专有名词切碎（如 `"鸿蒙智行"`、`"黑神话悟空"`）**：IK 默认词典不认识当年新词！生产必须配置**热更新远程词典**（`ik_remote_ext_dict` 挂一个 HTTP 接口返回最新词表，配合 `ETag`/`Last-Modified` 实现每分钟无重启增量拉取）。
+1. **新词/专有名词切碎（如 `"鸿蒙智行"`、`"黑神话悟空"`）**：IK 默认词典不认识当年新词！生产必须在 `config/analysis-ik/IKAnalyzer.cfg.xml` 里配置**热更新远程词典**（`remote_ext_dict` 挂一个 HTTP 接口返回每行一个词的文本，配合 `ETag`/`Last-Modified` 实现每分钟无重启增量拉取）：
+   ```xml
+   <properties>
+     <comment>IK Analyzer 扩展配置</comment>
+     <entry key="remote_ext_dict">http://dict.internal/ik/hotwords.txt</entry>
+   </properties>
+   ```
    - **冷知识坑**：IK 热更新词典只对**后续新写入的文档**生效！已经建好倒排的老文档不会自动重分词，必须靠下文讲的 **Reindex** 或 `_update_by_query` 刷新。
 2. **同义词陷阱（`synonym` vs `synonym_graph`）**：
    - 把 `"手机, 智能手机"` 配在 `index` 阶段，每次加同义词都要重建整张索引；
@@ -79,7 +126,7 @@ description: 站在 全栈工程/架构师视角，拆透中文分词（standard
 
 ## 2. 索引改错分词器怎么办？零停机 `Alias + Reindex` 标准 SOP
 
-**铁律**：ES 索引一旦创建，已有字段的 `analyzer` 和核心类型**严禁原地修改**（底层 Lucene Segment 是不可变的）。大厂 生产实战工程师的标准做法是永远**不让业务代码直连物理索引名**，而是永远读写**别名（Alias）**：
+**铁律**：ES 索引一旦创建，已有字段的 `analyzer` 和核心类型**严禁原地修改**（底层 Lucene Segment 是不可变的）。生产标准做法是永远**不让业务代码直连物理索引名**，而是永远读写**别名（Alias）**：
 
 <DiagramSlot
   id="es-cjk-02-alias-zero-downtime-reindex"
@@ -106,9 +153,9 @@ POST /_aliases
 }
 ```
 
-## 3. 站在 架构实战视角：PostgreSQL 到底真正做不到 ES 的哪 6 件事？
+## 3. PostgreSQL 到底真正做不到 ES 的哪 6 件事？
 
-先说公道话：**PG 真的很强**。装上 `pg_trgm`（三元组模糊匹配）、`zhparser` / `pg_jieba`（中文分词）或者新一代 Rust 扩展 **`pg_search`（ParadeDB，内置 Tantivy 倒排 + BM25）** 后，中小规模（千万行以内、并发 QPS 几百以内）完全可以省掉一套 ES 运维！
+先说公道话：**PG 真的很强**。装上 `pg_trgm`（按每 3 个连续字符切块建 GIN 索引，直接加速 `LIKE '%降噪%'`）、内置 `tsvector` + 中文分词插件 `zhparser`/`pg_jieba`，或者新一代 Rust 扩展 **`pg_search`（ParadeDB，内置 Tantivy 倒排 + BM25）** 后，中小规模（千万行以内、并发 QPS 几百以内）完全可以省掉一套 ES 运维！
 
 但是，当数据量、查询维度和可用性跨过阈值后，下面这 **6 件硬事是 PostgreSQL 架构基因决定它真正做不到（或代价高到离谱）的**：
 
@@ -126,7 +173,7 @@ POST /_aliases
   4. **MVCC 表膨胀 vs 不可变段**：PG 频繁更新/删大文本索引会引发死元组（Dead Tuples）与 GIN 索引膨胀 + Autovacuum 抖动；ES 追加写不可变 Segment + 后台 Merge。
   5. **日志/时序冷热分层（ILM）**：PG 全库放同构 SSD，百 TB 日志存储账单爆炸；ES Hot-Warm-Cold-Frozen 原生自动迁往 S3 廉价对象存储并可按需搜。
   6. **隔离核心交易主库**：PG 若把重搜索/大聚合混在交易库上，一个慢查询拖垮全站下单连接池；ES 独立集群天然物理隔离，挂了也不阻断下单！
-- **关键流向与高亮**：底部附 架构视角金句：“**主交易存真相（PG/MySQL），复杂检索与分面读投影（ES），中间用 CDC 异步最终一致！**”
+- **关键流向与高亮**：底部附一句话金句：“**主交易存真相（PG/MySQL），复杂检索与分面读投影（ES），中间用 CDC 异步最终一致！**”
 </DiagramSlot>
 
 ### 3.1 什么时候千万别上 ES？（反过来也能答出成熟度）

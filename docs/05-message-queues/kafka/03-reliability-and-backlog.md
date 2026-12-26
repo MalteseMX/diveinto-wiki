@@ -5,7 +5,7 @@ description: 用全链路故障推演法讲透不丢消息的三段纵深防御�
 
 # Kafka 生产可靠性全家桶：不丢消息、幂等去重、顺序消费与百万积压应急
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [02 副本同步（ISR/HW/LEO/Epoch）与增量 Rebalance](/05-message-queues/kafka/02-replication-isr-and-rebalance)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [02 副本同步（ISR/HW/LEO/Epoch）与增量 Rebalance](/05-message-queues/kafka/02-replication-isr-and-rebalance)
 > **核心内容**：
 > - 怎么用“Producer + Broker + Consumer”**三段纵深防御配置**，堵死消息在链路任意一毫秒蒸发的全部漏洞？
 > - 什么是 `At-Most-Once`、`At-Least-Once` 与 **`Exactly-Once`（EOS）**？Kafka 幂等 Producer（`PID + Seq`）与事务到底怎么做到去重，**为什么一线大厂 95% 的业务依然必须在消费端自己写幂等？**
@@ -121,7 +121,7 @@ Kafka 从 0.11 引入了 **幂等 Producer（`enable.idempotence = true`，Kafka
 
 如果业务需要“同时往 `order-topic` 的 `P0` 和 `log-topic` 的 `P2` 各写一条，**要么全成功、要么全回滚**”，或者像 Flink / Kafka Streams 那样做 **“读 A Topic → 算结果 → 写 B Topic + 提交 A 的 Offset 原子打包”**，单靠幂等 Producer 就力不从心了（因为 PID 会变、也跨了多个分区）。
 
-此时就要请出 **Kafka 事务（Transaction）**——它本质上就是把分布式经典**两阶段提交（2PC）**搬进了 Kafka 内部：
+此时就要请出 **Kafka 事务（Transaction）**——它本质上就是把分布式经典**两阶段提交（2PC）** 搬进了 Kafka 内部：
 1. Producer 配一个**跨重启不变的固定业务名 `transactional.id`**（比如 `"order-tx-worker-1"`），向集群里的 **`Transaction Coordinator`（事务协调者，由 `__transaction_state` 系统 Topic 的分区定位）** 注册。如果旧实例卡死、新实例拿着相同的 `transactional.id` 启动，协调者会把 `epoch + 1`，瞬间把僵尸旧实例“封杀隔离（Zombie Fencing）”；
 2. 发送所有业务消息（此时消息正常落盘，消费者默认若配 `isolation.level=read_uncommitted` 还能偷看到！）；
 3. 事务提交时，Coordinator 先把 `PREPARE_COMMIT` 写进 `__transaction_state` 持久化日志，然后向所有涉及的分区写入一条不可见的 **`COMMIT` 控制标记（Control Marker）**，最后置为 `COMPLETE_COMMIT`。
@@ -255,9 +255,9 @@ Kafka Broker 本身**不像 RocketMQ 那样原生内置死信队列**，但现�
 
 </DiagramSlot>
 
-## 6. 选型权衡（Trade-off）与 生产实战视角
+## 6. 选型权衡（Trade-off）与生产实战视角
 
-回顾 Kafka 生产可靠性核心黄金监控大盘，一个靠谱的 全栈工程/后端至少会盯紧这 **5 个核心指标**：
+回顾 Kafka 生产可靠性核心黄金监控大盘，一个靠谱的全栈工程/后端至少会盯紧这 **5 个核心指标**：
 
 | 监控指标 | 含义 | 告警与排障动作 |
 | --- | --- | --- |
@@ -267,7 +267,7 @@ Kafka Broker 本身**不像 RocketMQ 那样原生内置死信队列**，但现�
 | **`Disk Usage / Disk Read Bytes`** | 磁盘占用与读盘速率 | 防止 100% 爆盘；读盘飙升说明冷数据回溯击穿了 PageCache |
 | **`DLT / Retry 流入速率`** | 死信与重试队列新增条数 | > 0 及时通知研发介入排查毒消息或依赖异常 |
 
-> **一句话 5 年心法**：在真实的分布式生产环境里，“**靠配置堆出 100% 永远不重不漏的中间件**”是不存在的幻觉；真正可靠的架构一定是 **「中间件守住 `At-Least-Once` 绝不丢 + 业务端用唯一键/状态机实现幂等防重 + DLT 死信与监控兜住长尾异常」** 的立体工程体系。
+> **一句话核心心法**：在真实的分布式生产环境里，“**靠配置堆出 100% 永远不重不漏的中间件**”是不存在的幻觉；真正可靠的架构一定是 **「中间件守住 `At-Least-Once` 绝不丢 + 业务端用唯一键/状态机实现幂等防重 + DLT 死信与监控兜住长尾异常」** 的立体工程体系。
 
 ## 7. 常见追问
 

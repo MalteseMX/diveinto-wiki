@@ -5,7 +5,7 @@ description: 面向后端转全栈的精炼核心篇：讲透闭包、事件委�
 
 # 现代 JS/TypeScript 核心、Vite 原理与 CORS 跨域实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[浏览器渲染与 JS 事件循环](/08-frontend-mobile/03-browser-and-event-loop)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[浏览器渲染与 JS 事件循环](/08-frontend-mobile/03-browser-and-event-loop)
 > **核心内容**：
 > 1. 闭包、事件委托、原型链和 `Promise.all` / `allSettled` 各自解决什么工程痛点。
 > 2. TypeScript 怎么用（`interface` vs `type`、`any` vs `unknown`、工具类型），以及为什么它**挡不住后端脏数据**。
@@ -33,7 +33,7 @@ Java/Go 工程师初学 JavaScript，常常觉得它“语法真松散，写起�
 
 ### 1.2 作用域、闭包与事件委托
 
-**闭包（Closure）**用一句话翻译：**函数带着它出生时所在作用域的“背包”一起走，即使外层函数已经执行完毕并返回了**。
+**闭包（Closure）** 用一句话翻译：**函数带着它出生时所在作用域的“背包”一起走，即使外层函数已经执行完毕并返回了**。
 
 后端同学可以类比 Java Lambda 捕获局部变量——但有个关键区别：**Java 要求被捕获变量必须是 `final / effectively final`，而 JS 闭包直接捕获的是变量的活引用**！
 
@@ -58,7 +58,7 @@ function debounce(fn, delayMs) {
 }
 ```
 
-**事件委托（Event Delegation）**则是后端熟悉的“网关统一路由”思想：假设一个表格有 1,000 行，如果给每行按钮都绑一个 `click` 监听器，不仅浪费内存，翻页新增行还得重新绑。利用 DOM **事件冒泡**（子元素触发点击会一路向上冒到父容器），我们只需在父元素 `<ul>` / `<tbody>` 上挂 **1 个** 监听器，通过 `event.target.closest('button')` 识别具体点击的是哪一行即可。
+**事件委托（Event Delegation）** 则是后端熟悉的“网关统一路由”思想：假设一个表格有 1,000 行，如果给每行按钮都绑一个 `click` 监听器，不仅浪费内存，翻页新增行还得重新绑。利用 DOM **事件冒泡**（子元素触发点击会一路向上冒到父容器），我们只需在父元素 `<ul>` / `<tbody>` 上挂 **1 个** 监听器，通过 `event.target.closest('button')` 识别具体点击的是哪一行即可。
 
 <DiagramSlot
   id="fe-ts-01-closure-and-delegation"
@@ -169,7 +169,7 @@ type UserMap = Record<string, PublicUser>               // 等价于哈希表 Ma
 
 `pnpm` 用操作系统级技巧优雅解决（类比 Docker 镜像层复用）：
 1. 全局只有一个**内容寻址仓库（Store）**，相同版本的包磁盘只存一份。
-2. 各项目的 `node_modules` 通过**硬链接（Hard Link）+ 符号链接（Symlink）**引用仓库，既省磁盘又飞快。
+2. 各项目的 `node_modules` 通过**硬链接（Hard Link）+ 符号链接（Symlink）** 引用仓库，既省磁盘又飞快。
 3. 默认只把 `package.json` 里显式声明的直接依赖暴露到顶层，**彻底根治幽灵依赖**。
 
 ### 3.3 Vite 开发启动为什么比传统 Webpack 快十倍？

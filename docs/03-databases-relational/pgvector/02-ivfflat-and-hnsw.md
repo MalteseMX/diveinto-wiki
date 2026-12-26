@@ -5,11 +5,11 @@ description: 深度拆解 pgvector 的 TOAST 存储开销与 halfvec/二值量�
 
 # 百万向量如何毫秒级检索？pgvector 底层存储、IVFFlat 与 HNSW 原理权衡
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Embedding 向量与三大相似度度量直觉](/03-databases-relational/pgvector/01-embedding-and-similarity)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Embedding 向量与三大相似度度量直觉](/03-databases-relational/pgvector/01-embedding-and-similarity)
 > **核心内容**：
 > - 存一条 `1536` 维 `float32` 向量进 PG 时，为什么会偷偷触发 **TOAST 压缩与外存**白白浪费 CPU？如何用 **`halfvec`（省一半）** 和 **`bit` 二值量化（省 32 倍 + 重排）** 狠砍内存账单？
 > - **IVFFlat** 到底是怎么给向量“分班站队”的？为什么**在空表上建 IVFFlat 索引堪称灾难级踩坑**？
-> - **HNSW** 为什么能做到 98% 召回率下 **2~5ms** 毫秒响应？怎么用你早就会的**跳表（Skip List）**瞬间看透它，并精准调控 `m`、`ef_construction`、`ef_search` 三个旋钮？
+> - **HNSW** 为什么能做到 98% 召回率下 **2~5ms** 毫秒响应？怎么用你早就会的**跳表（Skip List）** 瞬间看透它，并精准调控 `m`、`ef_construction`、`ef_search` 三个旋钮？
 > - 同样是 100 万~1 亿条向量，**IVFFlat、HNSW、HNSW+BQ 量化、DiskANN（`pgvectorscale`）** 到底该怎么挑？
 
 ## 0. 去百万藏书图书馆找最像的 5 本书

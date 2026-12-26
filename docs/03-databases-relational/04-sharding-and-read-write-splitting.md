@@ -64,7 +64,32 @@ description: 从“别急着分库分表”开始，系统拆解读写分离主�
 - **Hash 取模（`shard = hash(shard_key) % N`）**：
   - 优点：数据与写流量极其均匀；
   - 致命缺点：**扩容时取模基数变了**（如 `% 4` → `% 8`），老数据必须重新搬迁！**工程规避**：**一开始按 2 的幂次规划（如 4→8→16→32）**，每次倍增扩容只需搬迁 **50%** 的数据！
-- **一致性哈希 / 虚拟槽**：配合预分片（如逻辑上固定 **1024 个槽/表**，物理初期放 4 个库，每库 256 张表），扩容时只需把 256 张表**整库搬到新机器改路由表**，连重新哈希都不用！
+- **一致哈希 / 虚拟槽**：配合预分片（如逻辑上固定 **1024 个槽/表**，物理初期放 4 个库，每库 256 张表），扩容时只需把 256 张表**整库搬到新机器改路由表**，连重新哈希都不用！
+- **超级热点商家数据倾斜怎么破？** 如果某头部大卖家的订单占全站 30%，单分片仍会被打爆。生产解法：① 给大卖家单独开**专属物理分片**（规则路由 + 普通商家走哈希）；② 或在 `merchant_id` 后拼随机盐值（如 `merchant_id_0..7`）打散写入，查询时并发聚合这 8 个桶。
+
+```yaml
+# ShardingSphere 典型分库分表 YAML 精简片段（2 库 × 4 表 = 8 分片，按 user_id 哈希）
+rules:
+  - !SHARDING
+    tables:
+      t_order:
+        actualDataNodes: ds_${0..1}.t_order_${0..3}
+        databaseStrategy:
+          standard:
+            shardingColumn: user_id
+            shardingAlgorithmName: db_inline
+        tableStrategy:
+          standard:
+            shardingColumn: user_id
+            shardingAlgorithmName: tbl_inline
+    shardingAlgorithms:
+      db_inline:
+        type: INLINE
+        props: { algorithm-expression: ds_${user_id % 2} }
+      tbl_inline:
+        type: INLINE
+        props: { algorithm-expression: t_order_${user_id % 4} }
+```
 
 ### 2.2 面试王牌：「基因法」解决双维度单分片直查！
 
@@ -119,7 +144,7 @@ SELECT * FROM orders ORDER BY created_at DESC LIMIT 100000, 20;
 
 | 后遗症 | 为什么失效？ | 工业标准解法 |
 | :--- | :--- | :--- |
-| **全局唯一 ID** | 各分片自增 `AUTO_INCREMENT` 会大量撞号 | **雪花算法（Snowflake）**、号段模式（Leaf），或 PG/MySQL UUIDv7（趋势递增友好 B+ 树） |
+| **全局唯一 ID** | 各分片自增 `AUTO_INCREMENT` 会大量撞号 | **雪花算法（Snowflake，需防时钟回拨，详见 [限流、熔断与分布式 ID](/06-rpc-distributed/09-resilience-and-distributed-id)）**、号段模式（Leaf），或 UUIDv7 |
 | **跨分片 `JOIN`** | 表散在不同物理机，DB 无法直接关联 | ① 业务层分两次查内存拼装；② **冗余高频字段**（订单表直接存 `buyer_name` 快照）；③ 小字典表设**广播表**（每库一份） |
 | **多维度查询（如卖家查单）** | 只有 `user_id` 维度快，按 `merchant_id`/商品名查全表扫 | **CDC（Canal/Debezium）异步同步至 Elasticsearch / ClickHouse** 做宽表读投影（CQRS 思想） |
 | **跨分片分布式事务** | 单库 `@Transactional` 失效 | 参考 [事务全景与全链路幂等防线](/06-rpc-distributed/14-transactions-and-idempotency-guide)，首选 **Outbox 本地消息表 / MQ 事务消息** |

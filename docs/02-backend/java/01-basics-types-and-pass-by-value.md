@@ -5,7 +5,7 @@ description: 面向零基础新手的第一篇 Java 核心内功课：用 JDK 25
 
 # Java 零基础基石：数据类型、包装类缓存、`==` vs `equals` 与值传递真相
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：无，零基础直接可读（本篇是整个 Java 系列的真正第一站）
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：如果从未写过代码，先看 [启蒙 ① 程序与终端](/00-roadmap/primer-01-programming-and-terminal) 与 [启蒙 ④ 栈与堆直觉](/00-roadmap/primer-04-data-structures-and-bigo)
 > **核心内容**：
 > - JDK、JRE、JVM 到底谁包着谁？Java 所谓的“一次编写，到处运行”背后是靠什么翻译官实现的？
 > - 8 种基本类型与引用类型在**栈内存**和**堆内存**里分别怎么摆？为什么 `0.1 + 0.2 != 0.3`、为什么 `Integer` 的 `127 == 127` 是 `true` 而 `128 == 128` 却是 `false`？
@@ -19,7 +19,7 @@ description: 面向零基础新手的第一篇 Java 核心内功课：用 JDK 25
 Java 团队换了一个更聪明的思路：**别直接翻译给硬件看，先翻译给一个虚拟的“万能翻译官”看！**
 
 1. **`.java` 源码 → `.class` 字节码**：你执行 `javac Order.java`，编译器把人类能读的源码编译成平台无关的 `.class` 字节码（你可以把它想象成一套“全世界通用的标准乐谱”）。
-2. **JVM（Java Virtual Machine，Java 虚拟机）**：不同操作系统（Windows / Linux / macOS）各自安装对应版本的 JVM。JVM 负责读懂 `.class` 这套乐谱，在运行期把它翻译（解释 + JIT 即时编译热代码）成当前这台机器真正的 CPU 指令。这就是**“一次编写，到处运行（Write Once, Run Anywhere）”**的真相——真正跨平台的不是程序凭空适配了硬件，而是**每个平台都有专门造好的 JVM 帮你垫底**。
+2. **JVM（Java Virtual Machine，Java 虚拟机）**：不同操作系统（Windows / Linux / macOS）各自安装对应版本的 JVM。JVM 负责读懂 `.class` 这套乐谱，在运行期把它翻译（解释 + JIT 即时编译热代码）成当前这台机器真正的 CPU 指令。这就是 **“一次编写，到处运行（Write Once, Run Anywhere）”** 的真相——真正跨平台的不是程序凭空适配了硬件，而是**每个平台都有专门造好的 JVM 帮你垫底**。
 3. **JDK vs JRE vs JVM 到底啥关系？** 用俄罗斯套娃一句话记住：
    - **JVM**：最里层的执行引擎，只管跑 `.class` 字节码、管内存和垃圾回收。
    - **JRE**（Java Runtime Environment，运行时环境）= `JVM` + 运行程序必备的标准类库（比如 `java.lang.String`、`java.util.ArrayList`）。
@@ -260,7 +260,7 @@ safe.items    = [键盘]
 
 ---
 
-## 6. 生产环境高频踩坑与 进阶实战权衡视角
+## 6. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 6.1 线上高频事故清单
 

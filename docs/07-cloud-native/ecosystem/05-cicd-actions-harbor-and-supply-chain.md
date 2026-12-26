@@ -5,7 +5,7 @@ description: 补齐 ArgoCD 之前的 CI 前半段生命线：深度对比 GitHub
 
 # 现代 CI/CD 流水线与软件供应链安全：GitHub Actions、Buildx、Harbor 与 Trivy/SBOM/SLSA
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [Dockerfile 多阶段瘦身构建](/07-cloud-native/docker/02-dockerfile-network-volume) 与 [Terraform + Helm + ArgoCD 声明式交付闭环](/07-cloud-native/ecosystem/03-terraform-helm-argocd)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [Dockerfile 多阶段瘦身构建](/07-cloud-native/docker/02-dockerfile-network-volume) 与 [Terraform + Helm + ArgoCD 声明式交付闭环](/07-cloud-native/ecosystem/03-terraform-helm-argocd)
 > **核心内容**：
 > - 在 `ArgoCD` 把镜像拉进 Kubernetes **之前**，一段生产级 **CI 前半段流水线** 究竟要完成哪 7 道关卡？`GitHub Actions`、`GitLab CI` 和 `Jenkins` 怎么选才不踩坑？
 > - 为什么把云厂商永久密钥 `AWS_SECRET_ACCESS_KEY` 塞进 CI Secret 是大忌？看懂 **OIDC 短效联邦认证** 和最小权限 `GITHUB_TOKEN` 的防泄密魔法。
@@ -295,7 +295,7 @@ Harbor 生产运维有三条必知铁律：
 - **大厂务实分级策略**：
   1. 对 **有官方修复补丁（`--ignore-unfixed`）且 `CRITICAL/HIGH`** 的漏洞 → **直接红灯阻断合并/发版**；
   2. 对暂无补丁或 `MEDIUM/LOW` 漏洞 → 产出 SARIF 报告上传安全中心持续跟踪；
-  3. 确认某漏洞在当前业务路径**不可达（Not Affected）**时，写入带 **到期日期** 的 `.trivyignore` 或标准 **VEX** 豁免文件（严禁永久豁免！），过期自动重新报警；
+  3. 确认某漏洞在当前业务路径**不可达（Not Affected）** 时，写入带 **到期日期** 的 `.trivyignore` 或标准 **VEX** 豁免文件（严禁永久豁免！），过期自动重新报警；
   4. **治本之道**：把基础镜像换成极简 **`distroless` / `chainguard` / `alpine`**（去掉 curl、bash、python 等多余工具，攻击面和 CVE 数量直接暴降 80%！）。
 
 ### 5.2 **`SBOM`（软件物料清单）：下一次“Log4j 大地震”如何在 30 秒内答卷？**
@@ -348,7 +348,7 @@ Harbor 生产运维有三条必知铁律：
 
 ---
 
-## 6. 选型权衡（Trade-off）与 进阶实战架构视角
+## 6. 选型权衡（Trade-off）与进阶实战架构视角
 
 1. **构建速度 vs 安全厚度的平衡**：
    如果每个小 PR 都跑一遍 QEMU 多架构编译 + 全量 SBOM + Trivy 联网更新漏洞库，开发人员很快会因为“等一次 CI 要 18 分钟”开始骂娘甚至绕过检查。**正确分层**：PR 阶段只跑快反馈（Lint + 单测 + 关键集成测试 + **增量依赖扫描**，控制在 3 分钟内）；合并到 `main` 主干时才触发完整的多架构 Buildx + 全量 CVE 阻断 + SBOM + Cosign 签名 + GitOps 晋升！

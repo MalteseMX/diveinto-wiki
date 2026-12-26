@@ -5,7 +5,7 @@ description: 面向后端转全栈与校招零基础读者，用流水线、单�
 
 # 后端视角速通浏览器：从输入 URL 到页面渲染与 JS 事件循环
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：建议先浏览 [从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) 与 [TCP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 现代校招与工程实战` ｜ **前置建议**：建议先浏览 [从阻塞 BIO 到 epoll](/01-cs-fundamentals/08-io-models-and-epoll) 与 [TCP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)
 > **核心内容**：
 > 1. 浏览器拿到一段 HTML/CSS/JS 后，怎么一步步变成屏幕上 60 FPS 流畅滚动的像素。
 > 2. 为什么改一个 `width` 可能让页面卡顿，而改 `transform` 却丝滑无比。
@@ -115,7 +115,7 @@ description: 面向后端转全栈与校招零基础读者，用流水线、单�
 
 ### 2.2 调用栈、宏任务与微任务：到底谁先跑？
 
-JS 主线程运行的是同步代码，保存在**调用栈（Call Stack）**里。碰到 `setTimeout`、`fetch`、DOM 事件绑定这些异步 API 时，主线程把它们登记给浏览器的 **Web APIs** 后台模块（定时器线程、网络线程），自己继续往下跑。
+JS 主线程运行的是同步代码，保存在**调用栈（Call Stack）** 里。碰到 `setTimeout`、`fetch`、DOM 事件绑定这些异步 API 时，主线程把它们登记给浏览器的 **Web APIs** 后台模块（定时器线程、网络线程），自己继续往下跑。
 
 异步操作完成后的回调，**不是随便丢进同一个队列**，而是分成两条优先级截然不同的队列：
 

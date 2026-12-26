@@ -274,7 +274,7 @@ go run ./channel
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 不要患上“拿着 Channel 锤子看什么都是钉子”的病！工程实战非常清楚 **`Channel` 和 `sync` 原语各自的主场**：
 

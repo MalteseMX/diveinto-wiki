@@ -5,7 +5,7 @@ description: 告别线上盲猜！亲手制造并捕获 Go 1.27.5 真实的 200 
 
 # Go 生产排障实战：Goroutine 泄漏、数据竞争与 pprof 热点剖析全链路
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Channel 与 Context](/02-backend/go/05-channel-and-concurrency)、[GMP 调度器](/02-backend/go/06-gmp-scheduler) 与 [内存分配与 GC](/02-backend/go/07-memory-escape-and-gc)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Channel 与 Context](/02-backend/go/05-channel-and-concurrency)、[GMP 调度器](/02-backend/go/06-gmp-scheduler) 与 [内存分配与 GC](/02-backend/go/07-memory-escape-and-gc)
 > **核心内容**：
 > - 线上遇到“CPU 飙高、内存缓慢上涨直到 OOM、接口偶尔数据错乱”三大经典故障，老手绝不靠翻几万行代码盲猜，而是靠哪套标准排障流“一枪爆头”？
 > - 亲手看懂真实 `go tool pprof -top` 输出里 **`flat`、`flat%`、`sum%`、`cum`、`cum%`** 的致命区别——为什么不加 `-cum` 经常找不到真正拖垮系统的罪魁祸首？
@@ -332,9 +332,9 @@ go tool pprof -diff_base=heap_t1.prof -top heap_t2.prof
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
-把视野拔高到 架构视角层面，生产观测绝不止“出事了才手动连 SSH 抓一次 pprof”：
+把视野拔高到架构视角层面，生产观测绝不止“出事了才手动连 SSH 抓一次 pprof”：
 
 | 工具 | 采样维度 / 强项 | 性能开销 | 适用阶段与局限 |
 | :--- | :--- | :--- | :--- |

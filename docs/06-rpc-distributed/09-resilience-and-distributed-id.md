@@ -5,7 +5,7 @@ description: 深度拆解限流四大算法（固定窗口临界双倍突刺→�
 
 # 微服务稳定性四件套与分布式 ID 全景（限流/熔断/重试幂等/雪花算法）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [B+ 树与索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)、[Redis 生产实战](/04-databases-nosql-analytics/redis/04-production-patterns) 以及 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [B+ 树与索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)、[Redis 生产实战](/04-databases-nosql-analytics/redis/04-production-patterns) 以及 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)
 > **核心内容**：
 > - 固定窗口限流明明设了“每秒 100 次”，为什么下游还是在 `20 毫秒` 里被砸进来 **`200 次`**？滑动窗口、漏桶、令牌桶到底怎么选？
 > - 为什么一次“好心”的自动重试，能在 3 层微服务调用链里凭空制造出 **`27 倍`** 的自杀式雪崩流量？怎么用退避抖动和重试预算救命？
@@ -102,7 +102,7 @@ redis.call("HMSET", key, "tokens", tokens, "last_ts", now)
 return 0      -- 限流拒绝
 ```
 
-**5 年进阶坑点（别把 Redis 本身限挂了！）**：如果全站有 20 万 QPS，**每个请求都去调一次 Redis Lua**，会把单个 Redis 热 Key 分片的网卡和 CPU 直接打满！高并发大厂的标准解法是 **两级混合限流**：每个业务实例本地放一个令牌桶，**每次批量向 Redis 申请 `100` 个令牌回本地慢慢发**（把 Redis RPC 次数直接砍掉 **99%**！），同时配合 **自适应过载保护**（类似 Google SRE BBR 思路：当本机 CPU > 85% 或响应 RT 骤升时，哪怕没撞到固定 QPS 阈值也动态收缩准入！）。
+**高频进阶坑点（别把 Redis 本身限挂了！）**：如果全站有 20 万 QPS，**每个请求都去调一次 Redis Lua**，会把单个 Redis 热 Key 分片的网卡和 CPU 直接打满！高并发大厂的标准解法是 **两级混合限流**：每个业务实例本地放一个令牌桶，**每次批量向 Redis 申请 `100` 个令牌回本地慢慢发**（把 Redis RPC 次数直接砍掉 **99%**！），同时配合 **自适应过载保护**（类似 Google SRE BBR 思路：当本机 CPU > 85% 或响应 RT 骤升时，哪怕没撞到固定 QPS 阈值也动态收缩准入！）。
 
 ---
 

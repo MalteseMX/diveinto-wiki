@@ -5,7 +5,7 @@ description: 从 ob_refcnt 并发踩踏出发重新发明 GIL，用 dis.dis 与�
 
 # GIL 全局解释器锁深度剖析（含 Free-Threading 与并发选型）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [CPython 对象模型与引用计数](/02-backend/python/04-object-model-and-gc) 与 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [CPython 对象模型与引用计数](/02-backend/python/04-object-model-and-gc) 与 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine)
 > **核心内容**：
 > - 明明电脑有 16 颗 CPU 核心，为什么默认 CPython 里开 4 个线程做纯计算，跑得反而比单线程还慢？
 > - 既然有 GIL 这把“全局大锁”护体，为什么多线程同时改一个全局变量还是会悄悄丢数据？（亲手用 `dis.dis` 和实跑数据抓现行）
@@ -209,7 +209,7 @@ CPU 核数: 16 | GIL 开启: True | switchinterval: 5.0 ms
   id="py-gil-04-free-threading-pillars"
   title="拆掉 GIL 之后的 CPython 心脏：PEP 703/779 四大核心改造柱石"
   type="架构拓扑图"
-  goal="让 进阶实战面试者讲透：为什么“去 GIL”不是删一行锁代码，而是引用计数、分配器、GC、容器锁的全面重构"
+  goal="让进阶实战面试者讲透：为什么“去 GIL”不是删一行锁代码，而是引用计数、分配器、GC、容器锁的全面重构"
 >
 
 - **整体布局**：中间画一个裂开丢弃的金色大锁“GIL 已移除（`python3.14t / 3.15t`）”，四周对称放射出 4 个技术柱石卡片，底部横条画“向后兼容安全网（Auto-GIL Fallback + `abi3t`）”。

@@ -234,7 +234,7 @@ void sum_int64_column(const int64_t* __restrict amounts, size_t n, int64_t& out)
 
 而且 CPU 每次从内存搬数据，**一次固定搬一个 64 字节的缓存行（Cache Line）**！
 - **在行存内存布局里**：你只想要 `amount`（8 字节），CPU 搬来一个 64 字节的 Cache Line，里面却混着 `id`、`status`、半截收货地址字符串——**真正有用的只有 8 字节，87.5% 的珍贵高速缓存空间全浪费了！**
-- **在列存连续数组里**：`amount` 们严丝合缝挨在一起，**一个 64 字节的 Cache Line 里整整齐齐塞满了 8 个待相加的 `amount`！** 而且顺序访问模式让 CPU 的**硬件预取器（Hardware Prefetcher）**提前把下一个 64B 悄悄拉进 L1 Cache，计算单元根本不用等内存！
+- **在列存连续数组里**：`amount` 们严丝合缝挨在一起，**一个 64 字节的 Cache Line 里整整齐齐塞满了 8 个待相加的 `amount`！** 而且顺序访问模式让 CPU 的**硬件预取器（Hardware Prefetcher）** 提前把下一个 64B 悄悄拉进 L1 Cache，计算单元根本不用等内存！
 
 ### 2.4 引擎四：SIMD（单指令多数据）—— 一拍同时算 8 个数！
 
@@ -290,7 +290,7 @@ void sum_int64_column(const int64_t* __restrict amounts, size_t n, int64_t& out)
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 既然 ClickHouse 这么猛，那它和市面上的兄弟们怎么选？
 

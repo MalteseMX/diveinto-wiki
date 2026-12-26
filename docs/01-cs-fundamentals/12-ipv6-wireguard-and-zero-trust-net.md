@@ -5,7 +5,7 @@ description: 从 IPv4 枯竭、CGNAT 双层嵌套与传统 VPN 臃肿卡顿出�
 
 # 现代网络进阶：IPv6、WireGuard 与零信任内网组网（Tailscale / Headscale）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [03 网络最底层启蒙（IP/NAT/DNS）](/01-cs-fundamentals/03-network-basics-ip-nat-dns)、[04 TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution) 与 [05 Web 安全与工程密码学](/01-cs-fundamentals/10-web-security-and-crypto)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [03 网络最底层启蒙（IP/NAT/DNS）](/01-cs-fundamentals/03-network-basics-ip-nat-dns)、[04 TCP/IP 与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution) 与 [05 Web 安全与工程密码学](/01-cs-fundamentals/10-web-security-and-crypto)
 > **核心内容**：
 > - **`IPv6` 128 位地址**怎么读写压缩、为什么不靠 DHCP 也能自动配 IP（SLAAC）、什么是 NAT64 与 Happy Eyeballs，以及一个害惨无数人的误区：**“没有 NAT 绝不等于不需要防火墙！”**；
 > - 为什么传统 VPN（IPsec / OpenVPN）又笨重又容易断线，而 **`WireGuard` 仅用 4000 行内核代码 + 现代固定密码套件 + `AllowedIPs` 加密密钥路由**就能做到秒连、高速且切 Wi-Fi↔5G 不断线；
@@ -160,7 +160,7 @@ IPv4 里你想插上网线就上网，通常得配一台 DHCP 服务器记住“
    配置一个 WireGuard 对端（Peer），你不需要配一堆路由表、防火墙白名单、ACL 证书，核心其实就三样东西：**对方的公钥（`PublicKey`）、对方公网地址（`Endpoint`，可选）、以及 `AllowedIPs`**。
    这一个 `AllowedIPs` 字段，**同时干了两件大事——出站是路由表，入站是防伪造防火墙！**
    - **出站（发送方向）**：我要发一个包给目标 `10.10.0.2`，内核查表发现 `10.10.0.2` 落在 Peer B 的 `AllowedIPs = 10.10.0.2/32` 里 → **直接拿 Peer B 的公钥会话密钥加密，封进 UDP 包发给 Peer B 的 Endpoint！**
-   - **入站（接收方向，最精妙！）**：收到一个声称来自 Peer B、解开加密后**里面源 IP 却冒充写成 `10.10.0.99`（其实是 Peer C 的地址）**的恶意包 → 内核反查 Peer B 的 `AllowedIPs`，发现 `10.10.0.99` 根本不归它管 → **当场丢弃！** 密钥身份与 IP 空间死死焊在一起。
+   - **入站（接收方向，最精妙！）**：收到一个声称来自 Peer B、解开加密后**里面源 IP 却冒充写成 `10.10.0.99`（其实是 Peer C 的地址）** 的恶意包 → 内核反查 Peer B 的 `AllowedIPs`，发现 `10.10.0.99` 根本不归它管 → **当场丢弃！** 密钥身份与 IP 空间死死焊在一起。
 
 <DiagramSlot
   id="cs-ztnet-04-wireguard-cryptokey-routing"
@@ -221,7 +221,7 @@ AllowedIPs = 10.10.0.2/32
 
 #### 原生 WireGuard 为什么还不够用？（引出零信任 Mesh！）
 
-WireGuard 本身刻意保持极简，这就留下了几个**“规模化管理空白”**：
+WireGuard 本身刻意保持极简，这就留下了几个 **“规模化管理空白”**：
 - 团队有 200 个员工、500 台服务器，如果全用点对点 mesh 配置，总连接数是 `N*(N-1)/2 ≈ 24 万` 对 Peer，手动贴公钥发疯了！
 - 两台设备**都在运营商 CGNAT 大内网后面**（谁也没有公网 IP），纯 WireGuard 根本不知道对方的实时公网地址，也没法自动打洞！
 - 员工离职、权限调整（“前端实习生只能连测试环境 HTTP 8080，绝不能连生产 MySQL 3306”），原生 WireGuard 压根没有身份系统（SSO/OIDC）和精细 ACL！
@@ -292,7 +292,7 @@ WireGuard 本身刻意保持极简，这就留下了几个**“规模化管理�
 
 - 在 Linux 服务器上务必确认走的是**内核模块 `wireguard`**（`lsmod | grep wireguard`），跑满万兆毫不费力；而在容器无 `CAP_NET_ADMIN` / `/dev/net/tun` 权限（如 Serverless / Sidecar 模式）时，Tailscale 会自动退化为纯用户态 **`userspace-networking`（`wireguard-go`）**，吞吐量会有明显下降且只支持 SOCKS5/HTTP 代理模式，选型部署时要心里有数。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 把远程访问与内网组网的四代方案摆在一起看，选型一眼明朗：
 
@@ -318,5 +318,5 @@ WireGuard 本身刻意保持极简，这就留下了几个**“规模化管理�
 > **连环第 3 问（社招进阶）**：为什么现在大家都在弃用 OpenVPN 和老派 IPsec，转向 `WireGuard`？它的 `AllowedIPs` 有什么巧妙设计？
 - **自然作答思路**：WireGuard 把 VPN 剥离到最本质的 4000 行 Linux 内核代码，零多余用户态拷贝、攻击面极小；它反其道而行之“拒绝密码学协商大杂烩”，写死 Curve25519 + ChaCha20-Poly1305 等现代高速套件，用 1-RTT Noise_IK 握手实现静默隐身（扫不到端口）和认密钥不认 IP 的无感漫游。最妙的是 **`AllowedIPs` 加密密钥路由**：出站时它当路由表决定发往哪个 Peer 公钥加密；入站解密后又反查源 IP 必须落在对应 Peer 的 `AllowedIPs` 里，防止被攻陷的 Peer 伪造他人内网 IP，一条规则同时搞定路由和防伪造校验。
 
-> **连环第 4 问（3~架构进阶）**：如果我们想给几百人的多云研发团队落地零信任内网，彻底关掉公网 SSH 22 端口，直接用原生 WireGuard 够不够？怎么设计架构，遇到变态对称 NAT 连不上怎么办？
+> **连环第 4 问（架构进阶）**：如果我们想给几百人的多云研发团队落地零信任内网，彻底关掉公网 SSH 22 端口，直接用原生 WireGuard 够不够？怎么设计架构，遇到变态对称 NAT 连不上怎么办？
 - **自然作答思路**：纯原生 WireGuard 缺控制面——`N*(N-1)/2` 对静态密钥分发会炸、没法对接公司 SSO/MFA 和细粒度 ACL、也不解决双方都在 CGNAT 后的 NAT 穿透。现代最佳实践是 **`Tailscale`（或开源自托管 `Headscale`）** 做控制面与数据面彻底分离：私钥永不出端，控制面只管身份认证、分发公钥/候选地址、MagicDNS 与标签 ACL 策略；数据面走 P2P WireGuard 直连。遇到双方都在严格对称 NAT 或禁 UDP 企业网里打洞失败时，自动无缝回落到就近部署的 **`DERP`（HTTPS 443 端口）中继**，而且内层依然是端到端 WireGuard 密文，中继服务器根本解不开。配合关闭所有云主机公网 22 端口与 `Subnet Router` 隔离 VPC，既根除公网爆破风险，又极大降低内网被侵入后的横向移动半径。

@@ -5,11 +5,11 @@ description: 彻底告别往 Kafka 里塞裸 JSON 引发的线上崩溃与带宽
 
 # Schema Registry、Avro、AsyncAPI 与跨语言序列化终极横评
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [Kafka 架构与高吞吐原理](/05-message-queues/kafka/01-architecture-and-high-throughput) 与 [gRPC 与 Protobuf 紧凑编码](/06-rpc-distributed/03-grpc-protobuf-and-http2)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [Kafka 架构与高吞吐原理](/05-message-queues/kafka/01-architecture-and-high-throughput) 与 [gRPC 与 Protobuf 紧凑编码](/06-rpc-distributed/03-grpc-protobuf-and-http2)
 > **核心内容**：
 > - 为什么往 Kafka 里直接塞“方便好读的裸 JSON”早晚会在某个周五晚上炸掉全公司？
 > - **Schema Registry** 如何仅用 **5 个字节的头部**，既彻底省掉 60%+ 重复字段名带宽，又实现线上零停机 Schema 演进？
-> - **`BACKWARD` / `FORWARD` / `FULL` / `NONE`** 四大兼容性规则怎么判断，以及绝对不能搞反的**“先升生产者还是先升消费者”发布铁律**！
+> - **`BACKWARD` / `FORWARD` / `FULL` / `NONE`** 四大兼容性规则怎么判断，以及绝对不能搞反的 **“先升生产者还是先升消费者”发布铁律**！
 > - **Avro**、**AsyncAPI** 各自扮演什么角色，以及 **`JSON` / `MessagePack` / `Protobuf` / `Thrift` / `FlatBuffers` / `Avro`** 在体积、CPU、零拷贝和业务场景上的终极选型指南！
 
 ## 0. 一条改了类型的裸 JSON，如何连环炸穿 10 个下游服务？
@@ -111,12 +111,12 @@ Schema Registry 最值钱的地方，不是省那几十字节带宽，而是 **�
 
 | 兼容性模式 | 核心判定一句话（谁读谁？） | 允许的安全变更举例 | 会被直接拦截的危险变更 | **上线发布顺序铁律** |
 | --- | --- | --- | --- | --- |
-| **`BACKWARD`（向后兼容，Confluent 默认！）** | **新代码（v2 Consumer）能读老数据（v1 Producer）** | ① **删除**字段（v2 不看它就行）；② **新增带默认值（`default`）**的字段（读老数据时用默认值兜底） | 新增**无默认值**的必填字段；修改字段类型 | **必须先升全部 Consumer → 再升 Producer！**（否则老 Consumer 撞上 v2 新消息可能炸！） |
+| **`BACKWARD`（向后兼容，Confluent 默认！）** | **新代码（v2 Consumer）能读老数据（v1 Producer）** | ① **删除**字段（v2 不看它就行）；② **新增带默认值（`default`）** 的字段（读老数据时用默认值兜底） | 新增**无默认值**的必填字段；修改字段类型 | **必须先升全部 Consumer → 再升 Producer！**（否则老 Consumer 撞上 v2 新消息可能炸！） |
 | **`FORWARD`（向前兼容）** | **老代码（v1 Consumer）能读新数据（v2 Producer）** | ① **新增**任意字段（v1 直接忽略不认识的新字段！）；② **删除有默认值**的字段（v1 仍需它时能补默认值） | 删除**无默认值**的必填字段；修改字段类型 | **必须先升 Producer → 再升 Consumer！** |
-| **`FULL`（双向全兼容，核心推荐！）** | **新旧互相都能读！**（`BACKWARD` + `FORWARD` 交集） | **仅限**：① 新增**带默认值（或可空 `null`）**的字段；② 删除**带默认值**的字段 | 增删任何无默认值必填字段、改类型、裸改名（不写 `aliases`） | **无先后顺序！** 蓝绿/金丝雀任意滚动发版绝对安全 |
+| **`FULL`（双向全兼容，核心推荐！）** | **新旧互相都能读！**（`BACKWARD` + `FORWARD` 交集） | **仅限**：① 新增**带默认值（或可空 `null`）** 的字段；② 删除**带默认值**的字段 | 增删任何无默认值必填字段、改类型、裸改名（不写 `aliases`） | **无先后顺序！** 蓝绿/金丝雀任意滚动发版绝对安全 |
 | **`NONE`（无检查）** | 彻底放弃安检，爱咋改咋改 | 一切（等价于关掉护栏） | 无拦截 | 仅限本地临时测试，**生产严禁！** |
 
-> **极易漏掉的 进阶实战深水坑：`BACKWARD` vs `BACKWARD_TRANSITIVE`（传递性兼容）！**
+> **极易漏掉的进阶实战深水坑：`BACKWARD` vs `BACKWARD_TRANSITIVE`（传递性兼容）！**
 > 注意看单词区别！普通 **`BACKWARD` 只检查 `v3` 能否兼容上一个版本 `v2`**，**不检查 `v3` 能否兼容更老的 `v1`！**
 > 算一个真实惨案：`v1` 有必填字段 `foo`（无默认值）→ `v2` 给 `foo` 删了 → `v3` 又加回了一个**同名的可选或带新语义的 `foo`**。在普通 `BACKWARD` 下，`v3` vs `v2` 看起来“完全兼容放行”；但哪天 Kafka 要从头回放 7 天前包含 `v1` 历史消息的数据，或者 Flink 从古老 Checkpoint 恢复，`v3` 消费者直接撞爆！
 > **因此生产核心 Topic 强烈建议直接上 `BACKWARD_TRANSITIVE` 或 `FULL_TRANSITIVE`（校验与历史**所有**版本兼容）！**
@@ -307,7 +307,7 @@ operations:
 
 ## 4. 生产环境高频踩坑与排障实战
 
-1. **Avro “改字段名”误删线上历史数据**：研发觉得 `userName` 不优雅，直接改成了 `username`，却忘了加 `"aliases": ["userName"]`。结果 Avro 和 Schema Registry 把它当成了**“删掉了旧字段 + 新建了默认值新字段”**——老数据里的用户名全变成了 `null`！**防坑铁律**：永远别裸改名，必须配合 `aliases`，或者走三步演进（加新双写 → 切读 → 删旧）。
+1. **Avro “改字段名”误删线上历史数据**：研发觉得 `userName` 不优雅，直接改成了 `username`，却忘了加 `"aliases": ["userName"]`。结果 Avro 和 Schema Registry 把它当成了 **“删掉了旧字段 + 新建了默认值新字段”**——老数据里的用户名全变成了 `null`！**防坑铁律**：永远别裸改名，必须配合 `aliases`，或者走三步演进（加新双写 → 切读 → 删旧）。
 2. **只开 `BACKWARD`，重放 7 天前老消息当场炸裂**：见 2.2 节的 `v1→v2→v3` 回溯坑！**防坑铁律**：重要业务 Topic 统一用 **`BACKWARD_TRANSITIVE` / `FULL_TRANSITIVE`**，并在 CI PR 阶段就拦截。
 3. **跨语言 `BigDecimal` / 时间戳精度错乱**：Avro/Protobuf 原生基础类型没有 `Decimal`（金融金额！），有人偷懒用 `double` / `float` 存钱，结果 `0.1 + 0.2 = 0.30000000000000004` 算丢几分钱！还有人用 Avro `logicalType: timestamp-millis`，结果 Go/Python/Java 某一边读出微秒单位差了 1000 倍！**防坑铁律**：**金额一律用最小货币单位 `int64`（如分 `amountCents`）+ 币种枚举（见 [全局时区与金额铁律](/09-enterprise-production/05-auth-payment-risk-and-timezone)）**，时间戳字段名强制带单位后缀（如 `createdAtEpochMs`）。
 4. **Protobuf 在 Kafka 里误删字段并复用了 Tag 编号**：删了旧字段 `int32 age = 3` 后，新人顺手加了个 `string email = 3`，直接触发灾难级解码错乱！**防坑铁律**：Protobuf 删除字段时，**必须同时加 `reserved 3; reserved "age";` 永久锁死编号和名称**，并在 CI 跑 `buf breaking`！

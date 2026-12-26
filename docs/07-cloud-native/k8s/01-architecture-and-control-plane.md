@@ -5,7 +5,7 @@ description: 从 1000 台机器上手动管容器的崩溃现场出发，彻底�
 
 # 为什么现代大厂都在用 K8s？控制面与工作节点全景架构深度图解
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 容器根本不是轻量虚拟机](/07-cloud-native/docker/01-container-internals) 与 [02 生产级 Dockerfile、网络与持久化](/07-cloud-native/docker/02-dockerfile-network-volume)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 容器根本不是轻量虚拟机](/07-cloud-native/docker/01-container-internals) 与 [02 生产级 Dockerfile、网络与持久化](/07-cloud-native/docker/02-dockerfile-network-volume)
 > **核心内容**：
 > - 明明有了 Docker（甚至 `docker-compose`），为什么全世界的互联网大厂还是非要上复杂度极高的 Kubernetes（K8s）？
 > - **声明式终态（Desired State）+ 调谐循环（Reconciliation Loop）** 到底有多巧妙？为什么它比写一堆运维 Shell 脚本强出好几个维度？
@@ -24,7 +24,7 @@ description: 从 1000 台机器上手动管容器的崩溃现场出发，彻底�
 4. **调度与资源拼图**：2000 个容器，有的要 GPU、有的吃内存、有的要求“绝对不能和同服务的另一个副本挤在同一个机房电源下（防单点全灭）”，靠人眼填 Excel 分配机器？
 5. **服务发现与动态 IP**：容器死了重建 IP 就变了，200 个副本天天增减，调用方怎么永远只访问一个稳定的域名/虚拟 VIP？
 
-`docker compose` 只管**单台机器**！一旦跨出单机迈向集群，你就急需一位不知疲倦、24 小时值班的**“超级分布式包工头（容器编排系统）”**。这就是 **Kubernetes（希腊语“舵手”，简称 `K8s`，因为 `K` 和 `s` 之间正好隔着 8 个字母）**——今天整个云原生时代的“分布式操作系统内核”。
+`docker compose` 只管**单台机器**！一旦跨出单机迈向集群，你就急需一位不知疲倦、24 小时值班的 **“超级分布式包工头（容器编排系统）”**。这就是 **Kubernetes（希腊语“舵手”，简称 `K8s`，因为 `K` 和 `s` 之间正好隔着 8 个字母）**——今天整个云原生时代的“分布式操作系统内核”。
 
 一句话记住核心心法：**Docker 管的是“怎么把一个程序安全装进集装箱”，Kubernetes 管的是“一艘装满几万个集装箱的远洋巨轮——箱子掉海里谁补、航线拥堵谁分流、货轮满载怎么自动加舱”。**
 
@@ -240,7 +240,7 @@ K8s 靠的是 **`List-Watch`（全量拉取 + 增量长连接订阅）+ `Informe
 ### 踩坑 4：节点 `v1.24+` 上排查容器习惯敲 `docker ps` 报错
 - **解法**：改用遵循 CRI 标准的 **`crictl`**（如 `crictl ps`、`crictl logs <id>`、`crictl inspect`），别忘了它还专门适合在 `apiserver` 挂掉时直连节点 `containerd` 抢修控制面静态 Pod（如 `/etc/kubernetes/manifests/` 里的 `etcd` 与 `apiserver`）。
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
 **K8s 是银弹吗？小团队/初创公司是不是一上来就该自己搭一套 K8s？**
 

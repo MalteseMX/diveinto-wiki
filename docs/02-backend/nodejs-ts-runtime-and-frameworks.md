@@ -5,7 +5,7 @@ description: 补齐现代全栈服务端拼图：用后端熟悉的 Reactor 模�
 
 # Node.js 与 TypeScript 后端运行时：libuv 6 阶段事件循环、Stream 背压与 Fastify/Hono/NestJS 实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [浏览器与 JS 事件循环](/08-frontend-mobile/03-browser-and-event-loop) 与 [现代 JS/TS 核心](/08-frontend-mobile/04-modern-js-ts-and-vite)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [浏览器与 JS 事件循环](/08-frontend-mobile/03-browser-and-event-loop) 与 [现代 JS/TS 核心](/08-frontend-mobile/04-modern-js-ts-and-vite)
 > **核心内容**：
 > 1. 同样叫“单线程事件循环”，**Node.js（`libuv` 6 阶段）** 和浏览器 Event Loop 有什么本质差异？`process.nextTick`、`Promise.then`、`setTimeout(0)` 与 `setImmediate` 谁先谁后？
 > 2. 为什么用 Node.js 处理大文件上传下载或日志转发时，不理解 **`Stream` 背压（Backpressure）** 就会瞬间把容器内存撑到 OOM？
@@ -136,6 +136,24 @@ export async function streamLogGzip(filePath: string, res: ServerResponse) {
 - **处理多核吞吐（水平扩容）**：生产环境在 K8s/Docker 里通常直接起 **多个单进程 Pod**（1 Pod 占 1 核或配合优雅停机），比在单容器里套 Node `cluster` 更符合云原生健康检查与故障隔离（非容器裸机才常用 `PM2 cluster` 或原生 `node:cluster`）。
 - **处理单次重 CPU 任务（防卡死事件循环）**：如图片裁剪、Excel 解析、复杂 PDF 渲染、局部暗号加密——使用 **`node:worker_threads`**（类似线程池，可配合 `piscina` 库限制固定线程数池化复用，支持 `SharedArrayBuffer` 零拷贝传大二进制字节）！**真正的重计算（视频转码、AI 推理）则直接丢进消息队列交给 Go / Rust / Python 专用 Worker 服务！**
 
+```ts
+// Worker Threads 精简示例：把重 CPU 任务卸载到独立线程，不阻塞主 Event Loop
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
+
+if (isMainThread) {
+  const runHeavy = (n: number) =>
+    new Promise<number>((resolve, reject) => {
+      const w = new Worker(new URL(import.meta.url), { workerData: n })
+      w.once('message', resolve)
+      w.once('error', reject)
+    })
+  runHeavy(42).then((res) => console.log('result =', res))
+} else {
+  const fib = (k: number): number => (k <= 1 ? k : fib(k - 1) + fib(k - 2))
+  parentPort?.postMessage(fib(workerData))
+}
+```
+
 ---
 
 ## 4. 现代运行时与三大后端框架终极选型
@@ -197,3 +215,7 @@ export default app
 
 **第 3 问（社招架构）：你们的 Next.js BFF 层上线后 P99 突然飙到 800ms，怎么排查是不是 Node.js 事件循环被卡住了？怎么选型 Fastify、Hono 和 NestJS？**
 - 答法脉络：先挂 `monitorEventLoopDelay()` 看 P99 延迟是否尖刺，若是则用 `clinic.js` / `0x` / Node Inspector 抓火焰图揪出同步大 JSON 解析、ReDoS 正则或 CPU 密集计算，再按轻重拆分至 `Worker Threads` 或异步 MQ 给 Go/Python 服务处理。框架选型：**高性能纯 API 选 Fastify，跨边缘/轻量全栈选 Hono，大型企业强规范团队（尤其 Java 背景）选 NestJS**。
+
+---
+
+> **下一篇**：[三大后端语言横向大对比：Java vs Go vs Python](/02-backend/language-comparison) — 把三门主流后端语言的运行时、并发与适用边界放到同一张表上一次看清。

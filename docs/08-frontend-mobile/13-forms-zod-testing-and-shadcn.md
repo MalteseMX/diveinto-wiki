@@ -5,7 +5,7 @@ description: 面向后端转全栈工程师的现代前端工程化三件套：R
 
 # 现代表单校验（Zod）、组件库（shadcn/ui）与前端测试金字塔
 
-> **阅读梯度**：`Lv1 校招夯基` → `Lv2 社招进阶` ｜ **前置建议**：建议先读《React 18/19 核心机制》《TypeScript 全栈类型系统》
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 社招进阶` ｜ **前置建议**：建议先读 [React 18/19 校招核心](/08-frontend-mobile/06-react-hooks-and-fiber) 与 [现代 JS/TS 与 Vite](/08-frontend-mobile/04-modern-js-ts-and-vite)
 > **核心内容**：
 > 1. 为什么传统“手写 `if (!email.includes('@'))`”加上“后端再写一遍校验”迟早会前后端不一致，**Zod + React Hook Form** 如何做到一份 Schema 同时生成运行时校验与 TS 静态类型；
 > 2. **shadcn/ui** 为什么爆火——它根本不是一个 `npm` 组件库，而是基于 **Radix 无头原语 + Tailwind** 的“源码拷贝模式”；
@@ -88,7 +88,7 @@ export function RegisterForm({ onSubmit }: { onSubmit: (v: CreateUserInput) => P
 
 ## 3. 前端自动化测试金字塔：Vitest + MSW + Playwright
 
-不要去追求 100% 的无意义快照覆盖率，也不要用一堆脆弱的内部实现断言（比如测 `state` 变量名）。现代前端测试遵循**“测用户能看到和点到的行为”**：
+不要去追求 100% 的无意义快照覆盖率，也不要用一堆脆弱的内部实现断言（比如测 `state` 变量名）。现代前端测试遵循 **“测用户能看到和点到的行为”**：
 
 <DiagramSlot
   id="fe-test-02-vitest-playwright-pyramid"
@@ -100,6 +100,38 @@ export function RegisterForm({ onSubmit }: { onSubmit: (v: CreateUserInput) => P
 - **核心元素与标注**：左侧标注“执行速度（毫秒 → 秒级）”，右侧标注“真实用户信心（局部逻辑 → 全链路真实浏览器）”。
 - **关键流向与高亮**：底部附注避坑提示：“用 `getByRole`/`getByLabelText`，少测内部实现细节与脆弱的 CSS 类名”。
 </DiagramSlot>
+
+```tsx
+// Vitest + Testing Library + MSW 组件集成测试完整示例
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
+import { RegisterForm } from "./RegisterForm";
+
+const server = setupServer(
+  http.post("/api/register", () => HttpResponse.json({ id: 42 }, { status: 201 }))
+);
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test("表单拦截两次密码不一致，且合法数据成功提交", async () => {
+  const user = userEvent.setup();
+  let submitted = false;
+  render(<RegisterForm onSubmit={async () => { await fetch("/api/register", { method: "POST" }); submitted = true; }} />);
+
+  await user.type(screen.getByPlaceholderText("邮箱"), "dev@example.com");
+  await user.type(screen.getByPlaceholderText("用户名"), "fullstack");
+  await user.type(screen.getByPlaceholderText("密码"), "Secret1234");
+  await user.type(screen.getByPlaceholderText("确认密码"), "Wrong1234");
+  await user.click(screen.getByRole("button", { name: "注册" }));
+
+  expect(await screen.findByText("两次密码不一致")).toBeInTheDocument();
+  expect(submitted).toBe(false);
+});
+```
 
 ```ts
 // Playwright E2E 核心示例：像真实用户一样点完注册链路
@@ -121,5 +153,9 @@ test("密码不一致时展示错误提示，修正后可正常提交", async ({
 
 - **常见坑 1：只做前端 Zod 校验不做后端校验**。浏览器里的 JS 随时可以被 `curl` 或 Postman 绕过，**后端必须再次 `safeParse`**。
 - **常见坑 2：组件测试用 `jest.mock(axios)` 写死内部调用**。改用 **MSW（Mock Service Worker）** 在网络层拦截真实 `fetch`，以后从 `axios` 换成 `fetch` 或 `TanStack Query`，测试一行都不用改。
-- **面试追问（校招→全栈）**：*“既然有了受控表单 `useState`，为什么还要用 React Hook Form？”*
+- **面试追问 1（校招→全栈）**：*“既然有了受控表单 `useState`，为什么还要用 React Hook Form？”*
   - *答法脉络*：受控表单每敲一个字母都会触发整个父组件 re-render，表单有 30 个字段或联动校验时明显掉帧；RHF 默认基于 DOM `ref` 非受控采集，只在提交或字段失焦/错误状态变化时局部更新，配合 Zod 又能兼具类型安全。
+- **面试追问 2（全栈工程）**：*“前后端都用 TypeScript 时，Zod Schema 怎么真正复用？还需要后端校验吗？”*
+  - *答法脉络*：在 Monorepo 的 `packages/shared` 中导出同一份 Schema，前端传给 `zodResolver`、后端路由入口调 `safeParse`。浏览器代码随时可被绕过，所以**后端校验绝不可省略**。
+- **面试追问 3（组件库选型）**：*“shadcn/ui 和 Ant Design 核心区别是什么？什么场景选哪个？”*
+  - *答法脉络*：shadcn/ui 是把 Radix 无头原语 + Tailwind 源码拷贝进仓库，定制权 100% 在自己手里，适合对外 SaaS/AI 应用；Ant Design/Element Plus 开箱自带复杂表格/树形/日期组件，适合内部中后台快速交付。

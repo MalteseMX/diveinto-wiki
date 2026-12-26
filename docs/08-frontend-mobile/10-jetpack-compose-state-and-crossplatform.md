@@ -5,10 +5,10 @@ description: 面向后端/Web 转全栈的移动端收官篇：吃透 remember/r
 
 # Compose 状态提升、副作用、LazyColumn 性能与跨端选型
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[Jetpack Compose 入门](/08-frontend-mobile/09-jetpack-compose-basics)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[Jetpack Compose 入门](/08-frontend-mobile/09-jetpack-compose-basics)
 > **核心内容**：
 > 1. `remember` 和 `rememberSaveable` 在用户旋转屏幕或 App 退后台被系统杀掉时有什么生死差异。
-> 2. 怎么用**状态提升（State Hoisting）+ 单向数据流（UDF）**写出干净可测的 `ViewModel + StateFlow + collectAsStateWithLifecycle` 架构。
+> 2. 怎么用**状态提升（State Hoisting）+ 单向数据流（UDF）** 写出干净可测的 `ViewModel + StateFlow + collectAsStateWithLifecycle` 架构。
 > 3. `LaunchedEffect`、`DisposableEffect`、`SideEffect`、`rememberCoroutineScope` 四个副作用 API 到底各自什么时候用。
 > 4. 长列表 `LazyColumn` 的三条性能铁律（`key`、`contentType`、`derivedStateOf`），以及**原生 Compose / Flutter / KMP / React Native / 小程序**的真实选型权衡。
 
@@ -42,7 +42,7 @@ description: 面向后端/Web 转全栈的移动端收官篇：吃透 remember/r
 
 如果一个 `CounterButton` 自己内部 `remember { mutableStateOf(0) }`，父页面想点“重置”清零它、或者把计数提交给后端，根本摸不着里面！
 
-解法就是跟 React 完全一样的**状态提升（State Hoisting）**：把状态挪到调用方手里，子组件只接收两个参数——**当前状态值（向下流）**和**修改请求回调（向上冒）**：
+解法就是跟 React 完全一样的**状态提升（State Hoisting）**：把状态挪到调用方手里，子组件只接收两个参数——**当前状态值（向下流）** 和**修改请求回调（向上冒）**：
 
 ```kotlin
 // ✅ 无状态（Stateless）纯展示组件：可预览、可单测、可复用！
@@ -202,7 +202,7 @@ LazyColumn(state = listState) {
 
 **架构视角一句话选型心法**：
 - 只是想最快验证业务、背靠国内社交获客？**先做小程序**！
-- 团队清一色写 React/Next.js 且偏重业务页面？**React Native（配 Expo）**效率最高！
+- 团队清一色写 React/Next.js 且偏重业务页面？**React Native（配 Expo）** 效率最高！
 - 重交互、要求 iOS/Android 体验高度统一且人手有限？**Flutter**！
 - 对原生体验有极致执念或已有 Kotlin 强团队？**原生 Compose/SwiftUI + 渐进引入 KMP 共享核心业务逻辑**！
 

@@ -40,7 +40,7 @@ Go 做了一个极其务实的取舍：**错误就是普通返回值（内置接
 
 只写 `return err` 往往丢了案发现场（只知道一句冷冰冰的 `record not found`，根本不知道是哪个函数查哪个 `user_id` 没找到）；可要是写 `fmt.Errorf("query user %d: %v", id, err)` 用 `%v` 拼成纯字符串，虽然人看懂了，**上游代码却再也没法用代码判断底层是不是 `ErrNotFound`！**
 
-Go 1.13 引入了**错误链（Error Wrapping）**破局：
+Go 1.13 引入了**错误链（Error Wrapping）** 破局：
 - **底层包装用 `%w`（不是 `%v`！）**：`fmt.Errorf("serviceGetProfile failed: %w", err)`——既附加了业务上下文，又把原始 `err` 挂在 `Unwrap() error` 链条上保留下来！
 - **判等哨兵错误用 `errors.Is(err, ErrNotFound)`**（**绝不能用 `err == ErrNotFound`**！因为外层已经被包了好几层新错误，直接 `==` 必然返回 `false`！）。
 - **提取自定义错误结构体字段用 `errors.As(err, &bizErr)`**（需要拿业务错误码 `bizErr.Code` 和提示文案时极其好用）。
@@ -71,7 +71,7 @@ Go 1.13 引入了**错误链（Error Wrapping）**破局：
 
 ### 2.1 `defer` 的两条黄金规则：LIFO + 参数注册瞬间立刻求值
 
-`defer` 是 Go 给资源清理配的神器：写在 `f, err := os.Open(...)` 后面紧跟一句 `defer f.Close()`，保证**当前函数返回前（包括中间提前 `return` 甚至触发 `panic`）**一定执行清理。
+`defer` 是 Go 给资源清理配的神器：写在 `f, err := os.Open(...)` 后面紧跟一句 `defer f.Close()`，保证**当前函数返回前（包括中间提前 `return` 甚至触发 `panic`）** 一定执行清理。
 
 但如果你没看清它底层是怎么工作的，必踩两个大坑：
 1. **LIFO（后进先出）栈顺序**：函数每遇到一个 `defer`，就把它压进当前 goroutine 的 `_defer` 链表栈顶；函数结束时**从栈顶一个个弹出来执行**——先申请的锁/连接最后释放，后申请的最先释放！
@@ -250,7 +250,7 @@ namedReturnPlusOne()= 1
 
 ---
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
 1. **别过度包装，也别吞错**：如果每一层都重复打一遍 `log.Error(err)` 再原样 `return err`，线上日志里同一条故障会刷屏 5 次；**现代规范是“哪里最终处理错误（通常在最外层 HTTP/gRPC 入口），哪里只打一次带完整链路上下文的日志；中间层只用 `%w` 补充信息往上透传！”**
 2. **多错误合并 `errors.Join`（Go 1.20+）**：做批量任务（如同时关 3 个连接或校验 5 个字段）时，别在第一个错误就草草吞掉后面的错误，可以用 `errors.Join(err1, err2)` 合并成一个多错误树，`errors.Is` / `errors.As` 照样能逐支查进去！

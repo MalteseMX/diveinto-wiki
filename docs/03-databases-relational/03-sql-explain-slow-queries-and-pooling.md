@@ -5,7 +5,7 @@ description: 告别只会背 B+ 树却看不懂执行计划：手把手逐列拆
 
 # SQL EXPLAIN ANALYZE 逐行实战、10 大慢 SQL 改写与数据库连接池调优
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [MySQL B+ 树与索引](/03-databases-relational/mysql/04-bplus-tree-and-index) 与 [PostgreSQL 索引与调优](/03-databases-relational/postgresql/03-indexes-jsonb-and-tuning)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [MySQL B+ 树与索引](/03-databases-relational/mysql/04-bplus-tree-and-index) 与 [PostgreSQL 索引与调优](/03-databases-relational/postgresql/03-indexes-jsonb-and-tuning)
 > **核心内容**：
 > 1. 面对线上一条跑了 8 秒的慢 SQL，如何用 **`EXPLAIN`** 和 **`EXPLAIN ANALYZE`** 逐列读懂它到底走没走索引、回没回表、扫了多少行、是不是偷偷建了临时表排序！
 > 2. **10 个上线踩到吐血的慢 SQL 真实改写对照**（隐式类型转换、函数包裹索引列、前导 `%` 模糊查、`OR` 失效、深分页、`NOT IN` 遇 `NULL` 惨案等）。
@@ -26,7 +26,7 @@ description: 告别只会背 B+ 树却看不懂执行计划：手把手逐列拆
 ## 1. 手把手读懂 `EXPLAIN` 与 `EXPLAIN ANALYZE`
 
 记住一个关键区别：
-- **`EXPLAIN`**：只打印优化器**“猜出来”**的执行计划（不真跑 SQL，极快、零副作用）；
+- **`EXPLAIN`**：只打印优化器 **“猜出来”** 的执行计划（不真跑 SQL，极快、零副作用）；
 - **`EXPLAIN ANALYZE`（MySQL 8.0.18+ / PostgreSQL 全系列）**：**真的把 SQL 跑一遍！** 返回每一步真实的耗时（毫秒）、真实扫了多少行、以及实际循环了几次（**注意：如果是 `UPDATE/DELETE`，在 PG 里务必套进 `BEGIN; EXPLAIN ANALYZE ...; ROLLBACK;` 里防真删数据！**）。
 
 ### 1.1 MySQL `EXPLAIN` 必盯 5 列黄金信号
@@ -70,6 +70,17 @@ LIMIT 20;
 - **`Buffers: shared hit=120 read=3400`**：`hit` 是命中内存缓冲池（飞快！），`read` 是真正穿透读磁盘/OS 缓存——`read` 巨大说明内存不够或索引没建对！
 - **`actual time=0.04..1850.2 rows=20 loops=1`**：左边是第 1 行产出耗时，右边是该算子完成总耗时；如果 `estimated rows=5` 但 `actual rows=500000`，说明统计信息陈旧，立刻跑 **`ANALYZE orders;`**！
 - **`Sort Method: external merge Disk: 45MB`**：`work_mem` 不够，排序溢写到硬盘临时文件了！
+
+```text
+-- 一段真实 PostgreSQL EXPLAIN (ANALYZE, BUFFERS) 输出逐行解读：
+Limit  (cost=0.43..14.20 rows=20 width=32) (actual time=0.05..1.84 rows=20 loops=1)
+  Buffers: shared hit=18 read=3           -- 命中内存 18 页、读磁盘 3 页（极健康！）
+  ->  Index Scan Backward using idx_orders_user_created on orders
+        (cost=0.43..1842.50 rows=2675 width=32) (actual time=0.04..1.82 rows=20 loops=1)
+        Index Cond: (user_id = 10086)     -- 直接利用联合索引有序性倒序取 20 行，0 次额外排序！
+Planning Time: 0.19 ms
+Execution Time: 1.91 ms
+```
 
 ---
 

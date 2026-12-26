@@ -5,7 +5,7 @@ description: 从“为什么不用每次 malloc 都找操作系统加锁”出�
 
 # Go 内存分配、逃逸分析与三色标记混合写屏障 GC（含 Green Tea GC 与 gctrace 实操）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [虚拟内存、PageCache 与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy) 与 [GMP 调度器源码与实战](/02-backend/go/06-gmp-scheduler)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [虚拟内存、PageCache 与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy) 与 [GMP 调度器源码与实战](/02-backend/go/06-gmp-scheduler)
 > **核心内容**：
 > - 高并发下 16 个核心每秒 `new` 一千万个小对象，Go 靠什么做到几乎不抢锁、不碎片化（`mcache` → `mcentral` → `mheap` 三级内存批发体系）？
 > - 到底什么是“栈分配 vs 堆分配”？如何用 `go build -gcflags="-m"` 亲手揪出把对象“踢上堆”的逃逸元凶（以及 Go 1.25+ 动态切片栈分配的新变化）？
@@ -99,7 +99,7 @@ type mcentral struct {
 
 新手常以为“用 `new` / `&` 就在堆上，不用就在栈上”——**在 Go 里这是彻底错误的！**
 
-Go 语言决定一个变量放在**栈（函数返回瞬间随栈指针移动免费销毁，零 GC 压力！）**还是**堆（必须 `mallocgc` + 将来劳烦 GC 扫描回收）**，全靠编译器在编译期做**静态逃逸分析**——只要编译器发现某个变量的生命周期“逃出了当前函数的栈帧”，就必须把它踢到堆上（`moved to heap`）。
+Go 语言决定一个变量放在**栈（函数返回瞬间随栈指针移动免费销毁，零 GC 压力！）** 还是**堆（必须 `mallocgc` + 将来劳烦 GC 扫描回收）**，全靠编译器在编译期做**静态逃逸分析**——只要编译器发现某个变量的生命周期“逃出了当前函数的栈帧”，就必须把它踢到堆上（`moved to heap`）。
 
 常见的 5 类典型逃逸诱因：
 1. **返回局部变量指针 / 结构体含指针逃出**（最经典）；
@@ -293,7 +293,7 @@ GC workload complete: NumGC=12, HeapAlloc=16 MB, RetainedBlocks=25
   - 在 K8s Pod 里配置环境变量 **`GOMEMLIMIT=3600MiB`**（通常设为容器 memory limit 的 **80%~90%**，给 OS 线程栈、运行时元数据、非 Go 内存留足余量！）。
   - 一旦进程总 Go 内存接近 `3600MiB`，GC 会**主动变得更积极**，哪怕还没到 `GOGC` 的翻倍目标也提前回收，死守不撞 OOM 红线！
 - **进阶玩法（“大内存省 CPU”）**：如果你的容器给了充足的 `8Gi` 内存，平时 Live Heap 只有 `1GB`，你甚至可以设 **`GOGC=off` + `GOMEMLIMIT=6800MiB`**（或者把 `GOGC` 调高到 `200~400`），让程序平时几乎少做 GC、把 CPU 全用来扛业务 QPS，只有快摸到 `6.8Gi` 软上限时才回收！
-- **反过来要警惕的陷阱（GC 死亡螺旋 / Thrashing）**：千万别把 `GOMEMLIMIT` 设得**比你的真实 Live Heap 还小**！否则 GC 会疯狂连续转圈回收，CPU 飙到 100% 却收不出 1 字节。Go 运行时虽内置了 **GC CPU Limiter（软上限 50% CPU）**防止完全死锁，但服务延迟仍会彻底崩盘。
+- **反过来要警惕的陷阱（GC 死亡螺旋 / Thrashing）**：千万别把 `GOMEMLIMIT` 设得**比你的真实 Live Heap 还小**！否则 GC 会疯狂连续转圈回收，CPU 飙到 100% 却收不出 1 字节。Go 运行时虽内置了 **GC CPU Limiter（软上限 50% CPU）** 防止完全死锁，但服务延迟仍会彻底崩盘。
 
 ### 踩坑 2：高频创建小临时对象 / 切片导致 `Mark Assist` 与 `gc_cpu_fraction` 暴涨
 - 最经典的罪魁祸首：`for` 循环里用 `+` 拼字符串、没预估容量的 `append` 反复扩容拷贝、热路径里 `regexp.MustCompile`、每个请求新建几十 KB `bytes.Buffer`。
@@ -318,7 +318,7 @@ GC workload complete: NumGC=12, HeapAlloc=16 MB, RetainedBlocks=25
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 把 Go GC 放进现代语言坐标轴里看，你就能彻底理解“**没有最好的 GC，只有最合场景的权衡**”：
 

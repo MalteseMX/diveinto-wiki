@@ -5,7 +5,7 @@ description: 当监控长到 500 个节点、上亿条时间序列时，原版�
 
 # 大规模可观测性演进、告警防骚扰与连续性能剖析：Thanos、VictoriaMetrics、Alertmanager 与 Pyroscope
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：强烈建议先读过 [可观测性三支柱：Metrics + Logs + Traces](/07-cloud-native/ecosystem/04-observability-pillars)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：强烈建议先读过 [可观测性三支柱：Metrics + Logs + Traces](/07-cloud-native/ecosystem/04-observability-pillars)
 > **核心内容**：
 > - 为什么公司一上规模（500+ 节点、上亿条活跃时间序列），原版单机 **`Prometheus`** 就会在某天凌晨突然 OOM 失联？为什么官方的 `Federation`（联邦）也救不了它？
 > - 三大主流大规模时序存储方案怎么选？透彻对比 **`Thanos`**（Sidecar + 对象存储冷存 + 全局去重）、**`VictoriaMetrics`**（极致压缩比与超低内存替代）与 **`Grafana Mimir`**（推模式多租户巨兽）。
@@ -98,7 +98,7 @@ Prometheus 的 TSDB（时序数据库）为了查询飞快，把最近 2 小时�
 
 ### 2.2 **`VictoriaMetrics`（VM）** 与 **`Grafana Mimir`**：新一代降本与吞吐王者
 
-**`VictoriaMetrics`（业界爱称“维多利亚”）**走了一条彻底“重新造轮子”的硬核路线——它觉得原版 Prometheus 的 Go TSDB 内存和磁盘压缩还是太粗糙了，于是用极简高效的数据布局与 **`zstd` + Delta-of-Delta / Gorilla 变体压缩** 重写了整个时序存储引擎！
+**`VictoriaMetrics`（业界爱称“维多利亚”）** 走了一条彻底“重新造轮子”的硬核路线——它觉得原版 Prometheus 的 Go TSDB 内存和磁盘压缩还是太粗糙了，于是用极简高效的数据布局与 **`zstd` + Delta-of-Delta / Gorilla 变体压缩** 重写了整个时序存储引擎！
 
 - **惊人的实测口碑**：在同等百万~千万级时间序列规模下，**VictoriaMetrics 的磁盘占用通常比 Prometheus 小 4~10 倍，内存占用低 3~7 倍，高基数查询速度也快好几倍！**
 - **极具诱惑力的简洁性**：中小规模（哪怕几百万活跃序列！）直接上 **单机版 `VictoriaMetrics`**（单个二进制文件就能扛爆多台 Prometheus！）；到了上亿条序列再切换到 **集群版 VM**——架构极其干净，只有 **3 个核心无状态/有状态角色**：
@@ -136,7 +136,7 @@ Prometheus 的 TSDB（时序数据库）为了查询飞快，把最近 2 小时�
 | **原生多租户** | 弱（需外部代理拼装） | 集群版支持（基础 AccountID 隔离） | **极强（按租户限流、配额、计费）** |
 | **查询语言** | 标准 PromQL | **MetricsQL**（100% 兼容 PromQL 且更强） | 标准 PromQL |
 
-*(Lv3 实战避坑：无论选了哪套存储，都别放松对**高基数标签（如 `user_id`、`order_id`、`trace_id`）**的拦截！在 `vmagent` 或 OTel Collector 入口配好 `relabel_configs` / `metric_relabel_configs` 丢弃危险标签，并限制单任务最大样本数 `sample_limit`。)*
+*(Lv3 实战避坑：无论选了哪套存储，都别放松对**高基数标签（如 `user_id`、`order_id`、`trace_id`）** 的拦截！在 `vmagent` 或 OTel Collector 入口配好 `relabel_configs` / `metric_relabel_configs` 丢弃危险标签，并限制单任务最大样本数 `sample_limit`。)*
 
 ---
 
@@ -218,7 +218,7 @@ Google SRE 书里有一句值百万美金的金律：**“半夜 3 点把工程�
 
 ### 4.1 为什么平时临时开 `pprof` / `jstack` 永远抓不到线上鬼魅毛刺？
 
-传统性能剖析是**“事件发生后手动补拍”**：
+传统性能剖析是 **“事件发生后手动补拍”**：
 - 你听说接口变慢 → 申请跳板机权限 → 连上容器跑 `go tool pprof` 采样 30 秒 → **毛刺早就结束了，抓回来一片风平浪静！**
 - 有些工程师想把剖析常开，又怕“会不会把线上 CPU 拖垮？”（如果用老式字节码插桩 Instrumentation 记录每一次函数进出，CPU 开销动辄 **20%~50%**，绝对会拖垮生产！）。
 
@@ -274,7 +274,7 @@ Google SRE 书里有一句值百万美金的金律：**“半夜 3 点把工程�
 
 ---
 
-## 5. 选型权衡（Trade-off）与 进阶实战架构视角
+## 5. 选型权衡（Trade-off）与进阶实战架构视角
 
 1. **不要把所有指标都无脑永久保存 15 秒原始精度**：
    给冷门 debug 指标设相同的保留期是纯粹烧钱。成熟团队会做**指标分级治理（Tiering）**：核心 SLO/业务计费指标保留 15s 精度 30 天 + 5m/1h 降采样 2 年；底层调试类指标（如容器内部细碎内核指标）只留 7~14 天或放宽抓取间隔到 60s。配合 **Recording Rules（预计算规则）** 把 Grafana 大盘高频刷新的重型 `histogram_quantile` 提前算成轻指标，查询延迟从 6 秒降到 20 毫秒！

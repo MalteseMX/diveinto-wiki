@@ -142,7 +142,7 @@ HAVING argMax(is_deleted, version) = 0;   -- 优雅处理逻辑删除！
 
 在 MySQL 里改 1 条订单的状态：InnoDB 只锁住那 1 行，改掉几字节并记一条 Undo/Redo，耗时 **0.5 毫秒**，轻松扛几万 TPS。
 
-但在 ClickHouse 里，所有 Data Part 的列文件都是**压缩且不可变（Immutable）**的！如果你敲下一句：
+但在 ClickHouse 里，所有 Data Part 的列文件都是**压缩且不可变（Immutable）** 的！如果你敲下一句：
 ```sql
 ALTER TABLE events UPDATE status = 'REFUND' WHERE order_id = 9527;
 -- 或

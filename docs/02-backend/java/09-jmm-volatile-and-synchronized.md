@@ -5,7 +5,7 @@ description: 从 CPU 缓存一致性与指令重排事故出发，附 JDK 25 实
 
 # Java 并发底层基石：JMM、volatile 内存屏障、CAS 与 synchronized 锁升级
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 与 [JVM 运行时内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 与 [JVM 运行时内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout)
 > **核心内容**：
 > - 为什么一个明明已经改了值的 `boolean` 变量，另一个线程能傻傻死循环到天荒地老？（附 JDK 25 真实复现）
 > - `volatile` 到底在硬件和字节码层面偷偷干了什么？它为什么能保住可见性和有序性，却保不住 `count++` 丢更新？（实跑丢失 **76 万次** 更新！）
@@ -342,7 +342,7 @@ CAS 非常强，但天生带着**三个工程代价（面试必答 Trade-off）*
 
 #### 重点纠偏！`synchronized` 锁升级在 JDK 8 与 JDK 25 的真实演进
 
-早期 JDK 1.5 以前，`synchronized` 一上来就呼叫操作系统互斥量（Mutex），每一次加锁解锁都要从用户态陷入内核态，慢到怀疑人生。于是在 JDK 6 里，HotSpot 引入了大名鼎鼎的**锁升级（自适应优化）**机制，根据竞争激烈程度，按阶梯升级（**面试必知：经典 JDK 6~14 路径 vs 现代 JDK 15~25 路径！**）：
+早期 JDK 1.5 以前，`synchronized` 一上来就呼叫操作系统互斥量（Mutex），每一次加锁解锁都要从用户态陷入内核态，慢到怀疑人生。于是在 JDK 6 里，HotSpot 引入了大名鼎鼎的**锁升级（自适应优化）** 机制，根据竞争激烈程度，按阶梯升级（**面试必知：经典 JDK 6~14 路径 vs 现代 JDK 15~25 路径！**）：
 
 <DiagramSlot
   id="java-jmm-05-synchronized-escalation"
@@ -440,7 +440,7 @@ class Metrics {
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 在实际工程里，没有哪一把工具能通吃天下。下面这张选型决策矩阵，帮你在面试和写代码时 3 秒拍板：
 

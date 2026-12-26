@@ -5,7 +5,7 @@ description: 直击大厂社招高频王牌坑点——剖析为什么 HTTP/2 �
 
 # gRPC 生产实战：Deadline 链路传递、拦截器与为何 K8s 默认 L4 负载均衡会彻底失灵
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：强烈建议先读完 [01 gRPC、Protobuf 与 HTTP/2](/06-rpc-distributed/03-grpc-protobuf-and-http2) 与 [Go Channel 与 Context 级联取消](/02-backend/go/05-channel-and-concurrency)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：强烈建议先读完 [01 gRPC、Protobuf 与 HTTP/2](/06-rpc-distributed/03-grpc-protobuf-and-http2) 与 [Go Channel 与 Context 级联取消](/02-backend/go/05-channel-and-concurrency)
 > **核心内容**：
 > - **大厂社招必考头号事故**：为什么把 gRPC 服务从 2 个 Pod 紧急扩容到 10 个 Pod，新起的 8 个 Pod CPU 一直是 `0%`，老 Pod 却活活被打到 OOM 崩溃？
 > - 彻底解决 gRPC 负载均衡的 **3 大工业级架构解法**（客户端 LB + Headless Service / xDS、L7 代理 Envoy·APISIX·Nginx、Service Mesh Istio Sidecar）各自的底层机制与选型代价。
@@ -148,8 +148,8 @@ grpc.KeepaliveParams(keepalive.ServerParameters{
 - 然而后端呢？服务 A 花了 0.8s 才调到 B，B 自己有 3s 预算还在等 C，C 也在拼命跑一条 2.5s 的慢 SQL——**客户端早都不要这个结果了，后端 A/B/C 却还在燃烧 CPU 和数据库连接池，像一群“僵尸”一样继续做毫无意义的算力浪费！** 流量稍大，整个集群几秒内就会被僵尸请求拖入级联雪崩！
 
 gRPC 的解决哲学非常优雅：**用绝对截止时间 `Deadline`，代替相对时长 `Timeout`！**
-- **Timeout（超时时长）**是相对概念（“从现在起等 1 秒”）；
-- **Deadline（截止时间）**是绝对时刻（“必须在 `14:00:01.000` 之前交卷！”）。gRPC 客户端会自动算出剩余毫秒数塞进 HTTP/2 请求头 **`grpc-timeout`**（例如 `1000m` 表示 1000 毫秒，传输时扣减或按绝对剩余时间传递——之所以传**剩余相对时间**而非绝对时间戳，正是为了免疫不同机器之间几百毫秒的 **NTP 时钟偏移**！）。
+- **Timeout（超时时长）** 是相对概念（“从现在起等 1 秒”）；
+- **Deadline（截止时间）** 是绝对时刻（“必须在 `14:00:01.000` 之前交卷！”）。gRPC 客户端会自动算出剩余毫秒数塞进 HTTP/2 请求头 **`grpc-timeout`**（例如 `1000m` 表示 1000 毫秒，传输时扣减或按绝对剩余时间传递——之所以传**剩余相对时间**而非绝对时间戳，正是为了免疫不同机器之间几百毫秒的 **NTP 时钟偏移**！）。
 
 沿着调用链往下看一遍精准账本：
 1. 网关给整个下单流程只批 **1000ms** 预算；
@@ -304,9 +304,9 @@ grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 ### 事故 4：无意中使用 `grpc.Dial` 阻塞或并发狂建 Client 连接
 - 很多新手习惯像短连接一样“每个 HTTP 请求里都 `grpc.NewClient` 建一次连接、用完就 `Close`”。**这是对 gRPC 的最大亵渎！** 正确的做法是：**每个下游服务地址在全局单例复用 1 个 `ClientConn`**（它是并发安全的，内部自动维护多条后端连接与 HTTP/2 多路复用，甚至不需要手写传统“连接池”，除非单条连接打满 CPU/遇到严重 TCP 队头阻塞才用 2~4 条连接分片）。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
-站在 全栈工程/架构师视角，设计一个高可用 gRPC 生产底座，脑子里必须随时清晰这张 **“防御检查清单”**：
+从全栈工程/架构师视角，设计一个高可用 gRPC 生产底座，脑子里必须随时清晰这张 **“防御检查清单”**：
 
 1. **负载均衡怎么选？**
    - 几十个微服务以内的 Go/Java 团队 → **Headless Service + `dns:///` + `round_robin` + `MaxConnectionAge(5m)`**，极简、零额外延迟、零新组件故障面；

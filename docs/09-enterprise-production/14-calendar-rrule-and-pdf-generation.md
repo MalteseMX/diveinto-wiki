@@ -5,7 +5,7 @@ description: 两个极其容易把后端工程师坑惨的真实业务需求：�
 
 # 日历重复规则（RRULE / 夏令时）与服务端 PDF 生成实战
 
-> **阅读梯度**：`Lv1 校招夯基` → `Lv2 社招进阶` ｜ **前置建议**：建议先读《账号防刷、支付闭环与时区/金额陷阱》
+> **阅读梯度**：`Lv1 校招夯基` → `Lv2 社招进阶` ｜ **前置建议**：建议先读 [账号防刷、支付闭环与时区/金额陷阱](/09-enterprise-production/05-auth-payment-risk-and-timezone)
 > **核心内容**：
 > 1. 为什么“把未来 10 年的每周会议提前 INSERT 成 520 行数据库记录”是灾难设计，**RFC 5545 RRULE** 怎么用一行规则表达无限重复日程；
 > 2. 跨国夏令时（DST）切换日，为什么**存 UTC 时间戳会让纽约同事的早会提前/推迟一小时**，正确存法是什么；
@@ -40,6 +40,30 @@ timezone      = "America/New_York"      # IANA 时区名（绝不要存 "-05:00"
 rrule         = "FREQ=WEEKLY;BYDAY=MO"  # 重复规则
 ```
 每次展开某一天时，先按纽约本地时间取“当天 09:00”，**再**结合 `America/New_York` 当天真实偏移量换算成具体 UTC 时刻发给前端和 Push 提醒。
+
+```sql
+-- 生产级 RRULE 日历与单次改期/取消表结构
+CREATE TABLE calendar_events (
+  id             BIGINT PRIMARY KEY,
+  title          VARCHAR(200) NOT NULL,
+  dtstart_local  TIMESTAMP NOT NULL,       -- 墙上时间，绝不存带 Z 的固定 UTC！
+  timezone       VARCHAR(64) NOT NULL,     -- IANA 时区名，如 America/New_York
+  duration_sec   INT NOT NULL,
+  rrule          VARCHAR(255)              -- NULL 表示单次日程
+);
+
+CREATE TABLE calendar_event_exceptions (
+  id                  BIGINT PRIMARY KEY,
+  parent_event_id     BIGINT NOT NULL,
+  original_start_utc  TIMESTAMPTZ NOT NULL, -- 要覆盖/取消的那一次原实例时刻
+  is_cancelled        BOOLEAN NOT NULL DEFAULT FALSE,
+  override_start_utc  TIMESTAMPTZ,          -- 单次改期后的新时刻
+  override_title      VARCHAR(200),
+  UNIQUE (parent_event_id, original_start_utc)
+);
+```
+
+> **边界暗坑**：`BYMONTHDAY=31`（每月 31 号）遇到只有 30 天的 4 月或 28 天的 2 月会**自动跳过**！如果业务期望“月底最后一天”，必须写成 `BYMONTHDAY=-1`（或 `FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1` 表示每月最后一个工作日）。闰年 `02-29` 同样建议在 UI 上明确提示规则。
 
 <DiagramSlot
   id="ent-cal-01-rrule-dst-expansion"
@@ -78,9 +102,41 @@ rrule         = "FREQ=WEEKLY;BYDAY=MO"  # 重复规则
 3. **打包中文字体进 Docker 镜像**：最小化 Alpine/Debian 镜像默认没装中文字体，导出的中文全变方框 `□□□`！务必安装 `fonts-noto-cjk`。
 4. **严防 SSRF**：如果 HTML 内容来自用户输入（如自定义模板），用 `<img src="http://169.254.169.254/...">` 就能把云服务器凭证截进 PDF 里！渲染前必须拦掉所有内网请求或彻底禁用外部网络加载。
 
+```ts
+// Playwright PDF Worker：复用 Browser + 信号量限并发 + 拦截 SSRF
+import { chromium, type Browser } from "playwright";
+
+let browser: Browser | null = null;
+const MAX_CONCURRENT = 4;
+let running = 0;
+
+export async function renderPdfSafe(html: string): Promise<Buffer> {
+  if (running >= MAX_CONCURRENT) throw new Error("PDF_WORKER_BUSY");
+  running++;
+  browser ??= await chromium.launch({ args: ["--no-sandbox"] });
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await ctx.newPage();
+    await page.route("**/*", (route) => {
+      const url = route.request().url();
+      // 严禁访问内网、回环及云厂商元数据地址（防 SSRF）
+      if (/^https?:\/\/(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url)) {
+        return route.abort();
+      }
+      return route.continue();
+    });
+    await page.setContent(html, { waitUntil: "networkidle", timeout: 10_000 });
+    return await page.pdf({ format: "A4", printBackground: true });
+  } finally {
+    await ctx.close(); // 每次只销毁轻量 Context，常驻 Browser 进程
+    running--;
+  }
+}
+```
+
 ## 3. 面试追问演练
 
 - **问**：*“把一个未来每周一早上 9 点的会议存在数据库里，存 UTC 时间戳行不行？”*
-  - *答法脉络*：不行！明确区分**过去已发生的时间点（存 UTC）**与**未来带重复规则的本地日程（存墙上时间 + IANA 时区 + RRULE）**，举夏令时切换导致 1 小时漂移的例子，并顺手补充单次改期用 `EXDATE` + 例外行。
-- **问**：*“线上用 Puppeteer 导出 PDF 偶尔会把整个后端打 OOM，你还会担心什么安全问题？”*
-  - *答法脉络*：先讲拆独立异步 Worker + 复用 Browser 限制并发 + 预装 CJK 字体；再点出**渲染用户 HTML 时的 SSRF 风险**（屏蔽私网和云元数据地址）以及对象存储私有读 + 预签名链接。
+  - *答法脉络*：不行！明确区分**过去已发生的时间点（存 UTC）** 与**未来带重复规则的本地日程（存墙上时间 + IANA 时区 + RRULE）**，举夏令时切换导致 1 小时漂移的例子，并顺手补充单次改期用 `EXDATE` + 例外行。
+- **问 2**：*“Typst、Playwright 和原生 PDF 库怎么选型？”*
+  - *答法脉络*：高并发标准化小票/物流单 → 原生 PDF 库（几 MB、毫秒级）；复用前端 CSS/复杂图表报表 → Playwright 异步 Worker 池（但防 OOM/SSRF/字体豆腐块）；长篇法律合同、精确分页与多栏排版 → **Typst**（Rust 实现，比 Chromium 快几十倍且省内存）。

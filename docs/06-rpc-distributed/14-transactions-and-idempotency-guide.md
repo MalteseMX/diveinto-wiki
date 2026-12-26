@@ -7,16 +7,16 @@ description: 把散落在 Spring、MySQL、MQ 与分布式里的两大高频深�
 
 > **阅读梯度**：`Lv2 社招进阶` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [MySQL 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc)、[分布式事务全景](/06-rpc-distributed/07-distributed-transactions) 与 [MQ 生产代码模板](/05-message-queues/03-mq-production-code-templates)
 > **核心内容**：
-> 1. 站在 架构实战视角，一条请求从**本地数据库事务**到**跨微服务事务**到底会踩哪 6 个隐蔽炸弹（含 **Write Skew 写偏斜**、大事务锁表与“超时即未知”）；
-> 2. 面对真实业务，**2PC/XA、TCC、Outbox 本地消息表、MQ 事务消息、Saga** 到底怎么用一张决策树 10 秒选型，绝不乱上分布式事务；
-> 3. **全链路幂等设计全景**：HTTP 表单防重、RPC 超时重试、MQ 重复投递、支付异步回调、定时补偿任务——分别用什么钥匙锁死并发重入？
+> 1. 聚焦不重复的本地深坑：Spring `@Transactional` 代理失效 4 坑、**Write Skew 写偏斜**医生排班实例、大事务锁池与“超时即未知”；
+> 2. 面对真实业务，如何在 **2PC/XA、TCC、Outbox 本地消息表、MQ 事务消息、Saga** 中 10 秒选型；
+> 3. **全链路幂等防御清单**与最易踩的 3 个“伪幂等”陷阱（含重复支付回调返回 `200 SUCCESS`）。
 
-## 0. 为什么 资深面试官总把「事务」和「幂等」绑在一起考？
+## 0. 为什么资深面试官总把「事务」和「幂等」绑在一起考？
 
 因为**在分布式世界里，只要你放弃了昂贵的全局强同步锁（2PC），剩下的所有方案本质上都是同一套哲学**：
 > **“允许网络重试、允许消息至少投递一次（At-Least-Once），然后靠『本地小事务 + 端到端严格幂等 + 定时对账』把最终结果锁死在绝对正确的状态上！”**
 
-如果只背 `@Transactional` 有哪 7 种失效场景、2PC 分哪两个阶段，最多算 2 年水平；能够把**本地事务边界 → 隔离级别并发异常 → 分布式方案选型 → 全链路幂等防重**串成一条闭环，才是真正值钱的 **生产实战架构视野**。
+如果只背 `@Transactional` 有哪几种失效场景、2PC 分哪两个阶段，一旦被追问到线上并发故障就很容易答散；把**本地事务边界 → 隔离级别并发异常 → 分布式方案选型 → 全链路幂等防重**串成一条闭环，才是真正稳健的工程视野。
 
 ## 1. 事务问题全家桶：从单机隐蔽陷阱到跨库选型决策树
 
@@ -31,15 +31,35 @@ description: 把散落在 Spring、MySQL、MQ 与分布式里的两大高频深�
 - **关键流向与高亮**：底部贯穿一条绿色保底带——**“所有跨库资金/库存核心链路，无论用哪种方案，都必须配 T+1 / 准实时对账！”**
 </DiagramSlot>
 
-### 1.1 本地事务最常害死 资深实践者的 4 个真实坑
+### 1.1 本地事务最常踩的 4 个真实坑（含 Spring 代理失效代码示例）
 
 1. **事务里包远程 RPC / 发 HTTP / 传文件（大事务灾难）**：数据库连接被这个慢 HTTP 死死占着 3 秒，并发 50 个请求直接耗光整个连接池拖死全站！**铁律**：远程调用、发通知、算复杂报表全部挪到事务外（**只留纯 DB SQL 在事务里**）。
-2. **Spring `@Transactional` 代理失效经典清单**：同类内部 `this.method()` 自调用（绕过代理）、非 `public` 方法、异常被 `try/catch` 吞掉没重抛、默认只回滚 `RuntimeException`（检查异常须加 `rollbackFor = Exception.class`）。
+2. **Spring `@Transactional` 代理失效经典 4 坑**：同类内部 `this.method()` 自调用（绕过代理）、非 `public` 方法、异常被 `try/catch` 吞掉没重抛、默认只回滚 `RuntimeException`（检查异常须加 `rollbackFor = Exception.class`）。
+   ```java
+   @Service
+   public class OrderService {
+       public void createOrder(OrderReq req) {
+           this.saveWithTx(req); // ❌ 坑：同类内部直接 this 调用，绕过 Spring 动态代理，事务完全不生效！
+       }
+
+       @Transactional(rollbackFor = Exception.class) // ✅ 须为 public，且检查异常要显式声明 rollbackFor
+       public void saveWithTx(OrderReq req) {
+           try {
+               orderMapper.insert(req);
+               itemMapper.batchInsert(req.getItems());
+           } catch (Exception e) {
+               log.error("save failed", e);
+               // ❌ 坑：如果吞掉异常不重抛，Spring 以为正常结束直接提交，绝不会回滚！
+               throw e;
+           }
+       }
+   }
+   ```
 3. **写偏斜（Write Skew）并发异常**：两个事务在 `Snapshot Isolation / Repeatable Read` 下各自读到对方修改前的数据并各自写入**不同行**，合起来却违反了业务不变量！（经典例子：医院值班表至少留 1 名医生，医生 A 和 B 同时查询发现“还有 2 人”，于是两人同时把自己改成请假，提交后变成 **0 人值班**！）
    - **解法**：对关键不变量改用 **`SELECT ... FOR UPDATE` 悲观锁** 或**数据库唯一约束 / 版本号乐观锁**（或 PG 的 `SERIALIZABLE`）。
-4. **先 `SELECT` 判空再 `INSERT`（Check-Then-Act 竞态）**：两个请求同时查不到订单，同时插入两笔！**铁律**：让**数据库唯一索引（`UNIQUE KEY`）**当最终裁判。
+4. **先 `SELECT` 判空再 `INSERT`（Check-Then-Act 竞态）**：两个请求同时查不到订单，同时插入两笔！**铁律**：让**数据库唯一索引（`UNIQUE KEY`）** 当最终裁判。
 
-### 1.2 跨库分布式事务 5 大方案：架构实战视角一句话选型
+### 1.2 跨库分布式事务 5 大方案：一句话选型（详原理见 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)）
 
 | 方案 | 一致性 | 侵入度 | 吞吐量 | 适用场景 | 致命陷阱 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -109,8 +129,8 @@ WHERE sku_id = ? AND available >= ?;
 ## 4. 常见追问
 
 - **第 1 问（社招）**：你们下单接口怎么防重复提交和并发重复扣款？
-  - *答法脉络*：先讲**前端置灰 + 一次性 `Idempotency-Key`** 防手抖和网络重放 → 再强调**数据库唯一索引 + 状态机 CAS（`WHERE status='UNPAID'`）**才是防并发竞态的真正底线，点破“先 SELECT 再 INSERT”会翻车。
+  - *答法脉络*：先讲**前端置灰 + 一次性 `Idempotency-Key`** 防手抖和网络重放 → 再强调**数据库唯一索引 + 状态机 CAS（`WHERE status='UNPAID'`）** 才是防并发竞态的真正底线，点破“先 SELECT 再 INSERT”会翻车。
 - **第 2 问（社招进阶）**：事务里调外部支付或 RPC 有什么问题？MySQL `RR` 隔离级别还会发生并发问题吗？
   - *答法脉络*：先讲**大事务占连接池 + 锁行雪崩** → 再举 **Write Skew（写偏斜）** 值班医生例子，说明 `RR` 虽解决大部分幻读，但两个事务读快照后修改**不同行**依然会破坏业务不变量，必须靠 `FOR UPDATE`、乐观锁或唯一约束收口。
 - **第 3 问（架构进阶）**：订单库、库存库、优惠券库物理拆开了，你会用 Seata AT/XA、TCC 还是本地消息表？出问题了怎么办？
-  - *答法脉络*：按**业务一致性强度与吞吐权衡**作答：常规订单→发券/通知首选 **Outbox 本地消息表 / RocketMQ 事务消息**（吞吐高、无长锁）；极严苛资金冻结才考虑 **TCC**（并主动讲出用 `tx_control` 单表防空回滚/悬挂/幂等）；最后落到 架构视角底牌——**所有异步最终一致链路必须配定时补偿与 T+1 对账闭环**。
+  - *答法脉络*：按**业务一致性强度与吞吐权衡**作答：常规订单→发券/通知首选 **Outbox 本地消息表 / RocketMQ 事务消息**（吞吐高、无长锁）；极严苛资金冻结才考虑 **TCC**（并主动讲出用 `tx_control` 单表防空回滚/悬挂/幂等）；最后落到底线——**所有异步最终一致链路必须配定时补偿与 T+1 对账闭环**。

@@ -5,7 +5,7 @@ description: 彻底打破“变量是装数据的盒子”的 C/Java 思维定�
 
 # Python 零基础核心语法与内置容器实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：无，零基础可读（如果你写过 C/Java/Go，反而更需要先“忘掉”变量盒子的旧直觉）
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：如果从未写过代码，先看 [启蒙 ① 程序与终端](/00-roadmap/primer-01-programming-and-terminal) 与 [启蒙 ④ 栈与堆/数据结构直觉](/00-roadmap/primer-04-data-structures-and-bigo)
 > **核心内容**：
 > - 为什么 Python 的变量根本不是“装数据的盒子”，而是贴在堆对象上的“便利贴”？`is` 和 `==` 到底差在哪？
 > - 为什么网络收发和文件读写里总是冒出 `str` 和 `bytes` 的转换报错？UTF-8 的边界到底在哪里？
@@ -136,7 +136,7 @@ Python 最香的武器就是内置了极其趁手的四大容器：`list`、`tup
 | **`set`** | 开放寻址哈希表 | 无序 / 可变 | 不支持 | **`O(1)`（极快！）** | 均摊 `O(1)` | `O(1)` | 黑名单校验、去重、标签交集/并集/差集 |
 
 > **关键追问：`dict` 为什么从 Python 3.7 开始承诺“保持插入顺序”？**
-> 早期哈希表直接把 KV 塞进稀疏大数组里，位置完全由哈希值决定，既浪费内存又乱序。后来 CPython 借鉴了 PyPy 的**紧凑字典（Compact Dict）**设计：把真正存 `(hash, key, value)` 的实体紧挨着放进一块小数组 `dk_entries`，而大的哈希桶数组只存“1 字节或几字节的小下标”。这一改不仅把字典内存省了 20%~25%，还顺带白送了“遍历永远按插入顺序返回”的福利！这和 [Go Map 的 Swiss Tables 演进](/02-backend/go/04-slice-map-interface) 以及 [Java HashMap](/02-backend/java/06-collections-and-hashmap) 的工程权衡异曲同工。
+> 早期哈希表直接把 KV 塞进稀疏大数组里，位置完全由哈希值决定，既浪费内存又乱序。后来 CPython 借鉴了 PyPy 的**紧凑字典（Compact Dict）** 设计：把真正存 `(hash, key, value)` 的实体紧挨着放进一块小数组 `dk_entries`，而大的哈希桶数组只存“1 字节或几字节的小下标”。这一改不仅把字典内存省了 20%~25%，还顺带白送了“遍历永远按插入顺序返回”的福利！这和 [Go Map 的 Swiss Tables 演进](/02-backend/go/04-slice-map-interface) 以及 [Java HashMap](/02-backend/java/06-collections-and-hashmap) 的工程权衡异曲同工。
 
 ### 3.2 `tuple` 装可变 `list` 的惊天悖论
 
@@ -155,7 +155,7 @@ Python 最香的武器就是内置了极其趁手的四大容器：`list`、`tup
 
 Python 的切片极其优雅，遵循数学里的**左闭右开** `[start, stop)`——好处是 `s[:k] + s[k:] == s` 且长度正好等于 `stop - start`：
 - `nums[::-1]`：步长 `-1`，一行反转序列（返回**新对象**，不改原列表）。
-- `copied = orig[:]`：全切片是最常见的**浅拷贝（Shallow Copy）**技巧。
+- `copied = orig[:]`：全切片是最常见的**浅拷贝（Shallow Copy）** 技巧。
 
 **警惕！浅拷贝只复制最外层那一排指针！** 如果 `orig = [[1], [2]]`，那么 `copied[0]` 和 `orig[0]` 依然贴在同一个内层 `[1]` 上，改 `orig[0].append(99)` 会让 `copied[0]` 跟着变。需要彻底隔绝嵌套可变对象，必须用 `copy.deepcopy()`（原理与开销参见 [CPython 对象模型](/02-backend/python/04-object-model-and-gc)）。
 
@@ -272,7 +272,7 @@ dict 合并 |: {'a': 1, 'b': 20, 'c': 3}
 
 ---
 
-## 6. 选型权衡（Trade-off）与 生产实战视角
+## 6. 选型权衡（Trade-off）与生产实战视角
 
 1. **为什么 Python 不让 `dict` 的键放 `list`？**
    - 因为哈希表靠 `hash(key)` 决定元素住哪个桶。如果允许可变的 `list` 当键，你存进去后再 `key.append(1)`，它的哈希值就变了，下次按新哈希根本找不到原桶，整个字典一致性就彻底崩盘。所以 Python 规定：**只有“可哈希”（生命周期内哈希值不变、且实现 `__hash__` 与 `__eq__`）的对象才能做 `dict` 的键或 `set` 的元素**——比如 `str`、`int`、`bytes`，以及**所有内部元素也均可哈希的 `tuple`**（`(1, [2])` 照样报 `TypeError: unhashable type: 'list'`！）。

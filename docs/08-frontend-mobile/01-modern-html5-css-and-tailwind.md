@@ -5,7 +5,7 @@ description: 面向零基础与后端转全栈的精炼教程：讲透 HTML5 语
 
 # 后端视角速通现代 HTML5 语义化与 CSS 核心布局
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：无，零基础可读（写过后端 API 的同学迁移速度更快）
+> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：如果对浏览器、URL 和服务器还不熟，先看 [启蒙 ③ HTTP/JSON 与接口](/00-roadmap/primer-03-web-http-json-api)
 > **核心内容**：
 > 1. 为什么现代前端严禁满屏堆 `<div>`：HTML5 语义化标签到底给搜索引擎、无障碍读屏器和键盘用户带来了什么实打实的好处。
 > 2. CSS 盒模型里那条“全天下第一行必写 CSS”——`box-sizing: border-box` 解决什么惨案，外边距折叠和选择器优先级怎么算才不抓狂。
@@ -176,7 +176,7 @@ CSS 出生时定了一个极其反直觉的默认值：`box-sizing: content-box`
 
 新手以为全页面共用一把 `z-index` 梯子，谁数字大谁在最上面——**大错特错！**
 
-CSS 里存在一个叫**层叠上下文（Stacking Context）**的机制，你可以把它理解成**“家族包厢”**：一旦某个父元素开启了新的层叠上下文，它里面所有子元素的 `z-index` 就只能在**父元素这个包厢内部互相排高低**，绝不可能冲出包厢盖过隔壁更高优先级的包厢！
+CSS 里存在一个叫**层叠上下文（Stacking Context）** 的机制，你可以把它理解成 **“家族包厢”**：一旦某个父元素开启了新的层叠上下文，它里面所有子元素的 `z-index` 就只能在**父元素这个包厢内部互相排高低**，绝不可能冲出包厢盖过隔壁更高优先级的包厢！
 
 什么属性会悄悄创造出新的层叠上下文？除了常见的 **`position: relative/absolute` + 非 `auto` 的 `z-index`**，还有几个极其隐蔽的“刺客”：**`opacity < 1`、`transform` 不是 `none`、`filter`、`will-change`、`isolation: isolate`**。
 
@@ -348,7 +348,7 @@ CSS 里存在一个叫**层叠上下文（Stacking Context）**的机制，你�
 > 答法脉络：拆开 `content / padding / border / margin` 四层 → 直指默认 `content-box` 的反直觉痛点（`width: 50%` 加了 `padding` 总宽超过 `50%` 直接撑换行）→ 给出 `border-box` 让 `width` 包含内容+内边距+边框，所以现代项目和 Tailwind 都在全局重置里默认开启它。
 
 **第 3 问（高频坑点）：我给弹窗设了 `z-index: 99999`，为什么还是被侧边栏遮住了？怎么修？**
-> 答法脉络：点破**层叠上下文（Stacking Context）**机制——`z-index` 只在同一个上下文内比较，像“包厢里排座次”。如果弹窗的祖先容器触发了新层叠上下文（如 `opacity < 1`、`transform`、`filter`、或带 `z-index` 的定位元素）且自身层级低于侧边栏，子元素写 `99999` 也冲不出去。工程上的根治法是把全局 Modal/Toast 通过 Portal/Teleport 挂载到 `document.body` 顶层渲染，避免被业务卡片嵌套困死。
+> 答法脉络：点破**层叠上下文（Stacking Context）** 机制——`z-index` 只在同一个上下文内比较，像“包厢里排座次”。如果弹窗的祖先容器触发了新层叠上下文（如 `opacity < 1`、`transform`、`filter`、或带 `z-index` 的定位元素）且自身层级低于侧边栏，子元素写 `99999` 也冲不出去。工程上的根治法是把全局 Modal/Toast 通过 Portal/Teleport 挂载到 `document.body` 顶层渲染，避免被业务卡片嵌套困死。
 
 **第 4 问（现代布局与工程化）：Flexbox 和 Grid 怎么选？为什么项目用 Tailwind 而不觉得它像内联样式？**
 > 答法脉络：一维单轴排队/居中用 Flex（顺带提 `flex: 1` 加 `min-width: 0` 防超长内容撑爆！），二维行列仪表盘/自适应卡片网格用 Grid（`repeat(auto-fit, minmax(..., 1fr))`）。Tailwind 对比内联 `style` 有三个本质差异：① 内置设计令牌保证视觉统一；② 支持 `hover:`、`md:`、`dark:` 等伪类和响应式断点；③ 构建期按需扫描摇树，产物极小且组件化后天然没有类名冲突与死 CSS 堆积。

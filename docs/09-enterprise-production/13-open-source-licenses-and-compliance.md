@@ -16,7 +16,7 @@ description: 别等融资尽调或收到律师函才看懂开源协议：一张�
 
 想象一下：你是个很有干劲的全栈工程师，为了快速交付一个 AI 图像生成商业产品，随手在 `npm` 或 `pip` 里装了一个好用的开源库。产品上线半年卖了几百万，准备融资做技术尽调（Due Diligence）时，法务跑完依赖扫描脸色一变——你引用的那个小库是 **AGPLv3 协议**，这意味着**哪怕你只是把它部署在自己服务器上提供 SaaS 接口，也必须依法把你整个商业产品的全部核心后端源码开源！**
 
-开源协议不是纸上谈兵的法条，而是**技术选型的硬约束**。在 进阶实战和 Tech Lead 面试里，“选型时有没有考虑过 License 合规”往往是一个极其加分的工程成熟度信号。
+开源协议不是纸上谈兵的法条，而是**技术选型的硬约束**。在进阶面试和 Tech Lead 面试里，“选型时有没有考虑过 License 合规”往往是一个极其加分的工程成熟度信号。
 
 ## 1. 开源协议风险光谱：宽松型 vs 传染型
 
@@ -63,10 +63,44 @@ description: 别等融资尽调或收到律师函才看懂开源协议：一张�
 - **关键流向与高亮**：绿色放行，红色阻断并回帖到 PR 评论提示具体哪个传递依赖引入了违规协议。
 </DiagramSlot>
 
-- **常用免费工具**：`Syft` / `cdxgen`（生成 CycloneDX SBOM）、`Trivy`（一把梭扫镜像漏洞 + 协议）、`license-checker`（Node）、`go-licenses`（Go）。
+- **常用免费工具与传递依赖排查命令**：
+  ```bash
+  # 生成 CycloneDX 格式 SBOM
+  syft . -o cyclonedx-json=sbom.json
+  # 一键扫描容器镜像漏洞 + 开源协议风险
+  trivy image --scanners vuln,license --severity HIGH,CRITICAL --exit-code 1 myapp:latest
+  # Node.js / Go 传递依赖快速排查
+  npx license-checker --summary --excludePrivatePackages
+  go-licenses report ./... --template csv
+  ```
+- **GitHub Actions CI 门禁 YAML 示例**：
+  ```yaml
+  name: license-gate
+  on: [pull_request]
+  jobs:
+    scan:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - name: Scan licenses with Trivy
+          uses: aquasecurity/trivy-action@0.28.0
+          with:
+            scan-type: fs
+            scanners: license
+            exit-code: "1"
+            ignore-unfixed: true
+            format: table
+  ```
+- **易忽略的非代码合规盲区**：
+  1. **CC（知识共享）协议**：常用于文档和图片——`CC BY-NC` **禁止商用**，`CC BY-SA` 要求衍生作品以相同协议开源；
+  2. **商用字体与图片**：微软雅黑/部分免费下载字体并非全平台可商用，产品打包优先选 **思源黑体 / Noto Sans（SIL OFL）**；
+  3. **GPL 静态 vs 动态链接争议**：静态编译进闭源二进制通常明确触发传染；动态链接在法律解释上仍存在灰色地带，商业闭源产品稳妥做法是只用 **LGPL / MIT / Apache 2.0** 或购买商业授权；
+  4. **AI 生成代码版权**：部分大模型训练语料含 GPL 片段，企业合规通常开启代码相似度过滤并保留人工评审记录。
 - **大厂经验**：把第三方依赖统一收口到私有制品库（如 Harbor / Nexus / Artifactory）并配置代理规则，新包入库时自动审计一次，避免“开发机能跑、合规过不了”。
 
 ## 3. 常见追问
 
-- **提问**：*“你在做一个面向 B 端客户的闭源 SaaS 平台，选型开源组件时对 License 有什么底线？”*
+- **第 1 问（选型底线）**：*“你在做一个面向 B 端客户的闭源 SaaS 平台，选型开源组件时对 License 有什么底线？”*
   - *答法脉络*：优先选 **MIT / Apache 2.0**（后者带明示专利授权）；避开 **GPL** 分发传染和 **AGPLv3** 的“网络使用即传染”条款（确需使用则改用商业授权或替换为 Apache/MIT 替代品）；对 **SSPL** 确认自己不做转售型托管云；同时在 CI 里接 `Trivy`/SBOM 自动扫描传递依赖，杜绝人工疏漏。
+- **第 2 问（CI 落地）**：*“项目里有 800 个间接依赖，怎么防止新人无意引入一个 AGPL 包？”*
+  - *答法脉络*：在 PR 流水线里接入 `Syft` 生成 SBOM + `Trivy --scanners license` 黑名单门禁，命中 `AGPL-3.0`/`GPL-3.0` 直接阻断合并；同时用私有制品库（Nexus/Harbor）统一代理拉包。

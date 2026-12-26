@@ -303,7 +303,7 @@ compression.type=lz4      # 低 CPU 极致吞吐；磁盘/带宽敏感换 zstd
 - **根因**：只配了 `log.retention.hours=168`（按时间存 7 天），忘了加 **`log.retention.bytes`** 兜底——某天上游死循环狂打日志，一天就塞爆了 2TB 盘；或者消息体超过了 Kafka 默认的 **`1MB` 上限**（`max.message.bytes` / `message.max.bytes`）。
 - **防坑铁律**：① **时间 + 容量双保险保留策略**，且磁盘监控 75% 告警、85% 紧急介入；② **严禁把大图片、大 PDF、全量 JSON 大报文直接塞进 Kafka！** 正确姿势是先上传对象存储（S3/OSS），Kafka 里只传轻飘飘的 `file_url` 或 ID 指针（业内叫 Claim Check 模式）。
 
-## 6. 选型权衡（Trade-off）与 生产实战视角
+## 6. 选型权衡（Trade-off）与生产实战视角
 
 Kafka 之所以强大，本质上是因为它敢于做极其冷酷的取舍——**“放弃花哨的单条业务特性，换取极致的分布式日志吞吐”**：
 
@@ -325,7 +325,7 @@ Kafka 之所以强大，本质上是因为它敢于做极其冷酷的取舍—�
   - **高分回答思路**：别只报四个名词！按“数据从网卡进来到再发出去”的全链路串起来讲 5 招：① 只往 `.log` 末尾做**磁盘顺序追加写**，消灭随机寻道；② 不把消息缓存在 JVM 堆（避开对象膨胀与 GC），直接 `write()` 到 **OS PageCache** 就返回，热读直接走内存；③ 发送阶段走 `sendfile` + SG-DMA **零拷贝**，数据不进出 JVM 用户态、0 次 CPU 拷贝；④ Producer 端 `batch.size + linger.ms` 批量聚合并用 **LZ4/Zstd 端到端压缩透传**；⑤ 磁盘按 Segment 分段 + 定长 8B 稀疏 `.index` 索引，`mmap` 二分后顺扫 4KB 精准定位。
 
 - **第 3 问（Lv2 进阶）**：等等！你刚刚说写进 `PageCache` 不调 `fsync` 就返回，那这台 Broker 机器突然断电了，数据不就丢了吗？还有，如果开启了 TLS/SSL 加密，零拷贝还生效吗？
-  - **高分回答思路**：主动展示权衡认知！第一问：确实会丢单机内存中未刷盘的脏页，所以 Kafka 的可靠性哲理是**“不靠单机死磕 `fsync`（代价太高），而是靠跨机架多副本同步冗余（`acks=all` + `min.insync.replicas`）”**——只要不是所有副本机器同一秒断电，数据就不会丢（下一篇展开 ISR）。第二问：开启 TLS/SSL 加密后，数据必须经过 CPU 加密运算再写入 Socket，传统 `sendfile` 零拷贝会**失效并退化回常规拷贝路径**，带来 20%~40% 左右的 CPU 与吞吐开销（除非启用新版内核 kTLS 卸载）。
+  - **高分回答思路**：主动展示权衡认知！第一问：确实会丢单机内存中未刷盘的脏页，所以 Kafka 的可靠性哲理是 **“不靠单机死磕 `fsync`（代价太高），而是靠跨机架多副本同步冗余（`acks=all` + `min.insync.replicas`）”**——只要不是所有副本机器同一秒断电，数据就不会丢（下一篇展开 ISR）。第二问：开启 TLS/SSL 加密后，数据必须经过 CPU 加密运算再写入 Socket，传统 `sendfile` 零拷贝会**失效并退化回常规拷贝路径**，带来 20%~40% 左右的 CPU 与吞吐开销（除非启用新版内核 kTLS 卸载）。
 
 - **第 4 问（Lv2→Lv3）**：老版本 Kafka 依赖 ZooKeeper，为什么 Kafka 4.0 把 ZooKeeper 彻底删了？KRaft 是怎么解决问题的？
   - **高分回答思路**：精准戳中旧 ZK 痛点：不只是“少维护一个组件”，核心是**元数据双系统不一致与百万分区切主恢复风暴**——旧模式 Controller 宕机后，新 Controller 必须跨网络从 ZK 全量拉取几十万分区的元数据重建缓存并广播，恢复动辄数分钟。KRaft 直接用 Kafka 自己最擅长的日志机制，把元数据写进内部单分区 Raft 日志 **`__cluster_metadata`**，由独立部署的 3/5 节点 Controller Quorum 维护；Standby Controller 内存热备实时回放，切主压到秒级；数据面 Broker 也改为增量拉取（Incremental Fetch）。

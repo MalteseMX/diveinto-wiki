@@ -5,9 +5,9 @@ description: 从多语言 200 个微服务的 SDK 地狱出发，一步步“重
 
 # Istio 服务网格：Sidecar 流量劫持、mTLS 零信任加密、灰度切流与 Ambient Mesh 演进
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完上一篇 [01 从 Nginx 到 Envoy / APISIX](/07-cloud-native/ecosystem/01-nginx-envoy-apisix)，理解 `Envoy` 与 `xDS` 动态下发机制
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完上一篇 [01 从 Nginx 到 Envoy / APISIX](/07-cloud-native/ecosystem/01-nginx-envoy-apisix)，理解 `Envoy` 与 `xDS` 动态下发机制
 > **核心内容**：
-> - 为什么公司有了 Spring Cloud、Go-Micro、Kubernetes Service 之后，依然被“多语言微服务治理”折磨得痛不欲生？**Service Mesh（服务网格）**到底抽离了什么？
+> - 为什么公司有了 Spring Cloud、Go-Micro、Kubernetes Service 之后，依然被“多语言微服务治理”折磨得痛不欲生？**Service Mesh（服务网格）** 到底抽离了什么？
 > - **Sidecar（边车）模式**凭什么做到“业务代码一行不改，所有进出流量都被神秘劫持进 Envoy”？底层 `iptables` 与 `eBPF` 到底干了什么？
 > - **零信任双向 `mTLS`** 怎么在集群内部防内鬼与抓包窃听？`istiod` 如何自动给几千个 Pod 签发并热轮换证书？
 > - 为什么 K8s 原生 Service 做不了“按 Header 或精确 1% 流量灰度切流”？`VirtualService`、`DestinationRule` 与故障注入混沌测试怎么玩？

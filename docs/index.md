@@ -10,7 +10,10 @@ hero:
     alt: 现代全栈开发手册架构插图
   actions:
     - theme: brand
-      text: 开始阅读
+      text: 零基础启蒙
+      link: /00-roadmap/primer-01-programming-and-terminal
+    - theme: alt
+      text: 学习路线
       link: /00-roadmap/01-learning-roadmap
     - theme: alt
       text: 技术选型地图
@@ -43,9 +46,9 @@ features:
 
 <div class="roadmap-grid">
   <div class="roadmap-card">
-    <span class="roadmap-card-status ready">5 篇</span>
-    <h4>00 · 学习路线、选型与工程实践</h4>
-    <p>成长路线、技术选型地图、面试表达、设计模式/测试/正则与 RFC/ADR/CR/On-call 协作。</p>
+    <span class="roadmap-card-status ready">9 篇</span>
+    <h4>00 · 零基础启蒙、路线与工程实践</h4>
+    <p>4 篇纯小白前置启蒙（编程/终端、二进制、HTTP/JSON、数据结构直觉），以及成长路线、选型地图、面试表达、设计模式/测试/正则与 RFC/ADR/CR/On-call。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">13 篇</span>
@@ -93,9 +96,9 @@ features:
     <p>服务器选型、延迟优化、Push、对象存储/HLS、支付与时区、发布与排障、RAG/MCP/Evals、开源协议与 RRULE/PDF。</p>
   </div>
   <div class="roadmap-card">
-    <span class="roadmap-card-status ready">12 篇</span>
+    <span class="roadmap-card-status ready">16 篇</span>
     <h4>10 · 系统设计场景</h4>
-    <p>设计方法、GDPR、多活/多租户、大表迁移、秒杀、复式记账、IM/Feed/短链、排行榜、WebRTC、LBS、协同文档与推荐系统。</p>
+    <p>设计方法、GDPR、多活/多租户、大表迁移、秒杀、复式记账、IM/Feed/短链、排行榜、WebRTC、LBS、协同文档、推荐系统、抢票选座、通知/Webhook、限流/Token 配额与分布式爬虫。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">4 篇</span>

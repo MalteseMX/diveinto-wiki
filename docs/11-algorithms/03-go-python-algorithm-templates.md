@@ -5,7 +5,7 @@ description: 补齐全栈三语言手撕拼图：提供 Go 与 Python 版本的�
 
 # Go 与 Python 高频算法手撕模板速查表（对照 Java 版）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 社招进阶` ｜ **前置建议**：建议先读《Java 面试高频算法模板速查表》
+> **阅读梯度**：`Lv0 零基础` → `Lv2 社招进阶` ｜ **前置建议**：建议先读 [Java 面试高频算法模板速查表](/11-algorithms/02-java-algorithm-templates)
 > **核心内容**：
 > 1. 同一道面试题，Go / Python / Java 在**数据结构标准库、切片扩容与堆操作**上最容易手撕写崩的差异；
 > 2. 8 大高频算法模板（二分、滑窗、单调栈、并查集、堆/TopK、层序 BFS、LRU、背包/区间 DP）的 **Go 与 Python 可直接背写级代码**；
@@ -14,7 +14,7 @@ description: 补齐全栈三语言手撕拼图：提供 Go 与 Python 版本的�
 ## 0. 为什么换语言手撕经常翻车？
 
 算法思路和语言无关，但在 25 分钟白板/CoderPad 面试里，真正把人写挂的往往是**语言标准库细节**：
-- 在 Python 里图省事用 `list.pop(0)` 做 BFS 队列，结果时间复杂度从 $O(N)$ 退化成 $O(N^2)$ 超时；
+- 在 Python 里图省事用 `list.pop(0)` 做 BFS 队列，结果时间复杂度从 `O(N)` 退化成 `O(N^2)` 超时；
 - 在 Go 里 `append` 切片传进递归函数做回溯，回来时忘记恢复长度或直接保存了共享底层数组的切片，结果全变成最后一组答案；
 - 在 Go 里手写 `container/heap` 忘了它是**最小堆**，或者混淆了 `heap.Push(&h, x)` 和 `h.Push(x)`。
 
@@ -270,9 +270,169 @@ class LRUCache:
             self.od.popitem(last=False)
 ```
 
-> **提示**：面试官如果要求“不准用 `OrderedDict` / `LinkedHashMap`”，再切换到手写 `哈希表 + 双向链表（带 dummy head/tail 哨兵）`。
+> **提示**：面试官如果要求“不准用 `OrderedDict` / `LinkedHashMap`”，下面给出手写 `哈希表 + 双向链表（带 dummy head/tail 哨兵）` 版，以及 Go 版 BFS 与 LRU！
 
-## 7. 考前 3 分钟避坑清单
+### Go BFS 模板
+```go
+func bfsShortest(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	type cell struct{ r, c, d int }
+	q := []cell{{0, 0, 0}}
+	seen := make([][]bool, m)
+	for i := range seen {
+		seen[i] = make([]bool, n)
+	}
+	seen[0][0] = true
+	dirs := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+	for len(q) > 0 {
+		cur := q[0]
+		q = q[1:]
+		if cur.r == m-1 && cur.c == n-1 {
+			return cur.d
+		}
+		for _, dir := range dirs {
+			nr, nc := cur.r+dir[0], cur.c+dir[1]
+			if nr >= 0 && nr < m && nc >= 0 && nc < n && grid[nr][nc] == 0 && !seen[nr][nc] {
+				seen[nr][nc] = true
+				q = append(q, cell{nr, nc, cur.d + 1})
+			}
+		}
+	}
+	return -1
+}
+```
+
+### Go 手写双向链表 LRU
+```go
+type lruNode struct {
+	key, val   int
+	prev, next *lruNode
+}
+
+type LRUCache struct {
+	cap        int
+	m          map[int]*lruNode
+	head, tail *lruNode // 哨兵头尾
+}
+
+func Constructor(capacity int) LRUCache {
+	h, t := &lruNode{}, &lruNode{}
+	h.next, t.prev = t, h
+	return LRUCache{cap: capacity, m: make(map[int]*lruNode, capacity), head: h, tail: t}
+}
+func (c *LRUCache) remove(n *lruNode) { n.prev.next, n.next.prev = n.next, n.prev }
+func (c *LRUCache) pushFront(n *lruNode) {
+	n.prev, n.next = c.head, c.head.next
+	c.head.next.prev, c.head.next = n, n
+}
+func (c *LRUCache) Get(key int) int {
+	n, ok := c.m[key]
+	if !ok {
+		return -1
+	}
+	c.remove(n)
+	c.pushFront(n)
+	return n.val
+}
+func (c *LRUCache) Put(key, value int) {
+	if n, ok := c.m[key]; ok {
+		n.val = value
+		c.remove(n)
+		c.pushFront(n)
+		return
+	}
+	n := &lruNode{key: key, val: value}
+	c.m[key] = n
+	c.pushFront(n)
+	if len(c.m) > c.cap {
+		old := c.tail.prev
+		c.remove(old)
+		delete(c.m, old.key)
+	}
+}
+```
+
+## 7. 回溯（子集 / 排列通用模板）与高频 DP（背包 / LIS / 编辑距离 / 区间 DP）
+
+### Go & Python 回溯（子集模板）
+```go
+func subsets(nums []int) [][]int {
+	var res [][]int
+	var path []int
+	var dfs func(int)
+	dfs = func(start int) {
+		tmp := make([]int, len(path))
+		copy(tmp, path) // 必须拷贝，绝不能直接 append(res, path)！
+		res = append(res, tmp)
+		for i := start; i < len(nums); i++ {
+			path = append(path, nums[i])
+			dfs(i + 1)
+			path = path[:len(path)-1]
+		}
+	}
+	dfs(0)
+	return res
+}
+```
+
+```python
+def subsets(nums: list[int]) -> list[list[int]]:
+    res, path = [], []
+    def dfs(start: int) -> None:
+        res.append(path[:])  # 必须切片拷贝
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+    dfs(0)
+    return res
+```
+
+### 高频 DP 四大核心骨架（Python 版，Go 仅改循环语法）
+```python
+# 1. 0-1 背包（容量 j 倒序，防同一物品重复选）
+def knapsack_01(weights: list[int], values: list[int], cap: int) -> int:
+    dp = [0] * (cap + 1)
+    for w, v in zip(weights, values):
+        for j in range(cap, w - 1, -1):
+            dp[j] = max(dp[j], dp[j - w] + v)
+    return dp[cap]
+
+# 2. 完全背包（容量 j 正序，物品可无限选）
+def knapsack_unbounded(weights: list[int], values: list[int], cap: int) -> int:
+    dp = [0] * (cap + 1)
+    for w, v in zip(weights, values):
+        for j in range(w, cap + 1):
+            dp[j] = max(dp[j], dp[j - w] + v)
+    return dp[cap]
+
+# 3. 编辑距离（二维经典字符串 DP）
+def min_distance(a: str, b: str) -> int:
+    m, n = len(a), len(b)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1): dp[i][0] = i
+    for j in range(n + 1): dp[0][j] = j
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[m][n]
+
+# 4. 区间 DP 通用框架（按区间长度 len 从小到大枚举）
+def interval_dp_template(arr: list[int]) -> int:
+    n = len(arr)
+    dp = [[0] * n for _ in range(n)]
+    for length in range(2, n + 1):
+        for l in range(0, n - length + 1):
+            r = l + length - 1
+            for k in range(l, r):
+                dp[l][r] = max(dp[l][r], dp[l][k] + dp[k + 1][r])  # 按题意加合并代价
+    return dp[0][n - 1]
+```
+
+## 8. 考前 3 分钟避坑清单
 
 1. **Go 回溯保存结果**：必须 `tmp := make([]int, len(path)); copy(tmp, path); res = append(res, tmp)`，绝不能直接 `append(res, path)`！
 2. **Go `int` 最小值 / 最大值**：用 `math.MinInt` / `math.MaxInt`，别手写容易少个零的魔数。

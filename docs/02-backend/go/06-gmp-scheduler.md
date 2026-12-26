@@ -5,7 +5,7 @@ description: 从 OS 线程切换开销与早期 GM 模型的瓶颈出发，解�
 
 # 为什么 Go 能轻松起百万协程？GMP 调度器源码与 schedtrace 实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 与 [Channel 源码与并发通信](/02-backend/go/05-channel-and-concurrency)
+> **阅读梯度**：`Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [进程、线程与协程](/01-cs-fundamentals/06-process-thread-coroutine) 与 [Channel 源码与并发通信](/02-backend/go/05-channel-and-concurrency)
 > **核心内容**：
 > - 为什么开 10 万个 OS 线程机器当场卡死，而 Go 开 10 万个 Goroutine 却稳如老狗（初始 2KB 动态扩缩栈 + 用户态 M:N 调度）？
 > - 早期 Go 的 GM 模型为什么在大核服务器上惨败，引入 **P（Processor）** 之后究竟解决了什么核心矛盾？
@@ -131,7 +131,7 @@ type p struct {
 
 ### 2.3 遇到阻塞和死循环怎么办？`syscall` 解绑、`netpoller` 与异步抢占
 
-这是 资深面试官最爱往深处挖的三连击——“如果一个 G 死活不肯让出 CPU，或者卡在系统调用里，你的调度器是不是就瘫痪了？”
+这是资深面试官最爱往深处挖的三连击——“如果一个 G 死活不肯让出 CPU，或者卡在系统调用里，你的调度器是不是就瘫痪了？”
 
 Go 用三套完全不同的优雅武器化解了所有场景：
 
@@ -266,7 +266,7 @@ All done! checksum=0, Final NumGoroutine=1
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 既然 Go 的 GMP 这么强，那它有没有“不擅长的短板”？当然有——进阶实战最值钱的就是能客观说出**边界与代价**：
 

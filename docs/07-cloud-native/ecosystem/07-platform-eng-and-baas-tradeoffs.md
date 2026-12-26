@@ -5,7 +5,7 @@ description: 从“提工单等运维 3 天”进化到“自助式内部开发�
 
 # 平台工程与现代全栈部署全景：Pulumi、Ansible、Crossplane、Backstage 与 BaaS/Serverless 选型拐点
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [Terraform + Helm + ArgoCD 声明式交付闭环](/07-cloud-native/ecosystem/03-terraform-helm-argocd)、[从零选服务器与 FinOps 降本](/09-enterprise-production/01-server-selection-cost-and-icp) 以及 [Next.js 全栈框架基础](/08-frontend-mobile/07-react-state-and-nextjs)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读过 [Terraform + Helm + ArgoCD 声明式交付闭环](/07-cloud-native/ecosystem/03-terraform-helm-argocd)、[从零选服务器与 FinOps 降本](/09-enterprise-production/01-server-selection-cost-and-icp) 以及 [Next.js 全栈框架基础](/08-frontend-mobile/07-react-state-and-nextjs)
 > **核心内容**：
 > - 既然已经有了 `Terraform`，为什么还有 **`Pulumi`**（用 TS/Go/Python 写基建）和 **`Ansible`**（无代理 SSH 配置管理）？三者各自最擅长的领地边界在哪？
 > - 什么叫大厂热聊的 **平台工程（Platform Engineering）与内部开发者平台（IDP）**？透彻看懂 **`Crossplane`**（把云 RDS/S3 变成 K8s YAML 自助申请！）和 **`Backstage`**（一站式服务目录与脚手架）怎么联手终结“提工单等 3 天”。
@@ -84,7 +84,7 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 **千万别把 `Terraform` 和 `Ansible` 当成二选一的竞品！** 它们解决的是基础设施生命周期中**前后紧挨着的两件不同的事**：
 
 - **`Terraform / Pulumi`（编排 / Provisioning 层 — “造房子”）**：负责调云厂商 API 创建“实体资源”（VPC、子网、ECS 虚拟机、RDS 数据库、负载均衡器、DNS 记录）。擅长追踪状态变更与增删改生命周期。
-- **`Ansible`（配置管理 / Configuration Management 层 — “精装修”）**：**无代理（Agentless）**！不需要在目标机器预先装任何客户端守护进程，直接通过 **SSH（Linux）或 WinRM** 连上已经建好的裸机或虚拟机，按 YAML **`Playbook`** 执行**幂等（Idempotent）**操作——安装 Nginx/JDK/Docker、下发 `nginx.conf`、**调优 Linux 内核参数（`sysctl`）**、部署安全加固脚本、打系统补丁、管理不能容器化的老数据库/物理机集群！
+- **`Ansible`（配置管理 / Configuration Management 层 — “精装修”）**：**无代理（Agentless）**！不需要在目标机器预先装任何客户端守护进程，直接通过 **SSH（Linux）或 WinRM** 连上已经建好的裸机或虚拟机，按 YAML **`Playbook`** 执行**幂等（Idempotent）** 操作——安装 Nginx/JDK/Docker、下发 `nginx.conf`、**调优 Linux 内核参数（`sysctl`）**、部署安全加固脚本、打系统补丁、管理不能容器化的老数据库/物理机集群！
 
 <DiagramSlot
   id="cn-plat-02-iac-config-trinity"

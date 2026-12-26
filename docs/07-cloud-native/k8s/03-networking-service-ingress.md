@@ -5,7 +5,7 @@ description: 从 K8s 网络三大铁律出发，深度对比 Flannel VXLAN、Cal
 
 # K8s 网络深度拆解：CNI（Flannel / Calico / Cilium）、Service（iptables vs IPVS）与 Ingress / Gateway API
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [02 容器网络模式与 veth/docker0/NAT](/07-cloud-native/docker/02-dockerfile-network-volume) 与 [02 Pod、工作负载与配置管理](/07-cloud-native/k8s/02-workloads-and-config)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [02 容器网络模式与 veth/docker0/NAT](/07-cloud-native/docker/02-dockerfile-network-volume) 与 [02 Pod、工作负载与配置管理](/07-cloud-native/k8s/02-workloads-and-config)
 > **核心内容**：
 > - K8s 网络设计的**三大铁律**是什么？跨机器的两个 Pod 怎么做到“像插在同一个家庭路由器上一样，**不经 NAT 直接互 ping**”？
 > - 三大主流 **CNI 网络插件**怎么选？`Flannel` 的 VXLAN 封包损耗、`Calico` 的 BGP 路由直通，以及现代云原生王者 **`Cilium`（eBPF）** 凭什么能绕过臃肿的 `iptables` 实现降维打击？
@@ -255,9 +255,9 @@ options ndots:5
 ### 踩坑 3：配好了 `ClusterIP` 负载均衡，结果 `gRPC` 服务 10 个副本只打爆了 1 个！
 - **真相**：`Service` 默认是 **L4 四层（按 TCP 连接）** 分发！gRPC 底层跑在 **HTTP/2 多路复用** 上，客户端只建 1 条长连接就把 10,000 QPS 全塞进这一条管道里，后面 9 个副本躺平摸鱼，第 1 个副本 CPU 100% 打爆！（解决方法：Client-Side LB + `Headless Service` 解析全部 Pod IP，或者上 Envoy / Cilium / Istio 做 **L7 七层逐请求负载均衡**！详见后续《板块 06：gRPC 生产实战》。）
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
-站在 生产实战视角看 K8s 网络，核心判断是**“按规模和内核代际分层选型，别追新也别死守古董”**：
+从生产实战视角看 K8s 网络，核心判断是 **“按规模和内核代际分层选型，别追新也别死守古董”**：
 - **CNI 选型**：Linux 内核较新（`5.10+`）的新建大集群或追求极致吞吐/可观测性 → **优先 `Cilium`**（一步到位搞定网络 + `kube-proxy` 替代 + 策略 + Hubble）；老旧内核或团队极度熟悉 BGP 传统排障 → **`Calico`** 依然极其稳健可靠；仅实验/极简测试用 `Flannel`。
 - **`kube-proxy` 选型**：超过 500 个 Service 就**坚决告别 `iptables`**，切到 **`IPVS`**（或者用 Cilium eBPF 完全移除 `kube-proxy`）。
 - **七层入口选型**：存量历史集群继续稳定维护现有 Ingress 没问题，但**所有新立项集群或网关改造，优先评估 `Gateway API`（搭配 Envoy Gateway / APISIX / Cilium / Istio）**——统一标准、天然支撑灰度切流与 gRPC、权责清晰。

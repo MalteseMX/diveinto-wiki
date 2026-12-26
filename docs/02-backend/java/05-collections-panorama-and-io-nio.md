@@ -240,11 +240,11 @@ clear() 重置  : pos=0, limit=16, cap=16
 
 ---
 
-## 4. 生产环境高频踩坑与 进阶实战权衡视角
+## 4. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 4.1 线上高频事故清单
 
-1. **Netty 堆外内存泄漏（Direct Memory OOM）**：Netty 的 `ByteBuf` 很多分配在堆外直接内存并采用**引用计数（`refCnt`）**管理。如果你自己写了 `InboundHandler` 消费掉 `ByteBuf` 却忘了调 `ReferenceCountUtil.release(msg)`（或者没继承自动释放的 `SimpleChannelInboundHandler`），JVM 堆内存监控看起来风平浪静，服务器物理内存却一路飙升直到被 Linux OOM Killer 一刀斩杀！开启 `-Dio.netty.leakDetection.level=PARANOID`（测试环境）可精准抓泄漏点。
+1. **Netty 堆外内存泄漏（Direct Memory OOM）**：Netty 的 `ByteBuf` 很多分配在堆外直接内存并采用**引用计数（`refCnt`）** 管理。如果你自己写了 `InboundHandler` 消费掉 `ByteBuf` 却忘了调 `ReferenceCountUtil.release(msg)`（或者没继承自动释放的 `SimpleChannelInboundHandler`），JVM 堆内存监控看起来风平浪静，服务器物理内存却一路飙升直到被 Linux OOM Killer 一刀斩杀！开启 `-Dio.netty.leakDetection.level=PARANOID`（测试环境）可精准抓泄漏点。
 2. **Netty `EventLoop` 里误写同步 JDBC / Redis 阻塞调用**：一个 `EventLoop` 服务 1,000 个连接，只要有一个慢请求卡 2 秒，同线程上另外 999 个正常用户的请求跟着全部超时雪崩。
 3. **无界 `LinkedBlockingQueue` 或 `PriorityQueue` 吃爆堆**：消费速度低于生产速度时悄悄积压数百万对象直接 OOM；务必有界 + 明确拒绝/降级/反压策略。
 4. **`CopyOnWriteArrayList` 错用在高频写场景**：每秒写入上千次的大列表用它，每一次 `add` 都在复制整份数组，CPU 与 GC 瞬间炸穿！

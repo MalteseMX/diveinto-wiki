@@ -7,6 +7,16 @@ import type { DefaultTheme } from 'vitepress'
  */
 export const sidebar: DefaultTheme.Sidebar = [
   {
+    text: '00-启蒙 · 零基础前置地基（纯小白必先读）',
+    collapsed: false,
+    items: [
+      { text: '① 程序、变量、函数、循环与终端命令行', link: '/00-roadmap/primer-01-programming-and-terminal' },
+      { text: '② 二进制、十六进制、比特字节与位运算', link: '/00-roadmap/primer-02-binary-hex-and-bytes' },
+      { text: '③ 客户端、服务器、URL、JSON 与 HTTP 接口', link: '/00-roadmap/primer-03-web-http-json-api' },
+      { text: '④ 栈与堆、常见数据结构与复杂度直觉', link: '/00-roadmap/primer-04-data-structures-and-bigo' },
+    ],
+  },
+  {
     text: '00 · 学习路线、选型总纲与工程内功',
     collapsed: true,
     items: [
@@ -23,14 +33,14 @@ export const sidebar: DefaultTheme.Sidebar = [
     items: [
       { text: '01 计算机组成、缓存行与二进制/浮点', link: '/01-cs-fundamentals/01-computer-architecture-and-binary' },
       { text: '02 字符编码：ASCII → GBK → UTF-8/16', link: '/01-cs-fundamentals/02-character-encoding-utf8' },
-      { text: '03 网络启蒙：分层、IP/CIDR、NAT 与 DNS', link: '/01-cs-fundamentals/03-network-basics-ip-nat-dns' },
-      { text: '04 Linux 零基础上手与高频排障命令', link: '/01-cs-fundamentals/04-linux-essentials-and-commands' },
-      { text: '05 Git 底层原理与大厂团队协作', link: '/01-cs-fundamentals/05-git-internals-and-collaboration' },
-      { text: '06 进程、线程与协程', link: '/01-cs-fundamentals/06-process-thread-coroutine' },
-      { text: '07 虚拟内存、PageCache 与零拷贝', link: '/01-cs-fundamentals/07-virtual-memory-zero-copy' },
-      { text: '08 从阻塞 BIO 到 epoll', link: '/01-cs-fundamentals/08-io-models-and-epoll' },
-      { text: '09 TCP/IP 与 HTTP/1.1 → HTTP/3', link: '/01-cs-fundamentals/09-tcp-and-http-evolution' },
-      { text: '10 现代 Web 安全与实用密码学', link: '/01-cs-fundamentals/10-web-security-and-crypto' },
+      { text: '03 进程、线程与协程', link: '/01-cs-fundamentals/06-process-thread-coroutine' },
+      { text: '04 虚拟内存、PageCache 与零拷贝', link: '/01-cs-fundamentals/07-virtual-memory-zero-copy' },
+      { text: '05 从阻塞 BIO 到 epoll', link: '/01-cs-fundamentals/08-io-models-and-epoll' },
+      { text: '06 网络启蒙：分层、IP/CIDR、NAT 与 DNS', link: '/01-cs-fundamentals/03-network-basics-ip-nat-dns' },
+      { text: '07 TCP/IP 与 HTTP/1.1 → HTTP/3', link: '/01-cs-fundamentals/09-tcp-and-http-evolution' },
+      { text: '08 现代 Web 安全与实用密码学', link: '/01-cs-fundamentals/10-web-security-and-crypto' },
+      { text: '09 Linux 零基础上手与高频排障命令', link: '/01-cs-fundamentals/04-linux-essentials-and-commands' },
+      { text: '10 Git 底层原理与大厂团队协作', link: '/01-cs-fundamentals/05-git-internals-and-collaboration' },
       { text: '11 Linux 硬核排障：抓包/火焰图/eBPF/NUMA', link: '/01-cs-fundamentals/11-linux-deep-debug-ebpf-and-numa' },
       { text: '12 IPv6、WireGuard 与 Tailscale 零信任组网', link: '/01-cs-fundamentals/12-ipv6-wireguard-and-zero-trust-net' },
       { text: '13 文件系统、磁盘 I/O 与 io_uring', link: '/01-cs-fundamentals/13-filesystem-disk-io-and-io-uring' },
@@ -351,6 +361,10 @@ export const sidebar: DefaultTheme.Sidebar = [
       { text: '10 LBS 派单系统：GeoHash / H3 与外卖打车', link: '/10-system-design/10-lbs-dispatch-uber-meituan' },
       { text: '11 协同文档（OT / CRDT Yjs）与云盘分块同步', link: '/10-system-design/11-collaborative-docs-ot-crdt-and-drive' },
       { text: '12 推荐系统工程架构：四级漏斗与双塔召回', link: '/10-system-design/12-recommendation-system-engineering' },
+      { text: '13 在线抢票与选座（12306/猫眼/排队室）', link: '/10-system-design/13-ticket-booking-and-seat-lock' },
+      { text: '14 统一通知中心与高可靠 Webhook 引擎', link: '/10-system-design/14-notification-center-and-webhook-delivery' },
+      { text: '15 分布式限流、网关与 AI Token 配额', link: '/10-system-design/15-distributed-rate-limiter-and-api-gateway' },
+      { text: '16 分布式网页爬虫与 URL 调度去重', link: '/10-system-design/16-distributed-web-crawler-and-job-scheduler' },
     ],
   },
   {

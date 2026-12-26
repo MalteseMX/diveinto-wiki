@@ -5,7 +5,7 @@ description: 彻底讲透为什么大厂严禁业务代码手写双写同步 ES/
 
 # 告别业务双写地狱：CDC 原理与 Canal / Debezium 订阅 Binlog/WAL 同步实战
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先了解基础的“主从数据库日志复制”直觉（见 [02 现代全栈技术选型全景决策地图](/00-roadmap/02-tech-selection-map)）
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先了解基础的“主从数据库日志复制”直觉（见 [02 现代全栈技术选型全景决策地图](/00-roadmap/02-tech-selection-map)）
 > **核心内容**：
 > - 为什么大厂架构评审看到你在业务代码里写“先改 MySQL → 再调 ES → 再写 ClickHouse → 再删 Redis”会立刻打回？**双写地狱**到底是怎么悄无声息把数据搞劈叉的？
 > - 异构数据同步的三代演进：定时轮询 `updated_at` → 应用双写 → **CDC（Change Data Capture）日志订阅**，各自死穴在哪？
@@ -39,7 +39,7 @@ public void updateProductPrice(Long id, BigDecimal newPrice) {
 你心里觉得：“五步都写完了，妥妥的！” 可只要在线上跑一个月，客服就会疯狂报障：
 > “奇怪了！商品详情页显示 **¥88**（MySQL），搜索列表页却显示 **¥99**（ES），老板报表里少了一笔改价记录（ClickHouse），而且日志里居然一条报错都没有！”
 
-**核心结论**：跨多个异构系统的网络调用**没有分布式上帝事务**，靠业务代码手写双写迟早会劈叉。**CDC（变更数据捕获，Change Data Capture）**的核心魔法是“搭顺风车”——既然 MySQL / PG 自己为了崩溃恢复和主从复制，已经把每一笔提交的改动按严格先后顺序写进了底层的 **Binlog / WAL 日志**里，那咱们**直接派个旁路监听员去抄这份权威账本**，业务代码一行同步逻辑都不用写！
+**核心结论**：跨多个异构系统的网络调用**没有分布式上帝事务**，靠业务代码手写双写迟早会劈叉。**CDC（变更数据捕获，Change Data Capture）** 的核心魔法是“搭顺风车”——既然 MySQL / PG 自己为了崩溃恢复和主从复制，已经把每一笔提交的改动按严格先后顺序写进了底层的 **Binlog / WAL 日志**里，那咱们**直接派个旁路监听员去抄这份权威账本**，业务代码一行同步逻辑都不用写！
 
 ## 1. 第一步直觉方案与它的致命缺陷
 
@@ -156,7 +156,7 @@ public void updateProductPrice(Long id, BigDecimal newPrice) {
 - **`binlog_format = ROW`（绝对铁律！）**：MySQL 的 Binlog 有三种格式：
   - `STATEMENT` 只记录原始 SQL 字符串（比如 `UPDATE t SET ts = NOW(), x = x + 1 ORDER BY id LIMIT 1`），Canal 拿到了也根本不知道具体改了哪一行、改前的旧值是多少、当时 `NOW()` / `UUID()` / `RAND()` 算出来是几！
   - `MIXED` 平时记 SQL、遇到不确定函数切 `ROW`，对 CDC 同样危险不可控。
-  - **`ROW` 模式**会精确记录**“哪一张表、哪一行、改前每一列是什么、改后每一列是什么”**，这是 CDC 能可靠解析的唯一前提！（代价是批量 `UPDATE 100 万行` 时 Binlog 体积会显著暴涨。）
+  - **`ROW` 模式**会精确记录 **“哪一张表、哪一行、改前每一列是什么、改后每一列是什么”**，这是 CDC 能可靠解析的唯一前提！（代价是批量 `UPDATE 100 万行` 时 Binlog 体积会显著暴涨。）
 - **`binlog_row_image = FULL`**：默认推荐 `FULL`（记录整行所有列）。如果你为了省磁盘改成 `MINIMAL`，那 `UPDATE` 事件里未修改的列就会缺失——结果 ES 做整文档 upsert 或者下游计算宽表时，直接把没改过的标题/库存字段覆盖成 `null`！
 
 ### 2.2 Debezium：现代云原生多库统领者 + Transactional Outbox 神级模式
@@ -173,7 +173,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 
 #### 统一通吃多数据库底层引擎
 - **MySQL / MariaDB**：同样伪装 Slave 读 Binlog，支持 GTID。
-- **PostgreSQL（超级高频面试点！）**：PostgreSQL 没有 MySQL 那种 Binlog，它的日志叫 **WAL（Write-Ahead Log）**，且 WAL 是物理页级改动的。Debezium 依赖 PG 10+ 内置的**逻辑解码（Logical Decoding）**能力：开启 `wal_level = logical` → 创建一个持久化的**逻辑复制槽（Replication Slot）** → 通过官方原生 **`pgoutput` 插件**把底层 WAL 实时翻译成逻辑行级变更流推给 Debezium！
+- **PostgreSQL（超级高频面试点！）**：PostgreSQL 没有 MySQL 那种 Binlog，它的日志叫 **WAL（Write-Ahead Log）**，且 WAL 是物理页级改动的。Debezium 依赖 PG 10+ 内置的**逻辑解码（Logical Decoding）** 能力：开启 `wal_level = logical` → 创建一个持久化的**逻辑复制槽（Replication Slot）** → 通过官方原生 **`pgoutput` 插件**把底层 WAL 实时翻译成逻辑行级变更流推给 Debezium！
   > **⚠️ PG 核弹级防坑警告（记死！）**：PG 的 Replication Slot 非常忠实——如果 Debezium 挂掉了两天没人管，**PG 会认为“下游还没收走这段日志，我绝对不能删！”** 于是 `pg_wal` 目录疯狂膨胀直到 **把主库磁盘塞满 100%，整个 PostgreSQL 瞬间宕机停写！** 生产里**必须**配置 `max_slot_wal_keep_size`（比如设上限 `50GB`）并配齐复制槽延迟报警！
 - **MongoDB**：订阅副本集 Oplog / Change Streams。
 - **SQL Server / Oracle**：读取原生 CDC 变更表或 LogMiner。
@@ -201,7 +201,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 
 直接用 CDC 抓底层内部业务表（比如 `orders`、`order_items`），用久了你会发现一个很讨厌的工程耦合：**内部表的列名和拆分结构直接“泄密”给了下游 10 个微服务！** 哪天后端工程师重构了一下数据库拆了张表，下游全线报错崩溃！
 
-怎么办？**Transactional Outbox（事务性发件箱模式）**把 CDC 的优雅直接推向了巅峰：
+怎么办？**Transactional Outbox（事务性发件箱模式）** 把 CDC 的优雅直接推向了巅峰：
 1. 在业务数据库里建一张极干净的 **`outbox_events` 发件箱表**（字段只有 `id`、`aggregate_type`、`aggregate_id`、`event_type`、`payload` JSON、`created_at`）。
 2. 当订单服务处理下单时，**在同一个本地数据库 ACID 事务里**，干两件事：① 往 `orders` 表插业务订单；② 往 `outbox_events` 表插一条**稳定、面向业务领域契约的 JSON 事件**（比如 `OrderPaidEvent`）！要么同时成功，要么同时回滚——**从物理上彻底根除“写完 DB 忘了发 Kafka”的双写 bug！**
 3. 甚至在事务里插完之后，还可以紧接着 `DELETE` 掉那一行（或者定时清理），让 `outbox_events` 表永远保持极小体积不膨胀！**别担心——哪怕立刻删了，刚才那条 `INSERT` 已经稳稳落进了 Binlog/WAL 里，Debezium 照样抓得到！**
@@ -252,7 +252,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 
 ### 踩坑 3：上线改表 DDL 变更炸穿下游
 - **事故现场**：后端给 `orders` 表加了个 `NOT NULL` 字段或者把 `int` 改成 `varchar`，结果下游 Avro 反序列化瞬间报错停摆，Kafka 积压 500 万条消息。
-- **防坑铁律**：DDL 遵循**“只增不删、向后兼容”原则**（新增可空字段或带默认值，严禁原地改类型/改列名）；开启 Schema Registry 兼容性校验（`BACKWARD`）；配合在线改表工具（如 `gh-ost`）时特别注意影子表过滤规则，别把 `gh-ost` 的影子迁移流量全灌进下游！
+- **防坑铁律**：DDL 遵循 **“只增不删、向后兼容”原则**（新增可空字段或带默认值，严禁原地改类型/改列名）；开启 Schema Registry 兼容性校验（`BACKWARD`）；配合在线改表工具（如 `gh-ost`）时特别注意影子表过滤规则，别把 `gh-ost` 的影子迁移流量全灌进下游！
 
 ### 踩坑 4：CDC 不是全局强一致 Exactly-Once，下游必须做幂等与防旧覆盖！
 - **事故现场**：网络抖动或 CDC Worker 重启恢复位点时，刚刚已经投递进 Kafka 的最后 200 条事件**会被重新发一遍（At-Least-Once 至少一次投递！）**。如果下游消费者傻乎乎执行 `UPDATE stock SET count = count - 1` 这种非幂等操作，或者重放旧事件覆盖新状态，数据直接全乱！
@@ -265,7 +265,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 1. **最笨的做法**：跑 `FLUSH TABLES WITH READ LOCK` 锁住全表不让写 → `SELECT *` 导完 5 亿行 → 解锁接增量。**线上下单直接停服 4 小时，老板当场请你喝茶！**
 2. **那不锁表边写边导，怎么保证既不漏数据、也不让旧快照覆盖新增量？**
 
-看 **Debezium 经典的“无锁增量快照（Incremental Snapshot · DBLog 水位线算法）”**怎么优雅破局：
+看 **Debezium 经典的“无锁增量快照（Incremental Snapshot · DBLog 水位线算法）”** 怎么优雅破局：
 - **第一步（切分小块）**：按主键 ID 把 5 亿行切成很多小块（Chunk，如每块 1000 行），每次只用极轻量的 `SELECT * FROM t WHERE id BETWEEN 1001 AND 2000` 读取，**全程零全局表锁！**
 - **第二步（插“信号水位线”标记流）**：在读第 1 块数据**之前**，往专用信号表写一条 **`open` 低水位标记**（它立刻顺着实时 Binlog/WAL 流入 Debezium）；读完这 1000 行**之后**，再写一条 **`close` 高水位标记**！
 - **第三步（窗口内碰撞去重）**：Debezium 把这 1000 行快照暂存在内存缓冲里；紧接着检查 `open` 到 `close` 之间**实时流里有没有冒出过同一主键 ID 的最新增改删事件**！如果发现 `id=1050` 在这期间被用户刚改过了，**直接丢弃快照里的旧 `1050` 行，保留实时流里最新的那个 `1050`！** 没冲突的其余 999 行直接发往下游！而且每完成一块就记录断点，**中途重启也能从第 500 块接着跑！**
@@ -307,7 +307,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 
 </DiagramSlot>
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 CDC 这么香，是不是就能把所有分布式一致性问题都甩给它？**绝对不是！** 成熟全栈工程师一定要看清它的边界：
 

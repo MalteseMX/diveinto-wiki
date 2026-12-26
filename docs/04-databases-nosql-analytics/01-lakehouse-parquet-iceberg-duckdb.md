@@ -5,9 +5,9 @@ description: 从 S3 上堆成“数据沼泽”的 CSV/JSON 和又贵又封闭�
 
 # 现代湖仓一体与嵌入式 OLAP：Parquet / Iceberg / DuckDB / Trino / Doris & StarRocks
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [ClickHouse 列存与向量化引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine)、[对象存储 S3/OSS/R2](/09-enterprise-production/04-object-storage-and-media) 与 [Flink 实时数仓管道](/04-databases-nosql-analytics/streaming-cdc/02-flink-realtime-pipeline)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [ClickHouse 列存与向量化引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine)、[对象存储 S3/OSS/R2](/09-enterprise-production/04-object-storage-and-media) 与 [Flink 实时数仓管道](/04-databases-nosql-analytics/streaming-cdc/02-flink-realtime-pipeline)
 > **核心内容**：
-> - 为什么业界从“传统数仓”走到“数据湖”，最后又集体收敛到**“现代湖仓一体（Lakehouse）”**？核心靠哪四层开放解耦？
+> - 为什么业界从“传统数仓”走到“数据湖”，最后又集体收敛到 **“现代湖仓一体（Lakehouse）”**？核心靠哪四层开放解耦？
 > - **`Apache Parquet`** 里面到底长啥样（`Row Group / Column Chunk / Page / Footer`），怎么靠统计值做到 **谓词下推跳过 95% 的无效读取**？
 > - **`Apache Iceberg`** 凭什么能把简陋的对象存储 S3 改造成支持 **ACID 原子事务、时光回溯（Time Travel）、零重写 Schema 演进与隐藏分区** 的真数据库？（并横评 `Delta Lake` / `Hudi`！）
 > - 为什么 **“20GB 数据也硬塞进 Spark 集群”** 是当代工程界的荒谬浪费，以及 **`DuckDB`（分析界 SQLite）** 如何一统本地与轻量云端分析？
@@ -104,14 +104,14 @@ Parquet 最精妙的地方在文件最末尾的 **`Footer`（元数据尾）**�
 
 ### 2.2 第二层元数据大脑：`Apache Iceberg` 开放表格式（彻底终结 S3 沼泽）
 
-`Parquet` 管的是**“单个文件怎么存得紧、跳得快”**；但一张生产级大表动辄由 **几万个 Parquet 文件** 组成，谁来管“哪些文件属于此刻这张表、怎么原子提交不脏读、怎么支持删除和时光回溯”？这就是当今最炙手可热的开放表格式——**`Apache Iceberg`**！
+`Parquet` 管的是 **“单个文件怎么存得紧、跳得快”**；但一张生产级大表动辄由 **几万个 Parquet 文件** 组成，谁来管“哪些文件属于此刻这张表、怎么原子提交不脏读、怎么支持删除和时光回溯”？这就是当今最炙手可热的开放表格式——**`Apache Iceberg`**！
 
 #### Iceberg 的精妙三层不可变快照树
 
 Iceberg 彻底抛弃了用“目录路径”表示分区和文件清单的蠢办法，改用一棵极其优雅的 **不可变元数据树**，最顶端只靠一个**唯一的原子指针**切换生死：
 
 1. **`Catalog`（目录指针锚点，如 AWS Glue / Hive Metastore / Nessie / 现代标准 `Iceberg REST Catalog`）**：只干一件极小的事——**记录表 `orders` “当前最新的 `metadata.json` 在哪个 S3 路径”**，并且支持 **原子比较并交换（CAS / Atomic Swap）**！
-2. **`Metadata File`（`v1.metadata.json`, `v2.metadata.json`）**：记录整张表的 Schema 演化历史、分区规范演化历史、以及指向所有历史**快照（Snapshot）**的列表。
+2. **`Metadata File`（`v1.metadata.json`, `v2.metadata.json`）**：记录整张表的 Schema 演化历史、分区规范演化历史、以及指向所有历史**快照（Snapshot）** 的列表。
 3. **`Manifest List`（清单列表，`snap-xxx.avro`）**：一个快照对应一个 Manifest List，里面列着该快照包含哪些 Manifest 文件，以及**每个 Manifest 的分区边界摘要**（读 SQL 时连无关的 Manifest 文件都不用打开！）。
 4. **`Manifest Files`（清单文件，`*.avro`）**：精确列出属于该快照的每一个 Parquet 数据文件的**完整路径、大小、行数、以及列级 `min/max/null_count` 统计值！**（**彻底消灭 S3 昂贵缓慢的 `LIST` 遍历操作！**）
 5. **`Data Files`（`*.parquet`） + `Delete Files`（删除文件）**：真正躺在底层的不可变数据文件。
@@ -298,9 +298,9 @@ df = con.execute("""
 
 - 总有新手觉得 DuckDB 太香了，干脆在 FastAPI 里让 100 个并发 HTTP 请求共用一个本地 `.duckdb` 文件既狂插单条订单又狂查。结果直接撞上 **单写进程文件锁冲突**！牢记分工：**OLTP 点查高频交易请回 PostgreSQL / MySQL；DuckDB 专心做内嵌分析、ETL 转换、数据报表离线/低并发聚合！**
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
-站在 架构视角的高度，看现代全栈/数据架构的收敛大趋势其实只有八个字——**“存算分离、一数多用”**：
+从架构视角的高度，看现代全栈/数据架构的收敛大趋势其实只有八个字——**“存算分离、一数多用”**：
 
 - **中小创业团队（日增数据 `< 50GB`）的黄金极简栈**：压根不用买昂贵的重数仓集群！业务 PG → 定时导出或轻 CDC → **`Parquet` 存 Cloudflare R2 / S3 / OSS** → 报表与定时脚本直接上 **`DuckDB`**（零运维、零常驻集群月租，每月账单可能只要几杯咖啡钱！）。
 - **成长期与大厂标准湖仓栈**：业务 DB → **CDC（Debezium/Canal）→ Kafka → Flink** → 一份标准 **`Apache Iceberg` 落 S3/OSS** 作为全公司唯一真实底表 → 高并发客户看板与强多表 JOIN 交给 **`Doris / StarRocks`**（日志监控大宽表交给 **`ClickHouse`**）→ 跨源 Ad-hoc 探索交给 **`Trino`** → 数据科学家笔记本分析直接 **`DuckDB`** 连同一个 Catalog！
@@ -317,5 +317,5 @@ df = con.execute("""
 > **连环第 3 问（社招进阶）**：Iceberg 是怎么在本身不支持事务和原子改名的 S3 上做到 ACID、时光回溯（Time Travel）和免重写加删列的？它处理更新删除有哪两种策略？
 - **自然作答思路**：靠**三层不可变元数据树 + `Catalog` 单点 CAS 原子指针**！每次写入先完整写好新 Parquet Data 文件、新 Manifest、新 Manifest List 和 `v2.metadata.json`，最后一步只在 Catalog 里用一次原子 CAS 把指针从 `v1` 翻到 `v2`，所以中途失败零脏读、老快照永远不可变从而零拷贝支持 Time Travel。Schema 演化靠给每列分配**全局唯一不可变 `Column ID`** 而非依赖列名/位置，改名调序都是 O(1) 纯元数据修改；隐藏分区同理。更新删除则分为 **`Copy-on-Write`（重写整文件，读快写重）** 和 **`Merge-on-Read`（只追加轻量的 Positional/Equality Delete 文件，写快但需定期 Compaction 消化）**。
 
-> **连环第 4 问（3~架构进阶）**：我们有个线上监控与订单分析需求，团队在纠结该用 `DuckDB`、`Trino`、`ClickHouse` 还是 `Apache Doris / StarRocks`，你怎么画选型边界？如果上线了 Flink 实时写入 Iceberg，你会提前设好哪些生产运维防坑措施？
+> **连环第 4 问（架构进阶）**：我们有个线上监控与订单分析需求，团队在纠结该用 `DuckDB`、`Trino`、`ClickHouse` 还是 `Apache Doris / StarRocks`，你怎么画选型边界？如果上线了 Flink 实时写入 Iceberg，你会提前设好哪些生产运维防坑措施？
 - **自然作答思路**：看三轴：**数据规模、并发延迟要求、写入与 JOIN 模式**。① 如果是 `<几百 GB` 的单任务批处理、ETL 脚本或本地/Serverless 报表，别浪费钱起集群，直接 **`DuckDB`** 进程内矢量直读 S3 Parquet 性价比吊打 Spark；② 若是 PB 级低并发跨异构源（Iceberg + PG + ES）即席大 JOIN，用无状态的 **`Trino`**；③ 面向高并发在线看板时，若以**海量日志/埋点单大宽表极致压缩扫速**为主选 **`ClickHouse`**，若需要**频繁多表实时大 JOIN、以及像订单状态变更那种实时 `Unique Key` 覆盖更新**，则选 **`Doris / StarRocks`**。至于 Flink 实时入 Iceberg，最怕三大坑：① **小文件海啸**（拉长 Checkpoint + 定时 `rewrite_data_files` binpack/sort 合并到 128~512MB）；② **S3 账单悄悄爆表**（定时 `expire_snapshots` + 留足缓冲窗跑 `remove_orphan_files`）；③ **MoR 删除文件堆积拖垮读性能**（监控 delete file 数量触发定期 Compaction）。

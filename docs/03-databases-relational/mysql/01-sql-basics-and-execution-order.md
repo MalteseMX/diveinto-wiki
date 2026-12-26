@@ -5,7 +5,7 @@ description: 从“为什么不用 Excel 管 10 万条订单”出发，用 5 �
 
 # 零基础 SQL 核心实战入门：表约束、逻辑执行顺序、四大 JOIN 与 NULL 三值逻辑
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：无，零基础可读（读完本篇即可无缝衔接 [高级 SQL 与表建模](/03-databases-relational/mysql/02-sql-window-cte-and-modeling) 与 [MySQL 架构与 InnoDB 全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)）
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [启蒙 ① 程序与终端](/00-roadmap/primer-01-programming-and-terminal)（读完本篇即可无缝衔接 [高级 SQL 与表建模](/03-databases-relational/mysql/02-sql-window-cte-and-modeling) 与 [MySQL 架构与 InnoDB 全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)）
 > **核心内容**：
 > - 为什么几百行数据用 Excel 很香，但到了业务系统必须换成关系型数据库？主键、外键、唯一键、非空约束各自在守卫什么底线？
 > - **SQL 最核心的底层心智**：为什么你按 `SELECT ... FROM ... WHERE ...` 的顺序写代码，数据库却偏偏按另一套顺序执行？为什么 `WHERE` 里不能用 `SELECT` 起的别名？
@@ -22,9 +22,9 @@ description: 从“为什么不用 Excel 管 10 万条订单”出发，用 5 �
 3. **两个人同时保存会互相覆盖**：你和运营同时打开文件改状态，后点“保存”的直接把对方改的 10 行冲没了。
 4. **越查越卡**：打开 30 万行表格都要转圈 10 秒，更别提每秒同时有几百个用户查“我的历史订单”。
 
-**关系型数据库（Relational Database，例如 MySQL、PostgreSQL）**就是为了解决这些痛点而诞生的。它把数据按“主题”拆成多张规整的二维**表（Table）**，再用一门专门的声明式语言——**SQL（Structured Query Language，结构化查询语言）**来对表发号施令。
+**关系型数据库（Relational Database，例如 MySQL、PostgreSQL）** 就是为了解决这些痛点而诞生的。它把数据按“主题”拆成多张规整的二维**表（Table）**，再用一门专门的声明式语言——**SQL（Structured Query Language，结构化查询语言）** 来对表发号施令。
 
-> **核心结论**：写 Java、Go、Python 是**命令式**的——你得一步步教计算机“先打开循环、再比对、再放进列表”；写 SQL 是**声明式**的——你只负责清清楚楚说出**“我想要什么样的结果集合”**，至于底层怎么走索引、怎么读磁盘，全交给数据库优化器去操心。
+> **核心结论**：写 Java、Go、Python 是**命令式**的——你得一步步教计算机“先打开循环、再比对、再放进列表”；写 SQL 是**声明式**的——你只负责清清楚楚说出 **“我想要什么样的结果集合”**，至于底层怎么走索引、怎么读磁盘，全交给数据库优化器去操心。
 
 ### 关系表的四个核心概念与四大“安检门”约束
 
@@ -47,7 +47,7 @@ description: 从“为什么不用 Excel 管 10 万条订单”出发，用 5 �
 
 ## 1. SQL 四大家族与一张贯穿全文的真实演示表
 
-进入写 SQL 之前，先记住工程师圈里常用的四类“缩写黑话”——其实它们只是按**“你在干什么操作”**把 SQL 分成了四个抽屉：
+进入写 SQL 之前，先记住工程师圈里常用的四类“缩写黑话”——其实它们只是按 **“你在干什么操作”** 把 SQL 分成了四个抽屉：
 
 - **DDL（Data Definition Language，数据定义语言）**：造表、改表结构、删表、建索引——改的是“表壳子”，关键字有 `CREATE`、`ALTER`、`DROP`、`TRUNCATE`。
 - **DML（Data Manipulation Language，数据操作语言）**：往表里增、删、改数据行——动的是“表里的内容”，关键字有 `INSERT`、`UPDATE`、`DELETE`。
@@ -179,7 +179,7 @@ LIMIT 2;
 
 ### 2.2 四大 `JOIN` 韦恩图直觉与 `CROSS JOIN` 炸库警告
 
-业务数据拆成多张表后，查询时就必须把它们再“拼”起来。假设左表是集合 `users`（A），右表是集合 `orders`（B），新手用**两个相交的圆（韦恩图）**一秒就能记住所有连接方式：
+业务数据拆成多张表后，查询时就必须把它们再“拼”起来。假设左表是集合 `users`（A），右表是集合 `orders`（B），新手用**两个相交的圆（韦恩图）** 一秒就能记住所有连接方式：
 
 <DiagramSlot
   id="sql-base-02-join-venn-matrix"
@@ -244,7 +244,7 @@ WHERE u.id IS NULL;
 
 大错特错！**在 SQL 世界里，`NULL` 不代表“0”，也不代表“空字符串”，它代表“不知道（Unknown / Missing）”！**
 
-试想一个生活场景：我手里攥着一个盲盒，你手里也攥着一个盲盒，我问你：“这两个盲盒里的东西一样吗？”你唯一诚实的回答既不是“是（TRUE）”，也不是“否（FALSE）”，而是**“不知道（UNKNOWN）”！**
+试想一个生活场景：我手里攥着一个盲盒，你手里也攥着一个盲盒，我问你：“这两个盲盒里的东西一样吗？”你唯一诚实的回答既不是“是（TRUE）”，也不是“否（FALSE）”，而是 **“不知道（UNKNOWN）”！**
 
 因此，SQL 的布尔判断不是非黑即白的“二值逻辑”，而是**三值逻辑（Three-Valued Logic，3VL）：`TRUE`、`FALSE`、`UNKNOWN`**。
 
@@ -381,9 +381,9 @@ WHERE id NOT IN (
 
 ### 血案 1：`LEFT JOIN` 把右表条件错写进 `WHERE`，当场退化成 `INNER JOIN`！
 
-这是校招新人甚至不少 2 年社招**线上出 Bug 频率排名第一**的 SQL 血案。
+这是校招新人甚至不少 社招**线上出 Bug 频率排名第一**的 SQL 血案。
 
-业务需求：“查出**所有注册用户**，以及他们**已支付（`PAID`）**的订单金额；没有已支付订单的用户也要显示出来，订单信息留空。”
+业务需求：“查出**所有注册用户**，以及他们**已支付（`PAID`）** 的订单金额；没有已支付订单的用户也要显示出来，订单信息留空。”
 
 新人顺手写出下面左边这条 SQL——看着简直毫无破绽：
 
@@ -440,13 +440,13 @@ LEFT JOIN orders o
 - `SELECT *` 会多拉取不需要的大文本列浪费带宽，还会让 MySQL 失去“**覆盖索引**”优化机会（详见 [B+ 树与索引](/03-databases-relational/mysql/04-bplus-tree-and-index)），线上表加字段时还可能搞崩老代码里的顺序映射。
 - 滥用 `DISTINCT` 往往是在掩盖连表条件没写对导致的重复行，既掩盖 Bug 又白白触发排序去重开销。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 ### 4.1 重要认知升级：逻辑执行顺序 ≠ 优化器物理执行顺序！
 
 前面我们说数据库“逻辑上”按 `FROM → WHERE → GROUP BY → SELECT → ORDER BY → LIMIT` 执行，那是**为了保证查询语义正确而定下的合同**。
 
-但真到了底层干活时，MySQL/PostgreSQL 的**查询优化器（CBO，Cost-Based Optimizer）**非常聪明，会在**绝对不改变最终结果**的前提下重排物理执行步骤：
+但真到了底层干活时，MySQL/PostgreSQL 的**查询优化器（CBO，Cost-Based Optimizer）** 非常聪明，会在**绝对不改变最终结果**的前提下重排物理执行步骤：
 - **谓词下推（Predicate Pushdown）**：虽然逻辑上 `JOIN` 在 `WHERE` 之前，但优化器会提前把 `WHERE u.city = '上海'` 推到扫描 `users` 表的第一步，先滤掉 99% 无关用户，再去 `JOIN` 订单表，避免先拼出巨无霸中间表。
 - **索引覆盖与免排序**：如果 `ORDER BY` 刚好命中了 B+ 树索引的顺序，引擎直接按顺序读出前 `LIMIT 2` 行就立刻收工，压根不用把所有行拉出来做内存排序。
 - **小表驱动大表**：优化器会根据统计信息评估成本，哪怕你写 `big_table INNER JOIN small_table`，它也可能会反过来先扫小表！

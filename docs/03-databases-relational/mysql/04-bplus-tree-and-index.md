@@ -175,7 +175,7 @@ CREATE INDEX idx_a_b_c ON orders (tenant_id, status, created_at);
 - **整体布局**：左侧画「无 ICP（MySQL 5.5 以前）」，右侧画「开启 ICP（MySQL 5.6~8.0 默认）」。均查询 `SELECT * FROM orders WHERE tenant_id = 1 AND status > 1 AND created_at = '2026-01-09';`（假设满足前两条件的记录有 `1,000` 条，真正满足 `created_at` 的只有 `3` 条）。
 - **核心元素与标注**：
   - **左侧（无 ICP，红框痛点）**：InnoDB 引擎只按 `tenant_id = 1 AND status > 1` 定位出 `1,000` 条二级索引项，**看都不看顺手就在索引叶子里的 `created_at` 列！** 傻乎乎地拿着 `1,000` 个主键 **回表 1,000 次** 拉出完整行交给 Server 层，Server 层再过滤掉 `997` 条垃圾，只留 `3` 条。
-  - **右侧（开启 ICP，绿框优化）**：Server 层把 `created_at = '2026-01-09'` 这个判断条件**「下推」给 InnoDB 引擎**！InnoDB 在遍历二级索引叶子时，**顺眼看一眼就在索引项里的 `created_at`**：不等于的 `997` 条当场直接扔掉，**只拿真正命中的 `3` 个主键回表 3 次！**
+  - **右侧（开启 ICP，绿框优化）**：Server 层把 `created_at = '2026-01-09'` 这个判断条件 **「下推」给 InnoDB 引擎**！InnoDB 在遍历二级索引叶子时，**顺眼看一眼就在索引项里的 `created_at`**：不等于的 `997` 条当场直接扔掉，**只拿真正命中的 `3` 个主键回表 3 次！**
 - **关键流向与高亮**：底部标出 `EXPLAIN` 识别徽章：右侧 **`Extra: Using index condition`**；用大字对比：`回表次数：1,000 次 → 3 次（暴降 99.7%！）`。
 
 </DiagramSlot>
@@ -272,7 +272,7 @@ CREATE INDEX idx_a_b_c ON orders (tenant_id, status, created_at);
 
 > **生产铁律**：业务需要“精确总条数”的千万级大表（如运营后台首页看板、分页总数），**绝不要每次刷新页面都裸跑 `SELECT COUNT(*)`**！改为 Redis 原子计数（配定期对账）或独立统计汇总表；如果只需给用户显示“约 120 万条”，直接用 `EXPLAIN` 估算值或 `SHOW TABLE STATUS` 即可。
 
-## 7. 选型权衡（Trade-off）与 生产实战视角
+## 7. 选型权衡（Trade-off）与生产实战视角
 
 建索引不是“多多益善”——**每一个索引都是拿写性能、内存和磁盘换读性能**：
 - **写放大**：每多建 1 个二级索引，每一次 `INSERT`/`UPDATE`/`DELETE` 就多维护 1 棵 B+ 树（多一次寻页、潜在页分裂、多一份 Redo/Undo/Change Buffer 开销）。通常建议**单表二级索引控制在 5~6 个以内**（确有复杂查询需求宁可上 ES / ClickHouse，别把 OLTP 核心表搞成索引垃圾场）。

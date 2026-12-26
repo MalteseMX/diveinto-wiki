@@ -5,7 +5,7 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 
 # App 商业化变现与发版上架深水区：Apple IAP / Google Play 订阅闭环、AAB vs APK 与 R8 混淆还原
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先阅读 [真实业务高频基建：账号登录防刷、支付闭环与防资损](/09-enterprise-production/05-auth-payment-risk-and-timezone) 与 [Jetpack Compose 状态与跨端选型](/08-frontend-mobile/10-jetpack-compose-state-and-crossplatform)。
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先阅读 [真实业务高频基建：账号登录防刷、支付闭环与防资损](/09-enterprise-production/05-auth-payment-risk-and-timezone) 与 [Jetpack Compose 状态与跨端选型](/08-frontend-mobile/10-jetpack-compose-state-and-crossplatform)。
 > **核心内容**：
 > 1. 为什么在 iOS / Google Play 的 App 里卖会员、去广告、AI 积分等虚拟商品，**绝对不能偷偷跳转微信/支付宝**，以及苹果与谷歌“30% / 15% 抽成”与例外边界到底怎么算。
 > 2. **Apple StoreKit 2（JWS 签名交易 + Server Notifications V2）** 与 **Google Play Billing（`purchaseToken` + RTDN + 3 天不 `acknowledge` 自动退款血坑！）** 的防逃单全生命周期闭环——包括宽限期（Grace Period）、扣款重试（Billing Retry）、恶意退款撤权与跨端权益合并。
@@ -240,7 +240,7 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 
 ---
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 - **自建三端 IAP 闭环 vs 第三方聚合平台（如 RevenueCat）**：
   - **自建**：零额外抽成（省下营收约 1% 渠道费）、数据完全掌握在自家账本、高度定制跨端权益冲突策略与风控逻辑；代价是必须投入专人吃透苹果 V2 JWS 证书链、Google Pub/Sub RTDN、3 天 Acknowledge 补偿、沙盒隔离与 `CONSUMPTION_REQUEST` 对账，维护成本高。

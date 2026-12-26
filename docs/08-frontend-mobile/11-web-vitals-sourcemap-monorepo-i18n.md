@@ -5,7 +5,7 @@ description: 面向后端转全栈的进阶工程化指南：讲透 Core Web Vit
 
 # 现代前端性能监控与进阶工程化
 
-> **阅读梯度**：`Lv0 零基础` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[浏览器渲染与事件循环](/08-frontend-mobile/03-browser-and-event-loop)、[React 状态管理与 Next.js](/08-frontend-mobile/07-react-state-and-nextjs)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv2 现代校招与工程实战` ｜ **前置建议**：[浏览器渲染与事件循环](/08-frontend-mobile/03-browser-and-event-loop)、[React 状态管理与 Next.js](/08-frontend-mobile/07-react-state-and-nextjs)
 > **学完你将搞懂**：① 用 **Core Web Vitals（LCP / INP / CLS）** 量化前端真实体验；② **Sentry + `SourceMap`** 报错还原与隔离安全；③ **`TanStack Query`** 服务端缓存；④ **`pnpm` + `Turborepo` Monorepo**、**`i18n`/`RTL`** 与 **`a11y`/`WCAG`** 实用基线。
 
 ## 0. 没有这套工程基建，上线后会发生什么？
@@ -106,7 +106,7 @@ Google 推进的 **Core Web Vitals** 已成为全球 SEO 排名与大厂前端�
 
 </DiagramSlot>
 
-来看一段非常典型、直接能搬进生产项目的**乐观更新（Optimistic Update）**与回滚模板（例如点赞或勾选待办，用户点下去 0ms 变亮，如果后端接口失败自动弹回原状）：
+来看一段非常典型、直接能搬进生产项目的**乐观更新（Optimistic Update）** 与回滚模板（例如点赞或勾选待办，用户点下去 0ms 变亮，如果后端接口失败自动弹回原状）：
 
 ```ts
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -155,7 +155,7 @@ export function useToggleTodo() {
 **Monorepo（单一代码仓库）** 把它们放进同一个 Git 仓库，并靠两个黄金工具解决规模化痛点：
 
 - **`pnpm workspace`（管依赖与共享链接）**：在根目录通过 `pnpm-workspace.yaml` 声明 `apps/*` 与 `packages/*`。应用内部直接引用 `"@acme/ui": "workspace:*"`——**不需要发 npm 包，改一行公共组件立刻全仓库热更新生效**。同时 `pnpm` 依靠内容寻址存储（硬链接 + 严格软链接隔离），既省硬盘又彻底消灭 npm/yarn 早期扁平 `node_modules` 带来的**幽灵依赖（Ghost Dependency）**（没在 `package.json` 声明的包，代码里根本 `import` 不到）。
-- **`Turborepo`（管并行调度与缓存）**：仓库里 20 个包，总不能每次改了一行文档就把 20 个包串行重编一遍吧？`Turborepo` 会扫描依赖关系画出任务有向无环图（DAG），自动把互不依赖的包拉满多核并行构建，并对每个任务的**输入哈希**（源码、环境变量、`turbo.json` 配置、上游产物哈希）计算指纹：只要哈希没变，直接秒级复用**本地缓存**，或者从 **Remote Cache（团队共享 S3 / Vercel 缓存服务）**拉取同事刚才 CI 编好的产物——15 分钟构建常能骤降到 20 秒！
+- **`Turborepo`（管并行调度与缓存）**：仓库里 20 个包，总不能每次改了一行文档就把 20 个包串行重编一遍吧？`Turborepo` 会扫描依赖关系画出任务有向无环图（DAG），自动把互不依赖的包拉满多核并行构建，并对每个任务的**输入哈希**（源码、环境变量、`turbo.json` 配置、上游产物哈希）计算指纹：只要哈希没变，直接秒级复用**本地缓存**，或者从 **Remote Cache（团队共享 S3 / Vercel 缓存服务）** 拉取同事刚才 CI 编好的产物——15 分钟构建常能骤降到 20 秒！
 
 <DiagramSlot
   id="fe-perf-04-monorepo-turborepo"
@@ -215,7 +215,7 @@ export function useToggleTodo() {
 | **Turborepo 缓存污染** | 改了 `.env` 却打出了测试环境包 | 构建环境变量须写入 `turbo.json` 的 `env`/`globalEnv` |
 | **RTL 阿拉伯语错位** | 头像压字、箭头方向全反 | 全仓禁写物理 `margin-left`，强制 CSS 逻辑属性 |
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 - **`Monorepo` vs `Multirepo`**：中小团队多端强耦合时 `pnpm + Turborepo` 完胜；几百人跨部门且有严格目录权限隔离时，需权衡 Git 体积与 CI 排队，或拆分仓库/演进至 `Nx`/`Bazel`。
 - **`TanStack Query` vs `SWR`**：轻量拉取选 `SWR`；涉及乐观更新回滚、分页缓存、跨 React/Vue 复用选 `TanStack Query`。

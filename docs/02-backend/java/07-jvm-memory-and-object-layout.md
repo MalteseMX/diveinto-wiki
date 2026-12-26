@@ -5,7 +5,7 @@ description: 顺着一行 new User() 追踪 JVM 运行时数据区、ClassLoader
 
 # JVM 运行时内存、类加载双亲委派与对象内存布局
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [Java 集合源码解剖](/02-backend/java/06-collections-and-hashmap) 与 [虚拟内存与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [Java 集合源码解剖](/02-backend/java/06-collections-and-hashmap) 与 [虚拟内存与零拷贝](/01-cs-fundamentals/07-virtual-memory-zero-copy)
 > **核心内容**：
 > - 从敲下 `User u = new User();` 到对象活在内存里，JVM 到底划分了哪些抽屉，谁线程私有、谁全员共享、哪里会炸 `OOM` / `StackOverflow`？
 > - 类加载的 5 个生命周期阶段、`ClassLoader.loadClass` 双亲委派源码为什么这么写，以及 Tomcat / JDBC 为什么必须“合理打破”它？
@@ -52,7 +52,7 @@ description: 顺着一行 new User() 追踪 JVM 运行时数据区、ClassLoader
 ### 必须补透两个常见困惑
 
 1. **为什么 JDK 8 要废掉“永久代（PermGen）”，换成“元空间（Metaspace）”？**
-   老版本把类元数据硬塞在一段连续的、大小固定的堆内存里（`-XX:MaxPermSize`），动态代理/JSP/反射类一多，经常动不动就 `PermGen space OOM`，调参非常玄学，而且不同垃圾收集器管理起来很别扭。移到本地内存（Metaspace）后，默认只受物理机可用内存限制（**但生产强烈建议加上 `-XX:MaxMetaspaceSize=256m` 或 `512m` 兜底，防止某个 Bug 疯狂生成动态类吃光整台机器！**）。同时**字符串常量池（StringTable）**从 JDK 7 起就搬到了堆里，让没用的字符串能跟着常规 GC 顺手回收。
+   老版本把类元数据硬塞在一段连续的、大小固定的堆内存里（`-XX:MaxPermSize`），动态代理/JSP/反射类一多，经常动不动就 `PermGen space OOM`，调参非常玄学，而且不同垃圾收集器管理起来很别扭。移到本地内存（Metaspace）后，默认只受物理机可用内存限制（**但生产强烈建议加上 `-XX:MaxMetaspaceSize=256m` 或 `512m` 兜底，防止某个 Bug 疯狂生成动态类吃光整台机器！**）。同时**字符串常量池（StringTable）** 从 JDK 7 起就搬到了堆里，让没用的字符串能跟着常规 GC 顺手回收。
 2. **代码缓存（Code Cache）与堆外开销别忘了**：很多新手把 `-Xmx` 设成 `4GB` 塞进 `4GB` 容器里，结果直接被杀。因为**JVM 真实总内存 ≈ `Heap（堆）` + `Metaspace` + `ThreadCount × -Xss（默认约 1MB）` + `DirectMemory` + `CodeCache（JIT 编译热点机器码）` + `GC 自身数据结构`**！所以容器化时代务必用 `-XX:MaxRAMPercentage=70.0`（留出 25%~30% 给非堆和 OS），而不是把 `-Xmx` 顶满！
 
 ---
@@ -239,7 +239,7 @@ protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundE
   - 金字塔左侧画绿色向上箭头链：①②③ 标「优先请求父加载器 `parent.loadClass()`」。
   - 金字塔右侧画橙色向下箭头链：④⑤ 标「父加载器找不到（抛 `ClassNotFoundException`），子加载器调用 `findClass()` 自己找」。
   - 最右侧加两个红色虚线旁路气泡（打破双亲委派）：
-    - **旁路 A（JDBC / SPI 逆向调用）**：Bootstrap 里的 `DriverManager` 需要加载业务 `classpath` 里的 `mysql-connector-j` 驱动，Bootstrap 找不到，于是通过 **`Thread.currentThread().getContextClassLoader()`（线程上下文类加载器）**反向委派给 `AppClassLoader`！
+    - **旁路 A（JDBC / SPI 逆向调用）**：Bootstrap 里的 `DriverManager` 需要加载业务 `classpath` 里的 `mysql-connector-j` 驱动，Bootstrap 找不到，于是通过 **`Thread.currentThread().getContextClassLoader()`（线程上下文类加载器）** 反向委派给 `AppClassLoader`！
     - **旁路 B（Tomcat 多应用隔离）**：同一个 Tomcat 跑两个 WebApp，一个用 Spring 5，一个用 Spring 6，必须先让各自的 `WebAppClassLoader` 优先加载自己 `WEB-INF/lib` 的类（重写 `loadClass` 颠倒顺序），否则会相互冲突！
 - **关键流向与高亮**：醒目标注「判断 JVM 里两个类是否“相等”，必须同时满足：**全限定名相同 + 同一个类加载器加载**」。
 
@@ -289,7 +289,7 @@ protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundE
 
 ### 4.2 经典算术题：为什么堆内存从 `31GB` 升到 `34GB`，反而能装的对象变少了？
 
-**压缩指针（`-XX:+UseCompressedOops`）**默认在堆内存 `< 32GB` 时自动开启。它把原本 `8 字节` 的对象引用指针压成 **`4 字节`（32 位偏移量）**——你可能会疑惑：32 位只能寻址 `2³² = 4GB` 内存啊，怎么能覆盖到 `32GB`？
+**压缩指针（`-XX:+UseCompressedOops`）** 默认在堆内存 `< 32GB` 时自动开启。它把原本 `8 字节` 的对象引用指针压成 **`4 字节`（32 位偏移量）**——你可能会疑惑：32 位只能寻址 `2³² = 4GB` 内存啊，怎么能覆盖到 `32GB`？
 
 **秘密就在刚才的「8 字节对齐」里！** 因为每个对象起始地址的二进制**最后 3 位永远是 `000`**，所以存指针时完全不用存最后 3 个 `0`！32 位数字读取时左移 3 位（`× 8`），寻址范围瞬间暴涨 8 倍：`4GB × 8 = 32GB`！（实际留一点安全边界，生产通常建议控制在 `31GB` 以内，约 `30GB~31.5GB`。）
 
@@ -423,7 +423,7 @@ READY PID=4868 (每类对象各 100000 个，保持存活 15 秒)
 
 ---
 
-## 6. 生产环境高频踩坑与 生产实战视角
+## 6. 生产环境高频踩坑与生产实战视角
 
 1. **动态生成类吃爆 Metaspace**：线上用 CGLIB/Javassist/Groovy 脚本引擎做规则计算时，如果每次请求都 `new` 一个新类加载器或缓存失效不断生成新代理类，类永远无法卸载，几小时后准时 `OOM: Metaspace`。防坑铁律：复用脚本编译结果 + 设置 `-XX:MaxMetaspaceSize=512m` + 开启告警。
 2. **盲目把堆从 `30GB` 扩到 `36GB`**：压缩指针突然失效，所有引用体积翻倍，结果不仅能存的对象少了，GC 扫描耗时反而变长。**大内存服务要么卡在 `31GB` 以内跑单个 Pod，要么水平拆成两个 `16GB` 的 Pod，或者用上真正大堆低延迟的 ZGC（见下一篇）。**
@@ -444,7 +444,7 @@ READY PID=4868 (每类对象各 100000 个，保持存活 15 秒)
 - 流畅答法：“通过 `javap -v` 看字节码非常直观：`iload_1` 先把局部变量表里的旧值 `0` 压到了操作数栈；紧接着 `iinc 1, 1` **直接原地把局部变量表改成了 `1`**，没动操作数栈；最后 `istore_1` 把栈顶还存着的旧 `0` 弹出覆盖回局部变量表，所以结果被打回 `0`。`++i` 只是把 `iinc` 挪到 `iload_1` 之前。”
 
 **第 4 轮（对象布局）：一个 `new Object()` 在 64 位 JVM 上占多大？**
-- 流畅答法：“默认开启压缩指针下占 **`16` 字节**：`8B` Mark Word（存锁标志、哈希码、4 位分代年龄最大 15）+ `4B` 压缩 Klass Pointer + `4B` 对齐填充（凑够 8 字节倍数）。而且在 **JDK 25** 里开启正式转正的 **`-XX:+UseCompactObjectHeaders`（JEP 519）**后，对象头被压缩合并成一个 `8B` 机器字，我实测 `EmptyObj` 直接从 **`16B` 砍半成 `8B`**，像 `TwoLongsObj` 也从 `32B` 降到 `24B`。”
+- 流畅答法：“默认开启压缩指针下占 **`16` 字节**：`8B` Mark Word（存锁标志、哈希码、4 位分代年龄最大 15）+ `4B` 压缩 Klass Pointer + `4B` 对齐填充（凑够 8 字节倍数）。而且在 **JDK 25** 里开启正式转正的 **`-XX:+UseCompactObjectHeaders`（JEP 519）** 后，对象头被压缩合并成一个 `8B` 机器字，我实测 `EmptyObj` 直接从 **`16B` 砍半成 `8B`**，像 `TwoLongsObj` 也从 `32B` 降到 `24B`。”
 
 **第 5 轮（进阶实战压轴）：既然聊到压缩指针，为什么大厂很少给单个 JVM 配 `35GB` 堆？容器里设 `-Xmx` 还有什么坑？**
 - 流畅答法：“因为压缩指针靠 8 字节对齐省略最后 3 个零bit，最多只能寻址 `4GB × 8 = 32GB`。一旦 `-Xmx` 越过 `32GB` 触发压缩指针失效，所有引用从 4B 膨胀成 8B，实际可装对象量反降不升，所以常规应用宁可拆两个 `16GB` 实例或卡在 `31GB` 以内。容器里也不能把 `-Xmx` 设为等于容器限额，因为还要给 Metaspace、线程栈、DirectMemory、CodeCache 和 GC 结构留空间，一般用 `-XX:MaxRAMPercentage=70.0` 并给 Metaspace/DirectMemory 单独设上限。”

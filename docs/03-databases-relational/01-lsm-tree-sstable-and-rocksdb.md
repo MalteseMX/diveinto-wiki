@@ -5,7 +5,7 @@ description: 从“为什么 B+ 树在高频随机写入下写放大惨重、把
 
 # 存储引擎另一极：LSM-Tree、SSTable、Compaction 与 RocksDB 深度解剖
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [02 B+ 树索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index) 与 [05 三大日志与调优](/03-databases-relational/mysql/07-logs-ha-and-sharding)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [02 B+ 树索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index) 与 [05 三大日志与调优](/03-databases-relational/mysql/07-logs-ha-and-sharding)
 > **核心内容**：
 > - 既然 MySQL InnoDB 的 **B+ 树** 这么好用，为什么 TiKV、Cassandra、HBase、CockroachDB(Pebble)、Kafka/Flink 状态后端全不约而同选了 **`LSM-Tree`**？
 > - 亲手把一张纸“从原地涂改”改造成“只往末尾追加”：**`WAL`、`MemTable`、`Immutable MemTable`、`SSTable`、`Bloom Filter`、`Tombstone` 墓碑删除**究竟一步步怎么协作？
@@ -16,7 +16,7 @@ description: 从“为什么 B+ 树在高频随机写入下写放大惨重、把
 
 在 [MySQL B+ 树](/03-databases-relational/mysql/04-bplus-tree-and-index) 里，我们见识过 B+ 树查询时的绝美优雅：哪怕表里有 1 亿行数据，从树根往下跳 3~4 次就能精准摸到目标行，读性能极其稳定。
 
-可一旦你把业务换成下面这些**“写远大于读”的现代洪峰场景**——物联网传感器每秒上报 50 万条指标、风控日志每秒疯狂落盘、分布式 KV 数据库 TiKV 承接全公司高并发写入、Flink 实时算子维护上亿个流式状态键——B+ 树突然就开始喘粗气了。
+可一旦你把业务换成下面这些 **“写远大于读”的现代洪峰场景**——物联网传感器每秒上报 50 万条指标、风控日志每秒疯狂落盘、分布式 KV 数据库 TiKV 承接全公司高并发写入、Flink 实时算子维护上亿个流式状态键——B+ 树突然就开始喘粗气了。
 
 为什么？想象你在写一本按拼音排序的《新华字典》：
 - 每来一个新词，或者要修改某个旧词的一句释义，B+ 树必须先在磁盘上**随机定位到对应的那个 `16KB` 数据页**；
@@ -26,7 +26,7 @@ description: 从“为什么 B+ 树在高频随机写入下写放大惨重、把
 
 **核心结论**：
 - **B+ 树**的哲学是 **`In-place Update`（原地覆写）**——为了读得极其稳当，每次写入都费劲把新数据塞回精确的排序位置；
-- **`LSM-Tree`（Log-Structured Merge-Tree，日志结构合并树）**的哲学是 **`Out-of-place Append`（异地顺序追加）**——**把一切随机写（更新、插入、甚至删除！）统统变成全世界磁盘最爱的“纯顺序追加写”，事后再派后台清洁工悄悄合并整理！**
+- **`LSM-Tree`（Log-Structured Merge-Tree，日志结构合并树）** 的哲学是 **`Out-of-place Append`（异地顺序追加）**——**把一切随机写（更新、插入、甚至删除！）统统变成全世界磁盘最爱的“纯顺序追加写”，事后再派后台清洁工悄悄合并整理！**
 
 <DiagramSlot
   id="db-lsm-01-bplus-vs-lsm-write"
@@ -71,7 +71,7 @@ description: 从“为什么 B+ 树在高频随机写入下写放大惨重、把
 
 #### 删数据竟然也是“写”？`Tombstone` 墓碑机制的惊天陷阱
 
-新手最容易问：“`SSTable` 文件一旦写到磁盘上就是**彻底不可变（Immutable）**的，那我执行 `DELETE(user:101)` 怎么删掉它？”
+新手最容易问：“`SSTable` 文件一旦写到磁盘上就是**彻底不可变（Immutable）** 的，那我执行 `DELETE(user:101)` 怎么删掉它？”
 
 答案极其反直觉：**不删！而是再往 `MemTable` 里新写入一条特殊标记记录——`Tombstone`（墓碑，Type = `Deletion`）！**
 - 等到将来某次读操作查 `user:101` 时，从新到旧扫到这块“墓碑”，就知道“哦，它已经死了”，立刻返回 `Not Found`，绝不再往下找旧 SSTable 里躺着的老数据；
@@ -252,7 +252,7 @@ Google 写了轻量级 **LevelDB**，但它是单线程后台 Compaction、缺�
   4. **警惕大范围 `DeleteRange` 或百万级墓碑风暴**：大批量删历史冷数据尽量按时间分表/分库或直接走 FIFO TTL，实在要删则在低峰期分批并触发手动 Compact。
   5. **给 `Bloom Filter` 和 `Index` 合理划拨内存**：别让它们每次都挤出 Block Cache 或被淘汰回磁盘，否则每次点查都要多做 1~2 次随机 IO。
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 ### 4.1 同源谱系全景：你每天都在跟 LSM-Tree 打交道！
 
@@ -287,5 +287,5 @@ Google 写了轻量级 **LevelDB**，但它是单线程后台 Compaction、缺�
 > **连环第 3 问（社招进阶）**：Compaction 的 Size-Tiered 和 Leveled 怎么选？背后遵循什么理论？
 - **自然作答思路**：背后是 **`RUM 猜想`（读放大 RA、写放大 WA、空间放大 SA 的不可能三角）**。Size-Tiered（STCS）合并同尺寸文件，搬运少、**写放大低**，适合极高写入，但大合并瞬间新旧并存**空间放大可达 `2x`** 且读放大偏高。Leveled（LCS，RocksDB 默认）每层放大 10 倍且 `L1+` 不重叠，**空间放大压到约 `1.11x`、读更稳**，代价是跨层合并会连带重写下层 10 倍重叠数据，**写放大剧增（`10~30x+`）**。所以工业界还会用 **FIFO** 扛 TTL 日志、或用 **Tiered+Leveled 混合策略**兼顾热写与冷存。
 
-> **连环第 4 问（3~架构进阶）**：线上 RocksDB / TiKV 平时写入延迟只有 2ms，突然周期性飙升到几秒钟卡死（毛刺），你第一时间怀疑什么？如果存的都是 16KB 的 JSON 大 Value，有什么架构级优化？
+> **连环第 4 问（架构进阶）**：线上 RocksDB / TiKV 平时写入延迟只有 2ms，突然周期性飙升到几秒钟卡死（毛刺），你第一时间怀疑什么？如果存的都是 16KB 的 JSON 大 Value，有什么架构级优化？
 - **自然作答思路**：最典型的就是 **`Write Stall`（主动写入限速/停顿）**！我会立刻 grep RocksDB `LOG` 里的 `stalling/stopping writes`，看卡在 `Immutable MemTable`、**`L0` 文件数超过 20/36 阈值**，还是 `pending_compaction_bytes` 爆表。根因都是前台写压倒了后台 Flush/Compaction。治理上会拉高 `max_background_jobs` 和 `subcompactions`、配 `Rate Limiter` 防止 Compaction 饿死前台 WAL 刷盘；而针对 `16KB` 大 Value 场景，架构级核武器是开启 **`BlobDB / Titan`（WiscKey 键值分离思想）**，把大 Value 单独扔进追加 Blob 文件，LSM 树里只参与短短的指针 Compaction，能把写放大和毛刺直接砍掉一个数量级。

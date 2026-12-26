@@ -5,7 +5,7 @@ description: 把一次用户点击到屏幕出字的 2000ms 拆成 6 段逐毫�
 
 # 全链路延迟优化（2000ms → 50ms 破案实战）：HttpDNS、CDN/DCDN、全球加速 GA、HTTP/3、TCP BBR 与体感加速
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [TCP/IP 核心机制与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)，并可对照 [从 Nginx 到 Envoy/APISIX](/07-cloud-native/ecosystem/01-nginx-envoy-apisix) 与 [从零选服务器与线路](/09-enterprise-production/01-server-selection-cost-and-icp)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [TCP/IP 核心机制与 HTTP 演进](/01-cs-fundamentals/09-tcp-and-http-evolution)，并可对照 [从 Nginx 到 Envoy/APISIX](/07-cloud-native/ecosystem/01-nginx-envoy-apisix) 与 [从零选服务器与线路](/09-enterprise-production/01-server-selection-cost-and-icp)
 > **核心内容**：
 > - 一个接口明明后端日志里只花了 **18ms**，为什么远在成都或伦敦的用户手机却要转圈整整 **2,000ms**？怎么用瀑布图精准揪出真正吃掉时间的“元凶”？
 > - **LocalDNS** 是怎么偷偷劫持你、把你导去跨运营商远路机房的？**HttpDNS** 怎么绕开它，为什么直接连 IP 访问 HTTPS 会当场报证书错误？
@@ -305,7 +305,7 @@ sysctl net.ipv4.tcp_congestion_control
 
 ---
 
-## 7. 选型权衡（Trade-off）与 生产实战视角
+## 7. 选型权衡（Trade-off）与生产实战视角
 
 | 技术方案 | 延迟收益 | 额外成本与复杂度 | 什么时候**别上**？ |
 | --- | --- | --- | --- |
@@ -323,14 +323,14 @@ sysctl net.ipv4.tcp_congestion_control
 >
 > **串联作答思路**：绝对不能甩锅说“后端没问题”。我会把一次请求拆成全链路 6 段去**定量测量**：客户端或 `curl -w` 测出 DNS 解析、TCP 建连、TLS 握手、TTFB 首字节和内容下载五段毫秒数，浏览器看 DevTools Waterfall，后端看 OpenTelemetry Trace 并配合 `Server-Timing` 响应头对账。往往那 20ms 只是单一节点逻辑，真正耗时间的是 LocalDNS 冷查/错调、HTTP/1.1 反复握手、跨国丢包下 TCP CUBIC 急刹、CDN 未命中回源、网关外漏的串行 RPC 扇出，或者前端没压缩的大图死等加载。先定位出瀑布图里最长那根柱子，再定向下刀。
 
-> **第 2 问（1~2 年社招）**：你们用了 HttpDNS 解决运营商劫持，为什么直接拿返回的 IP 发起 `https://IP/path` 请求会报错？怎么优雅解决？
+> **第 2 问（社招入门到进阶）**：你们用了 HttpDNS 解决运营商劫持，为什么直接拿返回的 IP 发起 `https://IP/path` 请求会报错？怎么优雅解决？
 >
 > **串联作答思路**：因为 HTTPS 证书是签发给域名而不是裸 IP 的，且 CDN/网关多租户部署时要靠 TLS 握手中的 **SNI（Server Name Indication）** 决定拿出哪张证书，HTTP 路由也要靠 `Host` 请求头区分站点。如果直接用 IP 请求，会触发证书域名不匹配报错。**绝不能关掉证书校验绕过！** 正确解法是在客户端网络库（如 OkHttp 自定义 `Dns` 接口、自定义 TLS SocketFactory/Dialer）中，**仅将底层 TCP 建连地址替换为 HttpDNS 返回的最优 IP，而 TLS SNI、证书 Hostname 校验和 HTTP `Host` 头继续严格使用原域名**；同时客户端要预埋 HttpDNS 服务端自身的直连 IP 列表防循环依赖，并做好内存预缓存和切网重查。
 
-> **第 3 问（2~3 年社招）**：对于无法缓存的动态 `POST` 接口（如跨国下单），CDN 缓存不了，还有哪些办法加速？如果热门静态文件同时过期怎么防打穿源站？
+> **第 3 问（社招进阶）**：对于无法缓存的动态 `POST` 接口（如跨国下单），CDN 缓存不了，还有哪些办法加速？如果热门静态文件同时过期怎么防打穿源站？
 >
 > **串联作答思路**：动态接口虽不能缓存响应，但可以大幅砍掉握手和跨国公网抖动：一是上 **DCDN 全站动态加速**，在用户家门口的 POP 节点就近完成 TCP/TLS 终止，再用预热好的长连接池和动态探测路由直连源站；如果预算允许且跨国抖动剧烈，直接上 **Anycast + 全球加速 GA**，让流量就近钻进云厂商私有海底光缆专线；二是服务端开启 **TLS 1.3（非幂等 POST 禁用 0-RTT 防重放）+ HTTP/3(QUIC) + Linux `TCP BBR` + `tcp_slow_start_after_idle=0`**；三是后端改串行 RPC 为并行扇出并配超时降级。至于热门静态文件失效引发的回源风暴，靠 **Origin Shield（中心护盾汇聚层）+ `SingleFlight`（Request Collapsing 回源合并）**，确保同一时刻上万个 `CACHE MISS` 只放行 1 个请求打到源站，其余共享同一份回源结果。
 
-> **第 4 问（3~架构进阶架构）**：如果你的系统刚把静态资源和计算逻辑推上了 Cloudflare Workers 边缘计算节点，上线后欧美用户反而变慢了，可能踩了什么坑？另外怎么把 AI 聊天页面的“慢”彻底解决？
+> **第 4 问（架构进阶）**：如果你的系统刚把静态资源和计算逻辑推上了 Cloudflare Workers 边缘计算节点，上线后欧美用户反而变慢了，可能踩了什么坑？另外怎么把 AI 聊天页面的“慢”彻底解决？
 >
 > **串联作答思路**：Edge Workers 变慢最典型的原因就是踩了 **“数据重力（Data Gravity）陷阱”**：Workers 本身离用户只有 10ms，但它内部为了渲染一次请求，跨洋串行调用了位于美国主库的 4~5 次 SQL/RPC，结果 `5 × 150ms = 750ms`，比直接把服务放数据库旁边（`150ms + 5 × 1ms = 155ms`）慢了近 5 倍！解法是把状态与数据尽量推向边缘（KV / 边缘读副本 / 强缓存）、把多次查询合并成一次源站 BFF 聚合调用，或只把无状态鉴权/重定向/限流留在边缘。至于 AI 聊天接口，大模型完整生成几百字天然要 5~8 秒，物理上不可能压缩到 50ms，核心是打磨**体感延迟**：把普通 JSON 改成 **SSE 流式吐字**（务必在网关配 `proxy_buffering off` 与 `gzip off`，让用户 200ms 内看到第一个字 **TTFT**），配合乐观 UI、预连接 `<link rel="preconnect">` 和首屏骨架屏，把“等待的焦虑感”降到最低。

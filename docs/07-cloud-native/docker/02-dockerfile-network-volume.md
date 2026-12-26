@@ -5,9 +5,9 @@ description: 从写出 1.2GB 臃肿且不安全的玩具镜像，演进到 15MB 
 
 # 生产级 Dockerfile 多阶段瘦身构建、容器网络模式与持久化存储
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 容器根本不是轻量虚拟机](/07-cloud-native/docker/01-container-internals) 与 [04 TCP/IP 与 HTTP 演进全景](/01-cs-fundamentals/09-tcp-and-http-evolution)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [01 容器根本不是轻量虚拟机](/07-cloud-native/docker/01-container-internals) 与 [04 TCP/IP 与 HTTP 演进全景](/01-cs-fundamentals/09-tcp-and-http-evolution)
 > **核心内容**：
-> - 怎么把一个 800MB~1.2GB 的臃肿玩具镜像，靠**多阶段构建（Multi-stage Build）**和精简运行时瘦身到 **15MB~25MB**（Go）/ **精简 JRE**（Java），并且 CI 构建速度暴涨 10 倍？
+> - 怎么把一个 800MB~1.2GB 的臃肿玩具镜像，靠**多阶段构建（Multi-stage Build）** 和精简运行时瘦身到 **15MB~25MB**（Go）/ **精简 JRE**（Java），并且 CI 构建速度暴涨 10 倍？
 > - 为什么发版时容器每次都要死等整整 **10 秒** 才退出，还留下一堆杀不死的僵尸进程（`<defunct>`）？`CMD` / `ENTRYPOINT` 的 Shell 写法和 Exec 写法、`PID 1` 特殊契约与 `tini` 到底藏着什么暗坑？
 > - 容器的 4 种网络模式（`bridge` / `host` / `none` / `container`）怎么选？数据包到底怎么穿过 `eth0 → veth pair → docker0 → iptables NAT` 走上公网？
 > - 为什么容器重启数据还在、**删掉重建数据却灰飞烟灭**？`Volume`、`Bind Mount` 与 `tmpfs` 的生产选型边界与容器安全加固铁律是什么？
@@ -281,7 +281,7 @@ Docker 启动容器时默默干了 4 件事：
 5. **精简镜像 + CI 漏洞扫描**：用 `Trivy` / `Grype` 扫 CVE 漏洞，无 shell 镜像（`distroless`）天然大幅削减攻击面；
 6. **固定镜像标签与摘要（Digest）**：生产绝不用漂移的 `:latest`，固定精确版本或 `image@sha256:...` 确保每次部署比特级可复现！
 
-## 5. 选型权衡（Trade-off）与 生产实战视角
+## 5. 选型权衡（Trade-off）与生产实战视角
 
 你可能会问：“既然 `distroless` 体积又小又没 shell 又安全，是不是所有公司所有服务都无脑上 `distroless`？”
 

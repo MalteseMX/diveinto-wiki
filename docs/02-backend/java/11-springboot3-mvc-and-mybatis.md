@@ -5,7 +5,7 @@ description: 彻底打破“还没看懂 @RestController 怎么跑起来，就�
 
 # Spring Boot 3 开发实战与 Web MVC 请求全链路（含 MyBatis 核心与缓存陷阱）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [Java 面向对象与泛型](/02-backend/java/03-oop-exceptions-and-generics) 和 [反射、注解与现代 Java](/02-backend/java/04-reflection-annotations-and-modern-java)；想深挖 IoC 三级缓存与 `@Transactional` 代理源码，读完本篇后再看 [Spring 核心原理与事务失效](/02-backend/java/12-spring-core-and-transactions)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [Java 面向对象与泛型](/02-backend/java/03-oop-exceptions-and-generics) 和 [反射、注解与现代 Java](/02-backend/java/04-reflection-annotations-and-modern-java)；想深挖 IoC 三级缓存与 `@Transactional` 代理源码，读完本篇后再看 [Spring 核心原理与事务失效](/02-backend/java/12-spring-core-and-transactions)
 > **核心内容**：
 > - 为什么有了 Spring 还要再发明 Spring Boot 3？`@SpringBootApplication` 背后怎样用 `AutoConfiguration.imports` 自动帮你配好 Tomcat 和数据源？
 > - 一个 HTTP 请求打到后端，究竟按什么顺序穿过 Tomcat、**`Filter`**、`DispatcherServlet`、**`Interceptor`**、**`AOP`**、参数校验、Controller、Jackson 序列化和全局异常处理器？
@@ -320,7 +320,7 @@ MyBatis 内置了两层查询缓存，听起来很美好，实际放到微服务
 
 ---
 
-## 6. 选型权衡（Trade-off）与 生产实战视角
+## 6. 选型权衡（Trade-off）与生产实战视角
 
 1. **Web 运行模型：Spring MVC（平台线程）vs Spring MVC + 虚拟线程 vs WebFlux（响应式）**
    - 过去想用少数线程扛数万慢 I/O 并发（比如代理大量下游 HTTP 调用），不得不咬牙写极其晦涩、排障堆栈像天书一样的 **WebFlux（Reactor）**；

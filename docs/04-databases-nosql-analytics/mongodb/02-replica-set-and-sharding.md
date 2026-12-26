@@ -5,7 +5,7 @@ description: 深入剖析 MongoDB 副本集（PSS vs PSA 仲裁坑、类 Raft �
 
 # MongoDB 高可用与分片架构：副本集选举、Oplog、一致性语义与选片键避坑指南
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 MongoDB BSON、建模、WiredTiger 与 ESR 索引](/04-databases-nosql-analytics/mongodb/01-document-model-and-wiredtiger)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 MongoDB BSON、建模、WiredTiger 与 ESR 索引](/04-databases-nosql-analytics/mongodb/01-document-model-and-wiredtiger)
 > **核心内容**：
 > - 副本集里为什么“省一台机器钱用 `Arbiter` 仲裁节点（PSA 架构）”在生产上是个大坑？
 > - 副本集里的 **`Oplog`** 为什么能把 `$inc` 偷偷翻译成 `$set`？网络分区恢复后触发 **Rollback 回滚** 怎么防？
@@ -103,7 +103,7 @@ Primary 每完成一次写操作，都会往内置的 **`local.oplog.rs`** 特�
 
 #### ③ `ReadPreference`（读路由偏好：“去哪台节点读？”）
 - `primary`（默认，强一致，读写都压主库）、`primaryPreferred`、`secondary`（报表大查询分流首选）、`secondaryPreferred`、`nearest`（多地域就近读）。
-- **高频踩坑**：千万别在“用户刚修改个人头像 → 页面立刻跳转刷新”这种**“写后即读（Read Your Own Writes）”**链路里盲目开 `secondaryPreferred`！因为主从异步复制哪怕只延迟 200ms，用户就会惊恐地发现“我刚改完头像怎么又变回老的了？”。真想读从库又不穿帮，必须开启官方驱动的 **Causal Consistency Session（因果一致性会话）**！
+- **高频踩坑**：千万别在“用户刚修改个人头像 → 页面立刻跳转刷新”这种 **“写后即读（Read Your Own Writes）”** 链路里盲目开 `secondaryPreferred`！因为主从异步复制哪怕只延迟 200ms，用户就会惊恐地发现“我刚改完头像怎么又变回老的了？”。真想读从库又不穿帮，必须开启官方驱动的 **Causal Consistency Session（因果一致性会话）**！
 
 <DiagramSlot
   id="mongo-ha-02-rollback-majority"
@@ -124,14 +124,14 @@ Primary 每完成一次写操作，都会往内置的 **`local.oplog.rs`** 特�
 
 当单个副本集装不下 20TB 数据或写 IOPS 打满时，就要请出 MongoDB 的终极形态——**Sharding（分布式分片集群）**。看清下面这 **3 个角色组件**，整张架构图一目了然：
 
-1. **`mongos`（无状态查询路由器）**：业务客户端只连它！它自己不存任何数据，专门解析请求、查元数据地图、把请求**精准转发（Targeted）**给某个分片，或者**广播（Scatter-Gather）**给所有分片再汇总排序返回。因为无状态，生产里可以轻松多开几十个跟着 K8s / 业务机器部署！
-2. **Config Server Replica Set（CSRS，配置服务器副本集）**：集群的大脑通讯录！本身也是一个独立 3 节点副本集，专门存储**“哪个片键区间（Chunk）现在住在哪台 Shard 上”**的权威路由元数据（`mongos` 会把这份元数据缓存在内存里，绝不会每条查询都打扰 Config Server）。
+1. **`mongos`（无状态查询路由器）**：业务客户端只连它！它自己不存任何数据，专门解析请求、查元数据地图、把请求**精准转发（Targeted）** 给某个分片，或者**广播（Scatter-Gather）** 给所有分片再汇总排序返回。因为无状态，生产里可以轻松多开几十个跟着 K8s / 业务机器部署！
+2. **Config Server Replica Set（CSRS，配置服务器副本集）**：集群的大脑通讯录！本身也是一个独立 3 节点副本集，专门存储 **“哪个片键区间（Chunk）现在住在哪台 Shard 上”** 的权威路由元数据（`mongos` 会把这份元数据缓存在内存里，绝不会每条查询都打扰 Config Server）。
 3. **Shard Replica Sets（数据分片）**：真正存业务数据的苦力！**注意：每一个 Shard 本身都是一个完整的 3 节点副本集（PSS）**，所以某台 Shard 机器挂了，只影响该分片自己内部秒级选主，丝毫不拖垮整个集群！
 
 **数据是怎么切块摆放的？**
 MongoDB 按 **Shard Key（片键，比如 `tenantId` 或 `_id`）** 把整个集合切成一个个连续区间块，叫 **`Chunk`（数据块）**：
 - 默认单个 Chunk 上限大小在 **MongoDB 6.0+ 为 `128 MB`**（早期版本为 `64 MB`）。
-- 某个 Chunk 被写满超过上限时，MongoDB 会把它**分裂（Split）**成两个更小的元数据区间（分裂极快，只改元数据不动数据）。
+- 某个 Chunk 被写满超过上限时，MongoDB 会把它**分裂（Split）** 成两个更小的元数据区间（分裂极快，只改元数据不动数据）。
 - 当分片之间的数据量严重失衡时，运行在后台的 **`Balancer`（均衡器）** 会挑出一批 Chunk，**跨网络在线迁移**到更空闲的分片上！
 
 <DiagramSlot
@@ -240,7 +240,7 @@ MongoDB 按 **Shard Key（片键，比如 `tenantId` 或 `_id`）** 把整个集
 4. **惨案四：分片集群里业务代码频繁跑 `db.orders.count()` 或漏传片键做全量列表排序**
    - **治理**：`mongos` 慢日志里一旦看到大量跨多 Shard 的 `SHARD_MERGE` 阶段，立刻检查是不是漏传了片键；如果某些报表确实需要按非片键维度灵活聚合筛选，**不要逼着 MongoDB 做全集群广播！** 通过 CDC（Change Streams / Debezium）实时同步一份数据进专业搜索引擎（Elasticsearch）或列存分析库（ClickHouse）去扛！
 
-## 4. 选型权衡（Trade-off）与 生产实战视角
+## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 场景规模 | 推荐部署形态 | 核心权衡 |
 | --- | --- | --- |

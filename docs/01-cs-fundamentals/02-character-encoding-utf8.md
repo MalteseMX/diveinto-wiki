@@ -5,7 +5,7 @@ description: 从电脑如何把文字翻译成 0 和 1 出发，手算 UTF-8 1~4
 
 # 字符编码的前世今生：ASCII、GBK、Unicode、UTF-8 与 UTF-16 深度破案
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [计算机组成与数据底层表示](/01-cs-fundamentals/01-computer-architecture-and-binary)（了解二进制、十六进制与大小端序）
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [启蒙 ②：二进制、十六进制与字节](/00-roadmap/primer-02-binary-hex-and-bytes) 与 [计算机组成与数据底层表示](/01-cs-fundamentals/01-computer-architecture-and-binary)（了解二进制、十六进制与大小端序）
 > **核心内容**：
 > - 为什么中文乱码会变成 `浣犲ソ`、`��` 或者 `ä½ å¥½`？一眼就能反向猜出“哪两本字典拿错了”！
 > - **Unicode 根本不是一种编码方式**！UTF-8 到底怎么用 `1~4` 字节的比特模板实现“兼容 ASCII + 不怕大小端 + 断错半截也能自同步”？
@@ -266,10 +266,10 @@ UTF-8（由 Unix 与 Go 语言之父 Ken Thompson 和 Rob Pike 在一家餐馆�
 **第 2 问（1 年实战）：Java 里为什么 `"😀".length()` 等于 `2`，如果业务限制昵称最多 5 个字直接 `substring(0, 5)` 会出什么事故？**
 - **实战答法**：因为 Java（以及 JS）的 `String.length()` 返回的是 UTF-16 的 **16 位代码单元数量**，而 `'😀'`（`U+1F600`）超出了 `U+FFFF` 基本多文种平面，在 UTF-16 里必须拆成高低两个代理码（`0xD83D` + `0xDE00`）组成的代理对（Surrogate Pair），所以占 2 个 `char`。如果刚好在第 5 个位置把代理对从中间劈开，会产生孤立的无效代理码，页面显示成 `�` 甚至下游校验报错。正确做法是用 `offsetByCodePoints` / `codePointCount`（要兼容复合家庭 Emoji 时甚至要用字形簇分词）。
 
-**第 3 问（1~3 年社招）：线上用户昵称存进 MySQL 突然报错 `Incorrect string value`，你怎么排查？`VARCHAR(20)` 能存 20 个 Emoji 吗？**
+**第 3 问（社招进阶）：线上用户昵称存进 MySQL 突然报错 `Incorrect string value`，你怎么排查？`VARCHAR(20)` 能存 20 个 Emoji 吗？**
 - **实战答法**：一眼就能怀疑是 4 字节 UTF-8 字符（Emoji 或生僻字）撞上了 MySQL 历史残缺的 `utf8`（实质 `utf8mb3`，最多只支持 3 字节）。排查上按“客户端 → 连接串（characterEncoding）→ 服务端会话变量 → 库/表/字段 `SHOW CREATE TABLE`”四段全链路检查，统一升级为 `utf8mb4`。在 MySQL 5+ 且启用 `utf8mb4` 后，`VARCHAR(20)` 按**字符数**计算，确实能存 20 个 Emoji（最多占 80 字节内容），但要注意建索引时 `utf8mb4` 按最大 4 字节预留长度上限（768 字符上限）。
 
-**第 4 问（3~架构实战视角）：跨系统、跨语言传输用户数据时，编码问题怎么彻底根治而不靠救火？**
+**第 4 问（架构实战视角）：跨系统、跨语言传输用户数据时，编码问题怎么彻底根治而不靠救火？**
 - **实战答法**：靠**全链路契约治理**——“一统到底、显式声明、边界校验”。具体落地为四道防线：第一，源码、API 协议（HTTP `Content-Type: application/json; charset=utf-8` / gRPC Protobuf 强制要求 UTF-8）、消息队列、对象存储、日志全部强制 UTF-8 无 BOM；第二，数据库与迁移脚本 CI 卡点扫描禁止出现 `utf8`/`utf8mb3`/`latin1`，强制 `utf8mb4` 并区分需要大小写敏感的列用 `_bin`；第三，限长校验明确区分“UI 显示字符数（字形簇）”“API 字节上限”和“DB 字符上限”，防止前后端各算各的；第四，仅在与老银行/政务系统对接 GBK/GB18030 或 Excel CSV 下载时，在**最外层适配器**做显式转码并配置非法字节告警，绝不让脏编码污染内网主干。
 
 **衔接下一篇**：字符怎么在电脑里变成字节已经彻底打通，下一步——**这些装满 0 和 1 的字节包，怎么穿越千山万水找到地球另一端那台服务器？** → [网络最底层启蒙：分层、IP/CIDR、MAC/ARP、NAT 与 DNS 全流程](/01-cs-fundamentals/03-network-basics-ip-nat-dns)
