@@ -21,8 +21,6 @@ description: 顺着一行 new User() 追踪 JVM 运行时数据区、ClassLoader
 
 如果不弄明白 JVM 这座“内存大厦”的户型图，你查线上故障就只能靠瞎猜。好消息是，整座大厦只有 5 个核心房间 + 1 块城外飞地（直接内存）。记住核心结论：**JVM 就像一台用软件模拟出来的“假电脑”——它把 `.class` 字节码翻译成指令，在线程私有的“草稿本（栈）”上算逻辑，在全员共享的“大仓库（堆）”里摆对象，在“档案室（元空间）”里存类图纸。**
 
----
-
 ## 1. JVM 运行时数据区全景：哪些一人一份，哪些大厅共用？
 
 当 `java` 进程启动时，JVM 会向操作系统申请内存，并切分成下面这 5 大逻辑区域（外加一块直接归 OS 管的“直接内存”）：
@@ -54,8 +52,6 @@ description: 顺着一行 new User() 追踪 JVM 运行时数据区、ClassLoader
 1. **为什么 JDK 8 要废掉“永久代（PermGen）”，换成“元空间（Metaspace）”？**
    老版本把类元数据硬塞在一段连续的、大小固定的堆内存里（`-XX:MaxPermSize`），动态代理/JSP/反射类一多，经常动不动就 `PermGen space OOM`，调参非常玄学，而且不同垃圾收集器管理起来很别扭。移到本地内存（Metaspace）后，默认只受物理机可用内存限制（**但生产强烈建议加上 `-XX:MaxMetaspaceSize=256m` 或 `512m` 兜底，防止某个 Bug 疯狂生成动态类吃光整台机器！**）。同时**字符串常量池（StringTable）** 从 JDK 7 起就搬到了堆里，让没用的字符串能跟着常规 GC 顺手回收。
 2. **代码缓存（Code Cache）与堆外开销别忘了**：很多新手把 `-Xmx` 设成 `4GB` 塞进 `4GB` 容器里，结果直接被杀。因为**JVM 真实总内存 ≈ `Heap（堆）` + `Metaspace` + `ThreadCount × -Xss（默认约 1MB）` + `DirectMemory` + `CodeCache（JIT 编译热点机器码）` + `GC 自身数据结构`**！所以容器化时代务必用 `-XX:MaxRAMPercentage=70.0`（留出 25%~30% 给非堆和 OS），而不是把 `-Xmx` 顶满！
-
----
 
 ## 2. 栈帧的内部剧场：用 `javap -v` 亲眼看懂 `i = i++`
 
@@ -160,8 +156,6 @@ BootstrapMethods:
 
 > **顺手更新一个过期八股！** 很多老面试题还在说“Java 字符串 `+` 拼接底层就是 `new StringBuilder().append()`”。那是 **JDK 8 时代**的旧黄历了！从 **JDK 9 到 JDK 25**，普通运行期 `+` 拼接都走 `invokedynamic` 调用 `StringConcatFactory.makeConcatWithConstants`，底层可以直接预估总长度、一次性分配 `byte[]`（Compact Strings），性能比 `StringBuilder` 扩容更好——**唯一依然要手写 `StringBuilder` 的场景是在 `for` 循环体里反复 `str += ...`**（因为每次循环都会执行一次 `invokedynamic` 生成新字符串对象，变成 `O(n²)` 拷贝！）。
 
----
-
 ## 3. 类加载机制与双亲委派：一张 `.class` 图纸怎么变成活的类？
 
 写好的 `.class` 文件躺在磁盘里，只有被 JVM 加载进内存并解析后才能 `new` 对象。它的一生经历 **5 个关键阶段**（验证、准备、解析合称“连接 Linking”）：
@@ -249,8 +243,6 @@ protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundE
 
 除图中 **SPI / JDBC**（`DriverManager` + `ServiceLoader`）和 **Tomcat 多应用隔离 / OSGi 热部署** 外，还有一个现代高频场景：**热加载 / 插件化框架**（比如 Arthas 诊断工具挂载到你的生产进程里，为了不污染业务应用的依赖包，它会用自定义 ClassLoader 隔离自身工具类）。
 
----
-
 ## 4. 对象在堆里到底长啥样？`Mark Word`、压缩指针与 JDK 25 紧凑对象头
 
 当你写下 `new Object()`，在 64 位 HotSpot JVM 的堆内存里，这个“空无一物”的对象可不是 0 字节！它由**三部分**拼成：
@@ -319,8 +311,6 @@ protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundE
 - **关键流向与高亮**：把 ② 中的 `TLAB` 和 ④⑤ 之间的「`new` 指令（内存分配）与 `invokespecial <init>`（构造完成）在无同步时可能被重排序」标小黄星，埋下伏笔直通下一章 DCL 单例 `volatile` 为什么必须加！
 
 </DiagramSlot>
-
----
 
 ## 5. 跟着我跑一遍：类初始化顺序 + `jcmd` 实测 JDK 25 对象头字节数
 
@@ -421,16 +411,12 @@ READY PID=4868 (每类对象各 100000 个，保持存活 15 秒)
 
 顺便注意看最后一行引用数组：`400,016 = 16 + 100,000 × 4`——**400,000 字节刚好实锤了压缩指针 `UseCompressedOops` 生效了**（如果关掉它，这里会立刻暴涨成 `800,016` 字节！）。
 
----
-
 ## 6. 生产环境高频踩坑与生产实战视角
 
 1. **动态生成类吃爆 Metaspace**：线上用 CGLIB/Javassist/Groovy 脚本引擎做规则计算时，如果每次请求都 `new` 一个新类加载器或缓存失效不断生成新代理类，类永远无法卸载，几小时后准时 `OOM: Metaspace`。防坑铁律：复用脚本编译结果 + 设置 `-XX:MaxMetaspaceSize=512m` + 开启告警。
 2. **盲目把堆从 `30GB` 扩到 `36GB`**：压缩指针突然失效，所有引用体积翻倍，结果不仅能存的对象少了，GC 扫描耗时反而变长。**大内存服务要么卡在 `31GB` 以内跑单个 Pod，要么水平拆成两个 `16GB` 的 Pod，或者用上真正大堆低延迟的 ZGC（见下一篇）。**
 3. **堆外直接内存漏掉监控**：Netty / 文件传输 / gRPC 大量使用 `DirectByteBuffer`，Prometheus 只盯 `heap_used` 觉得一切太平，直到容器突然 `OOMKilled`！排查时务必同时监控 `jvm_buffer_memory_used_bytes`（配合 `-XX:MaxDirectMemorySize` 上限）和容器总 RSS。
 4. **把 `String.intern()` 当神药往常量池里猛塞随机 UUID**：如果用随机业务 ID 调用 `intern()`，StringTable（哈希表）会剧烈扩张引发哈希退化和 GC 停顿；只对有限、高重复的枚举类字符串使用 `intern()`。
-
----
 
 ## 7. 常见追问
 

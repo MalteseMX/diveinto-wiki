@@ -42,8 +42,6 @@ description: 从“提工单等运维 3 天”进化到“自助式内部开发�
 
 </DiagramSlot>
 
----
-
 ## 1. IaC 与配置管理黄金三角：`Terraform` vs `Pulumi` vs `Ansible`
 
 在 [Terraform + Helm + ArgoCD](/07-cloud-native/ecosystem/03-terraform-helm-argocd) 里我们已经深剖了声明式 `Terraform`（及开源分支 `OpenTofu`）。但在真实工程中，你一定会反复被面试官问到另外两位老朋友：**`Pulumi`** 和 **`Ansible`**。
@@ -111,8 +109,6 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 | **运行连接方式** | 调云厂商 OpenAPI | 调云厂商 OpenAPI | 无代理 **SSH / WinRM** |
 | **优势与适合团队** | 生态绝对霸主、静态可读易审 | 复杂抽象、原生单测、全栈/研发友好 | 物理机、GPU 集群、传统 VM、应急批量运维 |
 
----
-
 ## 2. 内部开发者平台（IDP）双子星：`Crossplane` 与 `Backstage`
 
 理解了造资源的工具，我们来看看一线大厂（如 Spotify、Upbound、Netflix、字节/阿里内部平台）是怎么把这套能力包装成“研发自助产品”的！核心双子星就是 **`Crossplane`** 和 **`Backstage`**。
@@ -170,8 +166,6 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 - **关键流向与高亮**：右下角黄色清醒提示：「**Lv3 反吹捧提醒**：Backstage 是一个高度定制化的 **Node/React 平台框架**，维护好它通常需要至少 **1~3 名专职平台工程师**！20 人以下小团队千万别为了赶时髦强上 Backstage！」
 
 </DiagramSlot>
-
----
 
 ## 3. 现代全栈 BaaS 与 Serverless 平台选型：`Vercel` vs `Supabase` vs `Firebase`
 
@@ -233,8 +227,6 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 
 </DiagramSlot>
 
----
-
 ## 4. 生产环境高频踩坑与排障实战清单
 
 1. **Supabase / Firebase 上线一周被白帽发邮件告知“能读到全站用户表”？**
@@ -258,8 +250,6 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 | **6~30 人成长期全栈团队** | 单体/少量容器跑托管 ECS/Fly.io/简洁 K8s + 托管 PG/Redis | `Terraform` / `OpenTofu`（核心网络与库） + 少量 `Ansible` | 暂不上 Backstage；用标准化 Git 模板仓库即可 | 手工点控制台造成漂移、没做 CI/CD 自动化与备份 |
 | **30~150 人多服务高速扩张** | 托管 K8s（EKS/GKE/ACK）+ `Helm` + `ArgoCD` + 统一可观测 | `Terraform`（或研发偏重用 `Pulumi`）管地基 + `Ansible` 管裸机 | **试点引入 `Crossplane`** 标准化 RDS/S3 申请模板 | 环境不一致、数据库变更锁表、云账单膨胀（引入 FinOps） |
 | **150 人以上多业务线大厂** | 多集群 K8s + 服务网格 + GitOps 闭环 + 多云灾备 | `Terraform`（根地基）+ `Crossplane`（业务自助）+ `Ansible` | **配置 2~3 名专职平台工程师建设 `Backstage` + 黄金路径** | 平台沦为没人用的“面子工程”、过度抽象反拖慢研发 |
-
----
 
 ## 5. 常见追问
 

@@ -56,8 +56,6 @@ public void autoRenewVip() {
 
 </DiagramSlot>
 
----
-
 ## 1. 第一步直觉推演：从 Redis 锁到 `Quartz` 悲观锁为什么会撞墙？
 
 面对多副本重复执行，90% 的工程师第一秒想到的直觉方案是：**“加个分布式锁不就完了吗！凌晨 2 点 4 台 Pod 同时去 Redis `SETNX lock:renew 1 EX 60`，抢到锁的那台干活，没抢到的直接 `return`！”**
@@ -93,8 +91,6 @@ SELECT * FROM QRTZ_LOCKS WHERE SCHED_NAME = 'MyScheduler' AND LOCK_NAME = 'TRIGG
 - **关键流向与高亮**：右下角标出核心突破方向：“**如何破局？把「调度大脑」和「业务肌肉」物理拆开！→ XXL-JOB！**”
 
 </DiagramSlot>
-
----
 
 ## 2. 现代核心原理深度解剖
 
@@ -234,16 +230,12 @@ XXL-JOB 虽香，但在架构实战视野里它有 **3 个诚实短板**：① �
 
 </DiagramSlot>
 
----
-
 ## 3. 生产环境高频踩坑与排障实战
 
 1. **任务超时假死（线程永远杀不死！）**：在 XXL-JOB 后台配了 `executorTimeout = 30s`，以为 30 秒后卡死的任务就自动滚蛋了？大错特错！Java 的 `Future.cancel(true)` 本质上**只是给线程发了一个中断标志位（`Thread.interrupt()`）**！如果你的代码卡在没有配超时的裸 `HttpURLConnection`、死循环 `while(true)` 或阻塞在不可中断 I/O 上，**这个线程会一直变成僵尸占死线程池！** **防坑铁律**：所有下游 HTTP / MySQL / Redis 调用必须显式设连接/读超时；长循环体里主动检查 `if (Thread.currentThread().isInterrupted()) return;` 优雅退出！
 2. **重触发 / 切主 / 时钟偏移引发的重复扣费**：Admin 集群两台机器没开 **NTP 时钟同步**差了 3 秒、或者 Admin 触发 `/run` 时网络抖动超时触发了 `FAILOVER` 重试（其实第一台机器早就开始跑了！）——任务立刻双倍执行！**防坑铁律**：**永远别指望调度器给你 100% “恰好一次（Exactly-Once）”！** 调度器只承诺“至少一次”，**业务层必须靠唯一幂等键（如 `UNIQUE KEY(biz_date, user_id, task_type)`）锁死防重复底线！**
 3. **K8s 滚发布直接腰斩运行中的批处理**：凌晨 02:15 业务发版，K8s 直接发 `SIGTERM` 后 30 秒强杀 `SIGKILL`——正在扣款的批处理半途夭折，状态停在半空中！**防坑铁律**：重要定时任务尽量避开高峰发版窗口；Executor 配好优雅停机（`preStop` + 等待正在执行批次到达安全检查点 + 断点游标持久化进 DB，下次启动续跑！）。
 4. **单机串行队列无上限堆积爆 OOM**：每 5 秒触发一次的任务，某天下游变慢要跑 20 秒，配了 `SERIAL_EXECUTION`（单机串行）→ 一小时攒了几百个任务对象全塞在执行器内存队列里，最终 OOM 崩溃！**防坑铁律**：高频轻量轮询/刷新任务优先用 **`DISCARD_LATER`（丢弃后续）**，并配任务执行耗时 P99 告警（耗时超过调度周期 80% 立即报警！）。
-
----
 
 ## 4. 终极辨析：分布式定时任务 vs Temporal vs Airflow / DolphinScheduler
 
@@ -275,8 +267,6 @@ XXL-JOB 虽香，但在架构实战视野里它有 **3 个诚实短板**：① �
 - **关键流向与高亮**：画 3 个醒目红叉“常见错用”警示：① “别用 Cron 每秒 `SELECT` 扫未支付订单！” ② “别用 XXL-JOB + 10 张状态表手搓多步审批流！” ③ “别让 Temporal 直接塞几 GB 离线 Parquet 文件！”
 
 </DiagramSlot>
-
----
 
 ## 5. 常见追问
 

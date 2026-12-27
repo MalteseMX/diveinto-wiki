@@ -42,8 +42,6 @@ Java 团队换了一个更聪明的思路：**别直接翻译给硬件看，先�
 
 > **本质心法**：当你后面在 [JVM 运行时内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout) 看到“类加载、字节码、堆与栈”时，全都发生在这颗 `JVM` 内核里。
 
----
-
 ## 1. 第一步：8 种基本类型 vs 引用类型——变量在内存里到底装了什么？
 
 假设你要给一个电商系统存“商品价格、库存数量、是否上架、用户姓名”。如果把数字 `100` 也打包成一个沉重的 Java 对象塞进堆内存，光对象头就要多花 12~16 字节，算一千万次加法还得不停找地址、做垃圾回收，性能会慢得没法看。
@@ -92,8 +90,6 @@ Java 团队换了一个更聪明的思路：**别直接翻译给硬件看，先�
 
 </DiagramSlot>
 
----
-
 ## 2. 包装类、自动装箱/拆箱与 `IntegerCache (-128 ~ 127)`
 
 ### 2.1 为什么基本类型不够用，非要搞出 `Integer`、`Long` 等包装类？
@@ -136,8 +132,6 @@ public static Integer valueOf(int i) {
    - 更阴险的是**三目运算符**：`boolean flag = true; Integer maybeNull = null; Integer r = flag ? maybeNull : 0;` ——明明接收变量也是 `Integer`，但右边两个分支一个是 `Integer`、一个是基本类型 `int`（`0`），按 Java 语言规范，两边必须统一对齐成 `int`，于是编译器悄悄把 `maybeNull` 拆箱成 `int`，再装箱回 `Integer`！哪怕你直觉上觉得“左边是 `Integer`，不该拆箱”，线上照样炸出 `NullPointerException`！
 2. **循环里无意装箱**：如果写 `Long sum = 0L; for (int i = 0; i < 10_000_000; i++) sum += i;`，每一次 `sum += i` 都会先拆箱相加再 `new` 一个新的 `Long` 对象，平白制造一千万个垃圾对象拖慢 GC！累加变量务必用基本类型 `long sum = 0L;`。
 
----
-
 ## 3. `==` vs `equals()` 与 `hashCode()` 的生死契约
 
 ### 3.1 `==` 和 `equals()` 到底各自在比什么？
@@ -169,8 +163,6 @@ public static Integer valueOf(int i) {
 - **关键流向与高亮**：底部醒目列出两条铁律：① **若 `a.equals(b)` 为 `true`，则 `a.hashCode() == b.hashCode()` 必须恒成立**；② **反之不要求**（两个不同对象哈希值相同叫“哈希碰撞”，允许落同桶后用 `equals` 区分）。
 
 </DiagramSlot>
-
----
 
 ## 4. 终结最大谣言：为什么 Java 永远只有“值传递（Pass-by-Value）”？
 
@@ -206,8 +198,6 @@ public static Integer valueOf(int i) {
 - **浅拷贝**（例如默认的 `Object.clone()` 或直接拷贝字段引用）：给新对象造了一个外壳，但里面的引用字段（比如 `List<String> items`）**只抄了一份门牌号**！两个订单快照其实共用同一个 `items` 列表，外部往原列表里 `add("鼠标")`，新对象里的商品列表也跟着被污染！
 - **深拷贝**：连同内部引用的子对象也**重新造一份独立副本**（例如用防御性拷贝 `List.copyOf(items)`、复制构造器，或者 JSON/专用映射器拷贝）。
 - **高频彩蛋**：很多人以为 JDK 16+ 的 `record` 就绝对不可变了——**错！** `record` 只是帮字段加了 `final`（不准换纸条），如果字段类型是可变的 `ArrayList`，外部照样能往那个列表里塞元素篡改数据！**必须在 `record` 的紧凑构造器里写 `items = List.copyOf(items);` 才能真正实现深层不可变。**
-
----
 
 ## 5. 亲手跑一遍！JDK 25 实跑实验（`JavaBasicsLab.java`）
 
@@ -258,8 +248,6 @@ safe.items    = [键盘]
 - **第 5 段**：`BadKey` 明明 `equals` 为 `true`，但两个对象的 `hashCode` 一个是 `1943105171`、一个是 `1704856573`，放进 `HashSet` 后不仅没去重（`size=2`），再用等值新对象去查还直接返回 `false`！
 - **第 6 段**：普通 `record OrderSnapshot` 的 `items` 被外部偷偷塞进了 `"鼠标(被外部偷偷篡改)"`，而加了 `items = List.copyOf(items)` 紧凑构造器的 `SafeOrderSnapshot` 稳如磐石。
 
----
-
 ## 6. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 6.1 线上高频事故清单
@@ -275,8 +263,6 @@ safe.items    = [键盘]
   - **热点计算循环内部、大数组与明确的必填非空值**：优先用**基本类型**（`int` / `long`），彻底省掉对象头内存开销、缓存未命中和 GC 压力（例如一亿个 `int` 占 400 MB；一亿个 `Integer` 对象至少膨胀 4 倍以上！）。
 - **深拷贝方案选型**：别再迷信 Java 原生 `Cloneable`（设计缺陷多、返回 `Object`、强转啰嗦、默认浅拷贝）或缓慢的原生反序列化深拷贝。生产里**手写复制构造器 / `record` + `List.copyOf` / 编译期生成代码工具（如 MapStruct）** 既类型安全又快如手写赋值。
 - **往深处走**：弄清对象在堆里怎么存值之后，如果你想看看一个 `new User()` 的对象头 Mark Word 到底占几个字节、开启压缩指针怎么省内存，可以接着看 [字符串深度入门](/02-backend/java/02-strings-and-compact-strings)，再顺着路线走进 [JVM 内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout)。
-
----
 
 ## 7. 常见追问
 

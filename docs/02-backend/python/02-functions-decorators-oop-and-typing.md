@@ -24,8 +24,6 @@ description: 从按共享对象传递、LEGB 闭包延迟绑定大坑出发，�
 
 一句话先记住本章心法：**函数、类、模块在 Python 里全都是“一等公民对象”——能当参数传、能当返回值吐、能挂属性；看透了这一点，闭包、装饰器、回调和描述符就全都是同一个积木的不同拼法！**
 
----
-
 ## 1. 参数传递、签名约束与闭包 `LEGB` 大坑
 
 ### 1.1 别再吵“值传递还是引用传递”：Python 是按共享对象传递
@@ -70,8 +68,6 @@ description: 从按共享对象传递、LEGB 闭包延迟绑定大坑出发，�
 
 </DiagramSlot>
 
----
-
 ## 2. 迭代器协议与生成器 `yield`：把内存压到 216 字节
 
 ### 2.1 如果没有生成器，读 1000 万行日志会发生什么？
@@ -100,8 +96,6 @@ Python 用**迭代器协议**优雅地破局：只要一个对象实现了 `__it
 </DiagramSlot>
 
 > **进阶连接**：顺着这条线索往下走，你在读 [asyncio 异步事件循环底层原理](/02-backend/python/06-asyncio-and-fastapi) 时会瞬间顿悟——所谓异步协程，本质上就是把“等数据”换成了“等网络 I/O”，让单线程在 `await` 处暂停栈帧、切去服务别的请求！
-
----
 
 ## 3. 装饰器（Decorator）与 `with` 上下文管理器
 
@@ -141,8 +135,6 @@ flaky_rpc = retry(max_attempts=3)(flaky_rpc)
 - **`except`** 分支捕获异常执行 `ROLLBACK`，再 `raise` 原样抛出！
 
 > **对比 Go 与 Java**：Python 的 `with`、Java 的 `try-with-resources`、Go 的 `defer`，解决的其实是同一个工程母题：**确定性资源释放**（锁、数据库连接、文件句柄、临时目录）。区别在于 `with` 是**词法块级**立刻释放，而 Go 的 `defer` 是**函数级**释放（详见 [Go 错误处理与 `defer` 陷阱](/02-backend/go/02-errors-defer-and-panic-recover)）。
-
----
 
 ## 4. 面向对象深解与现代 `typing` 工程契约
 
@@ -199,8 +191,6 @@ Python 用 **`C3 线性化算法`** 为每个类算出一张唯一、无重复�
 - **核心认知铁律**：Python 的类型注解（`def add(a: int, b: int) -> int:`）**默认只在开发期给 IDE / `mypy` / `pyright` 做静态检查，运行期解释器根本不强检！** 实跑 `add("foo", "bar")` 照样欢快地吐出 `"foobar"`！（想要运行期真校验外部 JSON，交给 `Pydantic v2`！）
 - **`Protocol`（结构化子类型 / 静态鸭子类型）**：类似于 Go 的隐式接口！只要某个类实现了 `def close(self) -> None:`，哪怕它根本没继承 `Closable`，类型检查器也认它满足 `Closable` 协议（加上 `@runtime_checkable` 还能支持 `isinstance()`）。这彻底摆脱了“为了传个测试桩非要继承一个庞大抽象基类”的笨重耦合并发。
 - **`@dataclass(frozen=True, slots=True)`**：告别手写枯燥的 `__init__`、`__repr__`、`__eq__` 模板代码！加上 `frozen=True` 自动变成不可变值对象（防误改，还可哈希当字典键），加上 `slots=True`（3.10+）再顺手把 `__dict__` 内存省掉！
-
----
 
 ## 5. 跟着我跑一遍：CPython 3.15 实跑验证全部核心机制
 
@@ -263,16 +253,12 @@ frozen dataclass 拦截修改: FrozenInstanceError: cannot assign to field 'amou
 2. 忘记 `@functools.wraps` 时 `foo_lost.__name__` 当场变成 `'wrapper'`，文档字符串直接蒸发成 `None`。
 3. 50,000 个仅含两个字段的坐标对象，加上 `__slots__` 后内存峰值从 **`6.11 MB` 降到 `4.20 MB`**，白省了近三分之一堆内存！
 
----
-
 ## 6. 选型权衡（Trade-off）与生产实战视角
 
 1. **生成器不是万能的**：生成器**只能单次消费**（遍历完就空了，再 `for` 一遍什么都没有），而且不能 `len(gen)` 或 `gen[5]` 随机下标访问。如果你要多次遍历或反复按索引查小数据，老老实实转 `list`；只有大文件流、分页拉取、AI 流式输出（SSE）场景才全力上生成器！
 2. **装饰器叠太多会变“调试噩梦”**：叠 5 层装饰器会让调用栈像俄罗斯套娃一样长，而且如果忘记控制重试策略（比如对**非幂等**的扣款接口乱加 `@retry`），一次网络抖动就会给用户扣 3 次款！**铁律：重试装饰器只许加在幂等读请求或带幂等键的写操作上，并配合指数退避 + 随机抖动（Jitter）。**
 3. **`__slots__` 的工程代价**：用了 `__slots__` 的类默认不支持弱引用（除非显式把 `'__weakref__'` 写进槽位），也不能靠 `setattr` 动态挂载 mock 属性；所以它适合高频小数据对象（DTO、AST 节点、坐标），**不适合**强依赖动态扩展的业务实体或老旧测试框架对象。
 4. **下一站衔接**：语法和面向对象武器齐备后，进入现代工程实践 [uv、pytest 与 SQLAlchemy 2.0 异步 ORM](/02-backend/python/03-uv-pytest-and-sqlalchemy)，把单文件脚本真正升级为一线大厂标准工程！
-
----
 
 ## 7. 常见追问
 

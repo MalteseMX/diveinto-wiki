@@ -31,8 +31,6 @@ WHERE lat BETWEEN 31.20 AND 31.26
 
 **核心结论**：**LBS 实时派单的灵魂在于两件事——① 用“空间填充曲线/网格编码（GeoHash / S2 / H3）”把二维地球压扁成一维索引 Key；② 把“高频易逝的实时位置（内存 Redis/专用索引）”与“低频必须持久的订单与历史轨迹（Kafka → ClickHouse/S3）”彻底冷热分离！**
 
----
-
 ## 1. 空间索引三代演进：GeoHash → Google S2 → Uber H3
 
 ### 1.1 `GeoHash`：交错二进制把二维经纬度“编成辫子”
@@ -98,8 +96,6 @@ GEOSEARCH drivers:shanghai FROMLONLAT 121.4737 31.2304 BYRADIUS 3 km ASC COUNT 2
 
 </DiagramSlot>
 
----
-
 ## 2. 完整实时派单系统架构（25 万 GPS 上报/秒 + 并发不双派）
 
 先算清数字量级（沿用 [系统设计万能推演法](/10-system-design/01-system-design-framework)）：
@@ -142,8 +138,6 @@ GEOSEARCH drivers:shanghai FROMLONLAT 121.4737 31.2304 BYRADIUS 3 km ASC COUNT 2
          ├── 司机点击接单（CAS: UPDATE orders SET driver_id=d1, status='ACCEPTED' WHERE id=? AND status='PENDING_DISPATCH'）──► 成功！
          └── 拒单 / 15s 超时未响应 ──► 释放锁，拉入本单黑名单，顺延司机2；若 3 人全拒则扩大 k-ring 半径重派
 ```
-
----
 
 ## 3. 生产高频踩坑与面试连环追问
 

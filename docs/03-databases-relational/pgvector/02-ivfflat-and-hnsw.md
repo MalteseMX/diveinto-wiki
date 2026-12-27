@@ -23,8 +23,6 @@ description: 深度拆解 pgvector 的 TOAST 存储开销与 halfvec/二值量�
 
 一句话记住本篇本质心法：**ANN 索引的全部秘密，都是通过提前构建“粗粒度空间路标”，帮你在查询时安全地跳过 99% 绝不可能相关的遥远角落。**
 
----
-
 ## 1. 先抠存储底座：`pgvector` 的 TOAST 陷阱与量化压缩魔法
 
 很多人只盯着 IVFFlat 和 HNSW 算法，却忽略了 **`pgvector` 底层怎么把一根浮点数组塞进 PostgreSQL 8KB 数据页**——这里藏着一个巨大的免费加速红利和一个省 90% 账单的核武器！
@@ -95,8 +93,6 @@ LIMIT 10;
 
 > **清醒边界提示**：二值量化（BQ）不是对所有模型都无敌！它在**高维（≥ 1024 维）、各维度近似零均值对称分布**的模型（如 OpenAI `text-embedding-3`、Cohere）上表现封神；但在低维（如 128~384 维）模型或严重偏置的向量上，直接丢掉 31 位尾数会导致初筛丢太多召回，必须加大 `LIMIT 200 → 500` 重排窗口或回归 `halfvec`！
 
----
-
 ## 2. 索引流派一：IVFFlat（聚类倒排桶）深度剖析
 
 **IVFFlat** 全称 **Inverted File with Flat Compression**（带平铺向量的倒排文件）。
@@ -145,8 +141,6 @@ COMMIT;
 3. 相同召回率（比如 Recall@10 = 97%）下，**查询速度远不如 HNSW**。
 
 那为什么今天还有人用它？**就图它两个优点：构建速度比 HNSW 快好几倍、内存占用小得多！**（如果你是在一个离线任务里每天全量重算一次几百万条向量，预算吃紧且延迟容忍 30ms，IVFFlat 依然能打。）
-
----
 
 ## 3. 索引流派二：HNSW（分层导航小世界图）深度剖析
 
@@ -230,8 +224,6 @@ COMMIT;
      *(注意：`CONCURRENTLY` 虽然不阻塞业务读写，但比普通建索引略慢，且如果建索引期间失败可能留下一个无效 `INVALID` 索引需要手动删掉重来。)*
 3. **海量 `DELETE / UPDATE` 的轻微图退化与 `VACUUM` 维护**：和 PG 普通索引一样，删掉向量行后节点只是先标记死掉，靠 `VACUUM` 真正剔除并懒修复周边边连接；如果一张表天天删一半插一半，图连通质量会缓慢变差，偶尔需要用 `REINDEX INDEX CONCURRENTLY` 翻新一次。
 
----
-
 ## 4. 全维度大横评：IVFFlat vs HNSW vs HNSW+BQ vs DiskANN
 
 当你手头的数据量从 10 万 → 100 万 → 1000 万 → 1 亿一路狂飙时，单靠原生 `float32` HNSW 终究会被昂贵的云内存账单劝退。此时社区还长出了基于微软 **DiskANN（Vamana 图算法 + SSD 优化）** 的明星开源扩展 **`pgvectorscale`（StreamingDiskANN）**——把图结构优雅放在高速 **NVMe SSD** 上，内存里只留压缩量化（SBQ，统计二值量化）摘要，让你用**十倍更便宜的磁盘成本扛住 5000 万级向量！**
@@ -280,16 +272,12 @@ COMMIT;
 
 </DiagramSlot>
 
----
-
 ## 5. 生产环境高频踩坑与排障 checklist
 
 1. **检查索引有没有“假装存在但没被走”**：跑 `EXPLAIN (ANALYZE, BUFFERS)`！如果看到 `Seq Scan` 而不是 `Index Scan using idx_...`，按顺序排查：① SQL 操作符（`` `<=>` `` / `` `<->` `` / `` `<#>` `` / `` `<~>` ``）和索引 `ops` 类没对上；② 忘了写 `ORDER BY ... LIMIT k`（没有 `LIMIT` 优化器觉得全表更划算！）；③ 表行数太少（几百行 PG 直接全表更快）；④ **`WHERE` 标量过滤太狠导致 PG 决定放弃向量索引**（下一篇重头戏！）。
 2. **注意 `LIMIT` 过小 & `ef_search` 不够导致的“结果条数不够”**：尤其是带 `WHERE` 过滤条件时，默认 `hnsw.ef_search = 40` 可能搜了一圈符合条件的只有 3 条！**别再干等了，下一篇专门把 `pgvector 0.8+` 的 `Iterative Index Scans` 给你讲透！**
 3. **监控 HNSW 索引是不是已经掉出内存**：用 `EXPLAIN (ANALYZE, BUFFERS)` 看 `Buffers: shared hit=... read=...`！如果 `read`（磁盘读）占比飙升，说明内存不够装下活跃索引图，查询 P99 马上起飞——立刻优先评估把 `vector` 迁成 **`halfvec`** 或上 **二值量化重排**，比傻买翻倍内存机划算得多！
 4. **给 `pgvector` 开启多核并行建索引前确认版本**：`pgvector 0.8+` 原生支持并行构建 HNSW 索引，构建速度直接飙升数倍，但前提是 `max_parallel_maintenance_workers` 和 `maintenance_work_mem` 同步调大（千万别忘 `maintenance_work_mem` 是整个建图过程核心护城河！）。
-
----
 
 ## 6. 常见追问
 

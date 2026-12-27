@@ -23,8 +23,6 @@ description: 深入解剖 PostgreSQL 独特的“原地追加新版本”MVCC �
 
 一句话记住本篇本质心法：**PostgreSQL 用“不擦旧字、只贴标签”换来了回滚零成本（O(1)）与历史读取零额外搬运，但它把所有的“擦黑板债务”都欠给了未来的清理工——`VACUUM`。一旦清理工跟不上写字速度，表膨胀和事务 ID 回绕两座火山就会依次喷发。**
 
----
-
 ## 1. 钻进物理行头：PG 怎么用 4 个隐藏列演完 MVCC 全剧？
 
 在 PG 里，哪怕你的表只有 1 个 `id` 列，PG 也会默默在每一行数据（Tuple）的头部塞进一套约 **23 字节（对齐后通常 24 字节）** 的隐藏档案袋。
@@ -83,8 +81,6 @@ ROLLBACK;
 顺便提一句极少有人注意到的“隐藏字段作用”：**`cmin / cmax`（Command ID）是干嘛的？**
 假设你在**同一个事务**里先执行 `INSERT INTO t VALUES (1);`（命令序号 0），再执行 `UPDATE t SET ...`（命令序号 1），中间如果打开了一个游标（Cursor）或写了一个触发器，PG 需要精准区分“这一行到底是**当前这条 SQL 之前**写的，还是**当前这条 SQL 自己刚刚**写出来的（防止 `INSERT INTO t SELECT * FROM t` 无限自己复制自己！）”。这就是 `cmin/cmax` 的存在意义。
 
----
-
 ## 2. 可见性判断：事务怎么知道眼前的 Tuple 该不该看见？
 
 当你的事务开启、开始扫描表时，PG 会从共享内存的 `ProcArray` 里拍一张极轻的“合照”，叫做 **Snapshot（事务快照）**。它只有三个核心要素：
@@ -113,8 +109,6 @@ ROLLBACK;
 
 看一眼 `Hint Bits` 这个冷知识——**它解释了一个线上超级诡异的现象**：
 刚用 `COPY` 批量灌进 1000 万行数据后，业务还没做任何写入，第一次跑全表 `SELECT`，居然监控里冒出了一波猛烈的 **磁盘写 IOPS**！原因就是 `SELECT` 顺手帮每行刚提交的 Tuple 查了 `CLOG`，然后把“它真的已提交”这个结论打在了行头的 `Hint Bits` 缓存上，导致数据页变脏被刷盘了！好在这只是一次性开销（或者批量灌数后顺手跑一把 `VACUUM` 就能一次性打好 Hint Bits + 建好 VM）。
-
----
 
 ## 3. 代价一：表膨胀（Table Bloat）与 `VACUUM` 家族生死抉择
 
@@ -150,8 +144,6 @@ ROLLBACK;
 - **VM（Visibility Map，可见性映射）**：用 2 个 bit 记下每个页的两个超能力状态：① **`all-visible`（全员可见）**，直接解锁 `Index-Only Scan` 免回堆表；② **`all-frozen`（全员已冻结）**，下次防事务回绕时直接跳过这页，极大减轻 I/O！
 
 > **一个极易被坑的 `VACUUM` 盲区**：如果某个表 `n_dead_tup` 很高、你手动跑完 `VACUUM` 却发现死元组纹丝不动（`VERBOSE` 里打印 `dead row versions cannot be removed yet`），**99% 是有人在外面拉住了全局“最老可见水平线（`xmin` horizon）”！** 后面第 5 节我们会列全 4 大幕后黑手。
-
----
 
 ## 4. 代价二：吓哭无数资深 DBA 的「32 位事务 ID 回绕灾难」
 
@@ -197,8 +189,6 @@ ROLLBACK;
 
 > **顺手点出 进阶实战加分暗雷：MultiXact ID（`mxid`）也会回绕！**
 > 当多个事务同时对同一行加共享锁（例如并发插子表触发外键 `FOR KEY SHARE` 锁）时，一个 4 字节的 `t_xmax` 放不下多个事务 ID，PG 会创建一个 **MultiXact ID（多事务组号）** 放进去——它也是 32 位整数，同样面临回绕风险（`autovacuum_multixact_freeze_max_age`）！高并发外键场景一定要一并监控 `mxid_age(datminmxid)`！
-
----
 
 ## 5. Autovacuum 调优实战与“四大拦路虎”排障
 
@@ -289,8 +279,6 @@ LIMIT 10;
 ```
 
 *(补充：如果想看最精确的真实磁盘表膨胀比例，线上可装官方扩展 `pgstattuple`，调用 `pgstattuple_approx('表名')` 低开销估算 `dead_tuple_percent` 和 `free_percent`。)*
-
----
 
 ## 6. 常见追问
 

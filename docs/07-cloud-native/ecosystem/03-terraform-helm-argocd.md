@@ -27,8 +27,6 @@ description: 彻底终结“运维半夜手工点云控制台 + 几百份 YAML �
 
 这套理念拆成三个无缝接力的王牌武器：**`Terraform` 造地基（云资源） → `Helm` 打标准包裹（K8s 应用模板） → `ArgoCD` 做忠实管家（GitOps 持续对齐发布）**。
 
----
-
 ## 1. 地基大师 `Terraform`：把云厂商变成可复审的代码（IaC）
 
 ### 1.1 为什么写 Shell 脚本（命令式）不行，必须用声明式 HCL？
@@ -107,8 +105,6 @@ Terraform 之所以能通吃 AWS、阿里云、腾讯云、Cloudflare DNS、GitH
 **如果有人半夜偷偷登录云控制台改了安全组怎么办？这就是著名的“配置漂移（Drift）”！** 下次有人执行 `terraform plan`（或定时巡检任务每天早上跑一次 Drift Detection），Terraform 会一眼揪出：“线上安全组多了一条神秘的 `0.0.0.0/0:3306` 规则，不在 HCL 里！” 团队立刻就能拍板：**要么把它回滚删掉，要么如果是合法紧急变更，就补写回 HCL 代码（或用 `terraform import` 纳管存量手工资源）**，永远保持代码与现实完全一致！
 
 *(Lv3 实战避坑：千万别把全公司 500 个云资源全塞进**同一个巨大的 `tfstate` 文件**里！每次 `plan` 都要刷几百个 API 慢到吐血，而且改一个小 DNS 记录万一写错可能影响核心 VPC（**爆炸半径 Blast Radius 太大**）。大厂标配是按“环境 × 变更频率”拆成多个独立 State：`01-network/`（几乎不动）、`02-database/`（极高保护）、`03-k8s-cluster/`（中频），各司其职互不误伤！)*
-
----
 
 ## 2. K8s 打包专家 `Helm`：终结 900 份 YAML 的复制粘贴地狱
 
@@ -190,8 +186,6 @@ helm upgrade --install order-svc ./charts/web-service \
    - **`Helm`**（模板引擎派）：强在**打包分发、复用第三方中间件、版本历史、复杂条件循环逻辑**（装 Postgres/Redis/APISIX/Prometheus 几乎 100% 用 Helm）。
    - **`Kustomize`**（补丁覆盖派，已内置于 `kubectl apply -k`）：不用写令人眼花的 <code v-pre>{{ ... }}</code> Go 模板语法，全是纯合法 YAML，通过 `base/` + `overlays/prod/patch.yaml` 做轻量微调。**大厂最成熟的做法往往是两者联手**：底层引用标准 Helm Chart，再用少量 Kustomize Overlay（或 ArgoCD 原生支持）做环境级微调。
 
----
-
 ## 3. GitOps 终极形态 `ArgoCD`：从“CI 暴力推”进化到“集群自己拉”
 
 现在我们用 Terraform 建好了云地基，用 Helm 把所有微服务整理成了优雅的包裹。只差最后一步：**怎么把这些包裹安全、持续、不漂移地部署进 K8s 集群？**
@@ -270,8 +264,6 @@ spec:
       - CreateNamespace=true
 ```
 
----
-
 ## 4. 全景大串联：从 `git push` 到云端自动收敛的终极流水线
 
 学到这，最容易把零基础读者绕晕的就是“Terraform、Helm、ArgoCD 到底谁先谁后、谁管谁？”——看懂下面这张**大厂真实生产全景闭环图**，你整个云原生知识体系就瞬间彻底通透了：
@@ -296,8 +288,6 @@ spec:
 </DiagramSlot>
 
 *(Lv3 补充彩蛋：如果你听说过 **`Crossplane`**，它甚至能让你在 K8s 里用 ArgoCD 像管 Pod 一样通过 CRD 管理云上 RDS/S3——但在当下绝大多数企业里，**“Terraform 管底层云基建 + Helm/ArgoCD 管集群内应用”** 依然是最稳定、边界最清晰、人才最充足的黄金组合！)*
-
----
 
 ## 5. 生产环境高频踩坑与排障实战
 
@@ -357,8 +347,6 @@ spec:
 - **关键流向与高亮**：四列底部用一条贯穿箭标总结：「一切变更归于 Git，PR 审查即变更审批，回滚即 `git revert`！」
 
 </DiagramSlot>
-
----
 
 ## 6. 常见追问
 

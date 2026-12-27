@@ -32,8 +32,6 @@ SELECT title FROM docs WHERE content LIKE '%出差带出门不用天天找插座
 
 一句话记住这一章的本质心法：**Embedding 向量就是给世间万物（一句话、一张图、一段音频）分配一个“语义世界里的 GPS 经纬度坐标”——意思越接近的东西，坐标就挨得越近。于是“懂意思”，就被降维成了计算机最擅长的“算两点之间的距离”。**
 
----
-
 ## 1. 第一步直觉方案与它的致命缺陷：从 One-Hot 到 Embedding
 
 假如你是地球上第一个想把“词的意思”教给电脑的工程师，你会怎么编码？
@@ -88,8 +86,6 @@ CREATE TABLE knowledge_chunks (
     embedding vector(1536) NOT NULL   -- 1536 个 float32 浮点数构成的定长向量！
 );
 ```
-
----
 
 ## 2. 三大相似度度量几何直觉：L2、余弦与负内积
 
@@ -165,8 +161,6 @@ LIMIT 5;
 > - 用 `` `<#>` `` → 索引建 `vector_ip_ops`
 > 一旦建了 `vector_cosine_ops` 却在 SQL 里写 `ORDER BY embedding <-> $1`，PG 会**悄悄放弃索引退化成全表暴力扫描**，线上延迟直接炸成几秒钟！
 
----
-
 ## 3. 算清一笔硬核账：为什么 100 万条向量不能暴力扫描（Exact KNN）？
 
 在项目 Demo 期，表里只有 5,000 条文档片段，你不建任何索引，直接 `SELECT ... ORDER BY embedding <=> $1 LIMIT 5`，可能 **15 毫秒**就精准返回了！而且是 **100% 精确的最近邻（Exact KNN，Exact K-Nearest Neighbors）**。
@@ -225,8 +219,6 @@ LIMIT 5;
 
 </DiagramSlot>
 
----
-
 ## 4. 生产环境高频踩坑与生产实战视角的 Embedding 铁律
 
 在急着学 HNSW 索引之前，先记住这四个**无数团队血泪踩过的“向量数据本身”的大坑**——因为 **Embedding 质量错了，索引建得再快也只是“飞速返回垃圾”！**
@@ -263,8 +255,6 @@ COMMIT;
 ```
 
 *(同时提醒：`vector` 列默认维度如果全库写死在 `vector(1536)`，就能防止意外插进 1024 维脏数据；未指定维度的 `vector` 列**不能**直接建 IVFFlat / HNSW 索引！)*
-
----
 
 ## 5. 常见追问
 

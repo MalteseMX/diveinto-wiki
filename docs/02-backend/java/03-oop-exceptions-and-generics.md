@@ -21,8 +21,6 @@ description: 用零基础直觉与 JDK 25 实跑实验打通 OOP 三大特性与
 
 **面向对象、异常体系与泛型**，就是 Java 用来把混乱的业务代码关进“安全契约笼子”里的三大基建。
 
----
-
 ## 1. 面向对象三大特性与方法分派真相
 
 ### 1.1 封装、继承、多态一句话直觉
@@ -75,8 +73,6 @@ description: 用零基础直觉与 JDK 25 实跑实验打通 OOP 三大特性与
 - **`static`**：属于“类”而不是某个对象实例，随类加载初始化（如工具方法、静态常量）。记住静态方法**不能被重写**（只有隐藏，按声明类型静态绑定）。
 - **非静态内部类隐形内存泄漏（线上高发！）**：你在 `OrderService` 里写了一个非静态内部类 `class Task implements Runnable {}` 或匿名内部类，并把它丢进了长生命周期的线程池/全局监听器列表。你以为它只拿了一个字符串，其实 **`javac` 偷偷往它构造器里塞了一个 `this$0` 指针，死死拽住了整个外部 `OrderService` 对象！** 只要任务没完，外部大对象永远无法被 GC 回收！**铁律：内部类能加 `static` 一律写成 `static class`（静态内部类不持有外部引用）！**
 
----
-
 ## 2. 异常体系：`finally` 吞异常陷阱与 `try-with-resources`
 
 ### 2.1 `Throwable` 家族树与受检 vs 非受检之争
@@ -111,8 +107,6 @@ description: 用零基础直觉与 JDK 25 实跑实验打通 OOP 三大特性与
 JDK 7 引入 **`try-with-resources`**（凡是实现 `AutoCloseable` 接口的资源都能用）：
 - 编译器自动生成隐藏的 `finally` 块，按声明的**逆序**关闭资源（先关 `Statement`，再关 `Connection`）；
 - 如果业务代码和 `close()` 同时抛异常，**主异常原封不动保留**，`close()` 抛出的副异常会被温柔地挂进主异常的 **`Suppressed`（被抑制异常）列表**，排查根因一清二楚！（马上在实跑实验里亲眼看！）
-
----
 
 ## 3. 泛型深度启蒙：类型擦除真相与 `PECS` 万能法则
 
@@ -180,8 +174,6 @@ Dog d = dogs.get(0);         // BOOM! 你从狗笼子里抓出了一只猫！
 
 </DiagramSlot>
 
----
-
 ## 4. 亲手跑一遍！JDK 25 实跑实验（`OopAndGenericsLab.java`）
 
 实验代码位于仓库 [`labs/java/basics/OopAndGenericsLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/OopAndGenericsLab.java)：
@@ -226,8 +218,6 @@ nums = [10, 20, 30]
 - 第 3 段清楚打印了打开顺序 `DB连接 → Statement`，关闭顺序自动反转成 **`Statement → DB连接`**；而且 `SQL 执行异常` 没有被两个 `close 失败` 覆盖掉，两个副异常整整齐齐躺在 `getSuppressed()` 里！
 - 第 4 段证明了**堆污染不是在 `raw.add(12345)` 那一行炸的，而是在 `strList.get(1)` 读取时才被编译器暗插的 `(String)` 强转炸出来**！这就是为什么线上看到 `ClassCastException` 往往要往回追溯真正塞错数据的源头。
 
----
-
 ## 5. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 5.1 线上高频事故清单
@@ -242,8 +232,6 @@ nums = [10, 20, 30]
 - **接口 vs 抽象类 + 组合**：现代 Java（尤其 Spring 微服务）推崇 **“面向接口编程 + 组合优先于继承 + 浅层继承（不超过 2~3 层）”**。复杂的行为差异用策略模式 + 接口实现表达，别动辄搭一座五层 `Base→Abstract→Common→Default→Biz` 的继承迷宫。
 - **Java 类型擦除 vs C# 具化泛型 vs Rust 单态化**：Java 换来了**极致二进制兼容与较小字节码体积**，代价是无法 `new T()`、基本类型泛型需装箱（好消息：Java 社区的 **Project Valhalla** 长期演进目标正是解决值类型与泛型的性能鸿沟）；而 Rust 在编译期给每个类型生成独立机器码（单态化），运行零开销但编译慢、体积大。
 - 学会 OOP/接口/异常/泛型之后，下一步进入 [反射、注解与现代 Java](/02-backend/java/04-reflection-annotations-and-modern-java)，看看 Spring、Jackson 这些框架怎么靠反射和注解在运行期操控这些类。
-
----
 
 ## 6. 常见追问
 

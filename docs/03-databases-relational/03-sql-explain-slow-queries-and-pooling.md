@@ -21,8 +21,6 @@ description: 告别只会背 B+ 树却看不懂执行计划：手把手逐列拆
 
 **核心结论**：**调优 SQL 从来不靠玄学瞎猜，只看数据库优化器交出来的那张“施工图纸（`EXPLAIN ANALYZE`）”；而连接池不是“越宽的高速路越好”，而是“刚好让 CPU 和磁盘保持满载不排长队的最窄收费站”。**
 
----
-
 ## 1. 手把手读懂 `EXPLAIN` 与 `EXPLAIN ANALYZE`
 
 记住一个关键区别：
@@ -82,8 +80,6 @@ Planning Time: 0.19 ms
 Execution Time: 1.91 ms
 ```
 
----
-
 ## 2. 线上最高频 10 大慢 SQL 改写前后对照表
 
 下面 10 条每一条都曾真实把大厂生产库 CPU 打满到 100%，建议直接收藏进 Code Review 清单：
@@ -100,8 +96,6 @@ Execution Time: 1.91 ms
 | **8** | `WHERE a = 1 AND b > 5 AND c = 3`（索引 `(a, b, c)`） | **范围查询截断**：`b > 5` 之后 `c` 不再全局有序，仅能靠索引下推过滤 `c` 不能直接定位。 | 范围列尽量放联合索引**最右边** → 建 **`(a, c, b)`**！ |
 | **9** | `SELECT COUNT(*) FROM orders WHERE status = 1`（千万行） | 高并发精确计数扫描大量索引页拖慢 CPU。 | 精准总量小表实时查；大表走异步缓存计数器 / ClickHouse 汇总 / 估值 `pg_class.reltuples` |
 | **10** | `SELECT *` 查出含 50KB `JSON/TEXT` 大字段的列表页 | 强行回表读大页 + 撑爆网络带宽与 `InnoDB Buffer Pool`！ | **显式列出列表页真要用的小列**，尽量命中覆盖索引，正文详情点开再查 |
-
----
 
 ## 3. 数据库连接池底层调优：`HikariCP` 与 `PgBouncer` 的暗坑
 
@@ -150,8 +144,6 @@ PostgreSQL 每新建一条真实后端连接都要 **`fork` 一个独立操作�
 - **`connectionTimeout`**：借不到连接时最多等多久（推荐 `3000ms` 快速失败，绝不让线程无限挂死！）。
 - **`maxLifetime / ConnMaxLifetime`**：连接最长寿命（推荐 **略小于数据库/云代理 `wait_timeout` 或负载均衡空闲超时**，如 25 分钟，避免复用到已被对端悄悄关闭的僵尸连接！）。
 - **`leakDetectionThreshold`（HikariCP 神器）**：比如设 `2000ms`，哪个开发在事务里调了外部 HTTP 忘了释放连接，日志立刻打印精准调用栈抓获真凶！
-
----
 
 ## 4. 常见追问
 

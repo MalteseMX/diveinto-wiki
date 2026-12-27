@@ -10,8 +10,6 @@ outline: [2, 3]
 > **编写原则**：所有模板均遵循**大厂白板手撕标准**——变量命名清晰、边界防溢出、无冗余依赖、可直接用于 LeetCode 提交与无提示盲写。
 > 
 
----
-
 ## 目录导航
 
 - [零、Java 刷题高频 API 与防坑速查](#零、java-刷题高频-api-与防坑速查)
@@ -30,8 +28,6 @@ outline: [2, 3]
 - [十三、高频工程数据结构手撕模板（LRU / Trie / O(1) 集合）](#十三、高频工程数据结构手撕模板-lru-trie-o-1-集合)
 - [十四、字符串、位运算与数学模板](#十四、字符串、位运算与数学模板)
 
----
-
 ## 零、Java 刷题高频 API 与防坑速查
 
 | 场景 | 推荐写法（面试规范） | 常见避坑点 |
@@ -45,8 +41,6 @@ outline: [2, 3]
 | **字符串拼接** | `StringBuilder sb = new StringBuilder();` | 循环内绝不要用 `s += ch`（`O(n^2)` 复杂度） |
 | **位运算优先级** | `(n & 1) == 0`、`mid = left + ((right - left) >> 1)` | 位运算（按位与 `&`、按位或、异或 `^`、移位 `<< >>`）优先级**低于 `==` 和 `+`**，务必加括号！ |
 | **常用极值** | `Integer.MAX_VALUE / 2`（防加法溢出） | DP 里 `INF + 1` 会溢成负数，初始化无穷大建议用 `0x3f3f3f3f` 或 `Integer.MAX_VALUE / 2` |
-
----
 
 ## 一、前缀和与差分模板
 
@@ -122,8 +116,6 @@ int[] applyRangeUpdates(int n, int[][] ops) {
 }
 ```
 
----
-
 ## 二、双指针模板
 
 ### 2.1 相向双指针：三数之和（含核心去重，LC 15）
@@ -181,8 +173,6 @@ private int expand(String s, int l, int r) {
     return r - l - 1;
 }
 ```
-
----
 
 ## 三、滑动窗口模板（三大框架）
 
@@ -264,8 +254,6 @@ private int atMostK(int[] nums, int k) {
     return ans;
 }
 ```
-
----
 
 ## 四、链表四大核心模板
 
@@ -389,8 +377,6 @@ private ListNode mergeTwoLists(ListNode l1, ListNode l2) {
 }
 ```
 
----
-
 ## 五、栈、单调栈与单调队列模板
 
 ### 5.1 单调栈（找右边第一个严格更大的元素，LC 739）
@@ -459,8 +445,6 @@ int[] maxSlidingWindow(int[] nums, int k) {
     return ans;
 }
 ```
-
----
 
 ## 六、堆与面试手撕三大排序模板
 
@@ -580,8 +564,6 @@ private void siftDown(int[] nums, int heapSize, int i) {
 }
 ```
 
----
-
 ## 七、二分查找与二分答案模板
 
 ### 7.1 万能红蓝染色闭区间 `lowerBound`（一套通吃所有边界，LC 34 / 35）
@@ -658,8 +640,6 @@ int binarySearchMaxAnswer(int low, int high) {
     return r;
 }
 ```
-
----
 
 ## 八、二叉树与 BST 模板
 
@@ -760,8 +740,6 @@ private boolean checkBST(TreeNode node, long low, long high) {
     return checkBST(node.left, low, node.val) && checkBST(node.right, node.val, high);
 }
 ```
-
----
 
 ## 九、网格图与通用图论模板
 
@@ -902,8 +880,6 @@ int[] dijkstra(int n, List<int[]>[] g, int start) {
 }
 ```
 
----
-
 ## 十、回溯算法三大模板
 
 ### 10.1 子集型回溯（含重复元素去重，LC 78 / 90）
@@ -981,8 +957,6 @@ private void dfsPerm(int[] nums, boolean[] used, List<Integer> path, List<List<I
 }
 ```
 
----
-
 ## 十一、贪心高频模板
 
 ### 11.1 合并区间（按左端点排序，LC 56）
@@ -1018,8 +992,6 @@ int jump(int[] nums) {
     return steps;
 }
 ```
-
----
 
 ## 十二、动态规划核心模板
 
@@ -1163,8 +1135,6 @@ private int[] dfsRob(TreeNode node) {
 }
 ```
 
----
-
 ## 十三、高频工程数据结构手撕模板（LRU / Trie / O(1) 集合）
 
 ### 13.1 LRU 缓存（全网面试第一高频手撕，LC 146）
@@ -1301,8 +1271,6 @@ class RandomizedSet {
     }
 }
 ```
-
----
 
 ## 十四、字符串、位运算与数学模板
 

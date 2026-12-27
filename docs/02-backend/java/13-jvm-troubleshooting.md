@@ -39,8 +39,6 @@ description: 告别纸上谈兵！在 JDK 25 亲手制造死锁、Heap OOM 泄�
 
 </DiagramSlot>
 
----
-
 ## 1. 工具箱现代化升级：别再只会背老古董 `jmap`、`jstack` 了
 
 JDK 7~25 这一路演进下来，官方早把分散的小工具整合进了一把瑞士军刀：**`jcmd`**！
@@ -56,8 +54,6 @@ JDK 7~25 这一路演进下来，官方早把分散的小工具整合进了一�
 
 > **本机实操踩坑彩蛋（亲手踩出来的真实经验！）**：
 > 在 Windows 上直接用 PATH 里的 `java` 启动进程时，`C:\Program Files\Common Files\Oracle\Java\javapath\java.exe` 只是个**转发壳（shim）**，它背后会再拉起真正的子进程 `C:\Program Files\Java\jdk-25\bin\java.exe`！如果你对着外壳 PID 敲 `jstack`，会报 **`jvm.dll not loaded by target process`** 或 `AttachNotSupportedException: 拒绝访问`。实操时直接用 `jcmd -l` 看真实 PID，或直接调用 JDK 安装目录下的 `bin\java.exe`！
-
----
 
 ## 2. 实战破案一：双线程死锁（`jstack` 当场人赃俱获）
 
@@ -135,8 +131,6 @@ Found 1 deadlock.
 </DiagramSlot>
 
 *(进阶实战提醒：如果业务是 **线程池父子任务共用一个池子** 导致的“逻辑饥饿死锁”，或者数据库层面的行锁死锁，`jstack` **不会** 打印 `Found one Java-level deadlock`！你必须靠观察大量业务线程都卡在 `FutureTask.get()` 或 `socketRead0` 自己拼凑因果链！)*
-
----
 
 ## 3. 实战破案二：内存泄漏与 Heap OOM（`jstat` + `jcmd` + `jmap` 联合作战）
 
@@ -254,8 +248,6 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 
 </DiagramSlot>
 
----
-
 ## 4. 实战破案三：CPU 飙高 100% 死循环（线程 ID 精准点穴）
 
 ### 4.1 犯罪现场制造
@@ -333,8 +325,6 @@ TID=29192 (hex=0x7208) TotalCPU=00:00:00.0156250 State=Wait
 
 </DiagramSlot>
 
----
-
 ## 5. 进阶实战的进阶武器库：JFR 与 Arthas
 
 光会 `jstack` 和 `jmap` 算熟练工；真正的大厂 进阶实战排障高手，手里还备着两件神器：
@@ -367,8 +357,6 @@ TID=29192 (hex=0x7208) TotalCPU=00:00:00.0156250 State=Wait
 - **关键流向与高亮**：底部附启动推荐基线参数组合：`-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps -Xlog:gc*,gc+heap=info:file=/logs/gc.log:time,uptime,level,tags:filecount=5,filesize=50m -XX:MaxRAMPercentage=70.0`。
 
 </DiagramSlot>
-
----
 
 ## 6. 常见追问
 

@@ -24,8 +24,6 @@ description: 从 Go 泛型（any/comparable/~T）入门出发，全景拆解 syn
 
 一句话先记住本章本质心法：**并发靠 `sync` 锁死临界区（或无锁 `atomic` / 通信 `channel`），Web 请求沿着中间件洋葱链进出，边界 JSON 序列化必须对零值、导出性与 64 位精度保持十二分警惕！**
 
----
-
 ## 1. Go 泛型入门（Go 1.18+）：恰到好处的抽象，切忌滥用
 
 在 Go 1.18 之前，如果你想写一个通用工具函数 `Sum` 或 `Contains`，要么给 `int`、`int64`、`float64` 各复制粘贴一遍，要么退回 `any`（`interface{}`）配类型断言损失性能与类型安全。
@@ -42,8 +40,6 @@ Go 泛型只用三个核心概念就干净利落解决了 90% 的重复代码：
    如果不加 `~`，`Sum([]Score{90, 85, 95})` 会直接编译报错！加上 `~` 表示“凡是**底层类型**是 `int` / `int64` / `float64` 的衍生类型，通通放行！”
 
 > **工程避坑红线（Go 之父的忠告）**：**“别先想着定义类型参数，先写具体代码；只有当完全相同的逻辑被迫复制粘贴第 3 遍、且确实跟具体类型无关时，再提炼成泛型！”** 不要把 Go 写成满屏 `<T, U, V, K, R>` 的 C++ 模板体操！
-
----
 
 ## 2. `sync` 并发原语全家桶（Go 1.27.5 实战深度）
 
@@ -125,8 +121,6 @@ Go 泛型只用三个核心概念就干净利落解决了 90% 的重复代码：
 
 > **顺便连接深水区**：图里提到的逻辑处理器 `P` 到底是什么？为什么一个进程能轻松跑 100 万个 Go 协程？读完这篇后直接看 [GMP 调度器源码推演](/02-backend/go/06-gmp-scheduler) 就豁然开朗！
 
----
-
 ## 3. 现代 Go Web 实战：标准库 `net/http`（1.22+）、Gin 洋葱模型与 JSON 大坑
 
 ### 3.1 越来越香的标准库 `net/http`（Go 1.22+ 增强路由）
@@ -196,8 +190,6 @@ func AuthMiddleware() gin.HandlerFunc {
 
 </DiagramSlot>
 
----
-
 ## 4. 跟着我跑一遍：Go 1.27.5 实跑验证全部特性
 
 在仓库 [`labs/go`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs/go) 目录下执行：
@@ -238,8 +230,6 @@ UseNumber() 解码:     type=json.Number, val=9007199254740993 (无损!)
 
 （感兴趣的话你还可以加上 **`go run -race basics/sync_and_http_demo.go`** 亲眼看竞态检测器当场揪出 `unsafeCnt++` 那一行——下一阶段排障篇 [Go `-race` 与 `pprof` 生产实战](/02-backend/go/08-pprof-and-production) 会手把手带你解剖完整报告！）
 
----
-
 ## 5. 选型权衡（Trade-off）与生产实战视角
 
 1. **`Mutex` vs `Channel` 怎么选？**
@@ -255,8 +245,6 @@ UseNumber() 解码:     type=json.Number, val=9007199254740993 (无损!)
    - [GMP 调度器源码推演与 `schedtrace` 日志解读](/02-backend/go/06-gmp-scheduler)
    - [内存分配、逃逸分析与三色标记混合写屏障 GC](/02-backend/go/07-memory-escape-and-gc)
    - [Goroutine 泄漏、`-race` 与 `pprof` 生产排障实战](/02-backend/go/08-pprof-and-production)
-
----
 
 ## 6. 常见追问
 

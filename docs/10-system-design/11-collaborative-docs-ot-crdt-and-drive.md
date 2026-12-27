@@ -26,8 +26,6 @@ description: 拆解飞书文档/Notion/Google Docs 与 Dropbox/Google Drive 背�
 
 **核心结论**：**多人协同编辑要解决的唯一数学公理叫「最终一致性（Strong Eventual Consistency）」——只要所有人都收到了同样的操作集合（不管到达顺序多么乱），所有人的屏幕最终必须收敛到一模一样的字符序列！**
 
----
-
 ## 1. 协同编辑双雄：`OT`（操作转换）vs `CRDT`（无冲突复制数据类型）
 
 ### 1.1 第一代王者：`OT`（Operation Transformation，操作转换）
@@ -91,8 +89,6 @@ Y.applyUpdate(docA, missingForA);                        // A 无冲突合并，
 
 </DiagramSlot>
 
----
-
 ## 2. 分布式网盘（Google Drive / Dropbox）：块级差量同步
 
 聊完了“文档字符协同”，再来看另一个高频变种：**“我电脑里有一个 1GB 的 PSD 设计稿，刚才只改了一个图层的颜色（变了 2MB），怎么不用每次保存都重新上传 1GB？”**
@@ -140,8 +136,6 @@ func findCutPoint(data []byte, start int) int {
     return min(pos, len(data))
 }
 ```
-
----
 
 ## 3. 常见追问
 

@@ -20,8 +20,6 @@ description: 补齐 HashMap 之外的常用集合版图（LinkedList 缓存局�
 
 这一篇一次性帮你补齐 **集合全景拼图 + BIO → NIO → Netty 完整工程脉络**！
 
----
-
 ## 1. 常用集合家族补全：每件武器只在对的战场封神
 
 ### 1.1 `ArrayList` vs `LinkedList`：CPU 缓存局部性带来的“降维打击”
@@ -77,8 +75,6 @@ description: 补齐 HashMap 之外的常用集合版图（LinkedList 缓存局�
 - **真相**：`for-each` 编译后就是 `Iterator` 遍历。容器里维护着修改计数器 **`modCount`**；迭代器出生时记下快照 **`expectedModCount = modCount`**。每一次 `next()` 开头都会检查 `if (modCount != expectedModCount) throw new ConcurrentModificationException();`！
 - **经典面试彩蛋（我们在本机实跑证实了！）**：如果列表是 `["a", "b", "c"]`（3 个元素），你在 `for-each` 里删掉了**倒数第二个元素 `"b"`**：删完后 `size` 从 `3` 变成 `2`，此时迭代器的游标 `cursor` **也刚好是 `2`**！下一轮 `hasNext()` 判断 `cursor != size`（`2 != 2` → **`false`**），循环直接优雅退出，**压根没机会调 `next()` 去检查 `modCount`**，于是奇迹般躲过了报错！但代码一旦换成 4 个元素 `["a","b","c","d"]`，删 `"b"` 立刻爆炸！
 - **正确做法**：单线程遍历删除一律用 **`iterator.remove()`**（它会自动同步更新 `expectedModCount`）或 **`list.removeIf(cond)`**；并发场景下则使用 **`fail-safe`（安全失败）** 集合，如 `CopyOnWriteArrayList`（遍历拷贝快照，绝不报 CME，但看不到并发新增）或 `ConcurrentHashMap` 的**弱一致性**迭代器。
-
----
 
 ## 2. Java I/O 完整进化脉络：从 BIO 🐢 到 NIO 🚗 再到 Netty 🚀
 
@@ -188,8 +184,6 @@ Java 传统的 `java.io` 把流分成两大家族：
 
 </DiagramSlot>
 
----
-
 ## 3. 亲手跑一遍！JDK 25 实跑实验（`CollectionsAndIoLab.java`）
 
 实验代码位于仓库 [`labs/java/basics/CollectionsAndIoLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/CollectionsAndIoLab.java)：
@@ -238,8 +232,6 @@ clear() 重置  : pos=0, limit=16, cap=16
 - 第 4 段：读区区 1 MB 临时文件，`FileInputStream` 逐字节耗了整整 **4 秒（`4007.22 ms`）**，套了一层 `8KB BufferedInputStream` 直接降到 **`52.20 ms`**（提速 **76.8 倍**）！
 - 第 5 段：`ByteBuffer` 从 `put("Hello")` → `flip()` → `get(3)` 残留 `"lo"` → `compact()` 精准变成 `pos=2, limit=16, cap=16`，每个数字和上面状态图丝丝入扣。
 
----
-
 ## 4. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 4.1 线上高频事故清单
@@ -255,8 +247,6 @@ clear() 重置  : pos=0, limit=16, cap=16
 - **Netty 依然不可替代的领地**：底层网络协议网关（API Gateway、MQTT/IM 推送长连接服务器、RPC 框架底座、数据库代理、Redis/ES 客户端），你需要精细掌控**百万长连接内存布局、堆外池化零拷贝、自定义二进制协议帧、心跳重连与背压**时，Netty 依然是 Java 生态的绝对王者。
 
 *(读完这 5 篇 Java 零基础内功课，你已经平滑跨过了新手断层！接下来沿着路线继续进攻 [Java 集合源码解剖](/02-backend/java/06-collections-and-hashmap) → [JVM 内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout) → [Spring Boot 3 与 Web MVC 全链路](/02-backend/java/11-springboot3-mvc-and-mybatis)！)*
-
----
 
 ## 5. 常见追问
 

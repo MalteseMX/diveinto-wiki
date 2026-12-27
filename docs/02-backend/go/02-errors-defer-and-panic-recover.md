@@ -21,8 +21,6 @@ description: 彻底理解 Go 为什么摒弃 try-catch 而将 error 当作普通
 
 一句话记住本章本质心法：**在 Go 里，可预期的业务/IO 故障是“值”（`error`），逼你在每一处显式直面；`defer` 是挂在当前函数栈上的“逆序退栈清单”；`panic` 只用于绝不该发生的致命程序 Bug——而且它是“按 goroutine 隔离却能拖死全进程”的核武器！**
 
----
-
 ## 1. 为什么 Go 故意不用 `try-catch`：`error` 是普通值
 
 ### 1.1 隐式异常跳转的隐忧 vs 显式 `error` 返回值
@@ -64,8 +62,6 @@ Go 1.13 引入了**错误链（Error Wrapping）** 破局：
   - 下方蓝线扫描 2：`errors.As(err, &bizErr)` 停在节点 2 → 提取 `bizErr.Code == 40301` → 返回 **`true`**！
 
 </DiagramSlot>
-
----
 
 ## 2. `defer` 深度解剖：LIFO、立刻求值、返回值改写与泄漏坑
 
@@ -151,8 +147,6 @@ for _, path := range paths {
 
 </DiagramSlot>
 
----
-
 ## 3. `panic` 与 `recover` 四大铁律：别让子协程炸死全进程
 
 `panic` 像拉下紧急制动闸——一旦触发，当前函数立刻停下来，沿当前调用栈一路向上逆序执行所有已注册的 `defer`，如果一路顶到该 goroutine 入口还没被 `recover()` 接住，**整个 Go 进程当场带着堆栈崩溃退出（exit status 2）！**
@@ -179,8 +173,6 @@ for _, path := range paths {
 - **关键流向与高亮**：右下角绿色解法标签：“统一封装 `SafeGo(fn)`：在每个 `go func()` 的第一行先放 `defer recover() + debug.Stack()`！”
 
 </DiagramSlot>
-
----
 
 ## 4. 跟着我跑一遍：Go 1.27.5 实跑验证全部陷阱与真实崩溃现场
 
@@ -248,8 +240,6 @@ namedReturnPlusOne()= 1
 
 亲眼看到 **`exit status 2`** 和 `goroutine 7 [running]: ... created by main.runCrashChild in goroutine 1` 这一行真实输出，以后你在代码评审里看到任何人裸写 `go func() { ... }()` 不加 `recover` 保护，神经都会自动拉响警报！
 
----
-
 ## 5. 选型权衡（Trade-off）与生产实战视角
 
 1. **别过度包装，也别吞错**：如果每一层都重复打一遍 `log.Error(err)` 再原样 `return err`，线上日志里同一条故障会刷屏 5 次；**现代规范是“哪里最终处理错误（通常在最外层 HTTP/gRPC 入口），哪里只打一次带完整链路上下文的日志；中间层只用 `%w` 补充信息往上透传！”**
@@ -257,8 +247,6 @@ namedReturnPlusOne()= 1
 3. **慎暴露内部错误给前端**：对外包装 `%w` 方便内部判断，但**永远不要把底层 DB 报错原文直接塞进 HTTP JSON 吐给用户**（既泄露表结构，体验又差）——在入口层通过 `errors.As` 提取安全的 `*BizError` 展示给用户，未知系统错误统一记录堆栈并返回通用 `"系统繁忙"`。
 4. **`defer` 的微纳秒开销**：早在 Go 1.14 之后，编译器引入了 **Open-Coded Defer（开放编码内联优化）**，对于非循环、少于 8 个的普通 `defer`，几乎就是零堆分配的栈上直调，性能开销可以忽略不计——放心用，唯独要躲开循环内积压的语义陷阱！
 5. **下一站衔接**：搞定错误处理与资源清理后，立刻进入 [Go 泛型、`sync` 原语全家桶与标准库 / Gin Web 实战](/02-backend/go/03-generics-sync-and-gin-web)！
-
----
 
 ## 6. 常见追问
 

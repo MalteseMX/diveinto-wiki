@@ -22,8 +22,6 @@ description: 从 CAS 与 LockSupport 亲手搭出 AQS 同步队列，逐行拆�
 
 一句话记住本篇的进化主线：**AQS 解决“抢不到锁怎么体面排队”（同步框架）→ 线程池解决“线程怎么复用和限流防爆”（OS 资源池化）→ 虚拟线程解决“高 I/O 并发怎么榨干每一颗 CPU 核”（M:N 调度革命）。**
 
----
-
 ## 1. 第一步直觉推演：如果让你自己造一把 `ReentrantLock`
 
 假设你手里只有上一篇学的三样原语：`volatile int state`、`CAS`、`LockSupport.park() / unpark(thread)`。怎么造一把**可重入互斥锁**？
@@ -37,8 +35,6 @@ description: 从 CAS 与 LockSupport 亲手搭出 AQS 同步队列，逐行拆�
    - 等持锁线程干完活放锁，把 `state` 归零后，顺手戳一下**队列里排在最前面的那个节点**——调 `LockSupport.unpark(next.waiter)` 把它叫醒起来抢锁！
 
 恭喜你，**你在 10 行脑海推演里，已经把 Java 并发包灵魂 `AbstractQueuedSynchronizer`（AQS）重新发明了一遍！**
-
----
 
 ## 2. 现代核心原理深度解剖
 
@@ -331,8 +327,6 @@ JEP491 sync+sleep(2000 vt) | elapsed=   85 ms (JDK 21 pinning would take several
 
 *(注：因为任务数开到 1 万个时，一次性构造 10,000 个虚拟线程对象、调度和定时唤醒本身约有 250ms 的 JVM 预热/吞吐开销；在持续运行预热后的生产 Web 服务器如 Spring Boot 3.2+ 开启 `spring.threads.virtual.enabled=true` 后，收益还会更干净！)*
 
----
-
 ## 3. 生产环境高频踩坑与排障实战
 
 ### 踩坑一：无脑用 `Executors` 静态工厂，线上半夜直接 OOM！
@@ -351,8 +345,6 @@ Web 容器和线程池里的线程是**循环复用**的。请求 A 把 `userCon
 
 ### 踩坑五：把虚拟线程也塞进“固定大小线程池”里“池化”！
 **大错特错！** 平台线程要池化，是因为创建它极贵（1MB 栈 + 系统调用）；虚拟线程创建只要不到 1 微秒、占几 KB，用完直接让 GC 回收！**正确姿势是“一个任务一个新虚拟线程”**（`Executors.newVirtualThreadPerTaskExecutor()`）；如果你真正想限制同时打向下游数据库的并发数（保护 DB 连接池别被 10 万个虚拟线程冲垮），应该用的是 **`Semaphore`（限流许可）**，而不是池化虚拟线程！
-
----
 
 ## 4. 选型权衡（Trade-off）与生产实战视角
 
@@ -395,8 +387,6 @@ Web 容器和线程池里的线程是**循环复用**的。请求 A 把 `userCon
 - **关键流向与高亮**：右上角贴标签 `JDK 25 LTS 正式特性 (JEP 506)`。
 
 </DiagramSlot>
-
----
 
 ## 5. 常见追问
 

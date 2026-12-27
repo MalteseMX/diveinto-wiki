@@ -24,8 +24,6 @@ description: 彻底告别 pip 依赖地狱，掌握 Rust 驱动的极速工具 u
 
 一句话记住本章本质心法：**好工程不是“在我电脑上能跑”，而是靠「锁死环境与依赖（`uv`）+ 自动化可重复回归（`pytest`）+ 显式掌控边界与 SQL（`SQLAlchemy 2.0` + `Pydantic v2`）」，让任何新人 clone 代码后一条命令就能稳稳跑起来！**
 
----
-
 ## 1. 告别 `pip` 依赖地狱：从 `venv` → `Poetry` → `uv`
 
 ### 1.1 工具链演进：为什么 `uv` 成了现代首选？
@@ -89,8 +87,6 @@ asyncio_mode = "auto"
 
 > **为什么推荐 `ruff` 顺手开启 `ASYNC` 规则？** 同样由 Rust 打造的 `ruff` 一个人干掉了老三件套（`flake8` 代码检查 + `isort` 导入排序 + `black` 自动格式化），毫秒级扫描全仓。更妙的是开启 `ASYNC` 规则后，你如果在 `async def` 协程里手滑写了阻塞调用（比如 `time.sleep` 或 `open`），它在你提交代码之前就当场红线报警！（为什么阻塞调用在异步接口里是灾难，见 [asyncio 异步事件循环底层原理](/02-backend/python/06-asyncio-and-fastapi)！）
 
----
-
 ## 2. `pytest` 自动化测试四件套：从手点 Postman 到秒级回归
 
 相比标准库 `unittest` 需要写臃肿的 `class TestXxx(unittest.TestCase)` 和满屏 `self.assertEqual(a, b)`，`pytest` 用四招彻底征服了 Python 社区（下面为工程示意代码，需 `uv add --dev pytest`）：
@@ -128,8 +124,6 @@ def fake_rate(monkeypatch: pytest.MonkeyPatch):
 def test_convert_to_cny(fake_rate, amount: float, expected: float):
     assert convert_to_cny(amount, "USD/CNY") == expected
 ```
-
----
 
 ## 3. `SQLAlchemy 2.0` 现代异步 ORM 与两大致命惨案
 
@@ -221,8 +215,6 @@ users = result.scalars().all()
 
 </DiagramSlot>
 
----
-
 ## 4. 生产环境高频踩坑与排障铁律
 
 1. **SQL 注入红线**：哪怕你觉得“这只是后台管理界面”，也**绝不允许用 f-string 拼接用户输入进 SQL**（如 `f"SELECT ... WHERE name = '{name}'"`）！一旦遇到 `"admin' OR '1'='1"`，整张表立刻被拖库！永远使用 ORM 条件或原生参数化占位符（`?` / `:name` / `$1`）。
@@ -231,8 +223,6 @@ users = result.scalars().all()
    - 反过来，也不要拿着同一个开启了事务的 `session` 去发一个耗时 5 秒的第三方 HTTP / LLM 大模型调用——那会霸占宝贵的数据库连接池槽位，几百个并发就能把 DB 连接池打枯（参见 [MySQL 架构与连接管理](/03-databases-relational/mysql/03-architecture-and-sql-flow) 与 [AI 全栈工程化](/09-enterprise-production/07-ai-fullstack-engineering)）！
 3. **`expire_on_commit=False` 必配**：在异步 SQLAlchemy 里，默认 `commit()` 后会把实例所有属性标记为过期，下次你想在返回 JSON 前顺手读一下 `order.id`，它又会偷偷触发一次懒加载并当场炸出 `MissingGreenlet`！建 `async_sessionmaker(engine, expire_on_commit=False)` 是生产标配。
 4. **把 `uv.lock` 忘在 `.gitignore` 里**：应用程序仓库**必须提交 `uv.lock`**！只有这样，今天测试通过的依赖树和下周线上 Docker 构建拉下来的依赖树才会一模一样（注意：Docker 构建建议用多阶段镜像 + `uv sync --frozen --no-dev`，把测试包和编译工具挡在生产镜像外）。
-
----
 
 ## 5. 跟着我跑一遍：纯标准库验证 SQL 注入、回滚、N+1 与测试模式
 
@@ -285,8 +275,6 @@ OK
 
 注意第 3 节 `set_trace_callback` 打印出的每一条 SQL：**同样的业务结果 `[('user_1', [50, 80]), ('user_2', [120])]`**，反例默默执行了 **6 条 SQL**（当用户增长到 1000 时就是 **1001 条**！），模拟 `selectinload` 永远只执行 **2 条**，模拟 `joinedload` 只执行 **1 条**——这就是生产里靠 SQL 日志/APM 一眼抓出性能瓶颈的真本事！
 
----
-
 ## 6. 选型权衡（Trade-off）与生产实战视角
 
 | 场景 | 推荐选择 | 为什么不用另一方案？ |
@@ -301,8 +289,6 @@ OK
 - [CPython 对象模型、引用计数与 GC](/02-backend/python/04-object-model-and-gc)
 - [GIL 全局解释器锁深度剖析（含 3.13+ Free-Threading）](/02-backend/python/05-gil-and-concurrency)
 - [asyncio 异步事件循环底层原理与 FastAPI 高并发实战](/02-backend/python/06-asyncio-and-fastapi)
-
----
 
 ## 7. 常见追问
 

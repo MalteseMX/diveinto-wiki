@@ -22,8 +22,6 @@ description: 全站压轴综合系统设计篇：彻底解剖 Redis ZSet 复合 
 
 **核心结论**：**越是看似宏大的全栈架构，拆到底层越只是三条朴素的物理规矩——“算清每一个字节的精度与内存上限；绝不把无界大数据集一次性塞进进程内存；把高耗时、强异步、重权限的边界在架构第一天就彻底切干净。”**
 
----
-
 ## 1. 亿级用户实时排行榜：从单机 `ZSet` 到分段统计桶
 
 ### 1.1 入门方案：Redis `ZSet` 与致命的“同分排序精度陷阱”
@@ -104,8 +102,6 @@ def pack_score(points: int, achieved_sec: int) -> int:
 
 > **顺便补一个神级简化技巧（分段桶 vs 纯直方图统计）**：如果产品接受“1000 名开外只显示百分比（超越了 87.5% 玩家）”，连普通分数段的局部小 `ZSet` 都可以彻底砍掉，只保留 **1000 个纯整数计数器（总内存 < 100 KB！）+ 1 个只存 Top 10000 人的迷你 `ZSet`**！省下 **99.99% 内存**，轻松扛住十亿级用户！
 
----
-
 ## 2. 百万行超大订单异步导出防 OOM 实战
 
 在 B 端 SaaS、电商后台和财务系统里，有个需求天天都在默默引爆线上故障：**“把去年一整年的 100 万条订单记录导出成 Excel 给我！”**
@@ -168,8 +164,6 @@ Worker 每次分批拉 2,000 行，新手一定会这么写：
 1. **防 CSV 公式注入（Excel Formula Injection）**：如果某用户在收货人姓名里故意填了 `=CMD|'/C calc'!A0` 或 `+1+1`，财务用 Excel 双击打开你导出的 CSV 时可能直接触发本地恶意命令执行！铁律：**凡是以 `=`, `+`, `-`, `@`, `\t`, `\r` 开头的单元格内容，导出前强制在前面补一个单引号 `'` 转义为纯文本！**
 2. **强制注入租户权限**：Worker 异步执行时早已脱离用户 HTTP Session，必须在任务表里**固化快照 `tenant_id` 与数据权限范围**（甚至核验生成时用户是否已被离职禁用），SQL 强制拼接 `AND tenant_id = ?`，绝防跨租户越权泄密！
 3. **超大 Excel 行数物理上限**：`.xlsx` 单 Sheet 硬上限是 **`1,048,576` 行**（约 104 万行）！超过 100 万行要么自动切换 **CSV**，要么自动拆分多个 Sheet 或打包成多文件 `.zip`！
-
----
 
 ## 3. 终极压轴：企业级 AI RAG 知识库全栈大一统架构
 
@@ -333,8 +327,6 @@ async function askRAG(question: string, token: string, onDelta: (text: string) =
 
 > **后端配合 `AbortController` 省钱大招**：用户一旦觉得答偏了点击“停止生成”，TCP 连接断开 → 后端（Go `ctx.Done()` / Java SSE Emitter `onCompletion` / Python FastAPI `request.is_disconnected()`）**必须立刻向 LLM 上游取消请求流**！否则用户早关了页面，你家服务器还在后台傻傻烧完 4,000 个输出 Token 的真金白银！
 
----
-
 ## 4. 生产环境高频踩坑与排障实战（Lv2 → Lv3）
 
 1. **踩坑一：Redis `ZSet` 13 位毫秒时间戳挤爆 `double` 精度**
@@ -353,8 +345,6 @@ async function askRAG(question: string, token: string, onDelta: (text: string) =
    - **现象**：本地直连后端 SSE 丝滑如德芙，一上 K8s 生产经 Nginx Ingress 后，用户对着空白框足足干等 20 秒，最后 2,000 字一瞬间“咚”地全弹出来！
    - **防坑铁律**：排查网关每一跳（CDN → ALB → Nginx/Envoy → 后端中间件）的 **Buffering 与 Gzip 攒包行为**，全链路显式配 `proxy_buffering off` + `X-Accel-Buffering: no` + 监控 **TTFT（首字延迟）** 指标，上线即报警！
 
----
-
 ## 5. 选型权衡（Trade-off）与进阶实战终局视角
 
 | 场景 | 轻量级起步方案 | 大规模 / 企业级终极方案 | 进阶实战核心取舍点 |
@@ -365,8 +355,6 @@ async function askRAG(question: string, token: string, onDelta: (text: string) =
 | **RAG 召回策略** | 纯向量相似度 Top 5 | **前置权限 + 向量 + 关键词混合 RRF + Cross-Encoder Rerank** | 企业场景满屏产品代号、工单号、专有名词，纯向量一定漏召回；Rerank 是压低幻觉性价比最高的一环！ |
 
 **最后送给所有从后端走向全栈的读者一句话**：如果你把本篇第 3 节的企业级 RAG 知识库完整做过一遍——你会突然豁然开朗：所谓“现代资深全栈架构师”，从来不是只会切页面或只会调 SQL 的单科选手，而是**一眼就能看穿请求从前端 `AbortController` 到网关 `proxy_buffering`、再到数据库 HNSW 索引和 Temporal 工作流、最后落进 OpenTelemetry 追踪链路的整条端到端生命线！**
-
----
 
 ## 6. 常见追问
 

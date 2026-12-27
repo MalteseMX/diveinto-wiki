@@ -22,8 +22,6 @@ description: 补齐现代全栈服务端拼图：用后端熟悉的 Reactor 模�
 
 **核心结论**：**Node.js 的灵魂是「V8 引擎（跑 JS 业务）+ `libuv`（跨平台异步 I/O 引擎，Linux 底层就是 `epoll`）+ 4 线程默认线程池（处理磁盘文件/DNS 等无法非阻塞的系统调用）」。** 它天生是 **I/O 密集型与全栈 BFF 的王者**，但对同步 CPU 阻塞与无背压内存堆积零容忍。
 
----
-
 ## 1. 深度解剖：`libuv` 6 阶段事件循环与微任务优先级
 
 在浏览器里，你只需要记住“同步 → 清空微任务 → 渲染 → 取 1 个宏任务”。到了服务端 Node.js，因为没有屏幕渲染、却要处理海量网络 socket、定时器、文件 I/O 与关闭句柄，**`libuv` 把每轮事件循环明确拆成 6 个阶段（Phases）**：
@@ -77,8 +75,6 @@ fs.readFile(new URL(import.meta.url), () => {
 > **隐藏大坑：`UV_THREADPOOL_SIZE` 默认只有 4！**
 > 很多人以为“Node.js 所有 I/O 都走 `epoll` 非阻塞”，其实 **磁盘文件读取（`fs`）、`dns.lookup`（区别于纯 UDP 的 `dns.resolve`）、`crypto.scrypt/pbkdf2` 慢哈希、`zlib` 压缩** 都运行在 libuv 默认仅 **4 个线程** 的池子里！如果你在一个高并发登录接口里用 `crypto.pbkdf2` 验密码，并发超过 4 个就开始排队阻塞甚至拖慢静态文件读取——生产环境应调大 `UV_THREADPOOL_SIZE`（例如设为 `16` 或 `CPU 核数`，上限 1024）或把重计算卸载到独立线程池/Worker。
 
----
-
 ## 2. `Stream` 背压（Backpressure）：防 OOM 的生命线
 
 当你要把一个 5GB 文件从磁盘/S3 读出来转发给 HTTP 响应、或者做实时 CSV 压缩导出时，**绝对禁止** `const data = fs.readFileSync('5gb.log'); res.end(data);`——那会直接把 5GB 一次性塞进内存炸死进程。
@@ -127,8 +123,6 @@ export async function streamLogGzip(filePath: string, res: ServerResponse) {
 }
 ```
 
----
-
 ## 3. CPU 密集与多核利用：`Worker Threads` vs `Cluster` / K8s 多副本
 
 单个 Node.js 进程的主事件循环默认只吃 **1 颗 CPU 核心**。如果你买了一台 8 核服务器直接 `node server.js`，另外 **7 颗核在旁边喝茶摸鱼**！
@@ -153,8 +147,6 @@ if (isMainThread) {
   parentPort?.postMessage(fib(workerData))
 }
 ```
-
----
 
 ## 4. 现代运行时与三大后端框架终极选型
 
@@ -195,15 +187,11 @@ app.post('/api/orders', zValidator('json', createOrderSchema), async (c) => {
 export default app
 ```
 
----
-
 ## 5. 生产环境高频踩坑与排障实战
 
 1. **V8 内存墙与 `JavaScript heap out of memory`**：Node.js 默认堆内存上限大约在 **2GB ~ 4GB**（受容器与架构影响）。容器配了 8GB 内存时，需显式设置 `--max-old-space-size=5120`（留出 ~30% 给 `Buffer` 堆外内存、libuv 与原生 addon！）；排查内存泄漏用 `node --heapsnapshot-signal=SIGUSR2` 抓快照进 Chrome DevTools 对比 `Retained Size`。
 2. **Event Loop 被阻塞的在线探测**：接入 `perf_hooks.monitorEventLoopDelay()` 监控事件循环 P99 延迟（正常 `< 10ms`，超过 **`50ms`** 立刻报警！常见元凶：`JSON.parse` 超大 50MB 响应、同步 `fs.readFileSync`、病态正则 ReDoS 回溯！）。
 3. **优雅停机（Graceful Shutdown）**：监听 `SIGTERM` 信号 → 停止接收新连接（`server.close()`）→ 关闭数据库/Redis 连接池 → 设 10s 兜底 `process.exit(1)` 防止僵尸进程挂死 K8s 滚动更新！
-
----
 
 ## 6. 常见追问
 

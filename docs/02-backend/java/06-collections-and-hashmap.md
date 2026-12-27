@@ -41,8 +41,6 @@ description: 从最朴素的定长数组痛点出发，逐行解剖 JDK 25 的 A
 
 > **核心结论**：所谓集合，就是帮你把“内存里怎么摆数据”封装好——**查多用连续数组（`ArrayList`），按 Key 秒查用哈希表（`HashMap`），并发按 Key 秒查用细粒度锁哈希表（`ConcurrentHashMap`）。**
 
----
-
 ## 1. 第一步直觉方案：`ArrayList` 的动态搬家与 `LinkedList` 的“教科书骗局”
 
 先解决第一个痛点：数组长度焊死了怎么办？直觉方案非常简单——**不够用了就申请一个更大的新数组，把旧元素搬过去，然后把引用指向新数组**。这就是 `ArrayList`。
@@ -109,8 +107,6 @@ private Object[] grow(int minCapacity) {
 - **它不是线程安全的替代品**：`modCount` 没加锁也没用 `volatile`，它只是**尽最大努力帮你在开发期尽早发现并发/误改 Bug**（`fail-fast`）；
 - 如果需要真正在并发下“遍历不报错、读多写少（如监听器列表、黑名单快照）”，要用 **`CopyOnWriteArrayList`**（写时加锁复制一整份新数组，读完全无锁），代价是写操作极其昂贵、内存双倍且只能保证**最终一致性**（读到的可能是旧快照）。
 
----
-
 ## 2. 从零“重新发明” `HashMap`：怎么把 `O(n)` 查找压缩成 `O(1)`？
 
 现在来解决第二个痛点：10 万条商品数据，怎么不遍历、**一步直达**找到 `SKU-9527` 的价格？
@@ -137,8 +133,6 @@ private Object[] grow(int minCapacity) {
 - **关键流向与高亮**：用醒目黄色高亮标注「`TreeNode` 内存体积约为普通 `Node` 的 2 倍，平时泊松分布下几乎不会树化，红黑树只是兜底护盾」。
 
 </DiagramSlot>
-
----
 
 ## 3. `HashMap` JDK 25 核心源码逐行解剖
 
@@ -331,8 +325,6 @@ if (hiTail != null) { hiTail.next = null; newTab[j + oldCap] = hiHead; }
 > - **`LinkedHashMap`**：继承 `HashMap`，给每个节点多了 `before`/`after` 双向链表指针，可以按**插入顺序**或**访问顺序（`accessOrder = true`）** 串联；重写 `removeEldestEntry()` 只要 6 行代码就能手搓一个 **LRU 缓存**。
 > - **`HashSet`**：内部就包了一个 `HashMap`，你 `set.add(x)` 其实是在调用 `map.put(x, PRESENT)`。
 
----
-
 ## 4. `ConcurrentHashMap`：高并发下怎么既不撞车又不排长队？
 
 把流量放大到 8 核甚至 64 核服务器，多个线程同时读写同一张表怎么办？历史上一共走过了三代方案：
@@ -398,8 +390,6 @@ for (Node<K,V>[] tab = table;;) {
 - **关键流向与高亮**：右栏顶部额外标出一条绿色穿透箭头「`get()`：依赖 `volatile val/next`，全程无锁！」。
 
 </DiagramSlot>
-
----
 
 ## 5. 跟着我跑一遍：JDK 25 集合底层实证实验
 
@@ -479,8 +469,6 @@ chm.put(null, "v") 抛出: NullPointerException
 2. **顺便别迷信微基准跑分**：这里只有 8 线程纯写不同 Key、临界区极短且含频繁字符串拼接，`synchronizedMap` 甚至因为锁粗化偏向/无额外扩容协调开销和 `CHM` 耗时接近（55ms vs 70ms）——但在真实线上“高并发读多写少、90% 读请求并行”的服务里，`synchronizedMap` 读也要排大队，而 `CHM` 全程无锁读吞吐能甩它一个数量级！
 3. **实验 2 最容易在业务代码里翻车**：即使你换上了 `ConcurrentHashMap`，如果写成 `int cur = map.get("hot"); map.put("hot", cur + 1);`，照样**狂丢 `29,981` 次计数**（接近 37.5%！）。因为“读”和“写”是两次独立的线程安全操作，中间没有原子保护。**正确姿势是用单次桶锁内完成的原子方法：`merge`、`compute`、`computeIfAbsent`**（注意：**绝不要在 `computeIfAbsent` 的 lambda 里做耗时 IO 或递归修改同一个 Map 的其他键**，否则会霸占桶锁甚至引起死锁！）。
 
----
-
 ## 6. 生产环境高频踩坑与防坑铁律
 
 | 踩坑现象 | 底层根因 | 防坑铁律 |
@@ -490,8 +478,6 @@ chm.put(null, "v") 抛出: NullPointerException
 | `ConcurrentHashMap` 里 `computeIfAbsent` 导致线程死锁（Java 8 常见，JDK 9+ 已修同桶递归报异常） | 回调里再次操作同桶键触发 `ReservationNode` / 锁重入冲突 | `compute*` 回调必须保持**纯内存、短小、无副作用**，严禁调 RPC/查库/再写同 Map |
 | 多线程拿 `HashMap` 做局部只读缓存偶尔丢值或空指针 | 没考虑可见性与并发写覆盖 | 真只读可用 `Map.of(...)` / `Map.copyOf(...)` 创建不可变集合；要动态更新就用 `ConcurrentHashMap` |
 | `Arrays.asList(...)` 或 `List.of(...)` 调用 `add/remove` 报错 | 返回的是定长视图或不可变集合，不支持结构修改 | 需要增删时包一层 `new ArrayList<>(list)` |
-
----
 
 ## 7. 选型权衡（Trade-off）与生产实战视角
 
@@ -508,8 +494,6 @@ chm.put(null, "v") 抛出: NullPointerException
 **生产实战视角再往外看一步**：哪怕 `ConcurrentHashMap` 再快，**它也只是无界、无过期时间的 JVM 堆内内存容器！**
 - 只要往里不停塞数据不清理，迟早把老年代撑爆引发 Full GC / OOM → 生产本地缓存请直接上 **`Caffeine`**（自带 W-TinyLFU 淘汰算法 + 容量上限 + 过期策略 + 防缓存击穿 `LoadingCache`）；
 - 一旦服务部署成 10 台 K8s Pod，内存 Map 之间各自为政、重启就丢 → 跨节点共享状态请交给分布式缓存 **`Redis`**（见板块 04）。
-
----
 
 ## 8. 常见追问
 

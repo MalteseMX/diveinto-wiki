@@ -20,8 +20,6 @@ description: 从零彻底打通 Java String 的全部面试核心：为什么必
 
 正因如此，Java 从诞生第一天起就在 `String` 身上做了极其精妙的设计，又在 JDK 9、JDK 15 一路动了两次大手术。今天我们从最朴素的问题出发，把 `String` 的每一层里子都扒开看透。
 
----
-
 ## 1. 灵魂拷问：为什么 `String` 必须设计成 `final` 且不可变？
 
 假设你是 Java 语言设计师，面对一个“改一次内容就必须 `new` 一个新对象、看着好像挺浪费”的 `String`，你为什么**宁可多造对象，也要死守“不可变”**？
@@ -35,8 +33,6 @@ description: 从零彻底打通 Java String 的全部面试核心：为什么必
 
 **顺便回答经典追问：“为什么 `String` 类本身也要加 `final`？”**
 如果允许别人写 `class EvilString extends String`，他就可以重写 `hashCode()`、`charAt()` 或偷偷往子类里塞一个可变字段，从外面伪装成一个正常的 `String` 传进安全校验方法或 `HashMap`，把上面的 4 条防线全钻空子打破！（注意：JDK 9+ 的 `String` 内部 `byte[] value` 也是 `private final`，且没有任何方法对外暴露这个数组本身或修改其中的字节。）
-
----
 
 ## 2. 字符串常量池、`new String("abc")` 到底几个对象，与 `intern()`
 
@@ -106,8 +102,6 @@ BootstrapMethods:
 2. 偏移 `3 ~ 9` 清楚地写着 `new #9` + `ldc #7` + `invokespecial <init>`——`new String("hello")` 确实先拿常量池里的 `#7`，再单独 `new` 了一个堆对象外壳。
 3. 偏移 `18` 已经不是老书里讲的 `new StringBuilder().append(...)` 了！从 **JDK 9 起**，`javac` 把普通的变量 `+` 拼接改编译成了 **`invokedynamic StringConcatFactory.makeConcatWithConstants`**，模板是 `"\u0001-\u0001"`（`\u0001` 就是参数占位符）——JVM 运行期可以一次性精确算出总字节长度、直接分配一块恰好大小的 `byte[]` 拷贝进去，连中间的 `StringBuilder` 对象都省掉了！
 
----
-
 ## 3. 字符串拼接的世纪误区：`+` vs `StringBuilder` vs `StringBuffer`
 
 刚学完上面那句 `invokedynamic`，你可能会问：“既然 JDK 9+ 已经把 `+` 优化得这么牛了，那我在 `for` 循环里写 `acc += "x"` 是不是也很快？”
@@ -140,8 +134,6 @@ BootstrapMethods:
 | `StringBuffer` | 可变 | 线程安全（方法加 `synchronized`） | 有锁开销 | 几乎仅见于遗留代码；多线程共享缓冲极少出现 |
 
 *(加分细节：`StringBuilder` 在 JDK 9+ 同样基于 `AbstractStringBuilder` 的 `byte[] value + byte coder`，如果最初只填英文、中途突然 `append("中")`，它会自动把整个数组从 `LATIN1` 扩容升级为 `UTF-16` 编码！)*
-
----
 
 ## 4. JDK 9+ `Compact Strings`（紧凑字符串）：怎么把半个堆内存省下来？
 
@@ -183,8 +175,6 @@ private int hash;             // 懒计算的 hashCode 缓存（默认 0）
 - **JDK 6**：为了追求 `O(1)` 切片速度，`bigStr.substring(0, 5)` 不会拷贝新数组，而是直接共享原 10 MB 大字符串的 `char[]`，只改 `offset` 和 `count`——如果你把这 5 个字符的长切片塞进全局缓存，**整个 10 MB 大字符串永远无法被 GC 回收，引发诡异内存泄漏！**
 - **JDK 7 起至今**：彻底修复了！`substring()` 改为复制出一段恰好长度的独立新 `byte[]`（时间换安全），再也不会拖住原大字符串。
 
----
-
 ## 5. 字符编码的隐形炸弹：为什么 `"😀".length() == 2`？
 
 很多纯新手做微信/小红书昵称校验时，写下 `if (nickname.length() > 10) return "最多10个字";`。结果用户输入 6 个 Emoji 表情，后端竟然报错“超过 10 个字”，或者按 `substring(0, 1)` 截首字母头像时，页面直接变成了一个刺眼的乱码 **`?`**！
@@ -216,8 +206,6 @@ private int hash;             // 懒计算的 hashCode 缓存（默认 0）
 1. **`String.split(".")` 返回空数组 `[]`**：因为 `split(String regex)` 的参数是**正则表达式**，不是普通字面分隔符！在正则里 `.` 代表“匹配任意字符”，所以把整条 `"192.168.1.1"` 全当分隔符吞光了！必须转义写成 `split("\\.")`（同理 `|`、`$`、`*`、`+`、`?` 都要转义，或者用 `Pattern.quote(".")`）。
 2. **`"a,b,,".split(",")` 默认丢掉尾部空字符串！**：结果只有 `["a", "b"]`（长度 2），如果解析 CSV 列会直接数组越界！要保留末尾空列，必须传第二个参数 **`limit = -1`**：`csv.split(",", -1)`。
 3. **现代多行文本用 `Text Blocks`（JDK 15+）**：写 SQL、JSON 测试用例时再也不用满屏 `+ "\"service\": \"order\"\n" +` 了，直接用三引号 `"""..."""`，编译器会自动帮你剥离共同前缀缩进，可读性飙升十倍。
-
----
 
 ## 6. 亲手跑一遍！JDK 25 实跑实验（`StringLab.java`）
 
@@ -284,8 +272,6 @@ StringBuilder :     4.97 ms (len=50000)
 
 **一锤定音**：默认开启 Compact Strings 时，20 万条 120 字符纯英文只要 **`30.57 MB`**；一旦关闭它，内存立刻暴涨到 **`53.51 MB`**（和纯中文 `53.59 MB` 完全打平，`1.00x`）！这组数据比背十遍概念都震撼。
 
----
-
 ## 7. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 7.1 线上高频事故清单
@@ -299,8 +285,6 @@ StringBuilder :     4.97 ms (len=50000)
 
 - **既然 `String` 已经用 `Compact Strings` 省了一半内存，什么时候仍不够用？** 当你做搜索索引、日志采集网关或海量重复字典时，依然会面临“对象头 + 引用数组”开销巨大（上亿个短字符串光是对象头就能吃掉几个 GB）。此时 进阶实战会走向更底层的方案：把海量文本紧凑打进**单一大 `byte[]` / 堆外内存（Off-Heap `MemorySegment` / `ByteBuf`）** 并用偏移量索引，或者使用字典编码 / LZ4 压缩。
 - **对比其他语言**：Java 的 `String` 是 **UTF-16 / Latin-1**；而 Go 的 `string` 本质是不可变 **UTF-8 `byte[]` 只读切片**，详见 [Go 体系对比](/02-backend/language-comparison)——这也是跨语言联调计算“字符串长度”时，Java `length()`、Go `len(s)`（字节数！）与 MySQL `CHAR_LENGTH()`（码点数！）经常对不上的根本原因！
-
----
 
 ## 8. 常见追问
 

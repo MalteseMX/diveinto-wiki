@@ -24,8 +24,6 @@ B-Tree 是数据库世界最伟大的发明，只要你的查询长成 `WHERE us
 
 传统方案会逼着你再搭一套 Elasticsearch、再搭一套 Redis 或 ClickHouse；而 **PostgreSQL 直接掏出一整套瑞士军刀索引体系**，让你在一个库里就把 90% 的痛点干净利落解决掉。
 
----
-
 ## 1. PostgreSQL 瑞士军刀 6 大索引家族全景
 
 先用一张全景矩阵图把 PG 最常用的索引在脑海里对齐，记住一句话心法：**没有最好的索引，只有最匹配查询操作符和数据物理分布的索引。**
@@ -142,8 +140,6 @@ ON users (LOWER(email));
 
 还有一个超实用的现代特性：**`B-Tree` 覆盖索引 `INCLUDE`**（PG 11+），如 `CREATE INDEX idx_orders_user ON orders (user_id) INCLUDE (status, amount);`——它把 `status, amount` 只挂在叶子节点上不参与树分支排序，配合健康的 Visibility Map 即可触发免回堆表的 `Index-Only Scan`！
 
----
-
 ## 2. `JSON` vs `JSONB`：二进制存储、TOAST 陷阱与索引选型
 
 PostgreSQL 有两种长得几乎一样的 JSON 类型，新手经常随便挑一个，结果埋下性能大雷：
@@ -178,8 +174,6 @@ SELECT * FROM products WHERE attrs @> '{"brand": "Apple", "specs": {"ram": 16}}'
 ```
 
 > **工程红线（反范式节制）**：`JSONB` 很爽，但**千万别把所有核心业务列全一股脑塞进一个叫 `data jsonb` 的万能大字段里！** 因为 PG 没法给 JSON 里的某个子字段精确维护单列统计分布直方图（优化器容易估算错行数选错执行计划），而且跨表外键约束也没法建。黄金法则是：**核心关系/外键/高频过滤/高频更新字段老老实实建强类型列；只有真正多变的长尾属性（如商品规格、第三方回调原始报文、租户自定义表单字段）才放进 `JSONB`。**
-
----
 
 ## 3. PG 的事务隔离与无间隙锁哲学：SSI 可串行化快照隔离
 
@@ -227,8 +221,6 @@ SELECT * FROM products WHERE attrs @> '{"brand": "Apple", "specs": {"ram": 16}}'
 - 跨多行复杂业务不变量（如上面的值班医生/转账对账）：开 **`SERIALIZABLE` + 指数退避重试**，或者用 `pg_advisory_xact_lock`（事务级咨询锁）。
 
 *(提醒一句极常见的 MySQL → PG 迁移坑：MySQL 默认隔离级别是 `REPEATABLE READ`，而 **PG 默认是 `READ COMMITTED`**！在 PG `READ COMMITTED` 下，同一事务里连续跑两条相同 `SELECT`，中间如果别人提交了新数据，第二次 `SELECT` 会看到新值！)*
-
----
 
 ## 4. 分区表、复制高可用与 16C/64GB 生产调优实战
 
@@ -300,8 +292,6 @@ CREATE TABLE events_2026_02 PARTITION OF events
 2. **会话级 `SET` 污染邻居**：千万别用 `SET search_path = ...` 或 `SET work_mem = ...`，会遗留给下一个借走这个 Backend 的别家租户！**必须用 `SET LOCAL ...`**（只在当前事务有效，提交自动清零）。
 3. **临时表（`TEMP TABLE`）与游标**：跨事务失效，改用 `ON COMMIT DROP` 或 CTE。
 4. **`LISTEN / NOTIFY` 与会话级 `pg_advisory_lock`**：不能走 Transaction 模式，必须给它们单独配一条直连或 `Session` 模式连接池（业务分布式锁改用**事务级** `pg_advisory_xact_lock`）。
-
----
 
 ## 5. 常见追问
 

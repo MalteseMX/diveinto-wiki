@@ -23,8 +23,6 @@ description: 一次性打通后端工程三大高频失分重灾区：Spring Sec
 
 > **安全过滤链守住“谁能进来（入口秩序）”，ORM 管住“代码怎么跟数据库说话（查询效率与类型安全）”，版本化迁移管住“表结构怎么跟着代码一起演化（上线确定性）”。**
 
----
-
 ## 1. `Spring Security 6`（Spring Boot 3）完整过滤链架构：从进门到方法鉴权
 
 ### 1.1 第一步直觉方案与它的致命缺陷
@@ -172,8 +170,6 @@ Spring Security 默认把当前登录用户的 `Authentication` 存放在 **`Sec
 - **正确做法 2（确实需要传递时）**：使用 Spring Security 提供的 **`DelegatingSecurityContextAsyncTaskExecutor`** 或 **`DelegatingSecurityContextExecutorService`**（它在 `submit()` 时刻抓拍快照，并在 `finally` 块中清理还原）。
 - **虚拟线程（Virtual Threads）特别提醒**：Spring Boot 3.2+ 开启 `spring.threads.virtual.enabled=true` 后，每条请求跑在一条独立的一次性虚拟线程上（底层原理见 [AQS、线程池与虚拟线程](/02-backend/java/10-aqs-threadpool-and-virtual-threads)），虽然不会因为“池化复用”串号，但**第一，如果父虚拟线程再 spawn 子虚拟线程（如 `CompletableFuture.supplyAsync` 没指定传播包装器），默认依然会丢上下文；第二，并发 10 万条虚拟线程时，如果 `SecurityContext` 或其他 `ThreadLocal` 缓存了大对象（比如整个权限菜单树），总内存会被瞬间放大 10 万倍**！尽量只在凭证里保留极瘦的 `userId + 角色/权限位图`。
 
----
-
 ## 2. Java / Go / TS 三大语言现代 ORM 横向实战对比
 
 搞定了门口的安检，请求终于走进了业务代码，要跟数据库打交道了。
@@ -295,8 +291,6 @@ LIMIT sqlc.arg(page_size);
 | **TS · `Prisma`** | Schema 驱动全栈套件 | **极高** | 中 | 历史 Rust 引擎偏重（持续瘦身中） | Serverless 冷启动/体积、复杂查询退化 | 全栈 SaaS 快速原型、初创团队重 DX 体验 |
 | **TS · `Drizzle`** | SQL-like 极简轻量 | **极高** | **极高** | **极轻量（Edge 友好）** | 需要开发者具备扎实的 SQL 功底 | Next.js / Edge Serverless、对延迟与冷启敏感项目 |
 
----
-
 ## 3. 数据库 Schema 版本化迁移工具铁律：彻底告别微信群发 `.sql`
 
 不管你用多牛的 ORM，有一件事**绝对不能**交给“在生产配置 `hibernate.ddl-auto=update`”或者“人工登录数据库控制台贴 SQL”！
@@ -362,8 +356,6 @@ LIMIT sqlc.arg(page_size);
 
 *(遇到真正的亿级超大表加索引或改类型时，光拆步骤还不够，还必须配合 MySQL 8 Instant DDL / `gh-ost` / PostgreSQL `CREATE INDEX CONCURRENTLY` 与 `lock_timeout` 防卡死——详见 [亿级核心大表在线治理与零停机跨库迁移](/10-system-design/04-billion-table-zero-downtime-migration) 与 [企业级上线不翻车：CI/CD 与零停机改表](/09-enterprise-production/06-release-sre-and-incident)。)*
 
----
-
 ## 4. 生产环境高频踩坑与排障实战清单
 
 1. **线上突然全员 `401` 或跨域报错怎么办？**
@@ -377,8 +369,6 @@ LIMIT sqlc.arg(page_size);
 5. **在 PostgreSQL 里跑 `V19__add_idx.sql` 执行 `CREATE INDEX CONCURRENTLY` 失败？**
    Flyway / Alembic 默认把每个迁移文件包在一个**大事务**里，而 PostgreSQL 规定 `CONCURRENTLY` 绝不允许跑在事务块内！解决方案：在 Flyway 中给该脚本配一个同名 `.conf` 文件写上 `executeInTransaction=false`（或 Alembic 里用 `op.get_context().autocommit_block()`）。
 
----
-
 ## 5. 选型权衡（Trade-off）与进阶实战架构视角
 
 当团队从 3 人长到 100 人，你的技术决策往往不再纠结“哪个框架更好用”，而是权衡**团队心智成本、故障爆炸半径与演进弹性**：
@@ -389,8 +379,6 @@ LIMIT sqlc.arg(page_size);
    50 个微服务不可能每个都在本地重写一套复杂的 OAuth2 / 限流 / 黑名单验签。现代大厂主流模式是：**API 网关（如 Envoy/APISIX，见 [现代云原生网关](/07-cloud-native/ecosystem/01-nginx-envoy-apisix)）统一完成外网 TLS 终止、JWT 签名校验与吊销检查**，向内网透传受信任的轻量身份头（或配合 [Istio 服务网格 mTLS](/07-cloud-native/ecosystem/02-istio-service-mesh) 防内网伪造）；而每个微服务内部的 Spring Security 依然保留——退居二线专注**细粒度业务权限与资源归属校验（防越权 IDOR）**，形成纵深防御！
 3. **迁移工具与 GitOps / 多租户隔离**：
    在 SaaS 多租户架构（一租户一 Schema / 多库）下，盲目靠应用启动时跑迁移会把启动耗时拉到几十分钟。需要独立迁移执行器配合并发度限流，并通过**向后兼容检查（Schema Linter，如 Squawk / Atlas）** 在 PR 阶段自动拦截 `DROP COLUMN`、无默认值 `NOT NULL`、非并发建索引等危险操作——把人治彻底升级为自动化卡点！
-
----
 
 ## 6. 常见追问
 

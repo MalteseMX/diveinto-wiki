@@ -22,8 +22,6 @@ description: 揭秘纯向量检索在专有名词与精确单号上的翻车真�
 
 一句话记住这一篇的本质心法：**AI 检索从来不是“纯向量打天下”，生产级检索铁三角永远是 `关键词精确命中（BM25/FTS） + 向量语义召回（pgvector） + 强约束权限标量过滤（WHERE tenant_id/ACL）`——而 PostgreSQL 恰恰最擅长把这三件事拧进同一条 ACID 事务里！**
 
----
-
 ## 1. 混合检索（Hybrid Search）：为什么“向量 + 关键词”吊打单打独斗？
 
 <DiagramSlot
@@ -129,8 +127,6 @@ LIMIT 10;
 
 *(工程提醒：上面这条 SQL 真正能稳跑的前提是——`semantic` 那一路在加上 `WHERE tenant_id = $2` 之后，**不能返回 0 条或只返回 2 条！** 接下来我们就彻底攻克这个 `pgvector` 历史上最臭名昭著的难题！)*
 
----
-
 ## 2. 破解头号噩梦：`WHERE tenant_id = ?` 为何返回 0 条？
 
 如果一个面试官问你“用过 `pgvector` 吗？聊聊踩过最深的一个坑”，能把 **`Post-filtering` 过度过滤返回 0 条** 以及 **`pgvector 0.8+ Iterative Index Scans`** 讲得明明白白，直接稳拿高级社招分！
@@ -197,8 +193,6 @@ COMMIT;
 
 *(小陷阱提醒：PG 支持极其优雅的 **RLS（Row-Level Security，行级安全策略）** 给每个租户自动挂隐藏 `WHERE` 条件！但在 `pgvector` 里一定要测真实执行计划，因为 RLS 注入的函数/子查询同样会触发上面的过滤衰减问题，务必配合 `iterative_scan` 与 `LEAKPROOF` 检查。)*
 
----
-
 ## 3. 企业级 RAG 全链路工程化与两个隐蔽线上事故
 
 把数据库单点拓宽成一套完整能抗住流量的企业级 RAG（检索增强生成）链路，架构全貌长这样：
@@ -221,8 +215,6 @@ COMMIT;
 顺手记牢另外两个生产级高频暗雷：
 1. **“幽灵旧块（Stale Chunks）”**：文档从 10 页改短成 3 页时，如果只做 `UPSERT` 没先清掉第 4~10 页的旧 `chunk`，AI 依然会把早已作废的旧条款当宝贝引述出来！标准做法：给文档记录 `doc_version` 或在同一个 PG 事务里先按 `doc_id` 清理旧 chunks 再批量插入新版本（若考虑高吞吐怕产生死元组，可按需异步批删或控制 `autovacuum_vacuum_scale_factor`）。
 2. **文档被引用但无从溯源（无元数据）**：每个 `chunk` 行必须带齐 `doc_id`、`doc_title`、`page_number`、`section_path`、`updated_at`、`acl_role_ids`——这样前端才能画出让老板放心的**可点击原文引用角标**，并且支持按“只查最近 30 天文档”过滤！
-
----
 
 ## 4. 终极架构拷问：什么时候 `pgvector` 一把梭，什么时候拆分 Milvus / Qdrant / Elasticsearch？
 
@@ -258,8 +250,6 @@ COMMIT;
 
 > **一句绝佳的架构实战折中建议（很多大厂都在用！）**：
 > **“主库 + 独立检索副本分离”**——即便你暂时不想上 Milvus/Qdrant，只要你的向量查起来开始抢业务订单主库的 CPU 和 `Shared Buffers`，**先拉一台专用的 PG 只读副本（或者独立逻辑复制出来的 Vector PG 实例）专门扛 RAG 检索！** 既保住了统一技术栈和低心智负担，又立刻隔离了“AI 重查询拖死下单交易”的连环故障！
-
----
 
 ## 5. 常见追问
 

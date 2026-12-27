@@ -29,8 +29,6 @@ description: 彻底打破“还没看懂 @RestController 怎么跑起来，就�
 - **自动装配文件格式全面换新**：彻底移除旧版 `META-INF/spring.factories` 的自动装配入口，改用更清晰的 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`。
 - **拥抱云原生与 JDK 21+ 虚拟线程**：Spring Boot 3.2+ 只要加一行 `spring.threads.virtual.enabled=true`，内嵌 Tomcat 就能直接用虚拟线程扛高阻塞 I/O 请求（底层原理见 [AQS、线程池与虚拟线程](/02-backend/java/10-aqs-threadpool-and-virtual-threads)）。
 
----
-
 ## 1. 第一步：Spring Boot 3 是怎么“一键自己配好自己”的？
 
 ### 1.1 Maven/Gradle 的 BOM 与 Starter 魔法
@@ -91,8 +89,6 @@ META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
 - **关键流向与高亮**：主干用绿色箭头表示“通过安检并装配”，被过滤的配置类用虚线灰箭头引出，让读者瞬间破除“自动装配是魔法”的神秘感。
 
 </DiagramSlot>
-
----
 
 ## 2. 一个 HTTP 请求进入 Spring Boot 3 / Spring MVC 的完整 7 步生命线
 
@@ -157,8 +153,6 @@ META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
 | **拦截器内抛异常** | `@RestControllerAdvice` **接不到** | `@RestControllerAdvice` **能接到** | `@RestControllerAdvice` **能接到**（若由 Web 调用） |
 | **典型生产用法** | `TraceId`、CORS、Spring Security | 登录态解析、租户上下文、耗时 | 事务、审计日志、幂等、缓存、限流 |
 
----
-
 ## 3. 分层架构、Bean 作用域与依赖注入的工程铁律
 
 ### 3.1 为什么大家总强调 `DTO`、`Entity`、`VO` 必须分家？
@@ -216,8 +210,6 @@ public class OrderService {
 Spring Bean 默认是 **单例（`singleton`）**——整个 JVM 进程里只有一个 `OrderService` 实例，Tomcat 的几百个请求线程会**同时**调用它的同一个方法！
 - 因此 **Controller / Service / Mapper 必须保持无状态**！千万别把“当前登录用户 ID”、“当前正在计算的订单金额”存成 Service 的成员变量（`private Long currentUserId;`），否则 A 用户的请求和 B 用户的请求会互相覆写，造成**数据串号**（比报错可怕一百倍的严重安全事故！）。
 - 请求级上下文如果需要跨方法透传，要么老老实实通过方法参数传，要么放进带 `try-finally { remove(); }` 清理的 `ThreadLocal`（或 Spring Security Context）；顺带记住其他常见作用域：`prototype`（每次获取 `new` 一个新对象）、`request`（每个 HTTP 请求一个）、`session`（每个会话一个，现代无状态 JWT 架构极少用）。
-
----
 
 ## 4. MyBatis / MyBatis-Plus 必考核心：防注入、缓存脏读与 N+1 灾难
 
@@ -305,8 +297,6 @@ MyBatis 内置了两层查询缓存，听起来很美好，实际放到微服务
 
 </DiagramSlot>
 
----
-
 ## 5. 生产环境高频踩坑与排障清单
 
 | 线上事故现象 | 典型根因 | 排查与防坑铁律 |
@@ -317,8 +307,6 @@ MyBatis 内置了两层查询缓存，听起来很美好，实际放到微服务
 | 升级 Spring Boot 3 编译报 `javax.servlet` 不存在 | Boot 3 迁至 Jakarta EE 9+ 命名空间 | 统一替换为 `jakarta.servlet.*` / `jakarta.validation.*` / `jakarta.annotation.*`，并确认第三方 Starter 已适配 Boot 3 |
 | 偶现极慢查询甚至 `SQLSyntaxErrorException` | `<foreach>` 未判空、`${}` 拼接导致 SQL 注入或语义异常 | `ids` 为空提前短路返回；禁用 `${}` 接用户输入；复杂排序字段走白名单校验 |
 | 列表接口本地正常、线上 QPS 一高就连接池耗尽 | 隐蔽的 `N+1` 子查询（列表每页从 10 条调大到 200 条直接打爆 DB） | 开启 SQL 日志统计单请求 SQL 次数，超过 5~10 条立刻在 CI / Code Review 拦截 |
-
----
 
 ## 6. 选型权衡（Trade-off）与生产实战视角
 
@@ -332,8 +320,6 @@ MyBatis 内置了两层查询缓存，听起来很美好，实际放到微服务
    - **jOOQ**：用 Java 类型安全 DSL 写 SQL，编译期就能查出列名拼错，海外现代团队很喜欢。
 3. **为什么学完这篇再读 [Spring 核心原理与事务失效](/02-backend/java/12-spring-core-and-transactions) 会豁然开朗？**
    - 你已经看到了请求怎么走到 Controller、方法怎么被代理包裹，以及 MyBatis 怎么依赖 `@Transactional` 复用同一个 `SqlSession`（一级缓存）。下一步深入 IoC 三级缓存与 JDK/CGLIB 动态代理源码，所有拼图就彻底扣合了！
-
----
 
 ## 7. 常见追问
 

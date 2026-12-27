@@ -22,8 +22,6 @@ description: 面向新手与全栈开发者的现代 Java 桥梁课：从框架�
 
 答案就靠两件看起来像“黑魔法”的基础设施——**注解（贴标签）+ 反射（运行期照镜子拆解并操控类）**！
 
----
-
 ## 1. 反射（Reflection）与注解（Annotation）：现代框架的地基
 
 ### 1.1 反射的底层直觉：`Class` 对象是一张“类图纸”
@@ -60,8 +58,6 @@ description: 面向新手与全栈开发者的现代 Java 桥梁课：从框架�
 2. **`CLASS`（写进 `.class` 但运行期不可见）**：留给字节码插桩工具或 **APT（编译期注解处理器）** 使用，比如 **Lombok**（编译期直接生成 getter/setter）、**MapStruct**（编译期生成纯 Java 转换代码——运行期零反射开销！）。
 3. **`RUNTIME`（保留到运行期内存）**：Spring、Jackson、Hibernate Validator 读取的就是这一档，靠 `getAnnotation(...)` 反射扫描并挂上事务/校验/路由逻辑。
 
----
-
 ## 2. Java 原生序列化为何被现代架构淘汰？
 
 ### 2.1 一场体积与安全的双重灾难
@@ -82,8 +78,6 @@ Java 很早就自带了一套 `implements Serializable` + `ObjectOutputStream` �
 | **Protobuf** | 二进制 | 极佳 | **极小极快**（字段编号编码） | 微服务内部 gRPC（详见 [gRPC 与 Protobuf](/06-rpc-distributed/03-grpc-protobuf-and-http2)） |
 | **Hessian / Kryo / Fory** | 二进制 | 弱~中 | 较小较快 | 历史 Java RPC（如 Dubbo）、高性能本地缓存 |
 | Java 原生 `Serializable` | 二进制 | 仅 Java | **差且高危** | **现代新项目原则上禁用** |
-
----
 
 ## 3. 现代 Java 演进全景（JDK 8 → JDK 25）：别再写 2010 年的老古董 Java 了！
 
@@ -171,8 +165,6 @@ Java 很早就自带了一套 `implements Serializable` + `ObjectOutputStream` �
 
 </DiagramSlot>
 
----
-
 ## 4. 亲手跑一遍！JDK 25 实跑实验（`ModernJavaLab.java`）
 
 实验代码位于仓库 [`labs/java/basics/ModernJavaLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/ModernJavaLab.java)：
@@ -224,8 +216,6 @@ findFirst 结果 = CCC（dddd/eeeee 压根没被处理！）
 - **第 3 段**：`组装流水线完成` 打印时，一条 `filter/map` 都没跑；一旦调了 `findFirst()`，只处理到 `ccc` 就立刻停机，`dddd`/`eeeee` 纹丝不动；第二次调 `count()` 当场 `IllegalStateException`。
 - **第 4 段**：明明 `Optional` 里装着 `"命中缓存"`，调用 `present.orElse(expensiveDefault())` 却依然打印了 `[警告] expensiveDefault() 被真的执行了！`——线上要是里面塞了一句 `userMapper.selectDefault()`，哪怕缓存 99% 命中，数据库照样承受 **100% 查询流量**！
 
----
-
 ## 5. 生产环境高频踩坑与进阶实战权衡视角
 
 ### 5.1 线上高频事故清单
@@ -238,8 +228,6 @@ findFirst 结果 = CCC（dddd/eeeee 压根没被处理！）
 ### 5.2 选型权衡与通向超深水区的桥梁
 
 弄懂本篇的现代 Java 语言拼图后，你的代码已经能轻松对齐一线大厂现代 JDK 17/21/25 风格了。后续在 [集合全景与 I/O、NIO、Netty](/02-backend/java/05-collections-panorama-and-io-nio) 中我们会补全剩余集合与网络 I/O 脉络，而本篇末尾提到的 `虚拟线程`、`Scoped Values` 与 `紧凑对象头` 的底层实现，则会在 [JVM 内存与对象布局](/02-backend/java/07-jvm-memory-and-object-layout) 与 [AQS、线程池与虚拟线程](/02-backend/java/10-aqs-threadpool-and-virtual-threads) 里做源码级深解剖！
-
----
 
 ## 6. 常见追问
 

@@ -30,8 +30,6 @@ description: 彻底告别往 Kafka 里塞裸 JSON 引发的线上崩溃与带宽
 
 **核心结论**：**消息队列（MQ）本质上只认一堆冷冰冰的字节数组（`byte[]`），它根本不知道里面装的是订单还是火星文！`Schema Registry`（契约注册中心）就是把“数据结构图纸”从每条消息里抽离出来集中保管，同时在 CI/上线关口严查“你这次改图纸，会不会把老邻居搞崩溃”的安检海关！**
 
----
-
 ## 1. 第一步直觉方案与它的致命缺陷
 
 面对“裸 JSON 既费带宽又没契约校验”的痛点，零基础读者很容易顺着直觉想出两个方案，然后亲眼看着它们翻车：
@@ -63,8 +61,6 @@ description: 彻底告别往 Kafka 里塞裸 JSON 引发的线上崩溃与带宽
 - **关键流向与高亮**：底部一句话醒目结论：“没有安检海关的 Kafka Topic，迟早沦为任何服务都能往里倒垃圾的**数据沼泽（Data Swamp）**！”
 
 </DiagramSlot>
-
----
 
 ## 2. 现代核心原理深度解剖
 
@@ -252,8 +248,6 @@ operations:
 
 </DiagramSlot>
 
----
-
 ## 3. 跨语言序列化终极横评（含 FlatBuffers 零反序列化黑科技！）
 
 前面把契约管好了，最后一道终极选型题：**底层字节编码到底用哪一种？** 我们直接把当今生产里出镜率最高的 6 位选手拉上擂台——`JSON`、`MessagePack`、`Protobuf`、`Thrift`、`FlatBuffers`、`Avro`。
@@ -303,8 +297,6 @@ operations:
 
 > **极实用的“Gzip / Zstd 压缩反转”提醒**：别迷信裸体积！当你往 Kafka 凑批（比如 64KB 一批）并开启 **`LZ4` 或 `Zstd` 压缩** 后，重复的 JSON 字段名也会被压缩字典大幅吞掉，JSON 和 Avro 的磁盘体积差距会从 4 倍缩小到 1.5 倍左右——**但 CPU 解析和 GC 差距不会消失，甚至更明显！** 二进制格式真正省下的不止是硬盘，更是**序列化/反序列化 CPU、JVM GC 停顿和严格契约防错护栏**！
 
----
-
 ## 4. 生产环境高频踩坑与排障实战
 
 1. **Avro “改字段名”误删线上历史数据**：研发觉得 `userName` 不优雅，直接改成了 `username`，却忘了加 `"aliases": ["userName"]`。结果 Avro 和 Schema Registry 把它当成了 **“删掉了旧字段 + 新建了默认值新字段”**——老数据里的用户名全变成了 `null`！**防坑铁律**：永远别裸改名，必须配合 `aliases`，或者走三步演进（加新双写 → 切读 → 删旧）。
@@ -312,8 +304,6 @@ operations:
 3. **跨语言 `BigDecimal` / 时间戳精度错乱**：Avro/Protobuf 原生基础类型没有 `Decimal`（金融金额！），有人偷懒用 `double` / `float` 存钱，结果 `0.1 + 0.2 = 0.30000000000000004` 算丢几分钱！还有人用 Avro `logicalType: timestamp-millis`，结果 Go/Python/Java 某一边读出微秒单位差了 1000 倍！**防坑铁律**：**金额一律用最小货币单位 `int64`（如分 `amountCents`）+ 币种枚举（见 [全局时区与金额铁律](/09-enterprise-production/05-auth-payment-risk-and-timezone)）**，时间戳字段名强制带单位后缀（如 `createdAtEpochMs`）。
 4. **Protobuf 在 Kafka 里误删字段并复用了 Tag 编号**：删了旧字段 `int32 age = 3` 后，新人顺手加了个 `string email = 3`，直接触发灾难级解码错乱！**防坑铁律**：Protobuf 删除字段时，**必须同时加 `reserved 3; reserved "age";` 永久锁死编号和名称**，并在 CI 跑 `buf breaking`！
 5. **排障小痛点：Kafka 命令行工具怎么看懂二进制消息？** 团队换上 Avro/Protobuf 后，运维半夜排障敲 `kafka-console-consumer` 发现满屏乱码直接傻眼！**防坑铁律**：切换二进制前，提前配齐 **`kafka-avro-console-consumer` / `kcat`（配合 `-s value=avro -r http://sr:8081`）或可视化平台（Redpanda Console / AKHQ / Kafka UI）**，接通 Schema Registry 一键明文预览！
-
----
 
 ## 5. 常见追问
 

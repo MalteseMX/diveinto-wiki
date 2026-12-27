@@ -22,8 +22,6 @@ description: 从零推演 GC Roots 可达性分析、三大回收算法、卡表
 
 所以整个 JVM GC 五十年的进化史，说白了就是围绕一个终极矛盾展开：**怎么在“吞吐量高（干活时间多）”“内存不碎”“停顿极短（不让用户感到卡顿）”这三者之间做到极致平衡？**
 
----
-
 ## 1. 第一步：先回答“谁才是垃圾？”
 
 ### 1.1 直觉方案：引用计数法，以及它的死穴
@@ -61,8 +59,6 @@ JVM 果断换了思路——从一组 **“绝对不可能死”的根对象（G
 - **软引用（`SoftReference`）**：内存还够就不动，快要 OOM 前才清理（适合做老式内存图片缓存，现代更推荐 Caffeine）。
 - **弱引用（`WeakReference`）**：**不管内存够不够，只要发生 GC 必回收**（典型应用：`ThreadLocalMap` 的 Entry Key——注意这正是 `ThreadLocal` 若不 `remove()` 会泄漏 Value 的根因！）。
 - **虚引用（`PhantomReference`）**：`get()` 永远返回 `null`，唯一作用是对象被回收时往 `ReferenceQueue` 发个通知（例如 Netty/NIO `Cleaner` 释放堆外 `DirectByteBuffer`）。
-
----
 
 ## 2. 第二步：怎么收垃圾才既快又不碎？分代假说与跨代困局
 
@@ -128,8 +124,6 @@ JVM 果断换了思路——从一组 **“绝对不可能死”的根对象（G
 即使再牛逼的 GC，在开始/结束扫描栈上局部变量（GC Roots）的瞬间，也必须让业务线程暂停一刹那，这就叫 **STW（Stop-The-World）**。而且业务线程不能随时在半条指令中间被粗暴掐断，必须走到预先埋好的 **安全点（Safepoint）**（如方法调用结束、循环跳转末尾、异常跳转处）才能安心停下来等 GC。
 - *真实线上隐患*：如果某个线程在跑一个**超长无安全点的 counted `for (int i = 0; i < 1_000_000_000; i++)` 循环**（HotSpot 默认对可数 `int` 循环末尾不插安全点！），整个集群几百个线程都停在安全点干等它一个，会导致 **TTSP（Time To Safe Point）暴涨到几百毫秒甚至几秒**！排查手段就是加 `-Xlog:safepoint` 查看耗时。
 
----
-
 ## 3. 并发回收的灵魂拷问：三色标记为什么会把活对象误删？
 
 为了把 STW 压到极短，现代收集器（CMS、G1、ZGC）都选择让 **GC 标记线程** 和 **业务线程（Mutator）** 同时并发干活！
@@ -162,8 +156,6 @@ GC 线程已经不回头扫**黑**的 `A` 了，扫**灰**的 `B` 又发现它�
 </DiagramSlot>
 
 *(记住这组黄金搭档：想破坏“漏标”，只要破坏两条充要条件中的**任意一条**就够了！CMS 选了“管新增（增量更新）”，G1 选了“管删除（SATB）”。)*
-
----
 
 ## 4. 现代主力收集器演进：G1GC 与 JDK 25 分代 ZGC
 
@@ -223,8 +215,6 @@ ZGC 的终极杀招就是：**连“搬家转移（Relocation）”都并发做�
 - **关键流向与高亮**：右下角附注「分代 ZGC（JDK 25 唯一 ZGC）还增加了双指针结构与**写屏障**来维护跨代记忆集，并彻底移除了老版本多重映射（Multi-Mapping），年轻代高频短命对象再也不用陪着老年代一起全量扫描！」。
 
 </DiagramSlot>
-
----
 
 ## 5. 跟着我跑一遍：JDK 25 实跑 G1GC 与分代 ZGC 真实日志逐行解剖
 
@@ -375,8 +365,6 @@ java "-Dstdout.encoding=UTF-8" -Xms256m -Xmx256m -XX:+UseZGC -Xlog:gc,gc+heap,gc
 
 </DiagramSlot>
 
----
-
 ## 6. 选型权衡（Trade-off）与进阶实战生产调优心法
 
 | 收集器 | 核心强项 | 天然代价 / 适用边界 | 典型选型场景 |
@@ -392,8 +380,6 @@ java "-Dstdout.encoding=UTF-8" -Xms256m -Xmx256m -XX:+UseZGC -Xlog:gc,gc+heap,gc
 3. **看到 `Allocation Stall`（ZGC）或 `Evacuation Failure`（G1）**：说明**业务分配内存的速度跑赢了 GC 回收的速度**！解药依次是：排查是不是代码里有暴发式临时对象浪费 → **给足空闲堆空间余量（ZGC 强烈建议堆利用率别常年贴着 85%+，留足呼吸空间）** → 调大并发 GC 线程数（`-XX:ConcGCThreads`）。
 4. **永远不要手动在业务里调 `System.gc()`**（常见坑：RMI/DirectBuffer 兜底）；必要时加 `-XX:+ExplicitGCInvokesConcurrent` 让它至少走并发而不是硬触发 Full GC。
 5. **警惕老年代缓慢爬升（内存泄漏）**：任何 GC 调优都救不了真泄漏（例如静态 `HashMap` / 未 `remove` 的 `ThreadLocal` / 可变 Key 进 Map）。真正解法是抓 `jmap` / `jcmd GC.heap_dump` 用 MAT 排查——这正是本系列第 7 篇 [JVM 生产排障实战](/02-backend/java/13-jvm-troubleshooting) 的主场！
-
----
 
 ## 7. 常见追问
 

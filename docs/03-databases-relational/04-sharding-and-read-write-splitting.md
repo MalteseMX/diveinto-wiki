@@ -34,8 +34,6 @@ description: 从“别急着分库分表”开始，系统拆解读写分离主�
 - **关键流向与高亮**：绿色标注前 4 级“低侵入高 ROI”，红色警示第 5 级“失去跨片 JOIN 与本地强事务，代价极高”。
 </DiagramSlot>
 
----
-
 ## 1. 读写分离的头号坑：主从延迟怎么办？
 
 加了只读从库分担读压力后，立刻会撞上这个经典事故：
@@ -51,8 +49,6 @@ description: 从“别急着分库分表”开始，系统拆解读写分离主�
 | **4. 半同步复制 / GTID 等待** | 主库 commit 前等至少 1 台从库收到 relay log；或从库执行 `WAIT_FOR_EXECUTED_GTID_SET` | 降低丢数据与滞后风险 | 写延迟略增（跨机房慎用） |
 
 > **监控红线**：永远盯住 `Seconds_Behind_Master`（或基于心跳表真实时间戳差值计算的延迟），因为单看复制线程空闲时的 `Seconds_Behind_Master` 偶有失真。
-
----
 
 ## 2. 分库分表核心设计：ShardKey、路由与「基因法」
 
@@ -114,8 +110,6 @@ rules:
 - **关键流向与高亮**：右下角附注：“若分表数以后想从 16 扩到 32/64，第一天就预留 **6~10 bit 基因位**（提前写好路由映射，别只留 4 bit）。”
 </DiagramSlot>
 
----
-
 ## 3. 分片后的 5 大后遗症与工业级解法
 
 ### 3.1 跨分片深分页灾难：`LIMIT 100000, 20` 为什么直接打爆内存？
@@ -148,8 +142,6 @@ SELECT * FROM orders ORDER BY created_at DESC LIMIT 100000, 20;
 | **跨分片 `JOIN`** | 表散在不同物理机，DB 无法直接关联 | ① 业务层分两次查内存拼装；② **冗余高频字段**（订单表直接存 `buyer_name` 快照）；③ 小字典表设**广播表**（每库一份） |
 | **多维度查询（如卖家查单）** | 只有 `user_id` 维度快，按 `merchant_id`/商品名查全表扫 | **CDC（Canal/Debezium）异步同步至 Elasticsearch / ClickHouse** 做宽表读投影（CQRS 思想） |
 | **跨分片分布式事务** | 单库 `@Transactional` 失效 | 参考 [事务全景与全链路幂等防线](/06-rpc-distributed/14-transactions-and-idempotency-guide)，首选 **Outbox 本地消息表 / MQ 事务消息** |
-
----
 
 ## 4. 零停机迁移 SOP：单表怎么无痛搬进分库分表？
 

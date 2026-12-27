@@ -35,8 +35,6 @@ OrderService orderService = new OrderService(
 
 一句话先记住本篇灵魂：**Spring 的一切魔法——尤其是 `@Transactional`、`@Async`、`@Cacheable`——全都建立在“你拿到的是代理外套，不是裸体原始对象”这一件事上。只要绕开了外套，魔法当场失效！**
 
----
-
 ## 1. 第一步直觉推演：如果让你设计一个 Spring 容器
 
 假设我们用一张 `Map<String, Object> singletonObjects`（单例池）来存造好的 Bean。一个 Bean 从零诞生到能被业务使用，必须按顺序走完下面几道流水线：
@@ -68,8 +66,6 @@ OrderService orderService = new OrderService(
 </DiagramSlot>
 
 *(小彩蛋：顺带秒懂 **`BeanFactory` vs `FactoryBean`** 这对常考双胞胎——`BeanFactory` 是整个 Spring **造 Bean 的大工厂接口**；`FactoryBean` 是个**专门帮你定制复杂对象的特种 Bean**，比如 MyBatis 的 `SqlSessionFactoryBean`：你调 `getBean("myFactory")` 拿到的是它 `getObject()` 造出来的成品，想拿工厂本身得加个 `&` 前缀 `getBean("&myFactory")`！)*
-
----
 
 ## 2. 现代核心原理深度解剖
 
@@ -262,8 +258,6 @@ Spring 声明式事务本质上只靠 **`TransactionInterceptor`** + **`Platform
 
 *(顺带加分项：Spring Boot 3 基于 **Spring Framework 6**，基线要求 **JDK 17+**、包名从 `javax.*` 全面迁至 **`jakarta.*`**，并深度支持 **GraalVM AOT 原生镜像编译** 与 **Spring Boot 3.2+ 一键开启虚拟线程 `spring.threads.virtual.enabled=true`**！)*
 
----
-
 ## 3. 生产环境高频踩坑与排障实战
 
 ### 3.1 `@Transactional` 失效全景清单（背会这 8 条，线上少赔几十万）
@@ -295,8 +289,6 @@ Spring 声明式事务本质上只靠 **`TransactionInterceptor`** + **`Platform
 
 Spring 默认的 `@Service` / `@Controller` 全是**单例（Singleton）**——全公司所有用户的并发请求都在共享**同一个实例**！如果有人在 `OrderService` 里随手写了个成员变量 `private OrderDTO currentOrder;` 来在方法间传值，线上立刻上演“张三下单扣了李四的钱”。**铁律：无状态设计，严禁在单例 Bean 里存请求级可变成员变量！**
 
----
-
 ## 4. 选型权衡（Trade-off）与生产实战视角
 
 | 方案 | 代码侵入 | 控制粒度 | 能否避免自调用陷阱 | 进阶实战推荐场景 |
@@ -306,8 +298,6 @@ Spring 默认的 `@Service` / `@Controller` 全是**单例（Singleton）**—�
 | **分布式事务（Saga / 本地消息表 / MQ）** | 高 | 跨微服务 | — | 跨数据库、跨服务场景（单机 `@Transactional` 彻底无能为力！将在板块 06 分布式事务专题展开） |
 
 关于**依赖注入方式**：如今 Spring 官方强烈推荐 **构造器注入**（配合 `private final` 字段），彻底抛弃字段 `@Autowired`——好处有三：① 依赖不可变且非空安全；② 写单元测试直接 `new Service(mockRepo)` 无需启动容器；③ **启动阶段立刻暴露循环依赖坏味道**，逼你写出高内聚低耦合的模块化架构！
-
----
 
 ## 5. 常见追问
 

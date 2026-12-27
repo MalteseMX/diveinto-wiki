@@ -32,8 +32,6 @@ description: 从生成器 yield 一路推演到 async/await、SelectorEventLoop/
 
 这就是 **Python `asyncio` 的全部灵魂**。一句话记住本质心法：**多线程是“OS 监工强行掐表换人”（抢占式），`asyncio` 是“谁遇到 `await` 等 I/O，谁自己礼貌让出柜台”（协作式）；它不增加一颗 CPU 核，却把等待 I/O 的空闲时间榨干到了极致。**
 
----
-
 ## 1. 第一步推演：从生成器 `yield` 到 `async/await` 协程对象
 
 如果你以为 `async/await` 是 Python 凭空发明的黑魔法，那你会一直觉得它很玄乎。其实它的前身就是**你早晚都会见到的普通生成器函数（`yield`）**！
@@ -89,8 +87,6 @@ Python 3.15.3 (main, Dec 15 2026, 20:47:54) [MSC v.1952 64 bit (AMD64)]
 - **关键流向与高亮**：用红色警告框压在步骤 ③ 旁：“一旦某个 `coro.send()` 内部干了 `time.sleep()` 或死循环计算，**步骤 ③ 就会永远卡住不返回，步骤 ①② 彻底停摆——全站几万个连接一起冻死！**”。
 
 </DiagramSlot>
-
----
 
 ## 2. 现代核心原理深度解剖：`Coroutine`、`Task` 与结构化并发 `TaskGroup`
 
@@ -175,8 +171,6 @@ Python 3.15.3 (main, Dec 15 2026, 20:47:54) [MSC v.1952 64 bit (AMD64)]
 - **关键流向与高亮**：每条轨道右侧醒目印上实验真实耗时数字，强化视觉记忆。
 
 </DiagramSlot>
-
----
 
 ## 3. 现代 FastAPI 生产实战：`def` vs `async def` 经典坑与全链路部署架构
 
@@ -269,7 +263,6 @@ from fastapi.responses import StreamingResponse
 import httpx
 from pydantic import BaseModel, Field
 
-
 # 1. 全局连接池生命周期管理（避免每次请求重新 TCP/TLS 三次握手，也方便优雅停机释放）
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -281,19 +274,15 @@ async def lifespan(app: FastAPI):
     yield
     await app.state.http.aclose()
 
-
 app = FastAPI(lifespan=lifespan)
-
 
 # 2. Pydantic v2 强校验入参（底层 Rust pydantic-core 校验）
 class ChatRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=4000)
     model: str = Field(default="gpt-4o-mini")
 
-
 def get_http_client(request: Request) -> httpx.AsyncClient:
     return request.app.state.http
-
 
 # 3. 生产级 AI 流式 SSE 端点（含客户端断连检测 + 禁止网关缓冲头）
 @app.post("/api/v1/chat/stream")
@@ -332,8 +321,6 @@ async def chat_stream(
     )
 ```
 
----
-
 ## 4. 生产环境高频踩坑与排障实战
 
 1. **开启 Debug 模式揪出慢回调**：压测发现 P99 突然抖动到 500ms，打开 `PYTHONASYNCIODEBUG=1`（仅测试/预发环境开！）或 `loop.set_debug(True); loop.slow_callback_duration = 0.05`，asyncio 会**直接打印出哪个协程回调霸占事件循环超过 50ms** 的精确堆栈！（Python 3.15 还内置了全新的低开销采样剖析器 **Tachyon**，PEP 799，线上定位热点极香。）
@@ -358,8 +345,6 @@ async def chat_stream(
 - **关键流向与高亮**：底部标出反面提醒“切勿在 SSE 循环里吞掉 `CancelledError` 不 `raise`，切勿漏关 Nginx `proxy_buffering`！”。
 
 </DiagramSlot>
-
----
 
 ## 5. 常见追问
 

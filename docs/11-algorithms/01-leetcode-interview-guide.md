@@ -14,8 +14,6 @@ outline: [2, 3]
 > **阅读建议**：每个小类按 **入门模板题 → 面试高频题 → 变式进阶题** 顺序编排。每一题都标注了 **「破题信号」**，刷题时先盖住方法，训练自己从题干里抓取触发词。
 > 
 
----
-
 ## 目录导航
 
 - [模块零：初学者「看题想方法」总纲（刷题前必看）](#模块零-初学者「看题想方法」总纲-刷题前必看)
@@ -39,8 +37,6 @@ outline: [2, 3]
     - [十四、字符串专项、位运算与数学思维](#十四、字符串专项、位运算与数学思维)
 
 **热度图例**：`🔥🔥🔥` 面试绝对必考（盲写不出错）｜`🔥🔥` 大厂高频常客｜`🔥` 经典巩固/进阶变式
-
----
 
 ## 模块零：初学者「看题想方法」总纲（刷题前必看）
 
@@ -108,8 +104,6 @@ outline: [2, 3]
 ---
 
 # 第一阶段：线性结构与基础技巧
-
----
 
 ## 一、数组、哈希表与前缀和
 
@@ -188,8 +182,6 @@ outline: [2, 3]
 | ☐ | [**LC 442. 数组中重复的数据**](https://leetcode.cn/problems/find-all-duplicates-in-an-array/) | 中等 | 🔥🔥 | 值域 `[1, n]` 且要求 `O(1)` 空间找重复 → 原地哈希：把 `nums[abs(x)-1]` 取负号做标记 |
 | ☐ | [**LC 448. 找到所有数组中消失的数字**](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array/) | 简单 | 🔥 | 值域 `[1, n]` 找缺失数 → 同 LC 442 原地取负标记法 |
 
----
-
 ## 二、双指针（Two Pointers）
 
 > 🎯 **什么时候想到它？**
@@ -259,8 +251,6 @@ outline: [2, 3]
 | ☐ | [**LC 1446. 连续字符**](https://leetcode.cn/problems/consecutive-characters/) | 简单 | 🔥 | 求只包含一种字符的最长非空子串 → 分组循环基础入门题 |
 | ☐ | [**LC 845. 数组中的最长山脉**](https://leetcode.cn/problems/longest-mountain-in-array/) | 中等 | 🔥 | 先严格递增再严格递减的最长子数组 → 分组循环分别统计上坡与下坡段 |
 | ☐ | [**LC 228. 汇总区间**](https://leetcode.cn/problems/summary-ranges/) | 简单 | 🔥 | 把有序数组连续整数合并成 `"a->b"` → 分组循环模板题 |
-
----
 
 ## 三、滑动窗口（Sliding Window）
 
@@ -337,8 +327,6 @@ outline: [2, 3]
 | ☐ | [**LC 992. K 个不同整数的子数组**](https://leetcode.cn/problems/subarrays-with-k-different-integers/) | 困难 | 🔥🔥 | **恰好**包含 `k` 种不同整数 → 经典套路：`atMost(k) - atMost(k - 1)` |
 | ☐ | [**LC 3306. 元音辅音字符串计数 II**](https://leetcode.cn/problems/count-of-substrings-containing-every-vowel-and-k-consonants-ii/) | 中等 | 🔥 | 含全部 5 个元音且**恰好** `k` 个辅音 → `atLeast(k) - atLeast(k + 1)` 滑窗 |
 
----
-
 ## 四、链表（Linked List）
 
 > 🎯 **什么时候想到它？**
@@ -409,8 +397,6 @@ outline: [2, 3]
 
 # 第二阶段：栈、队列、堆与二分
 
----
-
 ## 五、栈、队列与单调结构
 
 > 🎯 **什么时候想到它？**
@@ -478,8 +464,6 @@ outline: [2, 3]
 | ☐ | [**LC 862. 和至少为 K 的最短子数组**](https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/) | 困难 | 🔥🔥 | **含负数**求最短子数组和 `≥ k` → 前缀和 + 单调递增队列（不能直接用普通滑窗！） |
 | ☐ | [**LC 1696. 跳跃游戏 VI**](https://leetcode.cn/problems/jump-game-vi/) | 中等 | 🔥 | 每次最多跳 `k` 步求最大得分 → `dp[i] = nums[i] + max(dp[i-k..i-1])`，用单调队列优化 DP |
 
----
-
 ## 六、堆（优先队列）与面试手撕排序
 
 > 🎯 **什么时候想到它？**
@@ -531,8 +515,6 @@ outline: [2, 3]
 | ☐ | [**LC 493. 翻转对**](https://leetcode.cn/problems/reverse-pairs/) | 困难 | 🔥 | 统计 `i < j` 且 `nums[i] > 2 * nums[j]` → 归并排序合并前先双指针统计翻转对 |
 | ☐ | [**LC 164. 最大间距**](https://leetcode.cn/problems/maximum-gap/) | 中等 | 🔥 | 要求 `O(n)` 时间求排序后相邻最大差值 → **桶排序 / 鸽巢原理**（也可用基数排序） |
 | ☐ | [**LC 274. H 指数**](https://leetcode.cn/problems/h-index/) | 中等 | 🔥 | 至少有 `h` 篇论文被引用 `≥ h` 次 → 计数排序（桶思想）`O(n)` 一次扫描 |
-
----
 
 ## 七、二分查找与二分答案（Binary Search）
 
@@ -614,8 +596,6 @@ outline: [2, 3]
 ---
 
 # 第三阶段：树、图与搜索
-
----
 
 ## 八、二叉树与二叉搜索树（Binary Tree & BST）
 
@@ -711,8 +691,6 @@ outline: [2, 3]
 | ☐ | [**LC 450. 删除二叉搜索树中的节点**](https://leetcode.cn/problems/delete-node-in-a-bst/) | 中等 | 🔥🔥 | **BST 最考细节**：删有两个孩子的节点时，用「右子树最小节点（中序后继）」替身再删掉那个替身 |
 | ☐ | [**LC 669. 修剪二叉搜索树**](https://leetcode.cn/problems/trim-a-binary-search-tree/) | 中等 | 🔥 | 若 `root.val < low`，左子树全废直接返回修剪后的右子树；`> high` 同理 |
 
----
-
 ## 九、网格图与通用图论（Graph）
 
 > 🎯 **什么时候想到它？**
@@ -794,8 +772,6 @@ outline: [2, 3]
 | ☐ | [**LC 787. K 站中转内最便宜的航班**](https://leetcode.cn/problems/cheapest-flights-within-k-stops/) | 中等 | 🔥🔥 | 最多中转 `k` 次的最便宜路径 → **Bellman-Ford 松弛 `k+1` 轮**（或 DP） |
 | ☐ | [**LC 1584. 连接所有点的最小费用**](https://leetcode.cn/problems/min-cost-to-connect-all-points/) | 中等 | 🔥 | 所有点两两连边的最小生成树 → **Kruskal 算法**（边按权排序 + 并查集去环）或 Prim |
 
----
-
 ## 十、回溯算法（Backtracking）
 
 > 🎯 **什么时候想到它？**
@@ -860,8 +836,6 @@ outline: [2, 3]
 ---
 
 # 第四阶段：最优化双雄与高频工程专项
-
----
 
 ## 十一、贪心算法（Greedy）
 
@@ -929,8 +903,6 @@ outline: [2, 3]
 | ☐ | [**LC 630. 课程表 III**](https://leetcode.cn/problems/course-schedule-iii/) | 困难 | 🔥 | **反悔贪心代表**：按截止日排序，先上课并把耗时入大顶堆；超时了就**反悔**弹出耗时最长的课 |
 | ☐ | [**LC 1642. 可以到达的最远建筑**](https://leetcode.cn/problems/furthest-building-you-can-reach/) | 中等 | 🔥 | 砖块有限、梯子有限 → 先全用梯子（入小顶堆），梯子不够就把堆里**最小爬升**改用砖块补 |
 | ☐ | [**LC 1353. 最多可以参加的会议数目**](https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/) | 中等 | 🔥 | 每天参加一个当天可选且**结束时间最早**的会议 → 按开始日排序 + 小顶堆存结束日 |
-
----
 
 ## 十二、动态规划（Dynamic Programming）
 
@@ -1044,8 +1016,6 @@ outline: [2, 3]
 | ☐ | [**LC 968. 监控二叉树**](https://leetcode.cn/problems/binary-tree-cameras/) | 困难 | 🔥 | 树上最少放几个摄像头覆盖所有节点 → 树形 DP 返回 3 状态（或自底向上贪心） |
 | ☐ | [**LC 96. 不同的二叉搜索树**](https://leetcode.cn/problems/unique-binary-search-trees/) | 中等 | 🔥🔥 | `1..n` 能构成多少种 BST → 枚举谁作根节点 `k`：`dp[n] = Σ dp[k-1] * dp[n-k]`（卡特兰数） |
 
----
-
 ## 十三、数据结构设计与工程手撕（Design）
 
 > 🎯 **什么时候想到它？**
@@ -1089,8 +1059,6 @@ outline: [2, 3]
 | ☐ | [**LC 706. 设计哈希映射**](https://leetcode.cn/problems/design-hashmap/) | 简单 | 🔥 | 考察底层原理：拉链法（定长桶数组 + 链表）手写 HashMap |
 | ☐ | [**LC 622. 设计循环队列**](https://leetcode.cn/problems/design-circular-queue/) | 中等 | 🔥🔥 | 固定数组 + `front / rear` 取模指针实现环形队列（常考工程基础） |
 | ☐ | [**LC 355. 设计推特**](https://leetcode.cn/problems/design-twitter/) | 中等 | 🔥 | 哈希表维护关注关系 + 每个用户推文链表 + **多路归并（最大堆）** 拉取最近 10 条 Feed |
-
----
 
 ## 十四、字符串专项、位运算与数学思维
 
@@ -1157,8 +1125,6 @@ outline: [2, 3]
 | ☐ | [**LC 204. 计数质数**](https://leetcode.cn/problems/count-primes/) | 中等 | 🔥🔥 | 统计 `< n` 的质数个数 → **埃氏筛法**：每找到质数 `i`，从 `i * i` 开始把倍数全部筛掉 |
 | ☐ | [**LC 384. 打乱数组**](https://leetcode.cn/problems/shuffle-an-array/) | 中等 | 🔥🔥 | 等概率随机洗牌 → **Fisher-Yates 洗牌算法**：`i` 从 `n-1` 到 `0`，与 `[0..i]` 随机位置交换 |
 | ☐ | [**LC 1823. 找出游戏的获胜者**](https://leetcode.cn/problems/find-the-winner-of-the-circular-game/) | 中等 | 🔥 | 经典**约瑟夫环**：递推公式 `f(n, k) = (f(n - 1, k) + k) % n` |
-
----
 
 ## 附录：初学者科学刷题 4 步实战建议
 
