@@ -105,14 +105,14 @@ for {
 #### ② `etcd` —— 集群唯一的大脑记忆体（分布式键值大脑）
 `etcd` 是一个基于 **Raft 共识算法**（详见后续《板块 06：CAP、Raft 与 etcd》）的强一致高可用分布式 KV 数据库，生产环境通常部署 **3 或 5 个奇数节点**（允许分别容忍 1 台 / 2 台宕机而不丢脑裂）。
 - 集群里**所有资源对象**（多少个 Deployment、每个 Pod 被分到哪台机、ConfigMap、Secret、Service IP 全量账本）**全部只存这一处**！控制面其他组件全是无状态的——哪怕 `apiserver` 和 `scheduler` 全挂了重启，从 `etcd` 里读回状态就能无缝恢复。
-- **性能生命线**：`etcd` 对磁盘 **fsync 写入延迟极其敏感**（生产必须独享低延迟 **SSD / NVMe**，严禁和业务日志抢盘），且单对象限制约 `1.5MB`、默认存储配额通常 `2GB ~ 8GB`（所以绝不能把大文件塞进 ConfigMap 或疯狂往集群塞海量废对象不清理！）。
+- **性能生命线**：`etcd` 对磁盘 **`fsync`**（强制把内存写缓冲区同步刷落物理磁盘的持久化系统调用）写入延迟极其敏感（生产必须独享低延迟 **SSD / NVMe**，严禁和业务日志抢盘），且单对象限制约 `1.5MB`、默认存储配额通常 `2GB ~ 8GB`（所以绝不能把大文件塞进 ConfigMap 或疯狂往集群塞海量废对象不清理！）。
 
 #### ③ `List-Watch` 机制 —— 支撑千级节点实时协作的神经网！
 几千个组件都盯着 `apiserver` 等指令，难道每毫秒狂发 HTTP 轮询 `GET /pods`？那 `apiserver` 和 `etcd` 一秒钟就被打趴下了！
 
 K8s 靠的是 **`List-Watch`（全量拉取 + 增量长连接订阅）+ `Informer` 本地内存缓存**（尤其是 `client-go` 的 `SharedInformer`）：
 1. **先 `List`**：组件启动时发一次 HTTP 请求，拉回自己关心的资源的当前全量列表，连同最新版本号 **`resourceVersion`（RV）** 存进本地内存缓存；
-2. **再 `Watch`**：带着这个 `RV` 向 `apiserver` 建立一条 **HTTP/2 Chunked 长连接流**。此后一旦 `etcd` 里有任何增删改（`ADDED` / `MODIFIED` / `DELETED`），`apiserver` 内部缓存（`Watch Cache` / `Bookmark` 书签机制）瞬间顺着长连接把增量事件推送到各个监听者手里，**毫秒级响应且不压垮 `etcd`！**
+2. **再 `Watch`**：带着这个 `RV` 向 `apiserver` 建立一条 **HTTP/2 流式长连接**（早期 HTTP/1.1 时期为 `Chunked` 分块传输流；HTTP/2 协议改用 `DATA` 帧持续推送）。此后一旦 `etcd` 里有任何增删改（`ADDED` / `MODIFIED` / `DELETED`），`apiserver` 内部缓存（`Watch Cache` / `Bookmark` 书签机制）瞬间顺着长连接把增量事件推送到各个监听者手里，**毫秒级响应且不压垮 `etcd`！**
 3. **断线重连不丢不重**：哪怕长连接断了，带着本地记住的最新 `RV` 重连即可断点续看（如果太久没连导致 `etcd` 历史压缩报错 `410 Gone`，则自动退回重新 `List` 一次兜底）。
 
 <DiagramSlot
@@ -238,7 +238,7 @@ K8s 靠的是 **`List-Watch`（全量拉取 + 增量长连接订阅）+ `Informe
 - **防坑铁律**：开启 **`APF`（API Priority and Fairness，API 优先级与公平性限流）** 保护 `apiserver` 不被单个失控客户端打死；客户端一律用 **`SharedInformer` + `LabelSelector` 过滤**，并定期清理过期 `Completed` Pod 和冗余历史 `ReplicaSet`（`revisionHistoryLimit`）。
 
 ### 踩坑 4：节点 `v1.24+` 上排查容器习惯敲 `docker ps` 报错
-- **解法**：改用遵循 CRI 标准的 **`crictl`**（如 `crictl ps`、`crictl logs <id>`、`crictl inspect`），别忘了它还专门适合在 `apiserver` 挂掉时直连节点 `containerd` 抢修控制面静态 Pod（如 `/etc/kubernetes/manifests/` 里的 `etcd` 与 `apiserver`）。
+- **解法**：改用遵循 CRI 标准的 **`crictl`**（如 `crictl ps`、`crictl logs <id>`、`crictl inspect`），别忘了它还专门适合在 `apiserver` 挂掉时直连节点 `containerd` 抢修控制面**静态 Pod**（Static Pod——不经过 `apiserver` 调度，直接由节点上 `kubelet` 读取本地 `/etc/kubernetes/manifests/` YAML 目录拉起并守护的底层系统 Pod，如 `etcd` 与 `apiserver` 本身）。
 
 ## 5. 选型权衡（Trade-off）与生产实战视角
 

@@ -31,7 +31,7 @@ description: 补齐现代全栈服务端拼图：用后端熟悉的 Reactor 模�
 3. **`idle, prepare`**：libuv 内部准备阶段，业务开发者基本不用管。
 4. **`poll`（轮询阶段 —— 最核心心脏！）**：
    - 计算应该阻塞等多久（看有没有即将到期的定时器）；
-   - 通过底层 **`epoll` / `kqueue` / `IOCP`** 监听并执行已就绪的 **网络 I/O 与文件 I/O 回调**；
+   - 通过底层 **`epoll`（Linux）/ `kqueue`（macOS）/ `IOCP`（Windows）** 监听并执行已就绪的 **网络 I/O 与文件 I/O 回调**；
    - 如果没有待执行的 `setImmediate` 且没有新 I/O，就安静休眠在这里省 CPU！
 5. **`check`（检查阶段）**：专门执行 **`setImmediate()`** 的回调！
 6. **`close callbacks`（关闭回调）**：执行 `socket.on('close', ...)` 等资源销毁收尾回调。
@@ -54,6 +54,8 @@ description: 补齐现代全栈服务端拼图：用后端熟悉的 Reactor 模�
 
 </DiagramSlot>
 
+> **核心调度口诀（Node 11+ 已统一规则）**：从 Node 11 起，**每执行完一个普通回调（宏任务），立刻就地清空全部微任务队列**（不再等到一整个大阶段全部结束才清），其中 `process.nextTick()` 永远先于 `Promise.then()`；而如果在 **I/O 回调内部**同时注册 `setTimeout(fn, 0)` 和 `setImmediate(fn)`，因为当前正站在 `poll` 阶段，紧接着的下一站就是 `check` 阶段，所以 **`setImmediate` 必定抢在 `setTimeout(0)` 前面执行**。
+
 用一段 18 行代码亲眼验证“I/O 回调内 `setImmediate` 必先于 `setTimeout(0)`”以及 `nextTick` 抢跑：
 
 ```ts
@@ -64,7 +66,7 @@ setTimeout(() => console.log('timeout'), 0)
 setImmediate(() => console.log('immediate'))
 
 // 2. I/O 回调内部：当前正处于 poll 阶段 -> 下一站必是 check(setImmediate) -> 再下一轮才是 timers！
-fs.readFile(new URL(import.meta.url), () => {
+fs.readFile(new URL(import.meta.url), () => { // import.meta.url 是当前脚本文件的模块 URL，确保任意工作目录都能读到自身
   setTimeout(() => console.log('IO -> timeout'), 0)
   setImmediate(() => console.log('IO -> immediate')) // ✅ 永远先打印！
   Promise.resolve().then(() => console.log('IO -> promise')) // 🥈 微任务第 2
@@ -93,8 +95,8 @@ readable.on('data', (chunk) => {
 
 <DiagramSlot
   id="be-node-02-stream-backpressure"
-  title="Node.js Stream 无背压内存爆仓（左）vs pipeline() 自动背压稳如泰山（右）"
-  type="左右流量对比图"
+  title="Node.js Stream 无背压内存爆仓（上）vs pipeline() 自动背压稳如泰山（下）"
+  type="上下流量对比图"
   goal="一秒看懂为什么手动监听 data + write 会吃爆内存，以及现代 Node.js 必须用 stream/promises 的 pipeline()"
 >
 
@@ -162,9 +164,9 @@ if (isMainThread) {
 ### 4.2 `Fastify` vs `Hono` vs `NestJS`（以及老将 `Express`）
 
 - **`Express`**：历史最久、生态最大，但默认不原生捕获 `async` 函数抛错（Express 4 时代头号坑，v5 已修复）、中间件开销偏大。新建项目通常不再首选。
-- **`Fastify`**：**现代 Node.js 高性能 REST API 王者**。内置 JSON Schema 编译加速（序列化 `fast-json-stringify` 比 `JSON.stringify` 快数倍！）、清晰插件封装作用域、极低开销。
-- **`Hono`**：**2025~2026 最火的跨运行时极简框架**！基于 Web 标准 `Request/Response` API，同一套代码无缝跑在 **Node.js、Cloudflare Workers、Bun、Deno、Vercel Edge** 上，体积仅十几 KB，TS 端到端类型推导（`hono/client` RPC）丝滑到飞起！
-- **`NestJS`**：**后端 Java Spring Boot 工程师最眼熟的框架！** 完整的依赖注入（DI）、Controller/Service/Module 分层、装饰器与 Guards/Interceptors——极度适合 **几十人协作的大中型 TypeScript 企业后端**（代价是启动略慢、抽象层次略多）。
+- **`Fastify`**：**现代 Node.js 高性能 REST API 王者**。内置 JSON Schema 编译加速（提前根据数据结构编译生成专用的高速字符串拼接器 `fast-json-stringify`，序列化比通用 `JSON.stringify` 快数倍！）、清晰插件封装作用域、极低开销。
+- **`Hono`**：**2025~2026 最火的跨运行时极简框架**！基于 **Web 标准 `Request/Response` API**（直接沿用和浏览器 `fetch` 完全一致的标准请求/响应接口，不绑定 Node 私有 API），同一套代码无缝跑在 **Node.js、Cloudflare Workers、Bun、Deno、Vercel Edge** 上，体积仅十几 KB，TS 端到端类型推导（`hono/client` RPC）丝滑到飞起！
+- **`NestJS`**：**后端 Java Spring Boot 工程师最眼熟的框架！** 完整的**依赖注入（DI**，由框架自动实例化并组装业务依赖对象）、Controller/Service/Module 分层、装饰器与 **Guards（权限守卫）/ Interceptors（请求前后切面拦截器）**——极度适合 **几十人协作的大中型 TypeScript 企业后端**（代价是启动略慢、抽象层次略多）。
 
 ```ts
 // Hono 极简全栈示例：一份 Web 标准代码通吃 Node / Bun / Cloudflare Workers！

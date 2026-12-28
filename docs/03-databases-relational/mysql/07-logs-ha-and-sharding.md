@@ -5,7 +5,7 @@ description: 深入拆解 Redo Log 循环写 WAL、Undo Log 与 Binlog 三大日
 
 # 断电了怎么办：三大日志、两阶段提交、主从复制、慢 SQL 调优与分库分表
 
-> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 架构全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)、[02 索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)、[03 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) 与 [04 锁与死锁](/03-databases-relational/mysql/06-locks-and-deadlock)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [03 架构全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)、[04 索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)、[05 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) 与 [06 锁与死锁](/03-databases-relational/mysql/06-locks-and-deadlock)
 > **核心内容**：
 > - 既然 `Redo Log` 已经能防断电了，为什么 MySQL 还要再维护一份 `Binlog`？**两阶段提交（2PC）** 到底是怎样靠一次“先 prepare、再写 Binlog、最后 commit”，把崩溃恢复和主从分裂死角彻底焊死的？
 > - 主从复制里最让人头疼的 **主从延迟（刚改完昵称刷新却变回旧名字）** 背后有哪几种根因，工业界最常用的 **5 种解法** 各自怎么取舍？
@@ -14,7 +14,7 @@ description: 深入拆解 Redo Log 循环写 WAL、Undo Log 与 Binlog 三大日
 
 ## 0. 写一次内存改数据，背后藏着哪 3 个生死问题？
 
-在前面第 01 篇里，我们知道每次 `UPDATE` 只是先改了内存 **Buffer Pool** 里的 `16KB` 脏页，并没有立刻随机覆盖硬盘上的 `.ibd` 数据文件。假设你现在是一家银行数据库的总设计师，立刻要面对 **3 个绕不开的生死拷问**：
+在前面第 03 篇（[MySQL 架构全景](/03-databases-relational/mysql/03-architecture-and-sql-flow)）里，我们知道每次 `UPDATE` 只是先改了内存 **Buffer Pool** 里的 `16KB` 脏页，并没有立刻随机覆盖硬盘上的 `.ibd` 数据文件。假设你现在是一家银行数据库的总设计师，立刻要面对 **3 个绕不开的生死拷问**：
 
 1. **突然拔电源怎么办？** 内存清空了，刚才已经告诉用户“转账成功”的脏页还没刷回磁盘——钱直接丢了！
 2. **改一半想反悔 / 并发老事务要看旧值怎么办？** 需要留一份可以倒退回去的历史记录（上一篇讲的 **Undo Log**）。
@@ -137,7 +137,7 @@ MySQL 5.6+ 祭出了极致优雅的 **组提交（Group Commit）流水线**—�
 
 </DiagramSlot>
 
-*(严谨注记：这里的“两阶段提交”是 MySQL **单机内部**协调 Server 与 InnoDB 的 `internal XA`；它和分布式微服务跨多个数据库协调的 `外部 XA` 不是一回事，后者性能开销更大，详见后续 `《分布式事务全景》`。)*
+*(严谨注记：这里的“两阶段提交”是 MySQL **单机内部**协调 Server 与 InnoDB 的 `internal XA`；它和分布式微服务跨多个数据库协调的 `外部 XA` 不是一回事，后者性能开销更大，详见后续 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)。)*
 
 ## 3. 主从复制全景：高可用、读写分离与延迟 5 大解法
 
@@ -298,8 +298,8 @@ SELECT id, title, price, status FROM products ORDER BY id LIMIT 1000000, 10;
     1. **跨分片 `JOIN`**：彻底禁绝跨库 JOIN → 冗余核心字段、应用层内存组装、或经 CDC（Canal/Debezium）同步进 **ES / ClickHouse** 宽表查询。
     2. **跨分片 `ORDER BY + LIMIT` 分页**：禁止深分页 → 每片取前 `offset + limit` 回中间件内存归并排序（爆炸！）→ 改用 **ES 检索返回主键列表** 再精准回查分片，或游标翻页。
     3. **全局唯一 ID**：自增 ID 会撞车 → 改用 **雪花算法（Snowflake）/ 号段模式（Leaf）**。
-    4. **分布式事务**：本地 ACID 失效 → 尽量让同用户操作落同库（保单库事务）；真跨库走 **本地消息表 / RocketMQ 事务消息 / Saga**（详见 `《分布式事务全景》`）。
-- **关键流向与高亮**：旁注「未来二次扩容技巧」：**初建按 `2ⁿ`（如 4 库 × 4 表 = 16 片）**，未来翻倍扩成 32 片时，每一片只需**一对一精准拆分一半数据给对应新片**（成倍扩容迁移法），避免全量洗牌！详细迁移步骤见 `《亿级核心大表在线治理与零停机跨库迁移》`。
+    4. **分布式事务**：本地 ACID 失效 → 尽量让同用户操作落同库（保单库事务）；真跨库走 **本地消息表 / RocketMQ 事务消息 / Saga**（详见 [分布式事务全景](/06-rpc-distributed/07-distributed-transactions)）。
+- **关键流向与高亮**：旁注「未来二次扩容技巧」：**初建按 `2ⁿ`（如 4 库 × 4 表 = 16 片）**，未来翻倍扩成 32 片时，每一片只需**一对一精准拆分一半数据给对应新片**（成倍扩容迁移法），避免全量洗牌！详细迁移步骤见 [亿级核心大表在线治理与零停机跨库迁移](/10-system-design/04-billion-table-zero-downtime-migration)。
 
 </DiagramSlot>
 
@@ -308,7 +308,7 @@ SELECT id, title, price, status FROM products ORDER BY id LIMIT 1000000, 10;
 在 2025~2026 年的现代大厂与成长期公司里，自建 MySQL + 分库分表中间件（如 ShardingSphere）不再是唯一答案：
 - **自建分库分表**：技术成熟、掌控力强、基础设施成本相对低；代价是**研发心智负担极重**（禁跨库 JOIN、禁跨片事务、DDL 变更要同时扫几十张表、二次扩容痛苦）。
 - **分布式 NewSQL（TiDB / OceanBase / PolarDB-X）**：兼容 MySQL 协议、底层自动按 Range 分片与 Raft 副本高可用、支持分布式事务与弹性扩缩容；代价是跨节点延迟略高于单机本地事务、运维/云账单门槛更高、对 SQL 写入热点设计仍有要求。
-- **现代全栈选型建议**：先吃透单机 MySQL / PostgreSQL 极限 + 归档 + 缓存 + 搜索卸载；真到亿级高增长核心场景，中小团队优先**买云厂商分布式数据库省人力**，超大体量核心交易再结合成本权衡自建单元化分片（详见 `《异地多活单元化架构》`）。
+- **现代全栈选型建议**：先吃透单机 MySQL / PostgreSQL 极限 + 归档 + 缓存 + 搜索卸载；真到亿级高增长核心场景，中小团队优先**买云厂商分布式数据库省人力**，超大体量核心交易再结合成本权衡自建单元化分片（详见 [异地多活单元化架构](/10-system-design/03-multi-region-and-multi-tenancy)）。
 
 ## 6. 常见追问
 
@@ -329,4 +329,4 @@ SELECT id, title, price, status FROM products ORDER BY id LIMIT 1000000, 10;
 
 ---
 
-> **板块 03 MySQL 篇完结回顾**：从 [01 架构与页布局](/03-databases-relational/mysql/03-architecture-and-sql-flow) → [02 B+ 树索引](/03-databases-relational/mysql/04-bplus-tree-and-index) → [03 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) → [04 锁与死锁](/03-databases-relational/mysql/06-locks-and-deadlock) → 本篇 [05 日志、高可用与分库分表](/03-databases-relational/mysql/07-logs-ha-and-sharding)，你已经亲手把现代后端面试最硬核的关系型数据库引擎从头到尾打穿了一遍。接下来在 `《PostgreSQL 篇》` 中，我们将拿这套 MySQL 心智模型做参照，一眼看穿“堆表 vs 聚簇表”“Tuple 版本链 + VACUUM”与现代 AI 时代最火的 `pgvector` 向量检索！
+> **板块 03 MySQL 篇完结回顾**：从 [03 架构与页布局](/03-databases-relational/mysql/03-architecture-and-sql-flow) → [04 B+ 树索引](/03-databases-relational/mysql/04-bplus-tree-and-index) → [05 事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) → [06 锁与死锁](/03-databases-relational/mysql/06-locks-and-deadlock) → 本篇 [07 日志、高可用与分库分表](/03-databases-relational/mysql/07-logs-ha-and-sharding)，你已经亲手把现代后端面试最硬核的关系型数据库引擎从头到尾打穿了一遍。接下来在 [PostgreSQL 架构与堆表 MVCC](/03-databases-relational/postgresql/01-why-pg-and-heap-table) 中，我们将拿这套 MySQL 心智模型做参照，一眼看穿“堆表 vs 聚簇表”“Tuple 版本链 + VACUUM”与现代 AI 时代最火的 `pgvector` 向量检索！

@@ -175,7 +175,7 @@ LIMIT 2;
 | :--- | ---: | ---: |
 | `上海` | `3` | `1050.00` |
 
-> **跨数据库方言避坑小贴士**：按严格的 ANSI SQL 标准，不仅 `WHERE` 不能用 `SELECT` 别名，连 `GROUP BY` 和 `HAVING` 也不能用（因为它们都在 `SELECT` 之前执行）。但 **MySQL 偷偷做了扩展**，允许你在 `GROUP BY`、`HAVING` 里直接写 `SELECT` 的列别名；而 **PostgreSQL 会严格按标准报错！** 所以跨库稳妥写法是：**在 `WHERE`、`GROUP BY`、`HAVING` 里老老实实写原始表达式（如 `SUM(o.amount) >= 300`），只在 `ORDER BY` 里放心用别名。**
+> **跨数据库方言避坑小贴士**：按严格的 ANSI SQL 国际标准（各主流关系型数据库通用的基础 SQL 语法规范），不仅 `WHERE` 不能用 `SELECT` 别名，连 `GROUP BY` 和 `HAVING` 也不能用（因为它们都在 `SELECT` 之前执行）。但 **MySQL 偷偷做了扩展**，允许你在 `GROUP BY`、`HAVING` 里直接写 `SELECT` 的列别名；而 **PostgreSQL 会严格按标准报错！** 所以跨库稳妥写法是：**在 `WHERE`、`GROUP BY`、`HAVING` 里老老实实写原始表达式（如 `SUM(o.amount) >= 300`），只在 `ORDER BY` 里放心用别名。**
 
 ### 2.2 四大 `JOIN` 韦恩图直觉与 `CROSS JOIN` 炸库警告
 
@@ -321,7 +321,7 @@ WHERE id NOT IN (
 
 **坑 3：`NULL` 在排序和聚合里的“性格分裂”**
 - 在 `GROUP BY` 和 `DISTINCT` 中，数据库又把**所有 `NULL` 归到同一组**视为相等（否则 100 条未知城市会碎成 100 个组）。
-- 在 `SUM`、`AVG`、`MIN`、`MAX`、`COUNT(col)` 这些聚合函数里，**`NULL` 会被直接跳过忽略**！（`AVG(col)` 的分母是**非 NULL 行数**，而不是总行数——如果你希望 `NULL` 按 0 参与平均分，必须写 `AVG(COALESCE(col, 0))`。）
+- 在 `SUM`、`AVG`、`MIN`、`MAX`、`COUNT(col)` 这些聚合函数里，**`NULL` 会被直接跳过忽略**！（`AVG(col)` 的分母是**非 NULL 行数**，而不是总行数——如果你希望 `NULL` 按 0 参与平均分，必须写 `AVG(COALESCE(col, 0))`（`COALESCE` 会返回参数列表里的第一个非 `NULL` 值，也就是把 `NULL` 兜底成 `0`）。）
 - 在 `ORDER BY ASC` 时，**MySQL 把 `NULL` 当作最小值排在最前面**，而 **PostgreSQL 默认把 `NULL` 排在最后面**（跨库迁移时务必显式写 `NULLS LAST` / `IS NULL` 兜底）。
 
 ### 2.4 `GROUP BY` + `HAVING`、`COUNT` 三兄弟与 `UNION` vs `UNION ALL`
@@ -363,7 +363,7 @@ WHERE id NOT IN (
 
 再讲**性能真相（打破老谣言）**：网上很多十年前的博客还在瞎传“`COUNT(1)` 比 `COUNT(*)` 快，因为 `COUNT(*)` 要把所有列读出来”。
 - **错！** SQL92 标准早已明确定义 `COUNT(*)` 统计的是行数，**绝不会展开读取所有列的值**。
-- 在 **MySQL InnoDB** 中，优化器对 `COUNT(*)` 和 `COUNT(1)` 做了特殊优化——**根本不取值、不判空**，按行累计计数，两者性能几乎完全一样；反而是 `COUNT(主键)` 需要把主键字段读出并判非空，略多一步开销；而 `COUNT(可空普通列)` 不仅要判空，还可能无法使用最小的二级索引覆盖扫描。*(更多 InnoDB 为什么不像 MyISAM 那样缓存总行数的底层原因，读到 [事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) 你会彻底悟透！)*
+- 在 **MySQL InnoDB** 中，优化器对 `COUNT(*)` 和 `COUNT(1)` 做了特殊优化——**根本不取值、不判空**，按行累计计数，两者性能几乎完全一样；反而是 `COUNT(主键)` 需要把主键字段读出并判非空，略多一步开销；而 `COUNT(可空普通列)` 不仅要判空，还可能无法使用最小的二级索引覆盖扫描。*(MyISAM 是 MySQL 早期历史引擎，会单独记一个表总行数但**不支持事务与行锁**；更多现代默认引擎 InnoDB 为什么不像 MyISAM 那样缓存总行数的底层原因，读到 [事务与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc) 你会彻底悟透！)*
 - **结论**：算总行数，直接写最清晰标准的 **`COUNT(*)`**。
 
 #### 3. 别再关掉 `ONLY_FULL_GROUP_BY`！
@@ -433,7 +433,7 @@ LEFT JOIN orders o
 ### 血案 3：忘了写 `WHERE` / `ON`——笛卡尔积炸库与误删全表
 
 - **查炸库**：写多表查询漏掉关联条件，或一对多 `LEFT JOIN` 没意识到一个用户匹配 50 笔订单导致结果行数暴涨 50 倍（连带 `SUM(u.balance)` 把用户余额重复累加 50 次——**扇出重复累加 Bug！**）。
-- **改/删全表**：上线手工订正数据时手滑漏掉 `WHERE` 执行了 `UPDATE orders SET status = 'CANCELLED';`。防呆三板斧：**① 执行 `UPDATE/DELETE` 前先把语句改成同条件的 `SELECT COUNT(*)` 核对行数；② 包在显式事务 `BEGIN; ...` 里看 `affected rows`，确认无误再 `COMMIT;`；③ 日常运维客户端开启 `SQL_SAFE_UPDATES=1`。**
+- **改/删全表**：上线手工订正数据时手滑漏掉 `WHERE` 执行了 `UPDATE orders SET status = 'CANCELLED';`。防呆三板斧：**① 执行 `UPDATE/DELETE` 前先把语句改成同条件的 `SELECT COUNT(*)` 核对行数；② 包在显式事务 `BEGIN; ...` 里看 `affected rows`，确认无误再 `COMMIT;`；③ 日常运维客户端开启 `SQL_SAFE_UPDATES=1`（安全更新模式：一旦 `UPDATE/DELETE` 的 `WHERE` 没用到索引条件且没加 `LIMIT`，客户端或服务端直接拦截拒执行，防手滑改爆全表）。**
 
 ### 血案 4：无脑 `SELECT *` + 滥用 `DISTINCT`
 

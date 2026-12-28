@@ -93,7 +93,7 @@ dubbo://10.0.1.25:20880/com.example.OrderService?timeout=1000&retries=0&loadbala
 2. **自动 IOC（`injectExtension`）**：实例化扩展类时，扫描它的所有 public `setXxx()` 方法，自动从 `ExtensionFactory`（**既能找其他 Dubbo SPI 扩展，又能直接拿 Spring 容器里的 Bean！**）里把依赖塞进去！
 3. **自动 AOP（`Wrapper` 包装链）**：如果某个实现类的**构造方法正好接收当前接口本身作为参数**（例如 `ProtocolFilterWrapper(Protocol protocol)`），Dubbo 就一眼认出“哦！你是个装饰器（Wrapper）！”，自动把真实扩展类一层层套进所有 Wrapper 里！——**这就是 Dubbo 责任链 Filter、监控、监听无侵入自动生效的秘密！**
 4. **`@Adaptive` 自适应扩展（动态生成代码！）**：*这一招最惊艳！* 比如 `Protocol` 接口有 `dubbo`、`tri`、`http` 三种实现，**框架启动时根本不知道这次请求会遇到哪种协议**，只有运行时拿到了具体的 `URL` 才知道！
-   - 你只需在接口方法上标一个 `@Adaptive`，Dubbo 就会**在运行期动态拼出一段 Java 代理类源码**，通过 Javassist 编译进 JVM——这段生成的类里面自动写着 `String extName = url.getProtocol();` 然后再调用 `ExtensionLoader.getExtension(extName).export(invoker)`！
+   - 你只需在接口方法上标一个 `@Adaptive`，Dubbo 就会**在运行期动态拼出一段 Java 代理类源码**，通过 **Javassist**（轻量级运行时 Java 字节码编辑库，能在运行期动态拼类编译进 JVM）编译进 JVM——这段生成的类里面自动写着 `String extName = url.getProtocol();` 然后再调用 `ExtensionLoader.getExtension(extName).export(invoker)`！
 
 看一段极简的 `Protocol` 自定义扩展与动态使用代码，瞬间通透：
 
@@ -302,7 +302,7 @@ Dubbo 3 还把负载均衡与限流升级成了基于服务端真实 CPU/RT 反�
 ### 事故 2：Provider 线程池被打满（`Thread pool is EXHAUSTED`）导致雪崩
 - **现象**：线上某个并不核心的“报表导出 RPC”因为查了张慢 SQL 卡住，结果几分钟内连带着“用户登录”、“下单”等所有同进程接口全报 `Dubbo thread pool is exhausted`！
 - **根因**：Dubbo 2 默认所有业务接口共享同一个固定大小的业务线程池（默认 `fixed`、`threads=200`）。慢接口把这 200 个线程全部占死阻塞在 JDBC 等待上，正常只需要 2ms 的核心接口根本抢不到线程！
-- **防坑铁律**：① 隔离重接口（拆分独立应用，或使用线程池隔离参数）；② 合理区分 Netty I/O 线程（绝不能在 Filter 或 ChannelHandler 里干阻塞 I/O！）与业务线程池；③ **注意默认 `payload` 上限是 `8MB`**，一次性返回十万行 List 不仅触发 `Exceed payload limit` 报错，还会在序列化阶段直接把 JVM 老年代打爆 Full GC！
+- **防坑铁律**：① 隔离重接口（拆分独立应用，或使用线程池隔离参数）；② 合理区分 Netty I/O 线程（绝不能在 Filter 或 **`ChannelHandler`**——Netty 流水线上负责网络字节解码与事件处理的处理器，详见 [Netty 生产实战](/02-backend/java/14-netty-internals-and-production)——里干阻塞 I/O！）与业务线程池；③ **注意默认 `payload` 上限是 `8MB`**，一次性返回十万行 List 不仅触发 `Exceed payload limit` 报错，还会在序列化阶段直接把 JVM 老年代打爆 Full GC！
 
 ### 事故 3：Hessian2 序列化兼容性暗坑
 - 在经典 `dubbo://` + Hessian2 下：千万别把字段类型从 `int` 改成 `String`，或者随意修改父类同名字段；传输 DTO **务必实现 `Serializable` 且显式声明 `serialVersionUID`**；枚举新增值时小心旧端反序列化抛异常；**绝对不要在 RPC DTO 里放无必要的 `BigDecimal` 嵌套巨树或 `HashMap<Object, Object>`**（大厂还曾因老版本 Hessian/Fastjson 反序列化漏洞惨遭远程代码执行，升级框架时一定要紧跟安全补丁！）。

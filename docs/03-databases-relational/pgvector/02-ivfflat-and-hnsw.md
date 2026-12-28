@@ -60,6 +60,8 @@ ALTER TABLE docs ALTER COLUMN embedding SET STORAGE EXTERNAL;
 
 </DiagramSlot>
 
+*(小补充：除了常见的稠密浮点向量 `vector` / `halfvec` 和二值量化 `bit`，`pgvector` 还提供了专为 **BM25**（经典词频权重关键词打分算法）或 **SPLADE**（输出词袋权重的稀疏神经检索模型）准备的 `sparsevec` 稀疏向量类型。)*
+
 看看这套 `halfvec` + **表达式索引二值量化** 的现代 PG 生产 SQL 长什么样，简直优雅得像艺术品：
 
 ```sql

@@ -146,7 +146,7 @@
   <line x1="868" y1="210" x2="904" y2="204" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arr-sk)"/>
   <rect x="906" y="174" width="156" height="42" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
 <text x="984" y="191.64" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">tableA</text>
-<text x="984" y="205.07999999999998" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#0369a1">localDepth = 1 (共享)</text>
+<text x="984" y="205.07999999999998" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="400" fill="#0369a1">localDepth=1 (高1位为0，共用)</text>
 
   <line x1="868" y1="236" x2="904" y2="236" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-am)"/>
   <rect x="906" y="222" width="156" height="32" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
@@ -185,7 +185,7 @@
 <text x="1016" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="700" fill="#1e293b">E</text>
   <g>
   <rect x="722.5" y="388" width="205" height="20" rx="10" fill="#059669" stroke="#047857" stroke-width="1"/>
-  <text x="825" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">⚡ 一次位运算 / SIMD 并行匹配 8 槽 H2 指纹！</text>
+  <text x="825" y="398" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.7" font-weight="700" fill="#fff">⚡ 用位运算或 SIMD 一次并行比 8 个槽!</text>
 </g>
 
   <!-- 8 KV slots below -->

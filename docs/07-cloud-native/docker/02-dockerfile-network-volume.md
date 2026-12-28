@@ -125,7 +125,7 @@ ENTRYPOINT ["/app/server"]
 #### Java（Spring Boot 3 / JDK 25）瘦身核心套路
 
 Go 可以压到 20MB 是因为静态编译无虚拟机；Java 要带 JVM，但同样别傻乎乎用 `jdk` 完整开发镜像跑生产：
-1. **JDK → JRE 或 `jlink` 自定义最小运行时**：JDK 带了 `javac`、`javap`、调试器和文档，占几百 MB；生产只需要用 **`jlink`** 按 `jdeps` 分析出的实际依赖模块（如 `java.base,java.logging,java.sql,java.net.http...`）裁剪出一套仅 **40MB~70MB** 的迷你 JRE，再叠加 `debian-slim` 或 `alpine`（注意 Alpine 用的是 `musl libc` 而非 `glibc`，部分带 JNI 的库如某些压缩/加密组件需确认兼容性，**求稳优先 `debian-slim` 或 `distroless`**）。
+1. **JDK → JRE 或 `jlink` 自定义最小运行时**：JDK 带了 `javac`、`javap`、调试器和文档，占几百 MB；生产只需要用 **`jlink`** 按 `jdeps` 分析出的实际依赖模块（如 `java.base,java.logging,java.sql,java.net.http...`）裁剪出一套仅 **40MB~70MB** 的迷你 JRE，再叠加 `debian-slim` 或 `alpine`（注意 Alpine 用的是 **`musl libc`** 极简 C 语言运行库而非常见发行版的 **`glibc`**，部分通过 **`JNI`**［Java Native Interface，Java 调用底层 C/C++ 本地动态库的桥梁］封装的压缩或加密组件在上面可能报错不兼容，**求稳优先 `debian-slim` 或 `distroless`**）。
 2. **Spring Boot 分层 JAR（Layered JAR）**：依赖包（几十上百 MB）几乎不变，业务类（几百 KB）天天改。用 `java -Djarmode=tools -jar app.jar extract --layers` 把 `dependencies`、`spring-boot-loader`、`snapshot-dependencies`、`application` 拆成 4 层分别 `COPY`，每次发版只推最后那几百 KB 的 `application` 层，拉取镜像瞬间完成！
 
 > **顺手提醒一个镜像层“假瘦身”大坑**：有人在 Dockerfile 里先 `RUN apt-get install xxx`（生成层 1，+200MB），然后在下一行写 `RUN rm -rf /var/cache/apt/*`（生成层 2）。**最终体积根本不会减少半个字节！** 因为层 1 是只读快照，层 2 只是用 `whiteout` 遮罩把文件“藏起来了”，那 200MB 垃圾依然死死躺在层 1 里！**必须用 `&&` 合并进同一条 `RUN` 指令里清理！**
@@ -156,7 +156,7 @@ Go 可以压到 20MB 是因为静态编译无虚拟机；Java 要带 JVM，但�
 
 - **黄金规则 1**：`ENTRYPOINT` 和 `CMD` **永远用 Exec JSON 数组形式**（如 `ENTRYPOINT ["/app/server"]`），绝不用纯字符串 Shell 形式！
 - **黄金规则 2**：搞懂 `ENTRYPOINT` 和 `CMD` 配合——`ENTRYPOINT` 定义“主程序是谁”（不可被 `docker run <image> <args>` 覆盖，除非显式传 `--entrypoint`），`CMD` 定义“默认参数”（方便启动时覆盖参数，比如默认 `["--port", "8080"]`）。
-- **黄金规则 3**：只要你的容器里可能派生外部子进程（如 Python/Node 调 `ffmpeg`、命令行脚本、多进程 Supervisor），**务必套一层 `tini`**（或 Docker 的 `--init`）。
+- **黄金规则 3**：只要你的容器里可能派生外部子进程（如 Python/Node 调 `ffmpeg`、命令行脚本、多进程 **`Supervisor`** 守护管理器），**务必套一层 `tini`**（或 Docker 的 `--init`）。
 
 ## 2. 容器网络全景：数据包到底怎么从容器里飞向百度？
 

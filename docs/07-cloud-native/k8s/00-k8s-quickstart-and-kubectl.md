@@ -261,8 +261,8 @@ spec:
 1. **只用 `kubectl get pods` 却忘了加 `-n`**：新手惊呼“我刚部署完的东西怎么全没了？！”——其实只是你当前上下文默认盯着 `default`，而对象部署在 `dev` 或 `prod` 命名空间里。排查先加 `-n 目标命名空间` 或直接 `-A` 全局搜一眼。
 2. **线上直接用 `kubectl edit` 改完不回写 Git 仓库**：半夜救火临时改了内存上限确实快，但第二天 CI/CD 或 ArgoCD 一重新同步，线上修改瞬间被 Git 里的旧 YAML 覆盖，**故障原地复发**！正规流程永远是改 YAML 走 Git 提交 + `apply`（即 GitOps，详见 [Terraform / Helm / ArgoCD](/07-cloud-native/ecosystem/03-terraform-helm-argocd)）。
 3. **镜像标签写死 `:latest`**：你以为发新版重打了个 `:latest`，结果 K8s 发现节点上缓存里已经有叫 `:latest` 的老镜像（加上默认策略），根本没拉你新代码——更惨的是回滚时连“上个版本是什么”都说不清楚！**生产镜像必须用不可变版本号（如 `:v1.4.2` 或 Git Commit SHA）**。
-4. **给 `Service` 配错 `selector`，导致访问永远 502/超时**：排障第一时间敲 `kubectl get endpoints order-svc`（或新版 `endpointslices`），只要发现背后是空的 `<none>`，立刻回头核对标签拼写！
-5. **在生产执行危险操作前忘看 `current-context`**：真实业界出现过不止一次“工程师以为自己在删测试库，敲完 `kubectl delete` 抬头一看连着的是 `prod`”。强烈建议终端装个 **`kubectx` / `kubens`** 或把生产集群提示符染成醒目大红色！
+4. **给 `Service` 配错 `selector`，导致访问永远 502/超时**：排障第一时间敲 `kubectl get endpoints order-svc`（或新版 `endpointslices`——**`Endpoints` 就是 Service 背后实际匹配并登记到的后端健康 Pod IP 名单**），只要发现背后是空的 `<none>`，立刻回头核对标签拼写！
+5. **在生产执行危险操作前忘看 `current-context`**：真实业界出现过不止一次“工程师以为自己在删测试库，敲完 `kubectl delete` 抬头一看连着的是 `prod`”。强烈建议终端装个 **`kubectx` / `kubens`**（快速切换不同 K8s 集群上下文和默认命名空间的开源小工具）或把生产集群提示符染成醒目大红色！
 
 <DiagramSlot
   id="cn-kqs-05-service-port-vs-compose"

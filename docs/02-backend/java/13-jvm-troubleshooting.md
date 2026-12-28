@@ -178,7 +178,7 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 - `S0` / `S1`：幸存者区使用率（G1 下只有一个活跃区所以 `S0` 是 `-`，`S1` 占 `54.17%`）；
 - `E`：Eden 新生代使用率（`0.00%`，因为刚分配的大数组直接进老年代 Humongous 了）；
 - **`O`（老年代 Old，最盯死这一列！）**：直接飙到了 **`81.97%`**！如果在线上连续观察几分钟，看到每次 GC 完 **`O` 列从 82% → 86% → 92% → 98% 只涨不跌**，铁定是内存泄漏！
-- `M` / `CCS`：元空间 Metaspace（`70.70%`）和压缩类空间；
+- `M` / `CCS`：元空间 Metaspace（`70.70%`）和压缩类空间（**CCS**，Compressed Class Space，元空间里专门划出来存放压缩类指针元数据的一块区域）；
 - `YGC` / `YGCT`：Young GC 次数（1 次）与耗时（`0.002s`）；
 - `FGC` / `FGCT`：Full GC 次数（0 次）与耗时；
 - `CGC` / `CGCT`：并发标记周期次数（2 次，G1/ZGC 特有）；
@@ -228,7 +228,7 @@ Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler i
 
 ### 3.3 进阶提醒：容器时代最容易误判的“伪 Java 堆 OOM”
 
-在 Docker/K8s 里看到 Pod 莫名其妙重启、事件写着 **`OOMKilled`（退出码 `137`）**，去翻 Java 日志却连一行 `OutOfMemoryError` 都没有！为什么？
+在 Docker/K8s 里看到 Pod 莫名其妙重启、事件写着 **`OOMKilled`（退出码 `137`**——Linux 约定 `128 + 9`，代表容器触发内存上限被内核 `SIGKILL` 9 号信号当场强杀），去翻 Java 日志却连一行 `OutOfMemoryError` 都没有！为什么？
 因为 **进程总内存 = 堆 (`-Xmx`) + 元空间 Metaspace + 线程栈 (线程数 × `-Xss`) + 堆外 DirectByteBuffer + JVM C++ 开销（GC 位图/JIT CodeCache）+ JNI 本地内存**！
 - **经典事故**：容器限额 `2Gi`，你傻乎乎设了 `-Xmx2g`——堆刚用到 1.7G，加上堆外和线程栈直接突破 `2Gi`，**Linux 内核 OOM Killer 当场把 Java 进程斩首**，连 HeapDump 都来不及留！
 - **铁律**：K8s 容器里推荐用 **`-XX:MaxRAMPercentage=70.0` ~ `75.0`**，永远给堆外和系统留出 **25%~30%** 的安全缓冲！
@@ -375,4 +375,4 @@ TID=29192 (hex=0x7208) TotalCPU=00:00:00.0156250 State=Wait
 - **第 5 问（`Lv3 资深架构`）**：聊一次你处理线上故障的完整思路——如果现在让你给公司设计一套 Java 故障可观测基线，你会配什么？
   - **自然回答**：先答**救火 SOP**（业务止血第一：回滚/摘流留一台案发现场/限流降级，再取证复盘），再给**三层基线**：① **启动参数基线**（`MaxRAMPercentage=70%`、`HeapDumpOnOutOfMemoryError`、滚动 `-Xlog:gc*` 日志、开启 `NMT`）；② **低开销常态化剖析**（`JFR` 环形缓冲或 `async-profiler` 定时采样火焰图，结合 Prometheus 监控老年代趋势、线程池活跃度与拒绝率）；③ **动态排障利器**（预装/按需启用 `jcmd` 与 `Arthas`，并制定禁止盲敲 `:live` 和无过滤 `trace` 的 SRE 操作手册）。
 
-> **板块收官与横向串联**：至此，Java 深水区 7 篇（集合源码 → JVM 内存 → GC/ZGC → JMM/并发 → AQS/线程池/虚拟线程 → Spring 核心与事务 → 生产排障实战）已全部贯通！接下来强烈建议继续横向对比 Go 与 Python 的并发与 GC 哲学：[Java vs Go vs Python：并发模型、GC 与现代微服务架构选型终极对比](/02-backend/language-comparison)，彻底跳出单一语言视角！
+> **继续往下读**：Java 服务端排障武器库已就位！不过现代高并发后端除了常规业务 Web，遇到自研 RPC、IM 长连接、MQTT 网关仍离不开事件驱动网络引擎，下一篇继续深潜：[Netty 核心原理与生产实践](/02-backend/java/14-netty-internals-and-production)！（若想直接看多语言横向对比，也可前往 [Java vs Go vs Python 选型对比](/02-backend/language-comparison)）

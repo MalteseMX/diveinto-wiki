@@ -28,7 +28,7 @@ description: 面向后端/Web 转全栈的移动端收官篇：吃透 remember/r
 用 Web 类比秒懂：
 - `mutableStateOf(0)`：可被 Compose 自动追踪读写的响应式状态盒子（类似 Vue 3 的 `ref(0)`——底层叫 **Snapshot 快照系统**，读到它的地方自动订阅，不需要像 React 手填依赖数组！）。
 - `remember { ... }`：**跨重组保留值**（否则每次函数重跑变量就被重置回 `0` 了！）。但它只存活在内存的 Slot Table 里，**横竖屏旋转或进程重建后会丢失！**
-- `rememberSaveable { ... }`：**跨重组 + 跨屏幕旋转 + 跨系统杀进程重建依然保留值**（原理是自动序列化进 Android 的 `Bundle` / `SavedStateHandle`，适合存搜索框关键词、当前 Tab 下标等轻量状态；**别塞几 MB 大列表**，`Bundle` 有 ~1MB 上限限制！）。
+- `rememberSaveable { ... }`：**跨重组 + 跨屏幕旋转 + 跨系统杀进程重建依然保留值**（原理是自动序列化进 Android 的 `Bundle` / **`SavedStateHandle`**［ViewModel 专用的跨进程重建轻量键值对恢复句柄］，适合存搜索框关键词、当前 Tab 下标等轻量状态；**别塞几 MB 大列表**，`Bundle` 有 ~1MB 上限限制！）。
 
 | 存储层级 | 重组时保留 | 屏幕旋转保留 | 后台杀进程重建保留 | 适合存什么 |
 | :--- | :---: | :---: | :---: | :--- |
@@ -36,7 +36,7 @@ description: 面向后端/Web 转全栈的移动端收官篇：吃透 remember/r
 | `remember { mutableStateOf(0) }` | ✅ | ❌ | ❌ | 纯瞬时 UI 状态（下拉菜单展开、动画控制器） |
 | `rememberSaveable` | ✅ | ✅ | ✅ | 轻量用户输入、滚动位置、选中 Tab（须可序列化） |
 | `ViewModel` + `SavedStateHandle` | ✅ | ✅ | 部分（仅 `SavedStateHandle`） | **页面级业务状态与接口请求（工程主力）** |
-| Room / DataStore 本地存储 | ✅ | ✅ | ✅ | 登录态、离线缓存、永久配置 |
+| Room / **`DataStore`**（Jetpack 官方协程异步轻量键值对/Proto 本地存储）本地存储 | ✅ | ✅ | ✅ | 登录态、离线缓存、永久配置 |
 
 ### 1.2 状态提升（State Hoisting）与单向数据流（UDF）
 
@@ -197,7 +197,7 @@ LazyColumn(state = listState) {
 | **原生 Kotlin（Compose）+ Swift（SwiftUI）** | 各自平台原生引擎 | 性能/电量/系统新特性（推送/桌面组件/相机/蓝牙）拉满，无桥接损耗 | Android 与 iOS **写两套 UI 与团队**，研发成本最高 | 大型核心 App（微信、支付宝、抖音底层、重硬件/音视频体验产品） |
 | **Flutter** | Dart + 自绘引擎 Impeller（Skia 演进） | 双端像素级 100% 一致、高帧率动画极稳、生态成熟 | 包体积略大、需要学 Dart 语言、深度调用系统特性仍需写原生通道 | 追求极致跨端 UI 一致与流畅度的中大型 App、创业团队主力选择 |
 | **KMP / Compose Multiplatform** | Kotlin（共享业务逻辑 + 可选共享 Compose UI） | **不绑定自绘壳子**，业务层无缝复用到 Android/iOS/Desktop/Server，渐进接入风险极低 | iOS 生态与第三方 UI 库仍在快速发展成熟期 | **强烈推荐给已有 Kotlin/Android 基因**或想共享核心网络/缓存/状态逻辑的团队 |
-| **React Native（新架构 Fabric/JSI）** | JS/TS + 映射到原生控件 | **Web 前端团队零门槛转移动**，可热更新迭代快（合规前提下） | 复杂长列表与重动画调优上限略逊 Flutter/原生，原生依赖升级偶尔踩坑 | **React 全栈团队**、业务表单驱动型电商/工具 App |
+| **React Native（新架构 `Fabric/JSI`：用 C++ 同步直接互调替代老版本异步 JSON 桥接的新渲染与通信架构）** | JS/TS + 映射到原生控件 | **Web 前端团队零门槛转移动**，可热更新迭代快（合规前提下） | 复杂长列表与重动画调优上限略逊 Flutter/原生，原生依赖升级偶尔踩坑 | **React 全栈团队**、业务表单驱动型电商/工具 App |
 | **小程序（微信/支付宝等）** | 类 Web 双线程架构 | **免下载安装、自带超级 App 流量与支付闭环**，开发极快 | 强受制于平台规则/包体积上限/后台能力受限 | 线下点餐、轻量服务工具、获客验证 MVP（冷启动成本最低！） |
 
 **架构视角一句话选型心法**：
@@ -215,7 +215,7 @@ LazyColumn(state = listState) {
 > **参考答法**：看触发时机和资源类型：在进入组合或依赖 `key` 变化时跑协程（如拉详情接口），用 `LaunchedEffect(key)`，`key` 变更或离场会自动取消旧协程；如果是点击按钮等事件回调里要手动启动协程（如弹 Snackbar），用 `rememberCoroutineScope()`；需要注册/反注册非协程监听器的资源，用 `DisposableEffect(key)` 在 `onDispose` 里成对清理；只需要在每次**成功**重组后把 Compose 状态同步给外部非 Compose 对象，用 `SideEffect`。
 
 **Q3（追问列表性能）：`LazyColumn` 滑起来掉帧怎么排查和优化？**
-> **参考答法**：先检查三件高频铁律：一是有没有传稳定唯一的 `key = { it.id }` 避免增删时错误重组与错位；二是异构多卡片流有没有传 `contentType` 让复用池按卡片类型精准复用；三是如果顶部有悬浮按钮或标题联动了 `listState.firstVisibleItemIndex`，必须套一层 `derivedStateOf` 把高频数值变化折叠成低频布尔翻转，否则每滚 1 像素都触发整页重组。另外还要排查列表项里是否误传了不稳定对象、没开启 Release 模式（Debug 包自带大量检查开销，真机测帧率必须用 Release/Baseline Profile！）。
+> **参考答法**：先检查三件高频铁律：一是有没有传稳定唯一的 `key = { it.id }` 避免增删时错误重组与错位；二是异构多卡片流有没有传 `contentType` 让复用池按卡片类型精准复用；三是如果顶部有悬浮按钮或标题联动了 `listState.firstVisibleItemIndex`，必须套一层 `derivedStateOf` 把高频数值变化折叠成低频布尔翻转，否则每滚 1 像素都触发整页重组。另外还要排查列表项里是否误传了不稳定对象、没开启 Release 模式（Debug 包自带大量检查开销，真机测帧率必须用 Release / **`Baseline Profile`**［基准配置文件：预置关键首屏热点代码路径，让 App 安装时提前 AOT 编译消除首次滑动卡顿］！）。
 
 **Q4（大局选型题）：你们如果要新起一个面向国内外用户的 App，原生 Compose、Flutter、KMP 和 React Native 怎么选？**
 > **参考答法**：不能脱离团队栈和业务形态空谈最优。如果以重交互和双端 UI 像素一致为先、且移动端人手紧张，Flutter 是非常成熟的性价比之选；如果团队主打 React/TypeScript 全栈、业务逻辑迭代频繁，React Native（Expo + 新架构）复人效极高；如果涉及强系统底层特性（推送保活、复杂蓝牙/音视频/小组件），就必须原生 Compose + SwiftUI 双端开发，此时非常值得用 **KMP** 把网络、序列化、加解密和状态机逻辑抽成共享层，减少双端 Bug 漂移。

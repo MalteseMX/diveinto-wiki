@@ -68,7 +68,8 @@
   <text x="347" y="187" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#78350f">② 定级响应</text>
   <line x1="255" y1="206.5" x2="439" y2="206.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
 </g>
-    <text x="347" y="260" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="400" fill="#78350f">P0:5m / P1:15m</text>
+    <text x="347" y="250" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#78350f">P0:5m / P1:15m</text>
+    <text x="347" y="272" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#92400e">P2: 工作日跟进</text>
     <line x1="440" y1="244" x2="464" y2="244" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
     
     <g filter="url(#sh)">

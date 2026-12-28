@@ -106,7 +106,7 @@
 
     <rect x="711" y="304" width="170" height="96" rx="8" fill="#fff" stroke="#059669" stroke-width="1.4"/>
     <text x="796" y="328" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">⑥ 签名链接通知</text>
-<text x="796" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">Presigned URL 24h</text>
+<text x="796" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">Presigned URL 15~60m</text>
 <text x="796" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">校验 tenant_id 归属</text>
 <text x="796" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.9" font-weight="400" fill="#64748b">站内信/邮件推送!</text>
     <line x1="881" y1="352" x2="926" y2="352" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>

@@ -24,7 +24,7 @@ description: 两个极其容易把后端工程师坑惨的真实业务需求：�
 标准做法遵循 **RFC 5545（iCalendar）**：
 - **主规则只存 1 行**：用 `RRULE` 字符串描述规律，例如：`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE,FR`（每两周的周一、三、五）。
 - **查询时按窗口动态展开**：用户看 2026 年 5 月月视图时，服务端才用 mature 库（JS 的 `rrule`、Python 的 `dateutil.rrule`、Java 的 `ical4j`）展开 `[2026-05-01, 2026-05-31]` 这个窗口内的实例。
-- **单次修改/取消怎么办？** 建一张例外关联表（`parent_event_id + original_start_time`）：取消记录一条 `EXDATE`；改期记录一条覆盖行（`is_exception=true`），展开时遇到同 `original_start_time` 就替换或跳过。
+- **单次修改/取消怎么办？** 建一张例外关联表（`parent_event_id + original_start_time`）：取消某一天就记录一条 **`EXDATE`**（RFC 5545 日历标准中专门用来排除特定日期的“例外排除时刻”记录）；改期记录一条覆盖行（`is_exception=true`），展开时遇到同 `original_start_time` 就替换或跳过。
 
 ### 1.2 夏令时（DST）铁律：未来日程必须存「本地墙上时间 + IANA 时区」
 
@@ -55,7 +55,7 @@ CREATE TABLE calendar_events (
 CREATE TABLE calendar_event_exceptions (
   id                  BIGINT PRIMARY KEY,
   parent_event_id     BIGINT NOT NULL,
-  original_start_utc  TIMESTAMPTZ NOT NULL, -- 要覆盖/取消的那一次原实例时刻
+  original_start_utc  TIMESTAMPTZ NOT NULL, -- PostgreSQL 带时区的绝对 UTC 时间戳，存要覆盖/取消的那一次原实例时刻
   is_cancelled        BOOLEAN NOT NULL DEFAULT FALSE,
   override_start_utc  TIMESTAMPTZ,          -- 单次改期后的新时刻
   override_title      VARCHAR(200),
@@ -63,7 +63,7 @@ CREATE TABLE calendar_event_exceptions (
 );
 ```
 
-> **边界暗坑**：`BYMONTHDAY=31`（每月 31 号）遇到只有 30 天的 4 月或 28 天的 2 月会**自动跳过**！如果业务期望“月底最后一天”，必须写成 `BYMONTHDAY=-1`（或 `FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1` 表示每月最后一个工作日）。闰年 `02-29` 同样建议在 UI 上明确提示规则。
+> **边界暗坑**：`BYMONTHDAY=31`（每月 31 号）遇到只有 30 天的 4 月或 28 天的 2 月会**自动跳过**！如果业务期望“月底最后一天”，必须写成 `BYMONTHDAY=-1`（或 `FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1`，其中 **`BYSETPOS=-1`** 表示“在当月命中的所有工作日里取倒数第 1 个”，即每月最后一个工作日）。闰年 `02-29` 同样建议在 UI 上明确提示规则。
 
 <DiagramSlot
   id="ent-cal-01-rrule-dst-expansion"
@@ -100,7 +100,7 @@ CREATE TABLE calendar_event_exceptions (
 1. **绝不在主请求线程同步起 Chromium**：改用队列异步渲染 + 对象存储预签名链接（小票等超轻场景可用原生 PDF 库直出）。
 2. **复用 Browser、隔离 Context**：不要每次请求都冷启动一个 Chromium 进程（耗时 1~2 秒）；常驻 1 个 Browser 实例，每次请求新建并销毁轻量的 `BrowserContext`，并用信号量限制并发页数。
 3. **打包中文字体进 Docker 镜像**：最小化 Alpine/Debian 镜像默认没装中文字体，导出的中文全变方框 `□□□`！务必安装 `fonts-noto-cjk`。
-4. **严防 SSRF**：如果 HTML 内容来自用户输入（如自定义模板），用 `<img src="http://169.254.169.254/...">` 就能把云服务器凭证截进 PDF 里！渲染前必须拦掉所有内网请求或彻底禁用外部网络加载。
+4. **严防 `SSRF`（Server-Side Request Forgery，服务端请求伪造）**：如果 HTML 内容来自用户输入（如自定义模板），攻击者诱导你的后端去请求内网地址——例如写 `<img src="http://169.254.169.254/latest/meta-data/...">`（`169.254.169.254` 是云厂商默认的实例元数据服务 IP，里面往往直接能读出云主机的临时 IAM 权限凭证！）就能把云服务器敏感凭证直接截图印进 PDF 里发出来！渲染前必须拦掉所有内网请求或彻底禁用外部网络加载。
 
 ```ts
 // Playwright PDF Worker：复用 Browser + 信号量限并发 + 拦截 SSRF

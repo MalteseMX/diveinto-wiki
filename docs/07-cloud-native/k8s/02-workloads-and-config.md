@@ -113,7 +113,7 @@ description: 彻底讲透 K8s 为何不直接调度容器非要发明 Pod（Paus
      `mysql-0.mysql-headless.prod.svc.cluster.local`
      哪怕 Pod 飘到了另一台宿主机、IP 变了，CoreDNS 也会立刻刷新这个固定域名的解析记录！
 2. **独立且永不随 Pod 销毁的专属存储（`volumeClaimTemplates`）**：
-   - 不是共抢一块盘，而是模板自动为每个编号生出一块**一一绑定**的专属云盘/PVC：`data-mysql-0`、`data-mysql-1`、`data-mysql-2`！
+   - 不是共抢一块盘，而是模板自动为每个编号生出一块**一一绑定**的专属云盘 / **`PVC`**（PersistentVolumeClaim，即“持久卷申请单”——Pod 向集群申请并锁定一块独立持久化云盘的凭据）：`data-mysql-0`、`data-mysql-1`、`data-mysql-2`！
    - `mysql-1` 宕机重建甚至缩容再扩容回 `2` 时，**K8s 依然会精准把原本那块 `data-mysql-1` 重新挂回给新的 `mysql-1`！**（并且缩容/删除 `StatefulSet` 时默认**绝不自动删除 PVC**，防止手滑误删整库数据！）
 3. **严格有序的部署、扩容与逆序缩容**：
    - 创建：`0` 完全 `Running & Ready` → 才建 `1` → `1` 就绪 → 才建 `2`；
@@ -243,10 +243,10 @@ description: 彻底讲透 K8s 为何不直接调度容器非要发明 Pod（Paus
 **终极灵魂拷问：既然 `StatefulSet` 这么强，大厂生产环境的核心数据库（MySQL / PostgreSQL / Redis）都直接跑在 K8s 的 `StatefulSet` 里吗？**
 
 这是极能体现 **架构进阶工程判断力** 的回答：**“能跑，但绝不等于无脑都自己用裸 `StatefulSet` 跑！”**
-- **原生 `StatefulSet` 的边界**：它只帮你管住了“固定名字、固定域名、专属磁盘和顺序启停”，**它完全不懂数据库的主从自动故障转移（Failover）、脑裂保护、在线备份恢复、PITR 时间点回滚、主从复制延迟监控、无锁大表 DDL！**
+- **原生 `StatefulSet` 的边界**：它只帮你管住了“固定名字、固定域名、专属磁盘和顺序启停”，**它完全不懂数据库的主从自动故障转移（Failover）、脑裂保护、在线备份恢复、`PITR`（Point-in-Time Recovery，按任意历史时间戳精确回滚数据库状态）、主从复制延迟监控、无锁大表 DDL！**
 - **工业界真实分层演进**：
   1. **中小型团队 / 核心交易主库**：**优先云托管数据库（RDS / Aurora / Cloud SQL）**——省下通宵修主从切换的命，把算力服务跑 K8s、数据层交托管，是最稳妥的 ROI 选择；
-  2. **超大规模企业 / 混合云私有化必须 DB-on-K8s**：绝不用裸 `StatefulSet`！必须引入 **`Operator` 模式**（即 **CRD 自定义资源 + 自定义调谐控制器**，把资深 DBA 的运维脑子写进 Go 代码里！例如 PostgreSQL 的 **CloudNativePG**、MySQL 的 **Vitess / MOCO**、Kafka 的 **Strimzi**、ES 的 **ECK**），让控制器真正懂“谁是 Leader、谁落后了多少字节、怎么安全升主切流”！
+  2. **超大规模企业 / 混合云私有化必须 DB-on-K8s**：绝不用裸 `StatefulSet`！必须引入 **`Operator` 模式**（即 **`CRD` 自定义资源定义**——CustomResourceDefinition，用来教会 K8s 认识像 `PostgresCluster` 这样本来不内置的新资源类型——**再搭配一个持续监听它们的自定义调谐控制器**，把资深 DBA 的运维脑子写进 Go 代码里！例如 PostgreSQL 的 **CloudNativePG**、MySQL 的 **Vitess / MOCO**、Kafka 的 **Strimzi**、ES 的 **ECK**），让控制器真正懂“谁是 Leader、谁落后了多少字节、怎么安全升主切流”！
 
 ## 6. 常见追问
 

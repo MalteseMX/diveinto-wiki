@@ -113,7 +113,7 @@ WHERE sku_id = ? AND available >= ?;
   goal="彻底看懂 TCC 最爱考的 3 个边界事故，以及为什么一张 tx_control 控制表就能同时锁死三者"
 >
 - **整体布局**：左中右三栏分别展示：① **幂等**（Confirm 网络丢包重试两次，不能扣两次钱）、② **空回滚**（Try 请求丢在路上根本没到，超时后 Cancel 却先到了，此时不能报错或误加余额）、③ **悬挂**（Cancel 先执行完空回滚后，迟到的 Try 终于抵达，若继续冻结资金就会永久死锁！）。
-- **核心元素与标注**：底部横跨一张统一的 **`tx_control (xid PK, branch_id, state)` 控制表**：
+- **核心元素与标注**：底部横跨一张统一的 **`tx_control (PK: xid + branch_id, state)` 复合主键控制表**：
   - `Try` 进来：先 `INSERT (TRYING)`，若发现已有 `ROLLBACKED` 状态 → 直接拒绝（防**悬挂**！）；
   - `Confirm` 进来：看状态已是 `COMMITTED` → 直接返回成功（防**幂等**！）；
   - `Cancel` 进来：查不到 `Try` 记录 → 插入一条 `ROLLBACKED` 占位直接返回成功，不真回滚资产（防**空回滚**！）。

@@ -69,7 +69,7 @@
   <!-- Object with header -->
   <rect x="56" y="232" width="112" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
   <text x="112" y="247" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">对象头 12~16B</text>
-  <text x="112" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">JEP 519 压至 8B</text>
+  <text x="112" y="263" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#047857">新压缩头可压至 8B</text>
   <rect x="170" y="232" width="96" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
   <text x="218" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#334155">字段载荷</text>
   <g>
@@ -166,10 +166,10 @@
   <text x="866" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#92400e">8 B</text>
   <rect x="900" y="182" width="66" height="44" rx="5" fill="#e0e7ff" stroke="#6366f1"/>
   <text x="933" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#312e81">lv_tag</text>
-  <text x="933" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#4338ca">8 B</text>
+  <text x="933" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#4338ca">8B 标记</text>
   <rect x="967" y="182" width="44" height="44" rx="5" fill="#d1fae5" stroke="#059669"/>
   <text x="989" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#064e3b">d[0]</text>
-  <text x="989" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#047857">4 B</text>
+  <text x="989" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.2" font-weight="400" fill="#047857">4B 值</text>
   <rect x="1019" y="182" width="45" height="44" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="3 2"/>
   <text x="1041.5" y="197" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#334155">ptr</text>
   <text x="1041.5" y="213" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#64748b">+8B</text>
@@ -183,7 +183,7 @@
   <rect x="766" y="332" width="298" height="126" rx="9" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.4"/>
   <text x="778" y="352" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 主力：引用计数归零即刻释放资源句柄</text>
 <text x="778" y="371" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• 辅助：三代分代 GC 阈值 (2000,10,10) 破环</text>
-<text x="778" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• PEP 683 不朽对象 (0xc0000000) 免写脏</text>
+<text x="778" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#334155">• 常驻整数/None 等标为不朽对象免计数修改</text>
 <text x="778" y="409" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#334155">• Gen 2 Full GC 仍可能造成短时抖动</text>
   
     <text x="776" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#475569">STW 停顿刻度尺</text>

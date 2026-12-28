@@ -101,6 +101,7 @@ WITH semantic AS (
 keyword AS (
     SELECT
         id,
+        -- 注：'simple' 分词器仅按空格与标点切词；中文长句生产环境应替换为 pg_jieba/zhparser 分词配置或改用 pg_bigm
         ROW_NUMBER() OVER (ORDER BY ts_rank_cd(fts, websearch_to_tsquery('simple', $3)) DESC) AS rnk
     FROM docs
     WHERE tenant_id = $2
@@ -112,8 +113,9 @@ keyword AS (
 fused AS (
     SELECT
         COALESCE(s.id, k.id) AS id,
-        COALESCE(1.0 / (60 + s.rnk), 0.0) * $4   -- $4 为语义权重，默认 1.0
-      + COALESCE(1.0 / (60 + k.rnk), 0.0) * $5   -- $5 为关键词权重，默认 1.0
+        -- 在经典无权 RRF 公式 1/(60+rank) 基础上，乘以可调的语义权重 $4 与关键词权重 $5（均默认 1.0）
+        COALESCE(1.0 / (60 + s.rnk), 0.0) * $4
+      + COALESCE(1.0 / (60 + k.rnk), 0.0) * $5
         AS rrf_score
     FROM semantic s
     FULL OUTER JOIN keyword k ON s.id = k.id
@@ -191,7 +193,7 @@ COMMIT;
 
 </DiagramSlot>
 
-*(小陷阱提醒：PG 支持极其优雅的 **RLS（Row-Level Security，行级安全策略）** 给每个租户自动挂隐藏 `WHERE` 条件！但在 `pgvector` 里一定要测真实执行计划，因为 RLS 注入的函数/子查询同样会触发上面的过滤衰减问题，务必配合 `iterative_scan` 与 `LEAKPROOF` 检查。)*
+*(小陷阱提醒：PG 支持极其优雅的 **RLS（Row-Level Security，行级安全策略）** 给每个租户自动挂隐藏 `WHERE` 条件！但在 `pgvector` 里一定要测真实执行计划，因为 RLS 注入的函数/子查询同样会触发上面的过滤衰减问题，务必配合 `iterative_scan` 与 `LEAKPROOF`（防泄漏安全函数标记：避免条件被恶意重排先算而通过报错反推越权行内容）检查。)*
 
 ## 3. 企业级 RAG 全链路工程化与两个隐蔽线上事故
 

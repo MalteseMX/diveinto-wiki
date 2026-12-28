@@ -48,9 +48,9 @@ description: 从“提工单等运维 3 天”进化到“自助式内部开发�
 
 ### 1.1 `Pulumi`：用 TypeScript / Go / Python 写云基建，到底是革命还是过度设计？
 
-用过 Terraform HCL 的老鸟都有过这种抓狂瞬间：我想根据一份环境配置列表，动态循环创建 12 个不同规则的 SQS 队列并互相引用 ARN，还要写一段单元测试断言“任何生产 S3 桶绝不允许开公网读”——**在 HCL 里写复杂 `for_each`、三元嵌套和条件拼接，简直像用算盘解微积分！**
+用过 Terraform HCL 的老鸟都有过这种抓狂瞬间：我想根据一份环境配置列表，动态循环创建 12 个不同规则的 SQS 队列并互相引用 **`ARN`**（Amazon Resource Name，AWS 云资源的全球唯一标识符），还要写一段单元测试断言“任何生产 S3 桶绝不允许开公网读”——**在 HCL 里写复杂 `for_each`、三元嵌套和条件拼接，简直像用算盘解微积分！**
 
-**`Pulumi` 掀翻了桌子**：既然全世界程序员早就精通 TypeScript、Go、Python、Java/C#，干嘛还要发明一门残疾的新 DSL 语言？**直接用真编程语言写基础设施代码（Infrastructure as Code, literally Code）！**
+**`Pulumi` 掀翻了桌子**：既然全世界程序员早就精通 TypeScript、Go、Python、Java/C#，干嘛还要发明一门残疾的新 **`DSL`**（Domain-Specific Language，面向特定领域的专用小语言）？**直接用真编程语言写基础设施代码（Infrastructure as Code, literally Code）！**
 
 ```typescript
 // 示意代码：Pulumi 用 TypeScript 创建带加密与生命周期约束的私有存储桶
@@ -82,7 +82,7 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 **千万别把 `Terraform` 和 `Ansible` 当成二选一的竞品！** 它们解决的是基础设施生命周期中**前后紧挨着的两件不同的事**：
 
 - **`Terraform / Pulumi`（编排 / Provisioning 层 — “造房子”）**：负责调云厂商 API 创建“实体资源”（VPC、子网、ECS 虚拟机、RDS 数据库、负载均衡器、DNS 记录）。擅长追踪状态变更与增删改生命周期。
-- **`Ansible`（配置管理 / Configuration Management 层 — “精装修”）**：**无代理（Agentless）**！不需要在目标机器预先装任何客户端守护进程，直接通过 **SSH（Linux）或 WinRM** 连上已经建好的裸机或虚拟机，按 YAML **`Playbook`** 执行**幂等（Idempotent）** 操作——安装 Nginx/JDK/Docker、下发 `nginx.conf`、**调优 Linux 内核参数（`sysctl`）**、部署安全加固脚本、打系统补丁、管理不能容器化的老数据库/物理机集群！
+- **`Ansible`（配置管理 / Configuration Management 层 — “精装修”）**：**无代理（Agentless）**！不需要在目标机器预先装任何客户端守护进程，直接通过 **SSH（Linux）或 `WinRM`**（Windows 远程管理协议）连上已经建好的裸机或虚拟机，按 YAML **`Playbook`** 执行**幂等（Idempotent）** 操作——安装 Nginx/JDK/Docker、下发 `nginx.conf`、**调优 Linux 内核参数（`sysctl`）**、部署安全加固脚本、打系统补丁、管理不能容器化的老数据库/物理机集群！
 
 <DiagramSlot
   id="cn-plat-02-iac-config-trinity"
@@ -103,7 +103,7 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 | 对比维度 | `Terraform` / `OpenTofu` | `Pulumi` | `Ansible` |
 | :--- | :--- | :--- | :--- |
 | **核心定位** | **资源编排（造云资源）** | **资源编排（造云资源）** | **配置管理（装软件/改内核）** |
-| **编写语言** | 声明式 `HCL` | **TS / Go / Python / Java / C#** | 声明式任务流 `YAML Playbook` + Jinja2 |
+| **编写语言** | 声明式 `HCL` | **TS / Go / Python / Java / C#** | 声明式任务流 `YAML Playbook` + **`Jinja2`**（把变量填入配置模板的 Python 模板语法） |
 | **是否维护状态账本** | 是（`tfstate` 远端 + 锁） | 是（Pulumi Cloud / S3 Backend） | **否**（直接去目标机器探测现况） |
 | **删除代码会自动删资源吗？** | **会**（`plan` 自动 diff 销毁） | **会** | **不会！**（除非显式写 `state: absent`） |
 | **运行连接方式** | 调云厂商 OpenAPI | 调云厂商 OpenAPI | 无代理 **SSH / WinRM** |
@@ -142,7 +142,7 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 **客观对比 `Crossplane` vs `Terraform`**：
 - **纯底层“鸡生蛋”地基（VPC 网络、K8s 集群本身、跨云根账号 IAM）** → 依然用 **`Terraform / OpenTofu`** 搭建（总得先有 K8s 集群才能跑 Crossplane！）；
 - **业务级高频动态基础设施（每个微服务随需申请的 RDS、SQS、S3 桶、Kafka Topic、Redis）** → 用 **`Crossplane`** 接入 GitOps + 自助平台，让运维团队定义好安全护栏，把申请权彻底还给业务研发！
-- *(真实踩坑警示：Crossplane 在大型集群中会注册**几百个巨型 CRD**，曾经导致 K8s `etcd` 和 `kube-apiserver` 内存压力激增；而且 `deletionPolicy` 如果默认设成 `Delete`，某开发误删 Git 里一行 YAML **可能连着真实生产数据库一起删掉！** 生产务必把有状态数据库的默认策略设为 **`Orphan`（孤立保留，删 CR 不删库）** 或挂上删除保护！)*
+- *(真实踩坑警示：Crossplane 在大型集群中会注册**几百个巨型 CRD**，曾经导致 K8s `etcd` 和 `kube-apiserver` 内存压力激增；而且 `deletionPolicy` 如果默认设成 `Delete`，某开发误删 Git 里一行 YAML **可能连着真实生产数据库一起删掉！** 生产务必把有状态数据库的默认策略设为 **`Orphan`（孤立保留，删 `CR`［Custom Resource，即前面研发提交的 Claim 资源实例］不删真实数据库）** 或挂上删除保护！)*
 
 ### 2.2 `Backstage`：Spotify 开源的研发一站式超级门户
 
@@ -180,7 +180,7 @@ const buckets = ["avatars", "invoices", "exports"].map((name) => {
 
 - **整体布局**：画布从左到右三栏并排对比，底部标注各家「**迁移退出难度（Lock-in 指数）**」红黄绿条。
 - **核心元素与标注**：
-  - 左栏 **`Vercel` / `Netlify`（前端与全栈交付托管霸主）**：内置全球 Edge CDN + 预览环境（每个 PR 自动吐出一个专属预览网址！）+ Serverless Functions / Edge Runtime（跑 Next.js SSR / RSC / API Routes）+ 图片优化。*定位：管“前端 + 边缘 API 计算层”，通常搭配 Supabase/Neon 管数据*；退出难度：**中**（标准 Next.js 可 Docker 迁回，但重度依赖 Edge KV/Blob/Image/Middleware 需改造）。
+  - 左栏 **`Vercel` / `Netlify`（前端与全栈交付托管霸主）**：内置全球 Edge CDN + 预览环境（每个 PR 自动吐出一个专属预览网址！）+ Serverless Functions / Edge Runtime（跑 Next.js SSR / **RSC 服务端组件** / API Routes）+ 图片优化。*定位：管“前端 + 边缘 API 计算层”，通常搭配 Supabase/Neon 管数据*；退出难度：**中**（标准 Next.js 可 Docker 迁回，但重度依赖 Edge KV/Blob/Image/Middleware 需改造）。
   - 中栏 **`Supabase`（开源 PostgreSQL 全栈军火库）**：底层就是一颗**纯正、开源、可自己 Docker 部署的 PostgreSQL！** 外圈挂齐现代全家桶：**`GoTrue` Auth 登录** + **`PostgREST` 自动 REST API** + **`Realtime`（监听 PG WAL 实时推 WebSocket！）** + **S3 兼容对象存储** + **Edge Functions** + **`pgvector` 向量检索**！退出难度：**低~中（绿黄！数据就是标准 PG，随时 `pg_dump` 搬家！）**。
   - 右栏 **`Firebase`（Google 移动端与实时协同老祖）**：**`Firestore`** 文档数据库（离线同步 + 客户端直连实时监听极丝滑！）+ **Firebase Auth** + **`FCM` 全球安卓/iOS 推送** + **Cloud Functions** + 崩溃分析 Crashlytics。退出难度：**极高（红牌！NoSQL 文档模型 + 客户端 SDK 深度耦合 + 专有安全规则，迁出几乎等于重写后端！）**。
 - **关键流向与高亮**：特别在中栏标出一条安全红签警告：「**Supabase 必防大坑**：如果让前端拿着 `anon key` 直连数据库 API，**务必 100% 开启 `RLS`（Row-Level Security 行级安全策略）并写对策略条件**，否则任何用户打开 F12 都能拖走全表数据！」

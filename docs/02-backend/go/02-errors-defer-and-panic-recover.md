@@ -15,7 +15,7 @@ description: 彻底理解 Go 为什么摒弃 try-catch 而将 error 当作普通
 
 从 Java 或 Python 转到 Go 的人，90% 的人在第一天都会吐槽：“天啊！每调三行函数就要写一遍 `if err != nil { return err }`，怎么这么啰嗦！”于是不少人干脆心生邪念：“干脆我到处用 `panic` + `recover` 当 `try-catch` 写吧，多清爽！”
 
-**千万别这么干！** 真这么写上线，轻则接口满屏吞错查不到根因，重则某天晚上一个异步协程 `go saveLog()` 里空指针 `panic` 没兜住，**当场把整个正在处理几千个支付请求的主进程直接炸死，连 `defer recover()` 都救不回来！**
+**千万别这么干！** 真这么写上线，轻则接口满屏吞错查不到根因，重则某天晚上一个异步 **goroutine**（Go 自带的超轻量后台并发协程，用关键字 `go` 启动）`go saveLog()` 里空指针 `panic` 没兜住，**当场把整个正在处理几千个支付请求的主进程直接炸死，连 `defer recover()` 都救不回来！**
 
 再看另一个天天在面试里屠杀新人的经典噩梦：你写了个函数 `return 10`，顺手在 `defer` 里改了句 `x = 99`，结果有的函数返回 `10`、有的函数居然返回 **`99`**！或者在 `for` 循环里扫 10 万个文件，每个都体贴地写了 `defer f.Close()`，跑到第 1024 个文件进程直接报 `too many open files` 崩溃！
 
@@ -29,7 +29,7 @@ Java/Python 的 `try-catch` 看似让主干代码变短，但它隐藏了一个�
 
 Go 做了一个极其务实的取舍：**错误就是普通返回值（内置接口 `type error interface { Error() string }`），和结果一起返回 `(T, error)`**。优点立竿见影：
 - 哪一行可能出错、出错后是重试、降级、打日志还是包装上抛，**肉眼一行一行看得清清楚楚**，绝不会有“隐身飞走”的控制流；
-- 你甚至可以把 `error` 存进变量、塞进 channel、放进结构体里批量汇总处理；
+- 你甚至可以把 `error` 存进变量、塞进 **`channel`**（Go 协程之间用来安全传递数据的管道）、放进结构体里批量汇总处理；
 - 几乎零异常栈展开（Stack Unwind）的运行时性能损耗！
 
 > **现代 Go 工程习惯（Guard Clause 卫语句）**：早检查、早返回，保持正常主干逻辑**左对齐**（别把核心业务埋进 5 层 `if err == nil { ... }` 缩进大峡谷里！）。
@@ -41,7 +41,7 @@ Go 做了一个极其务实的取舍：**错误就是普通返回值（内置接
 Go 1.13 引入了**错误链（Error Wrapping）** 破局：
 - **底层包装用 `%w`（不是 `%v`！）**：`fmt.Errorf("serviceGetProfile failed: %w", err)`——既附加了业务上下文，又把原始 `err` 挂在 `Unwrap() error` 链条上保留下来！
 - **判等哨兵错误用 `errors.Is(err, ErrNotFound)`**（**绝不能用 `err == ErrNotFound`**！因为外层已经被包了好几层新错误，直接 `==` 必然返回 `false`！）。
-- **提取自定义错误结构体字段用 `errors.As(err, &bizErr)`**（需要拿业务错误码 `bizErr.Code` 和提示文案时极其好用）。
+- **提取自定义错误结构体字段用 `errors.As(err, &bizErr)`**（需要拿业务错误码 `bizErr.Code` 和提示文案时极其好用；如果是 **Go 1.26+**，还可以用更简洁的泛型写法 `errors.AsType[*BizError](err)` 直接一步拿到目标错误，不用提前声明外层指针变量）。
 - 如果你自己定义了结构体 `BizError`，只要顺手实现 **`func (e *BizError) Unwrap() error { return e.Cause }`**，它就能无缝融入整个 `errors.Is` / `errors.As` 链条！
 
 <DiagramSlot
@@ -154,9 +154,9 @@ for _, path := range paths {
 以下是**绝对不能触犯的四条铁律**（下一节实跑全部亲眼验证！）：
 1. **`recover()` 必须在 `defer` 注册的函数内“直接调用”**：写在普通代码路径里返回 `nil`；写在 `defer func() { myHelper() }()` 的**二级辅助函数** `myHelper()` 里也**照样返回 `nil`！**
 2. **主协程绝对抓不住子 `go func()` 的 `panic`！**：每个 goroutine 都有各自独立的调用栈和 defer 链。你在 `main()` 或 HTTP Handler 里装的 `defer recover()`，对新起的 `go sendMetric()` 里的 `panic` **毫无感知——子协程一炸，全公司在线的所有请求跟着陪葬！**
-   - **生产铁律**：凡是手动起后台异步 `go func()`，必须统一套一层 `safeGo(func() { ... })` 工具函数，在**子协程自己内部**兜底 `defer recover()` 并上报监控告警 + 完整 `debug.Stack()`！
+   - **生产铁律**：凡是手动起后台异步 `go func()`，必须统一套一层 `safeGo(func() { ... })` 工具函数，在**子协程自己内部**兜底 `defer recover()` 并上报监控告警 + 完整 **`debug.Stack()`**（标准库提供的函数，用来抓取当前协程崩溃前的完整函数调用堆栈文本）！
 3. **有些致命运行时错误连 `recover()` 都救不了**：最典型的是两个协程**并发写原生 `map`**（触发 `fatal error: concurrent map writes`）、栈溢出、内存彻底耗尽 `out of memory`——它们属于 `runtime.throw` 级别，直接走操作系统进程终止，绝不给你 `recover()` 的机会！（详见 [Go Map 底层解剖](/02-backend/go/04-slice-map-interface)！）
-4. **只有框架边界与不可恢复初始化错误才碰 `panic/recover`**：Web 框架（如 Gin 的 `Recovery()` 中间件）、RPC 拦截器会在请求边界用 `recover()` 把单个请求的意外崩溃转成 HTTP `500` 保住整个服务；但正常业务“参数不对 / 用户不存在 / DB 超时”**100% 必须返回 `error`，严禁滥用 `panic`！**
+4. **只有框架边界与不可恢复初始化错误才碰 `panic/recover`**：Web 框架（如 **Gin 的 `Recovery()` 中间件**——框架内置的“全局兜底安全网”，专门在每个 HTTP 请求外层捕获意外崩溃并转成标准 500 响应）、RPC 拦截器会在请求边界用 `recover()` 把单个请求的意外崩溃转成 HTTP `500` 保住整个服务；但正常业务“参数不对 / 用户不存在 / DB 超时”**100% 必须返回 `error`，严禁滥用 `panic`！**
 
 <DiagramSlot
   id="go-err-05-panic-recover-scope"

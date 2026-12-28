@@ -61,7 +61,7 @@ description: 面向后端转全栈与校招零基础读者，用流水线、单�
 2. **构建 CSSOM 树**：把 CSS 规则解析成样式计算树（CSS Object Model）。
 3. **合并成 Render Tree（渲染树）**：只保留**真正需要显示**的节点，比如 `display: none` 根本不会进渲染树，而 `visibility: hidden` 仍占据几何空间，所以会保留。
 4. **Layout（布局，又称回流/重排 Reflow）**：算出每个盒子在视口中的确切坐标（x, y）和宽高（width, height）。
-5. **Paint（绘制，又称重绘 Repaint）**：把颜色、文字、阴影、边框翻译成一串绘制指令（Display List），光栅化成位图纹理。
+5. **Paint（绘制，又称重绘 Repaint）**：把颜色、文字、阴影、边框翻译成一串绘制指令（Display List），**光栅化（Rasterization，把矢量几何与绘制指令切片转换成 GPU 能直接贴图的像素位图纹理）**。
 6. **Composite（合成）**：像 Photoshop 的图层一样，把多个独立的渲染层交给 **GPU 合成线程** 拼装成最终一帧画面送到显示器。
 
 ### 1.2 为什么改 `width` 会卡，改 `transform` 却很丝滑？
@@ -119,7 +119,7 @@ JS 主线程运行的是同步代码，保存在**调用栈（Call Stack）** �
 
 异步操作完成后的回调，**不是随便丢进同一个队列**，而是分成两条优先级截然不同的队列：
 
-- **微任务队列（Microtask Queue）**：高优先级VIP通道。常见来源：`Promise.then / catch / finally`、`await` 之后的代码、`queueMicrotask`、`MutationObserver`。
+- **微任务队列（Microtask Queue）**：高优先级VIP通道。常见来源：`Promise.then / catch / finally`、`await` 之后的代码、`queueMicrotask`、**`MutationObserver`**（浏览器原生监听 DOM 节点增删改与属性变化的回调 API）。
 - **宏任务队列（Macrotask / Task Queue）**：普通排队通道。常见来源：`script` 整体代码、`setTimeout` / `setInterval`、网络/文件 I/O 回调、UI 点击等用户事件。
 
 <DiagramSlot
@@ -133,7 +133,7 @@ JS 主线程运行的是同步代码，保存在**调用栈（Call Stack）** �
 - **核心元素与标注**：
   - 步骤 ①：执行当前宏任务（最初是整个 script 脚本）直到调用栈为空。
   - 步骤 ②：**while 循环清空微任务队列**（标注重点：执行微任务期间若产生新的微任务，也在本轮全部清完！）。
-  - 步骤 ③：检查是否到了屏幕刷新点（约每 `16.6ms` 一次），若需要则执行 `rAF` 与渲染流水线（Layout/Paint/Composite）。
+  - 步骤 ③：检查是否到了屏幕刷新点（约每 `16.6ms` 一次），若需要则执行 **`rAF`**（`requestAnimationFrame`，在浏览器下一次画面重绘前精准触发的动画回调）与渲染流水线（Layout/Paint/Composite）。
   - 步骤 ④：从宏任务队列头部**只取 1 个**宏任务压入调用栈，回到步骤 ①。
 - **关键流向与高亮**：在微任务队列回环箭头上用红字高亮警示：“微任务无限递归会饿死页面渲染与宏任务！”
 

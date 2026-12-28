@@ -294,7 +294,7 @@ Temporal Server 在持久化数据库里，为每一个正在跑的 Workflow 实
 
 除了升级确定性大坑，生产使用 Temporal 还有 **3 条血泪避坑铁律**：
 1. **Payload 别塞大对象（Claim Check 索取凭证模式）**：Temporal 单个事件 Payload 默认限制 **`2 MB`**（整个历史 50 MB）。**严禁**让一个 Activity 直接把 `20 MB` 的 PDF 二进制字节数组或整篇几百页网页 HTML 返回给 Workflow！正确做法：**先上传到对象存储（S3 / OSS），Activity 只把几十字节的 `s3://bucket/key` 字符串传回给 Workflow！**
-2. **敏感数据必须加密（Data Converter）**：别忘了 `Event History` 会明文躺在 PostgreSQL 和 Temporal Web UI 里！涉及身份证、信用卡、用户隐私对话（尤其 GDPR 场景），务必挂上自定义 **`Payload Codec / Data Converter`** 做端到端信封加密（Temporal Server 本身永远只看到密文，密钥掌握在你自己手里，哪怕删密钥也能瞬间满足被遗忘权）。
+2. **敏感数据必须加密（Data Converter）**：别忘了 `Event History` 会明文躺在 PostgreSQL 和 Temporal Web UI 里！涉及身份证、信用卡、用户隐私对话（尤其 GDPR 场景），务必挂上自定义 **`Payload Codec / Data Converter`** 做端到端**信封加密**（即在业务 **Worker SDK 本地进程内**先用随机数据密钥加密大载荷、再用主密钥加密数据密钥后才发往服务端；Temporal Server 本身永远只看到密文，密钥掌握在你自己手里，哪怕删密钥也能瞬间满足被遗忘权）。
 3. **Go/Python 语言的隐蔽非确定性刺客**：在 Go 里**直接 `for k, v := range myMap`** 迭代字典顺序是**随机**的！如果循环里调用了 `ExecuteActivity`，两次 Replay 发出的指令顺序就可能错位！必须先对 keys 排序；同样，直接启动原生 goroutine `go func()` 也违反调度确定性，必须使用 `workflow.Go(ctx, ...)`。
 
 ## 4. 选型权衡与大厂杀手级场景：它和 MQ、XXL-JOB、Airflow 到底谁是谁？

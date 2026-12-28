@@ -371,7 +371,7 @@ for (Node<K,V>[] tab = table;;) {
 1. **读操作全程无锁**：`Node` 的 `val` 和 `next` 都加了 `volatile` 修饰，加上读取槽位走 `Unsafe`/`VarHandle` 的 `acquire` 内存语义（`tabAt`），普通 `get()` 连一把锁都不加，多核读吞吐拉满！
 2. **写空桶无锁 CAS**：第一次往空桶写数据直接 `casTabAt`，连 `synchronized` 锁膨胀的开销都省了；只有真撞到同一个桶，才只锁那个桶的头节点 `f`。
 3. **多线程协同扩容（`helpTransfer`）**：以前一张大表扩容时，1 个线程干活，其他 15 个线程只能傻等；JDK 8+ 里，一旦某桶迁移完就会放一个 `hash == MOVED (-1)` 的 `ForwardingNode` 路牌（指向新表）。后续写入线程看到路牌，**直接按 `stride` 分段帮着搬迁旧桶**，真正把扩容变成多核众包工程！（`ForwardingNode` 还能把并发 `get()` 自动转发到新表上，不丢读。）
-4. **高性能计数（`CounterCell`）**：为了不让 `size()` 的单个计数器变成所有线程抢着 CAS 的热点（参考 `LongAdder`），`CHM` 用 `baseCount + CounterCell[]` 分散累加，读 `size()` 时求和。
+4. **高性能计数（`CounterCell`）**：为了不让 `size()` 的单个计数器变成所有线程抢着 CAS 的热点（就像在总台旁多设几个分窗口并行叫号，下一单元第 09 篇会详解 `LongAdder`），`CHM` 用 `baseCount + CounterCell[]` 分散累加，读 `size()` 时求和。
 5. **为什么 `ConcurrentHashMap` 绝对不允许 `null` 键和 `null` 值？**
    这不是洁癖，而是**多线程下的致命二义性（Ambiguity）**！在单线程 `HashMap` 里，如果你 `map.get(k)` 拿到 `null`，你还可以再调用 `map.containsKey(k)` 追问一句：“到底是真没这个 Key，还是 Key 存在但 Value 故意存了 `null`？”但在并发世界里，**在你调用 `get` 返回和调用 `containsKey` 这两行代码的缝隙里，另一个线程可能已经删掉了这个 Key！** 于是你永远无法区分真伪。作者 Doug Lea 干脆从源头禁止 `null`（源码 `if (key == null || value == null) throw new NullPointerException();`）。
 
@@ -467,7 +467,7 @@ chm.put(null, "v") 抛出: NullPointerException
 **看清两个反直觉却价值千金的真相**：
 1. **实验 1 里 `HashMap` 一个异常都没报，却悄悄吞掉了 `1,941` 条数据！** 很多新人以为“并发写 `HashMap` 报错就能发现”，其实 JDK 8+ 最隐蔽的杀伤力就是**静默数据丢失**（两个线程同时读到同一个 `p.next == null`，后写者直接覆盖前写者，加上 `++size` 非原子）。
 2. **顺便别迷信微基准跑分**：这里只有 8 线程纯写不同 Key、临界区极短且含频繁字符串拼接，`synchronizedMap` 甚至因为锁粗化偏向/无额外扩容协调开销和 `CHM` 耗时接近（55ms vs 70ms）——但在真实线上“高并发读多写少、90% 读请求并行”的服务里，`synchronizedMap` 读也要排大队，而 `CHM` 全程无锁读吞吐能甩它一个数量级！
-3. **实验 2 最容易在业务代码里翻车**：即使你换上了 `ConcurrentHashMap`，如果写成 `int cur = map.get("hot"); map.put("hot", cur + 1);`，照样**狂丢 `29,981` 次计数**（接近 37.5%！）。因为“读”和“写”是两次独立的线程安全操作，中间没有原子保护。**正确姿势是用单次桶锁内完成的原子方法：`merge`、`compute`、`computeIfAbsent`**（注意：**绝不要在 `computeIfAbsent` 的 lambda 里做耗时 IO 或递归修改同一个 Map 的其他键**，否则会霸占桶锁甚至引起死锁！）。
+3. **实验 2 最容易在业务代码里翻车**：即使你换上了 `ConcurrentHashMap`，如果写成 `int cur = map.get("hot"); map.put("hot", cur + 1);`，照样**狂丢 `29,981` 次计数**（接近 37.5%！）。因为“读”和“写”是两次独立的线程安全操作，中间没有原子保护。**正确姿势是用单次桶锁内完成的原子方法：`merge`、`compute`、`computeIfAbsent`**（注意：**绝不要在 `computeIfAbsent` 的 lambda 里做耗时 IO 或递归修改同一个 Map 的其他键**，否则会霸占桶锁——在 JDK 8 甚至会引发死锁卡死，JDK 9~25 则已改为直接抛 `IllegalStateException` 拦截！）。
 
 ## 6. 生产环境高频踩坑与防坑铁律
 

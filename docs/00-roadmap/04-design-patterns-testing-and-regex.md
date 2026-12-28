@@ -33,7 +33,7 @@ description: 告别死背 23 种模式英文定义：用大白话和真实源码
 | :--- | :--- | :--- | :--- |
 | **`S` 单一职责（SRP）** | **一个类/函数只为一个角色操心**，别身兼厨师、收银和修水电 | `UserService` 里又校验密码、又生成 JWT、又调阿里云发邮件、又算积分 | 拆成 `AuthService`、`EmailSender`、`PointsService`，各改各的互不误伤 |
 | **`O` 开闭原则（OCP）** | **对扩展开放，对修改关闭**——加新渠道时尽量新增类，别去扒老代码 | 每新增一种支付方式就去改核心 `switch (type)` 里的 200 行逻辑 | 抽 `PayStrategy` 接口，加 Apple Pay 只需新建一个实现类注册进来 |
-| **`L` 里氏替换（LSP）** | **子类得像个合格替身**——把父类换成子类，程序不能突然坏掉 | 教科书惨案：让“正方形 `Square`”继承“长方形 `Rectangle`”，改宽连带改高，导致期望面积 `w * h` 的调用方全崩！ | 别硬凑继承关系！共同抽 `Shape { area() }` 接口，或者**多用组合少用继承** |
+| **`L` 里氏替换（LSP）** | **子类得像个合格替身**——把父类换成子类，程序不能突然坏掉 | 教科书惨案：让“正方形 `Square`”继承“长方形 `Rectangle`”，调用方按长方形预期写了 `r.setWidth(5); r.setHeight(4)` 并断言面积 `area() == 20`，但正方形为了维持等边在 `setHeight(4)` 时偷偷把宽也改成了 `4`，导致面积变成 `16` 全盘崩掉！ | 别硬凑继承关系！共同抽 `Shape { area() }` 接口，或者**多用组合少用继承** |
 | **`I` 接口隔离（ISP）** | **别逼小模块签霸王条款**——不要塞给它根本用不上的胖接口 | 建一个 `CloudStorage` 胖接口含上传/下载/视频转码/CDN刷新，本地磁盘实现类只能写一堆 `throw UnsupportedOperationException()` | 拆成 `FileUploader`、`VideoTranscoder`、`CdnPurger` 细粒度小接口，按需组合实现 |
 | **`D` 依赖倒置（DIP）** | **高层业务别直接焊死在底层细节上**，双方都依赖抽象接口 | `OrderService` 内部写死 `new MySqlOrderRepo()`，换 PostgreSQL 或做单测 Mock 根本插不进手 | `OrderService` 构造器注入接口 `OrderRepository`（依赖注入 DI），MySQL 实现和 Mock 假实现随时热插拔！ |
 
@@ -148,7 +148,7 @@ public class AlipayStrategy implements PayStrategy { /* 支付宝实现 */ }
 
 @Service
 public class PaymentService {
-    private final Map<String, PayStrategy> strategies; // Spring 自动按 Bean 名注入！
+    private final Map<String, PayStrategy> strategies; // Spring 启动时会自动找出所有 PayStrategy 实现类，按 @Component 括号里的名字填进这张 Map！
 
     public PaymentService(Map<String, PayStrategy> strategies) {
         this.strategies = strategies;
@@ -171,6 +171,8 @@ public class PaymentService {
 #### ⑨ 责任链模式（Chain of Responsibility）——请求穿过一条安检流水线
 - **痛点**：每个 HTTP/RPC 请求进来都要依次过「限流 → 鉴权 → 日志 Trace → 参数校验 → 业务处理」，写死在一个方法里既难复用又难调顺序。
 - **真实源码映射**：Servlet **`Filter` 链**、Spring MVC `Interceptor`、Netty **`ChannelPipeline`**（编解码/心跳/TLS/业务 Handler 一节节串联）、Go **Gin 中间件 `c.Next()`**！任何一环都可以直接短路拦截（如鉴权失败立刻返回 `401`），不必往后传。
+
+> **小贴士（中间件到底是装饰器还是责任链？）**：HTTP 中间件在实际写法上常和装饰器有交集——如果你强调“一层套一层包着同一个 `handler` 函数增强能力”（像穿衣服），它表现得像**装饰器**；如果你强调“请求像过安检关卡一样依次往下传、任意一关可以直接短路拦截掉不再往下传”（像 `c.Next()` / `c.Abort()`），它就是**责任链**。
 
 #### ⑩ 观察者模式（Observer）——“有变动喊我一声，我不用天天来轮询”
 - **痛点**：订单支付成功后，要通知发邮件、加积分、扣优惠券、推大屏统计。如果在支付逻辑里硬编码调 5 个下游，加一个消费方就要改一次支付核心！
@@ -231,7 +233,7 @@ public class PaymentService {
 为什么？因为 H2 根本不是 MySQL / PostgreSQL：
 - **SQL 方言不一样**：MySQL 的 `ON DUPLICATE KEY UPDATE`、JSON 函数 `JSON_EXTRACT`、窗口函数细节、PG 的 `ILIKE` / `pgvector` 在 H2 里要么报错要么行为诡异！
 - **事务锁与隔离级别不一样**：InnoDB 的间隙锁、死锁、索引失效、`utf8mb4_0900_ai_ci` 大小写不敏感唯一约束，H2 统统模拟不出来！
-- **Redis Lua 脚本、Kafka 消费者组、S3/MinIO 预签名**：内存假库更是连边都摸不着！
+- **Redis Lua 脚本、Kafka 消费者组、S3/MinIO 预签名**：内存假库更是连边都摸不着！（Redis Lua 脚本是指打包发给 Redis 服务端一次原子执行完的小脚本；Flyway 是数据库建表版本升级工具。）
 
 **现代工业级解法：`Testcontainers`（Java / Go / Python / Node 全语言支持！）**。它在你跑 `mvn test` 或 CI 流水线时，通过本机/CI Docker 引擎**自动秒级拉起一个一模一样的真实 MySQL 8.4 / Redis 7 容器**（镜像缓存后通常 2~5 秒启动！），跑完测试**自动销毁清理干净**！
 
@@ -260,13 +262,15 @@ public class PaymentService {
 
 ### 4.1 亲眼看懂一行正则怎么把 CPU 瞬间打满 100%
 
-假设你在用户注册接口里写了一段看起来人畜无害的校验正则，本意只是检查输入是不是一串字母：`^(a+)+$`。
+假设你在用户注册接口里写了一段看起来人畜无害的校验正则，本意只是检查输入是不是一串字母 `a`：`^(a+)+$`。
+
+> **零基础符号拆解**：用大白话翻译 `^(a+)+$`——`^` 和 `$` 规定从头到尾只能出现字母 `a`；里面的 `a+` 代表“至少连续吃掉 1 个 `a`”；外层再套括号加 `+`，表示“允许拆成好几组来吃”。比如仅仅 4 个 `a`，既可以一组全吃 `(aaaa)`，也可以拆成 `(aaa)(a)`、`(aa)(aa)`、`(aa)(a)(a)`……字符每多 1 个，分组切法就翻倍！
 
 正常输入 `"aaaaaa"` 时它 0.001ms 就返回了 `true`。**但现在恶意攻击者只发来 31 个字符：`"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!"`（30 个 `a` 加一个末尾的 `!`）！**
 
 JavaScript / Java / Python 默认使用的都是 **NFA（非确定性有限自动机）回溯型正则引擎**。它会贪心地先让第一个 `a+` 吃光 30 个 `a`，结果撞到末尾 `!` 匹配失败 → 于是往回吐 1 个 `a` 给第二组重试 → 又失败 → 再拆分所有可能的切分组合！
 
-30 个 `a` 在 `(a+)+` 里总共有多少种分组拆法？**整整 `2^30 = 1,073,741,824`（十亿）种！**
+30 个 `a` 在 `(a+)+` 里仅把 30 切成若干正整数段就有 **`2^(30-1) ≈ 5.37 亿` 种分拆方案**，再加上引擎逐层试探失败的回退路径，总探测次数直奔数亿至十亿量级！
 - 跑在 **Node.js**（单线程事件循环）里：这一条请求直接把主线程 **100% 锁死几十秒到几分钟**，期间全站所有其他正常用户的请求**全部超时瘫痪**！（曾真实击穿 Cloudflare 和 Stack Overflow 的全球核心服务！）
 - 跑在 **Java / Python** 里：攻击者连发 20 个恶意请求，就能把整个 Tomcat/Gunicorn 线程池彻底打满拖死！
 

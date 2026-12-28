@@ -14,8 +14,8 @@ description: 超越单机令牌桶：深入拆解大规模分布式限流如何�
 
 ## 0. 为什么“直接 Redis 限流”在高并发下会先挂？
 
-在 [限流、熔断与分布式 ID](/06-rpc-distributed/09-resilience-and-distributed-id) 里，我们讲过固定窗口、滑动窗口、漏桶、令牌桶四大单机算法。可真到了 **Cloudflare / OpenAI API** 这种每秒 100 万请求的网关层，直接每来 1 个请求就往中心 Redis 发一次 `EVALSHA`，马上会撞上三堵墙：
-1. **额外网络延迟**：每个正常 API 请求凭空多加 `0.5~2ms` RTT；
+在 [限流、熔断与分布式 ID](/06-rpc-distributed/09-resilience-and-distributed-id) 里，我们讲过固定窗口、滑动窗口、漏桶、令牌桶四大单机算法。可真到了 **Cloudflare / OpenAI API** 这种每秒 100 万请求的网关层，直接每来 1 个请求就往中心 Redis 发一次 **`EVALSHA`**（让 Redis 直接按校验和哈希值执行已缓存 Lua 脚本的命令，省去每次重传整段脚本的带宽），马上会撞上三堵墙：
+1. **额外网络延迟**：每个正常 API 请求凭空多加 `0.5~2ms` **`RTT`**（Round-Trip Time，网络包跨机房一去一回的往返耗时）；
 2. **热 Key 打爆单分片**：一个热门大客户的 API Key 占全站 20 万 QPS，全部 `INCR` 同一个 Redis Key，单分片 CPU 瞬间 100%；
 3. **Redis 挂了怎么办**：全站网关是 **Fail-Open（放行保业务）** 还是 **Fail-Closed（拒绝保数据库）**？
 
@@ -65,6 +65,14 @@ return 1     -- 放行
 3. **故障降级开关（Fail-Open vs Fail-Closed）**：
    - **普通业务读限流** → **`Fail-Open`（故障时放行）**：像商场闸机断电时自动抬杆让人正常通行——绝不能因为限流组件挂了就把全站正常用户全关在门外；
    - **扣费 / 防刷短信 / 密码登录** → **`Fail-Closed`（故障时拒绝）**：像银行金库门断电时必须死锁——安全和账单底线高于可用性，宁可暂时拒绝也不能被盗刷爆。
+
+<DiagramSlot
+  id="sd-ratelimit-01-batch-lease-and-sliding"
+  src="/diagrams/sd-ratelimit-01-batch-lease-and-sliding.svg"
+  title="百万 QPS 分布式限流：滑动窗口计数（左）与本地批量租约（右）"
+  type="算法与架构对比图"
+  goal="看懂 2 个整数的加权滑动窗口如何平滑消除跨界突刺，以及网关本地预领令牌批量租约如何把 Redis QPS 砍掉 95%+"
+/>
 
 ## 3. 响应头规范与多维规则匹配
 

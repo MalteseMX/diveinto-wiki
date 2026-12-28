@@ -68,7 +68,7 @@ type g struct {
 	stack        stack        // 当前协程栈的内存区间 [lo, hi)，初始 2KB，可动态扩缩
 	stackguard0  uintptr      // 函数入口检查栈溢出用；置为 StackPreempt 即触发协作抢占！
 	m            *m           // 当前正在执行本 G 的 OS 线程 M
-	sched        gobuf        // 挂起时保存的现场（sp 栈顶、pc 程序计数器、bp 等寄存器）
+	sched        gobuf        // 挂起时保存的现场寄存器上下文（sp 栈顶、pc 程序计数器、bp 等）
 	atomicstatus atomic.Uint32 // 协程状态机：_Gidle / _Grunnable / _Grunning / _Gsyscall / _Gwaiting / _Gdead
 	goid         uint64       // 全局唯一 Goroutine ID
 	preempt      bool         // 抢占标记，与 stackguard0 = StackPreempt 呼应
@@ -89,7 +89,7 @@ type p struct {
 	id          int32
 	status      uint32        // _Pidle / _Prunning / _Psyscall / _Pgcstop / _Pdead
 	m           muintptr      // 反向指向绑定的 M
-	mcache      *mcache       // 专属小对象内存分配缓存（免锁极速分配的秘密，第 4 篇详讲！）
+	mcache      *mcache       // 专属小对象内存分配缓存（免锁极速分配的秘密，详见第 7 篇内存分配与 GC）
 	schedtick   uint32        // 每完成一次调度 +1（正是 schedtrace 里打印的数字！）
 	runqhead    uint32        // 本地环形队列队头
 	runqtail    uint32        // 本地环形队列队尾
@@ -137,8 +137,8 @@ Go 用三套完全不同的优雅武器化解了所有场景：
 
 1. **网络 I/O 阻塞（最常见）→ `netpoller`（完全不占 M！）**：
    你在 Go 里写的 `conn.Read(buf)` 看起来是“阻塞读”，其实底层 socket 被设成了**非阻塞模式**！读不到数据时，G 直接向 `netpoller`（Linux `epoll` / Windows IOCP）注册感兴趣事件，然后 `gopark` 挂起自己；**OS 线程 M 一毫秒都不睡**，当场转身去跑下一个 G。等网卡回包来了，后台或调度顺带轮询的 `netpoller` 立刻把 G 捞回就绪队列。这就是“看起来写同步代码，底层却是异步事件驱动”。
-2. **文件 I/O / 慢系统调用 / CGO 阻塞 → `handoffp`（M 和 P 当场分手！）**：
-   本地磁盘 `os.ReadFile` 或某些 C 函数调用，OS 内核会直接把整条线程 M 挂起睡死，无法走 `netpoller`。这时 Go 的监控守护线程 **`sysmon`**（它是一个**不占任何 P** 的独立 OS 线程，每 20μs ~ 10ms 巡逻一次）发现某个 P 停在 `_Psyscall` 超过 **20μs**（且有待跑任务或没空闲 P），立刻调用 **`handoffp`**——强行把 P 从睡着的 M 身上摘下来，**配给另一个空闲 M（没有就新建一个 M）去继续狂飙**！这也是为什么有时 `threads` 数量会明显大于 `GOMAXPROCS` 的真相。等老 M 终于从系统调用醒来，优先找回老 P（`oldp`），找不到就领空闲 P，还找不到就把 G 丢进全局队列然后自己睡觉。
+2. **文件 I/O / 慢系统调用 / CGO（在 Go 中调用 C/C++ 代码的跨语言桥接机制）阻塞 → `handoffp`（M 和 P 当场分手！）**：
+   本地磁盘 `os.ReadFile` 或某些 C 函数调用，OS 内核会直接把整条线程 M 挂起睡死，无法走 `netpoller`（比如读非阻塞 socket 时内核返回 **`EAGAIN`** 错误码即表示“暂时没数据可拿，请先歇会别卡着”；而磁盘文件则不支持这种语义）。这时 Go 的监控守护线程 **`sysmon`**（它是一个**不占任何 P** 的独立 OS 线程，每 20μs ~ 10ms 巡逻一次）发现某个 P 停在 `_Psyscall` 超过 **20μs**（且有待跑任务或没空闲 P），立刻调用 **`handoffp`**——强行把 P 从睡着的 M 身上摘下来，**配给另一个空闲 M（没有就新建一个 M）去继续狂飙**！这也是为什么有时 `threads` 数量会明显大于 `GOMAXPROCS` 的真相。等老 M 终于从系统调用醒来，优先找回老 P（`oldp`），找不到就领空闲 P，还找不到就把 G 丢进全局队列然后自己睡觉。
 3. **纯 CPU 死循环（`for {}`）→ 协作抢占 + 异步抢占双保险**：
    - **Go 1.14 之前（只有协作抢占）**：`sysmon` 发现某个 G 连续霸占 P 超过 **10ms**，就把 `g.stackguard0` 改成 `StackPreempt`。但这套办法只在**函数调用入口**才会检查！一旦业务里写了个没有函数调用的紧凑死循环（`for { i++ }`），整个 P 就被永远锁死，甚至导致 **GC STW 永远等不到这个 G，整个程序假死**！
    - **Go 1.14+ 至今（基于信号的异步抢占）**：Linux/macOS 上 `sysmon` 直接向正在跑该 G 的 OS 线程发一个 **`SIGURG` 信号**，强制打断当前指令流，把控制权切进信号处理函数，在安全点保存现场强行把 G 塞回全局队列（Windows 上则通过挂起线程修改上下文寄存器 `SuspendThread` / `SetThreadContext` 实现，也就是后面你在 pprof 里看到的 `runtime.preemptM`！）。
@@ -229,13 +229,13 @@ All done! checksum=0, Final NumGoroutine=1
 | `[ 226 4 12 2 ]` | 4 个 P 各自的本地队列长度 | **太精彩了！** `P0` 上还挤着 `226` 个刚出生的新 G，而 `P1/P2/P3` 各自只有 `4 / 12 / 2` 个！到 `2019ms` 时 global `runqueue` 从 `150` 降到 `87`，到 `3022ms` 降到 `6`、本地队列变成 `[ 0 9 32 0 ]`，清晰见证了 **任务被逐步消化与跨 P 均衡的全过程**！ |
 | `schedticks` | `[ 22 22 22 23 ]` → `[ 218 140 182 183 ]` | 每个 P 累计发生了多少次调度切换。注意前 2 秒任务重、每轮要跑很久才被 10ms 抢占或睡下，所以 1 秒才切二十多次；第 3 秒大量 G 开始密集 `time.Sleep`/完成退出，切换次数瞬间飙到 `218`！ |
 
-顺便记住还有个进阶开关 **`scheddetail=1`**（`$env:GODEBUG="schedtrace=1000,scheddetail=1"`），它会把每个 P、每个 M、每个 G 的状态都打出来，排查极端调度卡顿很有用，但线上高并发进程别常开（日志量大）。
+顺便记住还有个进阶开关 **`scheddetail=1`**（`$env:GODEBUG="schedtrace=1000,scheddetail=1"`，打开后会额外逐一打印每个 P/M/G 的细粒度状态），排查极端调度卡顿很有用，但线上高并发进程别常开（日志量大）。
 
 ## 3. 生产环境高频踩坑与排障实战
 
 ### 踩坑 1：Docker / K8s 容器里的 `GOMAXPROCS` 史诗级大坑！
 - **线上真实事故**：你的 Go 服务跑在 Kubernetes Pod 里，给它配了 `limits.cpu: 2`（2 核），但宿主机是 **64 核**大机器！
-- **老版本 Go（Go 1.24 之前）的惨剧**：`runtime.NumCPU()` 读到的是宿主机的 **64**，于是你的小容器傻乎乎开了 **64 个 P**！结果 64 个 OS 线程疯狂争抢 2 个核的 Linux Cgroups CPU 配额，触发海量 CFS Throttling 限流和无谓的上下文切换，**P99 延迟飙升好几倍，甚至比单核还慢**！
+- **老版本 Go（Go 1.24 之前）的惨剧**：`runtime.NumCPU()` 读到的是宿主机的 **64**，于是你的小容器傻乎乎开了 **64 个 P**！结果 64 个 OS 线程疯狂争抢 2 个核的 Linux Cgroups CPU 配额，触发海量 **CFS Throttling**（Linux 完全公平调度器在每个 100ms 周期一旦用光配额就强行把容器冻结到下一周期的硬限流）和无谓的上下文切换，**P99 延迟飙升好几倍，甚至比单核还慢**！
 - **解法**：
   - Go 1.24 及更早版本：在 `main()` 最开头引入 **`uber-go/automaxprocs`** 自动读取 Cgroups CPU quota 设置 `GOMAXPROCS`；
   - **Go 1.25+ / Go 1.27.5**：运行时本身已经原生支持 **容器感知的 `GOMAXPROCS`（Container-aware GOMAXPROCS）**，默认会自动根据 Linux Cgroups CPU 限制下调 `GOMAXPROCS` 并在配额变化时动态调整！不过若你在 K8s 里用的是**混部或手工覆写环境变量 `GOMAXPROCS`**，仍然要清楚它的作用优先级。

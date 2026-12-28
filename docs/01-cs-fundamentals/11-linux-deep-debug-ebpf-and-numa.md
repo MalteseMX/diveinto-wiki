@@ -49,7 +49,7 @@ description: 当监控大盘只告诉你“接口变慢了、CPU 飙了、连接
 
 - **整体布局**：画布居中为五层倒置/正置漏斗金字塔，左侧标“生产环境性能开销（从极低绿到极高红）”，右侧标“定位精度与适用故障场景”。
 - **核心元素与标注**：
-  - 第 1 层（最底宽层，绿色 `<1%` 开销）：`top / pidstat / vmstat / ss / iostat / numastat` — 30 秒宏观体检，先分清瓶颈在 CPU、内存、磁盘 IO、网络还是 NUMA。
+  - 第 1 层（最底宽层，绿色 `<1%` 开销）：`top / pidstat（按单个进程/线程拆解 CPU、IO 与切换） / vmstat（每秒打印全局内存、Swap 与上下文切换） / ss / iostat（看每块磁盘 IOPS 与读写耗时 await） / numastat` — 30 秒宏观体检，先分清瓶颈在 CPU、内存、磁盘 IO、网络还是 NUMA。
   - 第 2 层（浅绿 `1% ~ 2%`）：`perf record -F 99 -g`（采样火焰图）— 定位 CPU 烧在哪条函数调用链、平顶热点在哪里。
   - 第 3 层（青绿 `<1% ~ 3%`）：`eBPF`（`bcc` / `bpftrace` / `Cilium Hubble`）— 内核态原地聚合，低开销追踪系统调用耗时、Off-CPU 等待、磁盘延迟、丢包原因。
   - 第 4 层（橙色 `低~中`，按过滤表达式）：带精确过滤的 `tcpdump -c` / `-W` + 离线 `Wireshark` — 划清网络责任边界（本机 vs 中间链路 vs 对端）。
@@ -82,7 +82,7 @@ tcpdump -i any -nn -s 0 -c 5000 'host 10.0.1.25 and port 8080' -w /tmp/debug_808
 # 2. 按文件大小滚动抓包，防止突发流量打爆磁盘（每个 100MB，最多保留 5 个环覆盖）
 tcpdump -i any -nn -s 0 -C 100 -W 5 'port 3306' -w /tmp/mysql.pcap
 
-# 3. 进阶：只抓异常的 RST 或 SYN 包（tcp[13] 是 TCP 标志位字节）
+# 3. 进阶：只抓异常的 RST 或 SYN 包（tcp[tcpflags] 取第 13 字节标志位，用按位与掩码 & 过滤）
 #    0x02 = SYN, 0x04 = RST, 0x01 = FIN, 0x10 = ACK
 tcpdump -i any -nn 'tcp[tcpflags] & (tcp-rst|tcp-syn) != 0 and port 8080'
 ```
@@ -192,7 +192,7 @@ strace -c -f -p 12345   # 跑 3~5 秒后 Ctrl+C 立即停止
 #### 一套标准采样与生成火焰图流程
 
 ```bash
-# 采样全机或指定 PID（-g 记录调用栈；--call-graph dwarf 兼容未保留帧指针的程序，开销略高；
+# 采样全机或指定 PID（-g 记录调用栈；--call-graph dwarf 兼容编译时未保留“帧指针”寄存器 rbp 的程序，详情见踩坑三，开销略高；
 # 生产优先编译时加 -fno-omit-frame-pointer，Java 8u60+ 加 -XX:+PreserveFramePointer，使用 fp 模式极轻！）
 perf record -F 99 -p 12345 -g -- sleep 30
 
@@ -205,7 +205,7 @@ perf script > out.perf
 ./flamegraph.pl out.folded > cpu_flame.svg
 ```
 
-*(补充：Java 场景推荐直接使用 **`async-profiler`**，它能避开 JVM `Safepoint Bias` 安全点采样偏差，一张图同时看见 Java 栈 + Native C++ 栈 + Linux 内核栈；Go 场景原生内置 **`go tool pprof`**，详见 [Go 生产排障实战](/02-backend/go/08-pprof-and-production) 与 [JVM 生产排障实战](/02-backend/java/13-jvm-troubleshooting)。)*
+*(补充：除了常规 **On-CPU 火焰图**，还有专门找线程卡在哪等待的 **Off-CPU 火焰图**，以及拿发版前后两次采样相减的 **差分火焰图（Differential Flame Graph）**——红块代表新版本暴涨的热点，一眼抓出性能回退；Java 场景推荐 **`async-profiler`** 避开 JVM `Safepoint Bias` 安全点采样偏差，Go 场景原生内置 **`go tool pprof`**，详见 [Go 生产排障实战](/02-backend/go/08-pprof-and-production) 与 [JVM 生产排障实战](/02-backend/java/13-jvm-troubleshooting)。)*
 
 #### 最容易看反的铁律：火焰图到底怎么看？
 
@@ -254,7 +254,7 @@ perf script > out.perf
    - *一旦有一丁点嫌疑，验证器直接拒绝加载，根本不给你搞崩内核的机会！*
 3. **JIT 即时编译器**：通过安检的字节码，被 JIT（Just-In-Time）编译成宿主机原生的 `x86_64` / `ARM64` 机器码——**运行速度和纯手写 C 内核代码几乎一模一样，没有任何虚拟机解释开销，也没有 `ptrace` 那种频繁切回用户态的惨剧！**
 4. **挂载点（Hooks）与 `eBPF Maps` 双向通信**：
-   - 把编译好的代码挂到各种事件点上：网络底层的 **`XDP`**（网卡驱动刚收包、连内核协议栈 `sk_buff` 都没分配，抗 DDoS 百万 PPS 丢包神器！）、**`TC`**（流量控制）、内核函数 **`kprobe` / `kretprobe`**、稳定跟踪点 **`tracepoint`**、用户态函数 **`uprobe`**（不改代码直接勾住 OpenSSL `SSL_write` 或 JVM/Go 函数！）、**`sockops` / `LSM`**。
+   - 把编译好的代码挂到各种事件点上：网络底层的 **`XDP`**（网卡驱动刚收包、连内核协议栈 `sk_buff` 都没分配，抗 DDoS 百万 PPS 丢包神器！）、**`TC`**（流量控制）、内核函数 **`kprobe` / `kretprobe`**、稳定跟踪点 **`tracepoint`**、用户态函数 **`uprobe`**（不改代码直接勾住 OpenSSL `SSL_write` 或 JVM/Go 函数！）、**`sockops`**（Socket 连接事件钩子，常用来绕过慢路径加速同机房/本机 TCP 转发）与 **`LSM`**（Linux 安全模块权限校验钩子）。
    - **内核和用户态怎么交换数据？靠 `eBPF Maps`**（共享键值对哈希表、数组、Per-CPU Map、高性能无锁环形缓冲区 **`BPF_MAP_TYPE_RINGBUF`**）。例如你想统计 100 万次磁盘读写延迟分布，**eBPF 在内核里直接按直方图桶 `++` 累加好，每秒只向用户态吐出区区几十个统计数字**——相比 `strace` 疯狂往用户态拷贝 100 万条日志，开销直接降了成百上千倍！
 
 <DiagramSlot

@@ -66,8 +66,8 @@
   <line x1="61" y1="176.5" x2="543" y2="176.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
 </g>
   <g>
-  <rect x="118" y="185.5" width="368" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
-  <text x="302" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">K8s Cgroups CPU limit = 2 Core（每 100ms 仅 200ms 配额）</text>
+  <rect x="98" y="185.5" width="408" height="21" rx="10.5" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="302" y="196" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#881337">K8s 限流 2 Core（2核 × 100ms 窗口 = 200ms 总配额）</text>
 </g>
 
   <!-- 2 tiny doors (CPU quota windows) -->

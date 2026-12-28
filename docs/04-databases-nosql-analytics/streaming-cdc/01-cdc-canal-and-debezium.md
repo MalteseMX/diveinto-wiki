@@ -204,7 +204,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 怎么办？**Transactional Outbox（事务性发件箱模式）** 把 CDC 的优雅直接推向了巅峰：
 1. 在业务数据库里建一张极干净的 **`outbox_events` 发件箱表**（字段只有 `id`、`aggregate_type`、`aggregate_id`、`event_type`、`payload` JSON、`created_at`）。
 2. 当订单服务处理下单时，**在同一个本地数据库 ACID 事务里**，干两件事：① 往 `orders` 表插业务订单；② 往 `outbox_events` 表插一条**稳定、面向业务领域契约的 JSON 事件**（比如 `OrderPaidEvent`）！要么同时成功，要么同时回滚——**从物理上彻底根除“写完 DB 忘了发 Kafka”的双写 bug！**
-3. 甚至在事务里插完之后，还可以紧接着 `DELETE` 掉那一行（或者定时清理），让 `outbox_events` 表永远保持极小体积不膨胀！**别担心——哪怕立刻删了，刚才那条 `INSERT` 已经稳稳落进了 Binlog/WAL 里，Debezium 照样抓得到！**
+3. 甚至在事务里插完之后，还可以紧接着 `DELETE` 掉那一行（或者定时清理），让 `outbox_events` 表永远保持极小体积不膨胀！**别担心日志会被“一插一删抵消掉”**——数据库事务的每条语句都会按实际发生顺序依次写入 Binlog/WAL，因此那条 `INSERT` 事件已经稳稳落进了底层日志里，Debezium 照样抓得到！
 4. 配置 Debezium 官方自带的 **`EventRouter` SMT（单消息转换器）**，它只监听 `outbox_events` 的 `INSERT` 事件（忽略 `DELETE`），自动提取 `payload` 并按 `aggregate_type` 路由发往对应的 Kafka 业务 Topic（如 `outbox.event.Order`），完美实现**对外发布干净领域事件、对内完全隐藏表结构！**
 
 > 顺便和消息队列对比一下：**RocketMQ 的 Half 事务消息**是从 MQ 视角做“两阶段预提交 + 回查 DB 状态”，而 **Debezium + Transactional Outbox** 是从数据库事务视角做“同库原子写发件箱 + 异步读日志投递 Kafka”，在不支持原生事务消息的 Kafka / PG 生态里尤其无敌！
@@ -252,7 +252,7 @@ Debezium 通常运行在 **Kafka Connect** 分布式集群之上（也可以轻�
 
 ### 踩坑 3：上线改表 DDL 变更炸穿下游
 - **事故现场**：后端给 `orders` 表加了个 `NOT NULL` 字段或者把 `int` 改成 `varchar`，结果下游 Avro 反序列化瞬间报错停摆，Kafka 积压 500 万条消息。
-- **防坑铁律**：DDL 遵循 **“只增不删、向后兼容”原则**（新增可空字段或带默认值，严禁原地改类型/改列名）；开启 Schema Registry 兼容性校验（`BACKWARD`）；配合在线改表工具（如 `gh-ost`）时特别注意影子表过滤规则，别把 `gh-ost` 的影子迁移流量全灌进下游！
+- **防坑铁律**：DDL 遵循 **“只增不删、向后兼容”原则**（新增可空字段或带默认值，严禁原地改类型/改列名）；开启 Schema Registry 兼容性校验（`BACKWARD`，即向后兼容：允许新版本消费者安全读取老版本格式发出的历史消息）；配合在线无锁改表工具（如借助影子表双写切换完成 `ALTER TABLE` 的 **`gh-ost`**）时特别注意影子表过滤规则，别把 `gh-ost` 的影子迁移流量全灌进下游！
 
 ### 踩坑 4：CDC 不是全局强一致 Exactly-Once，下游必须做幂等与防旧覆盖！
 - **事故现场**：网络抖动或 CDC Worker 重启恢复位点时，刚刚已经投递进 Kafka 的最后 200 条事件**会被重新发一遍（At-Least-Once 至少一次投递！）**。如果下游消费者傻乎乎执行 `UPDATE stock SET count = count - 1` 这种非幂等操作，或者重放旧事件覆盖新状态，数据直接全乱！

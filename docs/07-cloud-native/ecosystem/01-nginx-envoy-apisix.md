@@ -184,7 +184,7 @@ Master 收到 `reload` 后，先校验语法，然后 **`fork` 出一批全新�
 
 不同于 Nginx 的“多进程（各自内存隔离）”，Envoy 采用 **“单进程 + 多线程（1 个 Main 主线程 + N 个 Worker 工作线程）”** 模型：
 - **Main 线程**：专门负责和远端控制面通信、拉取动态配置、聚合指标日志，不扛业务流量。
-- **Worker 线程**：每个 Worker 绑定一个独立的事件循环（`libevent` + `epoll`），各自维护一份线程本地（TLS）配置快照副本。连接一旦归属某个 Worker，从头到尾都在这个线程内完成——**几乎不用加跨线程大锁**，还能共享整个进程的内存空间（例如大体积配置表和 stats 内存结构）！
+- **Worker 线程**：每个 Worker 绑定一个独立的事件循环（`libevent` + `epoll`），各自维护一份线程本地（TLS）配置快照副本（更新配置时借助 **`RCU` 读拷贝更新**思路：主线程先建好新快照，再原子切换指针，老请求跑完旧快照再释放，不加跨线程大锁）。连接一旦归属某个 Worker，从头到尾都在这个线程内完成——**几乎不用加跨线程大锁**，还能共享整个进程的内存空间（例如大体积配置表和 stats 内存结构）！
 
 一条请求走进 Envoy 会依次穿过四个极度正交的积木概念：
 1. **`Listener`（监听器）**：绑在某个 IP:端口（如 `:8080`），决定收什么协议的流量。
@@ -226,7 +226,7 @@ Envoy 最伟大的发明不是 C++ 性能，而是标准化了 **`xDS`（各种 
 - **流量镜像（Traffic Mirroring / Shadowing）**：在线把真实生产流量复制一份异步发给测试环境 v2 版本，用户拿到的依然是稳定的 v1 响应，而你的新版本已经在零风险下承受了真实流量洗礼！
 - **主动异常节点摘除（Outlier Detection）**：类似熔断器，发现某台 Pod 连续 5 次返回 5xx，立刻将其临时踢出负载池 30 秒，比被动重试聪明得多。
 
-**Envoy 的代价与局限**：它天生定位为**纯数据面内核**，自己不带 Web 控制台、不带内置插件市场；想把它当 API 网关用，通常要搭配控制面（如 `Envoy Gateway`、`Emissary`、`Higress` 或 `Istio`）。另外编写自定义原生 Filter 要写 C++（或用有一定性能/内存开销的 Wasm / Lua / ext_proc 外部调用），对一般业务研发门槛略高。
+**Envoy 的代价与局限**：它天生定位为**纯数据面内核**，自己不带 Web 控制台、不带内置插件市场；想把它当 API 网关用，通常要搭配控制面（如 `Envoy Gateway`、`Emissary`、`Higress` 或 `Istio`）。另外编写自定义原生 Filter 要写 C++（或用有一定性能/内存开销的 **`Wasm`**［WebAssembly 沙箱插件］/ Lua / **`ext_proc`**［External Processing，通过外部 gRPC 服务同步/异步处理请求与响应］），对一般业务研发门槛略高。
 
 ---
 
@@ -240,7 +240,7 @@ Envoy 最伟大的发明不是 C++ 性能，而是标准化了 **`xDS`（各种 
    APISIX 在底层依然跑着 Nginx + OpenResty，但 `nginx.conf` 里几乎空空如也——**所有路由、上游 Pod IP、SSL 证书、插件开关，全都以 JSON 形式存在分布式 KV 存储 `etcd` 里**（基于 Raft 共识协议保证高可用一致性）。每个 APISIX 数据面节点启动时，都对 `etcd` 发起一条长连接 **`Watch`** 监听。只要你在控制台或 API 上改了一条路由，写入 `etcd` 后，**几十毫秒内所有 APISIX 节点全部收到推送通知，直接刷新 LuaJIT 内存表**——**`reload` 次数永远是 0！**
    *(补充：APISIX 后来也推出了 Standalone YAML / 内存模式，在纯 GitOps 场景下甚至可以不部署 `etcd` 集群，直接热加载声明式 YAML 或对接 K8s CRD！)*
 2. **用 `RadixTree` 基数树重写路由匹配（`O(路径长度)`）**：
-   传统 Nginx 配了上万条 `location` 正则和前缀规则后，每次请求都要花大量时间逐条比对，性能线性暴跌。APISIX 开源了基于 C + Lua FFI 的 **`lua-resty-radixtree`**，把所有 URI 路径压成一棵紧凑的**前缀基数树**，哪怕集群里塞了 **10 万条路由**，单次匹配耗时依然稳定在 **几微秒（只取决于 URL 字符串长度，与总路由数无关！）**。
+   传统 Nginx 配了上万条 `location` 正则和前缀规则后，每次请求都要花大量时间逐条比对，性能线性暴跌。APISIX 开源了基于 C + Lua **`FFI`**（Foreign Function Interface，外部函数接口，允许 LuaJIT 零额外序列化开销直调底层 C 函数与结构体）的 **`lua-resty-radixtree`**，把所有 URI 路径压成一棵紧凑的**前缀基数树**，哪怕集群里塞了 **10 万条路由**，单次匹配耗时依然稳定在 **几微秒（只取决于 URL 字符串长度，与总路由数无关！）**。
 3. **动态负载均衡 + 全阶段热插拔插件 + 现代 AI 网关**：
    在 Nginx 的 `balancer_by_lua_block` 钩子里，APISIX 直接从内存表读取最新上游节点（支持对接 K8s、Nacos、Consul 服务发现），并做毫秒级**主动健康检查**；**插件热加载**覆盖鉴权（OIDC/JWT/Keycloak）、限流（令牌桶/漏桶/分布式 Redis 计数）、安全 WAF、灰度流量切分、甚至支持用 **Go / Java / Python / Wasm** 写外部插件（Plugin Runner）。
    更跟得上时代的是，APISIX 已经内建了成熟的 **AI 网关插件套件（`ai-proxy` / `ai-rate-limiting` / `ai-prompt-guard`）**：

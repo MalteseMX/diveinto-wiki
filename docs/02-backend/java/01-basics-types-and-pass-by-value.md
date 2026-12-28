@@ -95,7 +95,7 @@ Java 团队换了一个更聪明的思路：**别直接翻译给硬件看，先�
 ### 2.1 为什么基本类型不够用，非要搞出 `Integer`、`Long` 等包装类？
 
 想象两个场景：
-1. 你要往 `ArrayList` 或 `HashMap` 里存一堆数字。Java 泛型在底层会被擦除成 `Object`（详见 [面向对象与泛型](/02-backend/java/03-oop-exceptions-and-generics)），而 `int` 不是 `Object` 子类，放不进去！
+1. 你要往 `ArrayList` 或 `HashMap` 里存一堆数字。Java 泛型在底层会被**擦除成 `Object`**（即编译完运行期容器里其实只按通用 `Object` 存对象，细节见第 3 篇），而 `int` 不是 `Object` 子类，放不进去！
 2. 数据库有一列“用户年龄 `age`”，允许为空（`NULL`）。如果 Java DTO 字段写 `int age`，你根本无法区分“刚出生的婴儿 0 岁”和“用户没填年龄”。
 
 于是 8 种基本类型各配了一个“对象外壳”叫**包装类**：`Byte`、`Short`、`Integer`、`Long`、`Float`、`Double`、`Character`、`Boolean`。
@@ -197,7 +197,13 @@ public static Integer valueOf(int i) {
 弄懂了“门牌号纸条”，浅拷贝和深拷贝也就一秒悟透：
 - **浅拷贝**（例如默认的 `Object.clone()` 或直接拷贝字段引用）：给新对象造了一个外壳，但里面的引用字段（比如 `List<String> items`）**只抄了一份门牌号**！两个订单快照其实共用同一个 `items` 列表，外部往原列表里 `add("鼠标")`，新对象里的商品列表也跟着被污染！
 - **深拷贝**：连同内部引用的子对象也**重新造一份独立副本**（例如用防御性拷贝 `List.copyOf(items)`、复制构造器，或者 JSON/专用映射器拷贝）。
-- **高频彩蛋**：很多人以为 JDK 16+ 的 `record` 就绝对不可变了——**错！** `record` 只是帮字段加了 `final`（不准换纸条），如果字段类型是可变的 `ArrayList`，外部照样能往那个列表里塞元素篡改数据！**必须在 `record` 的紧凑构造器里写 `items = List.copyOf(items);` 才能真正实现深层不可变。**
+- **高频彩蛋**：很多人以为 JDK 16+ 的 `record` 就绝对不可变了——**错！** `record` 只是帮字段加了 `final`（不准换纸条），如果字段类型是可变的 `ArrayList`，外部照样能往那个列表里塞元素篡改数据！**必须在 `record` 的紧凑构造器里写 `items = List.copyOf(items);` 才能真正实现深层不可变：**
+```java
+record OrderSnapshot(List<String> items) {} // ❌ 浅层：外部修改原 List 会污染快照
+record SafeOrderSnapshot(List<String> items) {
+    SafeOrderSnapshot { items = List.copyOf(items); } // ✅ 紧凑构造器里防御性拷贝成只读列表
+}
+```
 
 ## 5. 亲手跑一遍！JDK 25 实跑实验（`JavaBasicsLab.java`）
 

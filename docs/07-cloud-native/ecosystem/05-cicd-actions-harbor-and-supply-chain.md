@@ -144,7 +144,7 @@ jobs:
         uses: aquasecurity/trivy-action@6c175e9c4083a928ca23b02943b9f56565661487
         with:
           image-ref: harbor.corp.example.com/shop/order-svc@${{ steps.build.outputs.digest }}
-          format: sarif
+          format: sarif # SARIF：静态分析与安全漏洞扫描结果的标准 JSON 交换格式
           severity: CRITICAL,HIGH
           ignore-unfixed: true # 务实策略：尚无官方补丁的漏洞先告警追踪，不无脑卡死紧急发布
           exit-code: "1"
@@ -175,7 +175,7 @@ jobs:
    Git 的 Tag（如 `v4`）是**可移动的指针**！2025 年就真实发生过热门开源 Action（如 `tj-actions/changed-files` 事件）的 Tag 被黑客恶意强推劫持，所有写着 `@v4` 的仓库在一夜间集体把 Secret 吐进了公开构建日志！锁死完整 Commit SHA 才能保证每次跑的都是你审查过的那一版代码。
 2. **为什么用 `Testcontainers` 而不是 Mock 数据库或内存库 H2？**
    很多 Java 团队在单测里用 H2 模拟 PostgreSQL/MySQL，结果 `JSONB`、`FOR UPDATE SKIP LOCKED`、窗口函数语法全不一致，测试全绿、上线全挂。`Testcontainers` 在 CI 执行时自动拉起一颗真实的 Docker PostgreSQL 16 容器跑 Flyway 迁移和 SQL 集成测试，测完自动销毁——**既真实又干净！**
-3. **注意扫描与推送顺序的微调（Lv3 严谨视角）**：上面示例先推了镜像拿到 Digest 再扫描，在极高安全要求公司通常采用 **“先推到隔离区 `staging-repo` 或本地加载扫描，通过后再 `cosign sign` 并同步/晋升到 `prod-repo`”**——配合准入控制器只认带签名镜像，即使未扫描的镜像刚推上去，也绝不可能被生产集群拉起运行！
+3. **注意扫描与推送顺序的微调（Lv3 严谨视角）**：先分清两个镜像标识——**`Tag`**（如 `:v1.2`，像书签一样可被覆盖改写）与 **`Digest`**（即 `@sha256:...`，按镜像实际字节算出的唯一不可变防篡改指纹）。上面示例先推了镜像拿到 Digest 再扫描，在极高安全要求公司通常采用 **“先推到隔离区 `staging-repo` 或本地加载扫描，通过后再 `cosign sign` 并同步/晋升到 `prod-repo`”**——配合准入控制器只认带签名 Digest 镜像，即使未扫描的镜像刚推上去，也绝不可能被生产集群拉起运行！
 4. **OIDC 免长期云密钥到底是怎么变魔术的？**
 
 <DiagramSlot
@@ -303,6 +303,8 @@ Harbor 生产运维有三条必知铁律：
 **不够！** 如果黑客拿下了镜像仓库服务器，他完全可以同时**换掉恶意镜像 + 把它对应的新 `sha256` 写进部署清单**，K8s 根本不知道“这个 `9f3a...` 到底是不是你们公司正规 CI 构建出来的，还是黑客在自家地下室编的！”
 
 **`Cosign`（Sigstore 生态）用极其巧妙的“无密钥签名（Keyless Signing）”终结了长期私钥管理的噩梦**：
+
+它的核心机制非常优雅——① 构建结束瞬间，CI 在内存里临时生成一对**阅后即焚的私钥/公钥**；② 拿着 GitHub Actions 提供的 OIDC 身份令牌去找公共/企业自建的 **`Fulcio CA`**（短命代码签名证书颁发中心），换取一张**仅有效 10 分钟、并在主题字段里焊死了构建仓库与分支身份**的签名证书；③ 用临时私钥对镜像 `@sha256` Digest 和 **SLSA Provenance**（记录源码 Commit、构建命令与流水线身份的防篡改溯源 JSON）完成签名；④ 把签名记录写入只增不删的 **`Rekor`**（公共透明账本日志，类似证书透明日志 CT，用来在日后证明“签名那一刻证书确实合法有效”），最后**当场销毁临时私钥**！从此既不用苦苦保管永久私钥，生产 K8s 准入控制器也能精准验明“这个镜像确实来自官方受保护分支 CI”。
 
 <DiagramSlot
   id="cn-cicd-06-cosign-slsa-verification"

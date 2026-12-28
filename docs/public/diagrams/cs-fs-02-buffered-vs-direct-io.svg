@@ -86,8 +86,8 @@
   <text x="827" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#64748b">跳过内核 PageCache（避免双份缓存浪费）</text>
   <path d="M 632 262 L 632 406" fill="none" stroke="#047857" stroke-width="2.8" marker-end="url(#arr-em)"/>
   <g>
-  <rect x="588" y="314" width="88" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-  <text x="632" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#064e3b">DMA 直连</text>
+  <rect x="572" y="314" width="120" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="632" y="326" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">DMA 硬件直连 (免CPU)</text>
 </g>
   <rect x="610" y="406" width="434" height="68" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
   <text x="827" y="430" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#1e293b">NVMe / SSD 磁盘</text>

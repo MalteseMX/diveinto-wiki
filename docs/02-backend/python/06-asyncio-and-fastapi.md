@@ -70,7 +70,7 @@ Python 3.15.3 (main, Dec 15 2026, 20:47:54) [MSC v.1952 64 bit (AMD64)]
 
 **看透这三行输出，你就瞬间治好了新手最常犯的 3 个 Bug**：
 1. **调 `coro = fetch_user()` 根本不会发请求！** 它只是制造了一个惰性的 `<class 'coroutine'>` 对象。你必须把它交给事件循环去 `await` 或包装成 `Task`，它才会真的动起来！（忘记写 `await` 时，Python 还会骂你 `RuntimeWarning: coroutine '...' was never awaited`。）
-2. **返回值是靠抛出 `StopIteration(value)` 递出来的**：事件循环每次调用 `coro.send(...)` 推它往前走一段；走到 `await` 就暂停并挂起等 `epoll` 通知；走到 `return` 就抛 `StopIteration` 把返回值交回给上层。
+2. **返回值是靠抛出 `StopIteration(value)` 递出来的**：事件循环每次调用 `coro.send(...)` 推它往前走一段；走到 `await` 就暂停并挂起等 `epoll` 通知；走到 `return` 就抛 `StopIteration` 把返回值交回给上层（平时用 `await` 时，引擎会自动接住这个异常并拆出返回值，只有像上面这样手动调用 `.send()` 才会看见它抛出来）。
 3. **`await` 不是“开启并发”，而是“在这里礼貌暂停并等待结果”**：如果你连写 `await fetch(1); await fetch(2)`，第 2 个必须等第 1 个**彻底结束**才会创建并启动——这还是**纯串行**！想并发必须先用 `create_task()` / `gather()` / `TaskGroup` 把多个协程**同时塞进事件循环就绪队列**！
 
 <DiagramSlot
@@ -289,6 +289,7 @@ def get_http_client(request: Request) -> httpx.AsyncClient:
 async def chat_stream(
     body: ChatRequest,
     request: Request,
+    # FastAPI 通过 Depends 自动调用 get_http_client()，把全局复用连接池注入进来
     client: Annotated[httpx.AsyncClient, Depends(get_http_client)],
 ) -> StreamingResponse:
     async def event_generator() -> AsyncIterator[str]:

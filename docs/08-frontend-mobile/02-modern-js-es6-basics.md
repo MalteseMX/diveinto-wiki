@@ -49,7 +49,7 @@ user.name = 'Bob'  // ✅ 合法！没有改动 user 指向的堆地址
 
 JS 把所有值分成两大阵营：**7 种基本类型（Primitive，按值存在栈/执行上下文中，不可变）** 和 **引用类型（Object，如普通对象、数组、函数，本体存在堆内存，变量里只存地址引用）**。
 
-7 种基本类型是：`string`、`number`、`boolean`、`undefined`、`null`、`symbol`（唯一键）、`bigint`（任意精度大整数）。
+7 种基本类型是：`string`、`number`、`boolean`、`undefined`、`null`、`symbol`（唯一键）、`bigint`（任意精度大整数；注意 **`JSON.stringify` / `JSON.parse` 原生不支持 `bigint` 并会直接抛错**，所以前后端接口传递 64 位雪花 ID 仍必须用 `string`）。
 
 **必记两大历史名坑**：
 1. **`typeof null === 'object'`**：这是 1995 年 JS 第一版实现时的著名 Bug——值底层标签全 0 被误判成对象标签。由于全网历史包袱太重至今未修！判断是不是 `null` **永远用 `x === null`**，绝不要用 `typeof x === 'object'`！
@@ -169,6 +169,8 @@ const timer = {
   - 右栏（箭头函数 `() => {}`）：箭头函数上画一个绿色小锁扣，虚线箭头回指外层 `run()` 出生时的作用域 **`this === obj`**，标明“无自身 `this`、无 `arguments`、不能 `new` 构造”。
 - **关键流向与高亮**：底部总结口诀：“回调 / `map` / 事件处理 / 定时器优先箭头函数；对象里要靠 `.` 调用访问自身的方法或需要 `this` 的地方用普通方法简写 `inc() {}`。”
 
+*(注：传统 `function` 内部会自动绑定一个隐式类数组对象 `arguments` 来接收全部实参，而箭头函数没有自身 `arguments`——现代 ES6+ 无论哪种函数，都统一推荐写更清晰的剩余参数 `(...args)` 来替代 `arguments`。)*
+
 </DiagramSlot>
 
 ## 4. 解构赋值、展开运算符 `...` 与浅拷贝血坑
@@ -248,7 +250,7 @@ const totalPaid = orders
 
 ### 6.1 `ESM`（`import` / `export`）：现代前后端通用标准
 
-早期 JS 没有模块系统，全靠 `<script>` 往全局贴变量撞车；后来 Node.js 发明了 CommonJS（`require` / `module.exports`，运行时动态加载）。今天无论浏览器、Vite 还是现代 Node.js，统一标准都是 **ESM（ECMAScript Modules）**：支持**静态分析**，打包工具能精准做 **Tree-Shaking**（没被 `import` 的死代码直接丢掉）。
+早期 JS 没有模块系统，全靠 `<script>` 往全局贴变量撞车；后来 Node.js 发明了 CommonJS（`require` / `module.exports`，运行时动态加载）。今天无论浏览器、Vite 还是现代 Node.js，统一标准都是 **ESM（ECMAScript Modules）**：支持**静态分析**，打包工具能精准做 **Tree-Shaking**（“摇树优化”，在打包构建阶段自动剔除未被任何文件 `import` 使用到的死代码）。
 
 ```js
 // api/user.js

@@ -72,7 +72,7 @@ description: 面向 B 端 SaaS、出海与金融场景的合规落地指南：�
 2. **入职开通与离职秒回收（Offboarding SLA）**：借助 `Okta / 飞书 / Azure AD` 的 **SCIM 协议**，HR 一点“离职”，24 小时（高敏企业要求 1 小时）内自动吊销 Git、AWS、K8s、VPN、内部后台全部 Token 与会话。
 3. **变更管理与双人评审（Segregation of Duties）**：生产代码库强制开启分支保护——**禁止作者自己合并自己的 PR**、禁止直接向 `main` push、CI 安全扫描必须绿灯、上线记录自动关联工单或变更单。**哪怕是 CTO 半夜紧急修 Bug，也要事后留存应急审批记录！**
 4. **不可篡改审计日志（Immutable Audit Log）**：谁在什么时候登录了后台、导出了哪张用户表、改了哪条权限，必须集中推往独立的只读日志账户并开启 **`WORM`（一次写入多次读取，如 AWS S3 Object Lock Compliance Mode）**——就算黑客甚至内部运维黑进生产服务器删光本地日志，审计桶里的记录也改不动、删不掉！
-5. **脆弱性与依赖持续治理**：定期跑 SAST/DAST/容器镜像漏洞扫描与年度第三方渗透测试（Pentest），高危 CVE 规定 SLA（如 Critical 7 天内修复、High 30 天内修复）。
+5. **脆弱性与依赖持续治理**：定期跑 **`SAST`**（静态代码安全扫描，扫自己源码）／**`DAST`**（Dynamic Application Security Testing，运行态动态黑盒扫描，模拟黑客发 HTTP 请求探测线上/测试环境漏洞）／容器镜像漏洞扫描与年度第三方渗透测试（Pentest），高危 CVE 规定 SLA（如 Critical 7 天内修复、High 30 天内修复）。
 6. **备份可用性与灾备演练**：不是配了自动备份就算完事——审计师一定会问：**“你今年真的把备份恢复出来验证过能启动吗？”** 每半年至少做一次真实隔离环境的恢复演练并留存截图和 RTO/RPO 计时记录（详看 [企业级上线与灾备](/09-enterprise-production/06-release-sre-and-incident)）。
 
 > **SOC 2 vs ISO 27001 怎么选？** 做美国/北美 B 端 SaaS，优先拿 **SOC 2**（先 Type I 敲门，6 个月后拿 Type II）；做欧洲、英国、亚太或央国企跨国供应链，优先拿 **ISO 27001**。其实两者的技术控制项有 **70% ~ 80% 高度重合**，借助 Vanta、Drata 等合规自动化平台连接 GitHub/AWS/Jira 连续采集证据，完全可以“一套工程底座同时过两张证”。
@@ -107,7 +107,7 @@ description: 面向 B 端 SaaS、出海与金融场景的合规落地指南：�
 
 </DiagramSlot>
 
-> **PCI-DSS v4.0 新坑提醒**：就算你用了托管 `iframe` 落入 `SAQ A`，也别以为彻底撒手不管了！近两年黑客专门搞 **Magecart（网页窃卡脚本攻击）**——劫持你页面里引用的某个第三方统计/客服 JS，在结账页动态盖一个假输入框偷卡号。因此 PCI-DSS v4.0（2025 年 3 月起正式强制执行相关细则）特别强调支付页面的**客户端脚本清单管控、完整性校验（SRI / CSP）以及未经授权篡改的监控告警**！
+> **PCI-DSS v4.0 新坑提醒**：就算你用了托管 `iframe` 落入 `SAQ A`，也别以为彻底撒手不管了！近两年黑客专门搞 **Magecart（网页窃卡脚本攻击）**——劫持你页面里引用的某个第三方统计/客服 JS，在结账页动态盖一个假输入框偷卡号。因此 PCI-DSS v4.0（2025 年 3 月起正式强制执行相关细则）特别强调支付页面的**客户端脚本清单管控、完整性校验（`SRI`［Subresource Integrity，子资源完整性校验——在 `<script>` 上写死 `integrity` 哈希值，第三方脚本被篡改哪怕 1 字节浏览器即拒载］ / `CSP`）以及未经授权篡改的监控告警**！
 
 ---
 
@@ -284,7 +284,7 @@ Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 ### 坑 4：SOC 2 抽查失败——因为某台“临时测试 EC2”绑着公网 SSH 且 3 年没人打补丁
 - **现象**：生产环境做得像铜墙铁壁，但审计师通过 AWS API 全量扫描资产清单时，揪出了一台名叫 `bob-test-2023` 的闲置机器开着 `0.0.0.0:22` 且还在用早离职的张三 SSH 公钥。
-- **防坑铁律**：**云账号物理环境隔离**（Prod / Staging / Sandbox 分独立 AWS Account / GCP Project），用 IaC（Terraform）管资产，杜绝手动开机器裸奔；并每月跑一次自动云安全姿态扫描（CSPM）清理孤儿资源。
+- **防坑铁律**：**云账号物理环境隔离**（Prod / Staging / Sandbox 分独立 AWS Account / GCP Project），用 IaC（Terraform）管资产，杜绝手动开机器裸奔；并每月跑一次自动云安全姿态扫描（**`CSPM`**，Cloud Security Posture Management，自动巡检 S3 公网暴露/高危开放端口/过度 IAM 权限等配置错误）清理孤儿资源。
 
 ## 4. 选型权衡（Trade-off）与生产实战视角
 

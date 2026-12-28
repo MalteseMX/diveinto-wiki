@@ -164,7 +164,7 @@ CREATE TABLE tcc_tx_log (
 
 - **`Try` 逻辑**（本地事务内）：`INSERT INTO tcc_tx_log(xid, branch_id, status) VALUES(?, ?, 1)`；若报唯一键冲突说明已发生过 `TRY`/`CANCEL`/`CONFIRM`，直接拒执或幂等返回！接着执行带条件扣减：`UPDATE wallet SET balance = balance - 100, frozen = frozen + 100 WHERE user_id = ? AND balance >= 100`（防止余额不足！）。
 - **`Confirm` 逻辑**（本地事务内）：`UPDATE tcc_tx_log SET status = 2 WHERE xid=? AND branch_id=? AND status = 1`；如果影响行数 `== 1`，才执行 `UPDATE wallet SET frozen = frozen - 100 WHERE user_id=?`；如果影响行数 `== 0`，查当前行若已经是 `2`，直接幂等返回 `OK`！
-- **`Cancel` 逻辑**（本地事务内）：先查记录：
+- **`Cancel` 逻辑**（本地事务内，务必在**同一个本地事务**内完成「写防悬挂墓碑 / 更新状态 + 解冻余额」并依赖唯一键 `uk_xid_branch` 兜底并发）：先查记录（生产写法通常是直接尝试 `INSERT INTO tcc_tx_log(..., status=3)` 抢占墓碑，若报唯一键冲突再 `SELECT ... FOR UPDATE` 加行锁读当前状态，避免高并发下“刚查出不存在、还没来得及插墓碑，迟到的 `Try` 恰巧抢先插入成功”引发竞态）：
   - **不存在** → 插入 `status = 3` 的墓碑（**防悬挂！**），**不动余额直接返回 `OK`（空回滚！）**；
   - 若存在且 **`status == 1`** → 用 CAS 改为 `status = 3`，影响行数 `== 1` 时解冻 `frozen -= 100, balance += 100`；
   - 若已经是 **`status == 3`** → 直接幂等返回 `OK`（**幂等！**）。

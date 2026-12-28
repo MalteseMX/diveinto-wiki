@@ -31,7 +31,7 @@ description: 从 CAS 与 LockSupport 亲手搭出 AQS 同步队列，逐行拆�
 2. **聪明进化（抢不到就去排队睡觉）**：
    - 谁抢到了就把 `state` 改成 `1`，记下 `exclusiveOwnerThread = 当前线程`。
    - **可重入怎么实现？** 如果又是自己回来抢锁，发现 `owner == 当前线程`，直接把 `state` 加 `1`（变成 `2`、`3`……）放行；解锁时减 `1`，只有减到 **`0`** 才真正放锁！
-   - 没抢到的线程怎么办？**别自旋烧 CPU 了！** 把自己包装成一个**节点（Node）**，用 CAS 尾插法挂进一条**双向链表队列（CLH 变体）** 的尾巴，然后调 `LockSupport.park(this)` 安安心心睡觉（让出 CPU）！
+   - 没抢到的线程怎么办？**别自旋烧 CPU 了！** 把自己包装成一个**节点（Node）**，用 CAS 尾插法挂进一条**双向链表队列（CLH 变体**——由 Craig、Landin、Hagersten 三位发明者首字母命名的排队自旋锁，Doug Lea 将其改造成了可休眠唤醒的阻塞队列） 的尾巴，然后调 `LockSupport.park(this)` 安安心心睡觉（让出 CPU）！
    - 等持锁线程干完活放锁，把 `state` 归零后，顺手戳一下**队列里排在最前面的那个节点**——调 `LockSupport.unpark(next.waiter)` 把它叫醒起来抢锁！
 
 恭喜你，**你在 10 行脑海推演里，已经把 Java 并发包灵魂 `AbstractQueuedSynchronizer`（AQS）重新发明了一遍！**
@@ -73,7 +73,7 @@ public final void acquire(int arg) {
     // ① 先调子类实现的 tryAcquire：抢到了就直接返回，根本不进队列！
     if (!tryAcquire(arg))
         // ② 抢不到才进入 acquire() 内部循环：创建 ExclusiveNode -> CAS 尾插 -> park 挂起
-        acquire(null, arg, false, false, false, 0L);
+        acquire(null, arg, false, false, false, 0L); // 后4参依次为: 非共享(独占)/不可中断/不超时/0纳秒
 }
 
 // 2. 独占锁释放模板
@@ -373,6 +373,8 @@ Web 容器和线程池里的线程是**循环复用**的。请求 A 把 `userCon
 
 </DiagramSlot>
 
+*(选锁补充：上文决策图分支 C 里提到的 **`StampedLock`** 是 JDK 8 引入的读写锁进阶版——它支持**乐观读**（读数据时完全不加锁，读完只校验一下版本号“邮戳”期间有没有人写过），在读多写极少场景下比 `ReentrantReadWriteLock` 吞吐量高得多；但它有一个致命陷阱：**不支持可重入**（同一线程连续加两次写锁会直接把自己锁死）也不支持 `Condition`，只适合临界区逻辑非常简单的场景。)*
+
 *(另外注意一个虚拟线程的冷门深水区坑：因为每个虚拟线程都很短命且数量高达十万级，**绝对不要往虚拟线程的 `ThreadLocal` 里缓存重量级大对象**（如数据库连接、巨大的 `SimpleDateFormat` 或复用 `byte[]` 缓冲池），否则 10 万个虚拟线程就会克隆 10 万份大缓存直接撑爆堆内存！在 Java 25 里，官方更推荐用全新的 **`ScopedValue`（作用域值，JEP 506 正式版）** 来替代只读上下文传递的 `ThreadLocal`！)*
 
 <DiagramSlot
@@ -405,4 +407,4 @@ Web 容器和线程池里的线程是**循环复用**的。请求 A 把 `userCon
 - **第 5 问（`Lv3 资深架构`）**：上了 Java 21/25 虚拟线程后，还要不要线程池？以前大家说的 `synchronized` pinning 问题还在吗？
   - **自然回答**：一针见血讲透本质：“**虚拟线程彻底干掉了 I/O 密集型场景下的平台线程池，但绝不能去池化虚拟线程本身**——应该每任务一个虚拟线程，并发限流改用 **`Semaphore`** 保护下游 DB。对 **CPU 密集计算**（编解码、加解密）虚拟线程没有任何优势，仍要配核数级别的平台线程池。另外一定要补上版本演进：Java 21 确实有 `synchronized` pinning 载体线程的坑，但 **JDK 24（JEP 491）及 JDK 25 LTS 已经彻底解决了这个问题**（我本机实测 2000 个虚拟线程在 `synchronized` 里 `sleep(50ms)` 仅需 **85ms**）；反而更该提醒团队别在十万虚拟线程里塞大对象到 `ThreadLocal`，只读上下文传播优先迁移到 JDK 25 正式版的 `ScopedValue`！”
 
-> **继续往下读**：掌握了线程和并发引擎，接下来我们上到工程开发最天天打交道的框架层——用纯 JDK 手写一个迷你容器和动态代理，亲手复现 **`this` 自调用事务失效** 与 **IoC 三级缓存破循环依赖**：[Spring / Spring Boot 3 核心原理：IoC 三级缓存、AOP 与事务失效真相](/02-backend/java/12-spring-core-and-transactions)！
+> **继续往下读**：掌握了线程和并发引擎，接下来我们上到日常业务开发最常打交道的框架应用层——完整串联一次 HTTP 请求从 Tomcat、Filter、DispatcherServlet、Interceptor、AOP 到 MyBatis 落库的全链路：[Spring Boot 3 开发实战与 Web MVC 请求全链路](/02-backend/java/11-springboot3-mvc-and-mybatis)！

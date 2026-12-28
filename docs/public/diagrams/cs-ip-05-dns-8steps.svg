@@ -133,34 +133,43 @@
 </g>
   <path d="M 680 220 L 486 220 L 486 436 L 402 436" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-ro)"/>
   <g>
-  <rect x="509" y="210" width="126" height="20" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
-  <text x="572" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">⑤ 回 .com TLD 地址</text>
+  <rect x="504" y="210" width="136" height="20" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="572" y="220" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#9f1239">④ 根回 .com TLD 地址</text>
 </g>
 
-  <!-- 6 & 7: TLD -->
+  <!-- 5: TLD -->
   <path d="M 402 452 L 506 452 L 506 314 L 680 314" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
   <g>
   <rect x="517" y="304" width="122" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
-  <text x="578" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⑥ 问 .com 权威?</text>
+  <text x="578" y="314" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⑤ 问 .com 权威?</text>
 </g>
   <path d="M 680 346 L 526 346 L 526 462 L 402 462" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
   <g>
   <rect x="524" y="336" width="124" height="20" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
-  <text x="586" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⑦ 回权威 NS 地址</text>
+  <text x="586" y="346" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#92400e">⑤ 回权威 NS 地址</text>
 </g>
 
-  <!-- 8: Auth -->
+  <!-- 6: Auth -->
   <line x1="402" y1="478" x2="680" y2="478" stroke="#4f46e5" stroke-width="2.2" marker-start="url(#arr-in)" marker-end="url(#arr-in)"/>
   <g>
   <rect x="475" y="467" width="170" height="22" rx="11" fill="#4f46e5" stroke="#3730a3" stroke-width="1"/>
-  <text x="560" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">⑧ 问权威 → 拿最终 IP!</text>
+  <text x="560" y="478" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#fff">⑥ 问权威 → 拿最终 IP!</text>
 </g>
 
-  <!-- Return result up to browser -->
-  <path d="M 74 446 L 58 446 L 58 198 L 72 198" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <!-- Return result up to OS (7) & browser (8) -->
+  <path d="M 74 446 L 58 446 L 58 318 L 72 318" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <path d="M 74 300 L 58 300 L 58 198 L 72 198" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
   <g>
-  <rect x="-4" y="549" width="224" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-  <text x="108" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">⑨ 最终 IP 返回浏览器开始建 TCP</text>
+  <rect x="47" y="372" width="22" height="18" rx="9" fill="#059669"/>
+  <text x="58" y="381" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">⑦</text>
+</g>
+  <g>
+  <rect x="47" y="242" width="22" height="18" rx="9" fill="#059669"/>
+  <text x="58" y="251" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#fff">⑧</text>
+</g>
+  <g>
+  <rect x="48" y="549" width="288" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="192" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#065f46">⑦ 缓存回 OS → ⑧ 交回浏览器建 TCP</text>
 </g>
   <text x="740" y="560" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="600" fill="#92400e">K8s 隐蔽坑：ndots:5 会让短域名多发 4 倍 DNS 查询，拖慢 P99！</text>
 

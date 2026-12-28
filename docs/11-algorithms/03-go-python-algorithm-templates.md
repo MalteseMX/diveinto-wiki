@@ -13,7 +13,7 @@ description: 补齐全栈三语言手撕拼图：提供 Go 与 Python 版本的�
 
 ## 0. 为什么换语言手撕经常翻车？
 
-算法思路和语言无关，但在 25 分钟白板/CoderPad 面试里，真正把人写挂的往往是**语言标准库细节**：
+算法思路和语言无关，但在 25 分钟白板/**`CoderPad`**（海外大厂常用的在线共享代码执行面试平台）面试里，真正把人写挂的往往是**语言标准库细节**：
 - 在 Python 里图省事用 `list.pop(0)` 做 BFS 队列，结果时间复杂度从 `O(N)` 退化成 `O(N^2)` 超时；
 - 在 Go 里 `append` 切片传进递归函数做回溯，回来时忘记恢复长度或直接保存了共享底层数组的切片，结果全变成最后一组答案；
 - 在 Go 里手写 `container/heap` 忘了它是**最小堆**，或者混淆了 `heap.Push(&h, x)` 和 `h.Push(x)`。
@@ -30,6 +30,8 @@ description: 补齐全栈三语言手撕拼图：提供 Go 与 Python 版本的�
 </DiagramSlot>
 
 ## 1. 二分查找（左闭右开下界模板：找第一个 `>= target`）
+
+*(区间约定提示：本篇沿用 Go `sort.Search` / Python `bisect` 标准库风格的左闭右开 `[lo, hi)` 写法；而同系列 [02-Java 模板](/11-algorithms/02-java-algorithm-templates) 使用闭区间 `[l, r]` 写法——两种均完全等价，建议选定自己习惯的一套练到条件反射即可，千万别把两种混写！)*
 
 <DiagramSlot
   id="algo-poly-02-sliding-window-pointer-trace"
@@ -247,7 +249,7 @@ def bfs_shortest(grid: list[list[int]]) -> int:
     return -1
 ```
 
-### Python 面试极速版 LRU（`OrderedDict`）
+### Python 面试极速版 LRU（**`OrderedDict`**，Python 内置“能严格记住 Key 插入与访问顺序”的双向链表哈希字典）
 ```python
 from collections import OrderedDict
 
@@ -286,7 +288,7 @@ func bfsShortest(grid [][]int) int {
 	dirs := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 	for len(q) > 0 {
 		cur := q[0]
-		q = q[1:]
+		q = q[1:] // 算法题单次图遍历队列总元素 ≤ V 且函数结束整体 GC，可直接切片出队；长生命周期服务队列请改用 head 索引指针或环形缓冲防底层数组滞留泄漏！
 		if cur.r == m-1 && cur.c == n-1 {
 			return cur.d
 		}
@@ -388,7 +390,25 @@ def subsets(nums: list[int]) -> list[list[int]]:
     return res
 ```
 
-### 高频 DP 四大核心骨架（Python 版，Go 仅改循环语法）
+### 高频 DP 四大核心骨架（Python 完整版 + Go 二维切片初始化提示）
+
+*(Go 初始化提示：Go 定义二维 DP 表不像 Python 一行列表推导式，必须先 `dp := make([][]int, m+1)` 再逐行 `dp[i] = make([]int, n+1)`；表示“无效/极大代价”时建议写 `const INF = math.MaxInt / 2` 防止相加溢出！)*
+
+```go
+// Go 版 0-1 背包 & 二维 DP 切片初始化骨架
+func knapsack01Go(weights, values []int, cap int) int {
+	dp := make([]int, cap+1)
+	for idx, w := range weights {
+		v := values[idx]
+		for j := cap; j >= w; j-- {
+			if dp[j-w]+v > dp[j] {
+				dp[j] = dp[j-w] + v
+			}
+		}
+	}
+	return dp[cap]
+}
+```
 ```python
 # 1. 0-1 背包（容量 j 倒序，防同一物品重复选）
 def knapsack_01(weights: list[int], values: list[int], cap: int) -> int:

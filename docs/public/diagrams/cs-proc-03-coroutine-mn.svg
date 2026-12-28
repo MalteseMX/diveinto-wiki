@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" width="1120" height="610" role="img" aria-labelledby="t desc">
-  <title id="t">M:N 协作调度真相：10 万个协程如何优雅地骑在 8 个 OS 线程上狂奔？</title>
+  <title id="t">M:N 协作调度真相：10 万个协程如何优雅地骑在 4 个 OS 线程上狂奔？</title>
   <desc id="desc">Go goroutine 与 Java 21+ 虚拟线程同宗同源：遇到 I/O 立刻让出 OS 线程去服务别人，等回包后再无缝接回</desc>
   <defs>
     <style>
@@ -44,7 +44,7 @@
 
   <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
   <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">架构调度拓扑图</text>
-  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">M:N 协作调度真相：10 万个协程如何优雅地骑在 8 个 OS 线程上狂奔？</text>
+  <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">M:N 协作调度真相：10 万个协程如何优雅地骑在 4 个 OS 线程上狂奔？</text>
   <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">Go goroutine 与 Java 21+ 虚拟线程同宗同源：遇到 I/O 立刻让出 OS 线程去服务别人，等回包后再无缝接回</text>
   <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
 

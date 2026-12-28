@@ -59,17 +59,17 @@
   <line x1="35" y1="280.5" x2="283" y2="280.5" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="1"/>
 </g>
 <g>
-  <rect x="125" y="289" width="68" height="22" rx="11" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
-  <text x="159" y="300" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">仅集群内网</text>
+  <rect x="125" y="286" width="68" height="22" rx="11" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="159" y="297" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#475569">仅集群内网</text>
 </g>
-<rect x="58" y="328" width="202" height="32" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-<text x="159" y="344" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">Pod A</text>
-<line x1="159" y1="360" x2="159" y2="378" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
-<rect x="58" y="378" width="202" height="32" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-<text x="159" y="394" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">10.96.1.10:80</text>
-<line x1="159" y1="410" x2="159" y2="428" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
-<rect x="58" y="428" width="202" height="32" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-<text x="159" y="444" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">Pod B</text>
+<rect x="58" y="314" width="202" height="30" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="159" y="329" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">Pod A</text>
+<line x1="159" y1="344" x2="159" y2="357" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<rect x="58" y="357" width="202" height="30" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="159" y="372" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#1e293b">10.96.1.10:80</text>
+<line x1="159" y1="387" x2="159" y2="400" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+<rect x="58" y="400" width="202" height="30" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<text x="159" y="415" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#1e293b">Pod B</text>
 <rect x="48" y="440" width="222" height="48" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 2"/>
 <text x="159" y="456" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">🛡 虚线盾牌挡住外网</text>
 <text x="159" y="472" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#64748b">微服务内部互访默认形态</text>

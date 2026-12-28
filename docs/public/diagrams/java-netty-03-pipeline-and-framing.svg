@@ -82,25 +82,29 @@
   <text x="556" y="309" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#064e3b">Inbound 入站方向（读字节 → 拆帧 → 反序列化 → 业务）</text>
 
   
-    <rect x="68" y="346" width="176" height="96" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
-    <text x="156" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">Head</text>
-    <text x="156" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#64748b">Socket 字节读写</text>
+    <rect x="69" y="346" width="152" height="96" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="145" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">Head</text>
+    <text x="145" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">Socket 字节读写</text>
     
-    <rect x="268" y="346" width="176" height="96" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-    <text x="356" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">LengthField</text><text x="356" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">Decoder</text>
-    <text x="356" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#047857">按长度切完整帧</text>
+    <rect x="235" y="346" width="152" height="96" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="311" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">LengthFieldBased</text><text x="311" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#064e3b">FrameDecoder</text>
+    <text x="311" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">按长度切完整帧</text>
     
-    <rect x="468" y="346" width="176" height="96" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
-    <text x="556" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">Protocol</text><text x="556" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">Codec</text>
-    <text x="556" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#0369a1">Protobuf/JSON 编解码</text>
+    <rect x="401" y="346" width="152" height="96" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="477" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">Protocol</text><text x="477" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#0c4a6e">Codec</text>
+    <text x="477" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#0369a1">Protobuf/JSON 编解码</text>
     
-    <rect x="668" y="346" width="176" height="96" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
-    <text x="756" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">IdleState</text><text x="756" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">Handler</text>
-    <text x="756" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#92400e">60s 心跳空闲检测</text>
+    <rect x="567" y="346" width="152" height="96" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+    <text x="643" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">IdleState</text><text x="643" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#78350f">Handler</text>
+    <text x="643" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#92400e">60s 心跳空闲检测</text>
     
-    <rect x="868" y="346" width="176" height="96" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
-    <text x="956" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">Business</text><text x="956" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">Handler</text>
-    <text x="956" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#4338ca">业务分发/写回</text>
+    <rect x="733" y="346" width="152" height="96" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+    <text x="809" y="368" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">Business</text><text x="809" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#312e81">Handler</text>
+    <text x="809" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#4338ca">业务分发/写回</text>
+
+    <rect x="899" y="346" width="152" height="96" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <text x="975" y="378" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#1e293b">Tail</text>
+    <text x="975" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">末梢异常/自动释放</text>
     
 
   <line x1="1020" y1="468" x2="92" y2="468" stroke="#0369a1" stroke-width="2.4" marker-end="url(#arr-sk)"/>

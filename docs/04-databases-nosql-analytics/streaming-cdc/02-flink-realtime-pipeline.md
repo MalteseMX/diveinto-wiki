@@ -33,7 +33,7 @@ description: 用“水管 vs 厨房”和“班车等迟到乘客”讲透为什
 
 1. **CDC（Canal / Debezium）**：无侵入抓取 MySQL / PostgreSQL 业务库变化，加上前端/App 埋点上报服务，构成源头活水；
 2. **Kafka（减震蓄水池 + 可重放总线）**：削峰填谷扛住突发百倍流量（如双十一零点），持久化存储 3~7 天支持任务修完 Bug 后**随时倒带重算**，同时一份数据可被多个下游 Flink 任务各消费各的互不干扰；
-3. **Apache Flink（有状态实时计算厨房）**：负责**清洗脏数据、过滤/去重、维表打宽（Lookup Join）、窗口聚合、异常规则告警（CEP）**，并且把零碎的单条数据**攒成几千~几万行的小批次（Mini-batch）** 再往外写；
+3. **Apache Flink（有状态实时计算厨房）**：负责**清洗脏数据、过滤/去重、维表打宽（Lookup Join）、窗口聚合、异常规则告警（`CEP`，Complex Event Processing 复杂事件模式匹配）**，并且把零碎的单条数据**攒成几千~几万行的小批次（Mini-batch）** 再往外写；
 4. **ClickHouse（极速实时分析餐桌）**：专门吃下 Flink 攒批写进来的宽表/指标数据！**千万记住：ClickHouse 极怕每秒几千次单条 `INSERT`（会触发 `Too many parts` 直接崩掉），有了 Flink 在前面攒批缓冲，刚好完美匹配 ClickHouse 的胃口！** 随后运营/老板在 BI 看板上随意切片下钻十亿行数据，毫秒~亚秒出图！
 
 > 顺便解答一个经典面试小辨析：**为什么 Flink 后来居上，在实时流计算里全面压过早期的 Storm 和 Spark Streaming？**
@@ -191,13 +191,13 @@ Flink 给工程师配了极具层次感的 **“迟到数据三道防线”**，
 
 Flink 借用了分布式系统经典神作 **Chandy-Lamport 算法**，向数据流里悄悄混入了一种叫 **`Barrier`（栅栏，本质是一张带着编号 `n` 的透明隔板）** 的特殊标记：
 
-1. **周期投放**：JobManager 的协调器每隔比如 30 秒，通知所有 `Source` 算子（读 Kafka 的入口）记录下自己当前的 **Kafka Offset 位置**，并往正常数据流里塞入一块写着 **`Barrier #n`** 的木板，木板随普通数据一起顺流往下漂。
+1. **周期投放**：**JobManager**（Flink 集群负责作业编排、资源调度和统一协调快照的总管家）的协调器每隔比如 30 秒，通知所有 `Source` 算子（读 Kafka 的入口）记录下自己当前的 **Kafka Offset 位置**，并往正常数据流里塞入一块写着 **`Barrier #n`** 的木板，木板随普通数据一起顺流往下漂。
 2. **一刀两断划分时空**：`Barrier #n` 天然把整条河流精准切成了两半——**木板前面的是“已经被这次快照覆盖的老数据”，木板后面的是“归下一次快照管的新数据”！**
 3. **Barrier 对齐（Aligned Checkpoint，核心步骤！）**：
    - 假设下游有个汇总算子同时接收 `通道 A` 和 `通道 B` 两条输入。
    - 当 **`通道 A` 的 `Barrier #n` 先漂到了**，而 `通道 B` 的 `Barrier #n` 还在路上慢悠悠堵着呢——此时算子**绝对不能提前拍照！**（否则就会拍到 A 算完了前 100 条、B 却混进了下一批数据的“时空撕裂照”！）
    - 于是算子暂时把 `通道 A` 后续新来的属于 `#n+1` 的数据**先放进输入缓冲里搁着不处理**，全力消化 `通道 B`，直到 **`通道 B` 的 `Barrier #n` 也终于抵达对齐！**
-4. **瞬间异步快照**：两条通道对齐的一刹那，算子把自己此刻的内存/RocksDB 状态（各城市累加 GMV + 各 Kafka 分区 Offset）**异步快照持久化上传到 OSS/S3/HDFS**（不会长时间卡死业务线程！），随后把 `Barrier #n` 继续向下游传送。
+4. **瞬间异步快照**：两条通道对齐的一刹那，算子把自己此刻的内存/**RocksDB 状态**（Flink 内嵌在本地磁盘的轻量 KV 状态后端，用来扛住上百 GB 大状态而不塞爆 JVM 堆内存，详见下文噩梦 3）快照（各城市累加 GMV + 各 Kafka 分区 Offset）**异步持久化上传到 OSS/S3/HDFS**（不会长时间卡死业务线程！），随后把 `Barrier #n` 继续向下游传送。
 5. **一旦全链路所有算子都汇报成功**：这次全局 `Checkpoint #n` 就算彻底盖章生效！哪天机器炸了，直接全体回滚到 `#n` 那张全家福状态 + Kafka 当时保存的 Offset 重新往后流就行！
 
 > **进阶加分项（社招必会！）：Aligned vs Unaligned Checkpoint（非对齐快照）**
@@ -227,7 +227,7 @@ Flink 借用了分布式系统经典神作 **Chandy-Lamport 算法**，向数据
 
 1. **Source（入口）**：必须**支持按偏移量回放重读**（例如 Kafka、CDC 位点），把读取偏移量存进 Checkpoint 里；
 2. **Operator（计算与状态）**：Flink `Checkpoint` 机制保证内部状态严格一致；
-3. **Sink（出口，最容易漏！）**：重启重放那几秒的数据如果又往外部数据库写一遍，就重复了！工业界只有**两条正道**：
+3. **Sink（数据最终写出端，如写入 Kafka、Redis 或 ClickHouse 的连接端，最容易漏！）**：重启重放那几秒的数据如果又往外部数据库写一遍，就重复了！工业界只有**两条正道**：
    - **路线 A：幂等写入（Idempotent Sink，最简单实用！）**。下游本身支持按业务唯一主键 `Upsert` 覆盖写（例如 Redis `SET`、MySQL `INSERT ... ON DUPLICATE KEY UPDATE`、ES 指定 `_id`、ClickHouse `ReplacingMergeTree` 配合版本号）。重放十遍结果也完全一样！
    - **路线 B：两阶段提交（2PC Sink，如 Kafka 事务写）**。针对不支持主键覆盖的纯追加系统（如另一个 Kafka Topic 或文件系统）：当 `Barrier #n` 抵达 Sink 时，**先 `pre-commit`（预提交事务写好但不对下游可见）**；等 JobManager 确认全链路所有算子都完成了本次 Checkpoint 后，再发回调 `notifyCheckpointComplete` 执行真正的 **`commit`**！如果中途失败，直接回滚丢弃预提交数据——**下游 Kafka 消费者配合 `isolation.level = read_committed` 就永远看不到脏数据！**
 
@@ -281,7 +281,7 @@ result.getSideOutput(lateTag).sinkTo(lateRepairKafkaSink);
 - **头号元凶**：① Sink 逐条同步写 ClickHouse / MySQL 没攒批（**大概率占一半！**）；② 维表 `Lookup Join` 没开异步 I/O 和本地缓存，每条消息都同步 HTTP/DB 查一次外部接口；③ GC 卡顿或 CPU 算力不足。
 
 ### 噩梦 2：数据倾斜（Data Skew）——1 个人干完 100 个人的活！
-- **典型现象**：整个任务 64 个并行度，平均 CPU 才 15%，但点开 Subtask 详情发现 **`#12` 号线程单独吃满 100% CPU、积压几千万条**，其他 63 个线程闲得嗑瓜子！同时 `Watermark` 和 `Checkpoint` 全被这 1 个倒霉蛋拖死！
+- **典型现象**：整个任务 64 个并行度，平均 CPU 才 15%，但点开 **`Subtask`**（算子按并行度切分出来、跑在独立线程槽里的并行子任务实例）详情发现 **`#12` 号线程单独吃满 100% CPU、积压几千万条**，其他 63 个线程闲得嗑瓜子！同时 `Watermark` 和 `Checkpoint` 全被这 1 个倒霉蛋拖死！
 - **头号元凶**：脏数据里混入了大量 **`null` / `""` / `0` 当作 `keyBy` 字段**，或者遇到了大促期间的**顶流主播/爆款商品 ID**！
 - **救命药方**：
   1. **清洗异常 key**：无意义的 `null` 直接过滤或打散赋随机前缀；

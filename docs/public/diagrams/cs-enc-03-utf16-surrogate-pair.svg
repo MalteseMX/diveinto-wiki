@@ -139,7 +139,7 @@
   <line x1="49" y1="440.5" x2="583" y2="440.5" stroke="#e11d48" stroke-opacity="0.35" stroke-width="1"/>
 </g>
   <text x="66" y="458" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#9f1239">String s = &quot;😀&quot;;  s.length() == 2  // 算的是 UTF-16 代码单元数！</text>
-<text x="66" y="479" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="400" fill="#be123c">s.substring(0, 1)  →  仅剩孤立半个代理码 0xD83D → 渲染成</text>
+<text x="66" y="479" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#be123c">s.substring(0, 1)  →  仅剩孤立半个代理码 0xD83D → 渲染成菱形问号 (U+FFFD)</text>
 <text x="66" y="500" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#4c0519">线上连锁灾难：昵称截断变问号、下游 JSON 校验拒绝、MySQL/ES 报错！</text>
 <text x="66" y="521" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.3" font-weight="400" fill="#4c0519">JS 同理：&quot;😀&quot;.length === 2，&quot;😀&quot;.slice(0, 1) 同样劈碎成乱码。</text>
 

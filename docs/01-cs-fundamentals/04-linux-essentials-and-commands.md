@@ -147,6 +147,7 @@ lsof +L1 | head -n 20
 于是重定向和管道的火星符号瞬间变白话：
 - `>` 覆盖写入、`>>` 追加写入（默认只导 `1` 号正常水管）。
 - **`2>&1`**：把 `2` 号错误水管**也并到 `1` 号正常水管里**！后台常驻启动脚本 `nohup java -jar app.jar > app.log 2>&1 &` 就是让正常日志和报错堆栈统统进 `app.log`，末尾 `&` 表示放后台跑！
+  - ⚠️ **顺序千万不能写反**：必须先写 `> app.log` 让 `1` 号水管插进日志文件，再写 `2>&1` 让 `2` 号水管“照抄 `1` 号此刻的去向”。如果写反成 `2>&1 > app.log`，执行到 `2>&1` 时 `1` 号还指着屏幕，报错就会继续漏到屏幕上、进不了文件！
 - `> /dev/null 2>&1`：正常输出和报错全部倒进黑洞静音。
 - **管道 `|`**（Pipe）：把前一条命令的 `stdout` 直接插进后一条命令的 `stdin` 里，**全程走内存缓冲区不落临时硬盘**，一口气流水线加工！例如 `cat access.log | grep " 500 " | awk '{print $1}' | sort | uniq -c | sort -nr | head -10`（1 秒揪出把接口打成 500 的前 10 个疯狂 IP！）。
 - `| tee out.log`：像三通水管，一边打到屏幕给你看，一边顺手留一份存盘。
@@ -194,7 +195,7 @@ free -h
 #               total   used   free   shared  buff/cache  available
 # Mem:           15Gi   4.2Gi  600Mi   120Mi    10.2Gi     10.5Gi
 # ↑ 新手看到 free 只有 600Mi 吓哭了！其实 Linux 把空闲内存顺手借去做文件缓存（buff/cache）加速读盘了，
-# 真正判断“会不会 OOM 爆内存”，只看最右边那一列 available（10.5Gi 还绰绰有余！）。
+# 真正判断“会不会 OOM（Out of Memory，内存耗尽被系统强杀）爆内存”，只看最右边那一列 available（10.5Gi 还绰绰有余！）。
 
 # 3. 精准查进程、看启动参数、查端口到底被谁占了！
 ps -ef | grep java
@@ -232,7 +233,7 @@ awk '$1 ~ /14:/ && $7 > 1000 {print $0}' access.log | head -n 20
 # 例：把配置里所有旧测试域名批量替换为新域名（-i 原地修改，建议先不加 -i 预览！）
 sed -i 's/old-api.test/new-api.prod/g' config.yaml
 
-# 模拟真实 HTTP 请求看全过程耗时与 TLS 握手（排障神器！）
+# 模拟真实 HTTP 请求看全过程耗时与 TLS 握手（排障神器！ttfb = 首字节响应时间，即发请求到收到第 1 个响应字节等多久）
 curl -i -v https://api.example.com/health
 curl -o /dev/null -s -w "dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s code=%{http_code}\n" https://api.example.com/health
 
@@ -240,7 +241,7 @@ curl -o /dev/null -s -w "dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time
 scp app.tar.gz user@10.0.1.20:/opt/app/
 rsync -avz --progress ./dist/ user@10.0.1.20:/var/www/html/
 
-# 管理常驻守护进程与查服务启动崩溃原因（modern Linux 标配 systemd）
+# 管理常驻守护进程 daemon（后台长期跑、不霸占当前命令行的服务）与查启动崩溃原因（现代 Linux 服务总管家 systemd）
 systemctl status nginx
 systemctl restart nginx          # 以及 enable（开机自启）、reload（平滑重载配置）
 journalctl -u nginx -n 100 --no-pager   # 看 systemd 接管服务的完整启动报错！

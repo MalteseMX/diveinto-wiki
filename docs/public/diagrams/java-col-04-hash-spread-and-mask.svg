@@ -117,19 +117,16 @@
 </g>
 <rect x="840" y="158" width="232" height="276" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3"/>
 <text x="852" y="175" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#78350f">为何 perturbation 很关键？</text>
-<text x="852" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">假设 Key A 与 Key B 高 16 位完全不同，但低 4</text>
-<text x="852" y="211.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">位都是 1010：</text>
-<text x="852" y="228" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e"></text>
-<text x="852" y="244.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✗ 不做扰动：</text>
-<text x="852" y="261" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  两者都落入桶 [10]，必撞！</text>
-<text x="852" y="277.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e"></text>
-<text x="852" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">✓ 做了 h ^ (h &gt;&gt;&gt; 16)：</text>
-<text x="852" y="310.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  高 16 位特征参与运算，</text>
-<text x="852" y="327" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  分别落入不同桶（如 9 vs 3），</text>
-<text x="852" y="343.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  哈希分布更均匀！</text>
-<text x="852" y="360" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e"></text>
-<text x="852" y="376.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">• 只花 1 条移位 + 1 条异或</text>
-<text x="852" y="393" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  指令，成本几乎为零。</text>
+<text x="852" y="195" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">假设 Key A 与 B 高 16 位不同，</text>
+<text x="852" y="211.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#92400e">但低 4 位都是 1010：</text>
+<text x="852" y="236" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✗ 不做扰动：</text>
+<text x="852" y="252.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  两者都落入桶 [10]，必撞！</text>
+<text x="852" y="280" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">✓ 做了 h ^ (h &gt;&gt;&gt; 16)：</text>
+<text x="852" y="296.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  高 16 位特征参与运算，</text>
+<text x="852" y="313" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  分别落入不同桶（如 9 vs 3），</text>
+<text x="852" y="329.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  哈希分布更均匀！</text>
+<text x="852" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">• 只花 1 条移位 + 1 条异或</text>
+<text x="852" y="378.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#92400e">  指令，成本几乎为零。</text>
   <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
   <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">为什么非要做 h ^ (h &gt;&gt;&gt; 16)？因为当 table 较小时（如 n=16），只有低 4 位参与寻址，高 16 位差异如果不混下来就会白白碰撞！</text>
 </svg>

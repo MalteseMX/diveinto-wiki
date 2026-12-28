@@ -124,7 +124,7 @@ description: 从多语言 200 个微服务的 SDK 地狱出发，一步步“重
 
 Istio 把安全理念升级成 **Zero Trust（零信任：永远不相信内网，每一次调用都要双向验明正身）**：
 - 普通 HTTPS（单向 TLS）只是客户端验证“服务端是不是真银行”。
-- **双向 `mTLS`（Mutual TLS）**：不仅客户端（A 的 Envoy）要查服务端（B 的 Envoy）的证书，**服务端也要查客户端的证书**，确认“你确实是 `prod` 命名空间下的 `order-svc` 而不是被攻破的 `comment-svc`！”
+- **双向 `mTLS`（Mutual TLS）**：不仅客户端（A 的 Envoy）要查服务端（B 的 Envoy）的证书，**服务端也要查客户端的证书**，确认“你确实是 `prod` 命名空间下的 `order-svc` 而不是被攻破的 `comment-svc`！”底层由每个 Envoy 本地生成私钥，带着 K8s 身份令牌向 `istiod` 发起 **`CSR`（Certificate Signing Request，证书签名请求）** 换取短期证书并通过 `SDS` 自动热轮换，**全程私钥不出 Pod、业务代码一行不改**。
 - **迁移丝滑**：刚上线不敢一刀切？用 `PeerAuthentication` 设为 **`PERMISSIVE`（宽容模式）**——同时接受明文和 mTLS，等全网格都注入 Sidecar 后再切到 **`STRICT`（严格模式）**，瞬间全集群内网加密合规！
 - **配合 `AuthorizationPolicy`**：直接在 L7 写死“只允许 `spiffe://.../sa/order-svc` 对 `payment-svc` 发起 `POST /v1/pay`”，哪怕 `comment-svc` 拿到了内网 IP 也只会被 Envoy 无情甩回 **`403 RBAC: access denied`**！
 
@@ -185,7 +185,7 @@ spec:
       timeout: 2s
       retries:
         attempts: 2
-        perTryTimeout: 800ms
+        perTryTimeout: 800ms  # 单次重试尝试的独立超时（避免某一次慢重试直接吃光 2s 总预算）
         retryOn: connect-failure,refused-stream  # 严禁对非幂等写接口盲配 5xx 重试！
 ---
 apiVersion: networking.istio.io/v1beta1

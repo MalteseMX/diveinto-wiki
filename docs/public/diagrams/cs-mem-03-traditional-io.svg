@@ -100,8 +100,8 @@
   <!-- Copy 1: DMA Disk -> PageCache -->
   <path d="M 213 456 L 213 361 L 218 361" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
   <g>
-  <rect x="134" y="406" width="140" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-  <text x="204" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#065f46">拷贝1: DMA (不耗CPU)</text>
+  <rect x="118" y="406" width="174" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="205" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#065f46">拷贝1: DMA硬件搬运 (0 CPU)</text>
 </g>
 
   <!-- Copy 2: CPU PageCache -> User Buf (RED X!) -->
@@ -121,18 +121,18 @@
   <!-- Copy 4: DMA Socket Buf -> NIC -->
   <path d="M 888 361 L 902 361 L 902 454" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-em)"/>
   <g>
-  <rect x="826" y="406" width="140" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-  <text x="896" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#065f46">拷贝4: DMA (不耗CPU)</text>
+  <rect x="812" y="406" width="174" height="20" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="899" y="416" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="700" fill="#065f46">拷贝4: DMA硬件搬运 (0 CPU)</text>
 </g>
 
   <!-- 4 Context Switch markers -->
   <g>
-  <rect x="220" y="164" width="120" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
-  <text x="280" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#0c4a6e">① read() 切1+切2</text>
+  <rect x="186" y="164" width="188" height="20" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="280" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#0c4a6e">① read() 用户⇄内核 (2次切换)</text>
 </g>
   <g>
-  <rect x="778" y="164" width="124" height="20" rx="10" fill="#ede9fe" stroke="#4f46e5" stroke-width="1"/>
-  <text x="840" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="700" fill="#312e81">③ write() 切3+切4</text>
+  <rect x="746" y="164" width="192" height="20" rx="10" fill="#ede9fe" stroke="#4f46e5" stroke-width="1"/>
+  <text x="842" y="174" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.5" font-weight="700" fill="#312e81">③ write() 用户⇄内核 (2次切换)</text>
 </g>
 
   <!-- Bottom note -->
@@ -140,5 +140,5 @@
   <text x="560" y="562" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#881337">痛点直觉：只是把磁盘里的 1GB 视频/消息原样发上网卡，CPU 却像傻瓜搬运工一样亲手倒腾了 2GB 数据 + 跨了 4 次用户/内核高墙！</text>
 
   <line x1="32" y1="592" x2="1088" y2="592" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="560" y="612" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：「零拷贝（Zero-Copy）」不是 0 次硬件拷贝，而是指「0 次 CPU 参与的冗余内存拷贝」——DMA 硬件搬运依然存在。</text>
+  <text x="560" y="612" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">注意：DMA 是直接内存访问控制器（硬盘/网卡自己搬数据，不用 CPU 当苦力）；「零拷贝」指 0 次 CPU 冗余内存拷贝。</text>
 </svg>

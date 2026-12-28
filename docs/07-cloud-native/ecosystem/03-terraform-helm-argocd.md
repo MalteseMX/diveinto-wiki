@@ -181,7 +181,7 @@ helm upgrade --install order-svc ./charts/web-service \
 
 1. **绝不要把明文密码塞进 `values.yaml`！** 正确姿势是使用 **External Secrets Operator（ESO）** 或 **SealedSecrets**，在 Git 里只放加密密文或 Vault/KMS 路径引用，由集群控制器动态生成 K8s Secret。
 2. **`--set` 的类型转换暗坑**：如果你在命令行传 `--set image.tag=123456`（或者 Git 短 SHA `1234e5` 刚好长得像科学计数法！），Helm 会傻乎乎地把它解析成浮点数 `1.234e+06` 导致镜像拉取失败！请用 `--set-string` 或老老实实写进 YAML 加双引号！
-3. **升级不自动更新 CRD**：Helm 出于安全防误删考虑，**`helm upgrade` 默认不会升级 `crds/` 目录里的 CRD**，并且 `helm uninstall` 默认也不会删 CRD——装大型基础设施（如 Prometheus Operator、Istio）时务必看清官方升级指引。
+3. **升级不自动更新 CRD**：Helm 出于安全防误删考虑，**`helm upgrade` 默认不会升级 `crds/` 目录里的 CRD**（CustomResourceDefinition，K8s 的“自定义资源定义”——用来向集群注册原本不内置的新资源类型，如 `PrometheusRule`、`VirtualService`），并且 `helm uninstall` 默认也不会删 CRD——装大型基础设施（如 Prometheus Operator、Istio）时务必看清官方升级指引。
 4. **`Helm` vs `Kustomize` 到底选哪个？**
    - **`Helm`**（模板引擎派）：强在**打包分发、复用第三方中间件、版本历史、复杂条件循环逻辑**（装 Postgres/Redis/APISIX/Prometheus 几乎 100% 用 Helm）。
    - **`Kustomize`**（补丁覆盖派，已内置于 `kubectl apply -k`）：不用写令人眼花的 <code v-pre>{{ ... }}</code> Go 模板语法，全是纯合法 YAML，通过 `base/` + `overlays/prod/patch.yaml` 做轻量微调。**大厂最成熟的做法往往是两者联手**：底层引用标准 Helm Chart，再用少量 Kustomize Overlay（或 ArgoCD 原生支持）做环境级微调。
@@ -200,7 +200,7 @@ helm upgrade --install order-svc ./charts/web-service \
 
 ### 3.2 `GitOps` 四大铁律与 `ArgoCD` 的“拉模式（Pull）”革命
 
-2017 年提出、如今由 CNCF **OpenGitOps** 标准固化的四条铁律极其简单：
+2017 年提出、如今由 **`CNCF`**（Cloud Native Computing Foundation，云原生计算基金会）**OpenGitOps** 标准固化的四条铁律极其简单：
 1. **声明式（Declarative）**：整个系统都用声明式 YAML/Helm 描述。
 2. **版本化且不可变（Versioned & Immutable）**：**Git 是唯一事实源（Single Source of Truth）**，每次变更都有 commit 记录、Author、PR 审批和秒级 `git revert` 回滚。
 3. **自动拉取（Pulled Automatically）**：**不再由外部 CI 往集群推！** 而是在 K8s 集群**内部**常驻一个控制器 **`ArgoCD`**，由它主动向外“拉”取 Git 仓库里的最新状态。

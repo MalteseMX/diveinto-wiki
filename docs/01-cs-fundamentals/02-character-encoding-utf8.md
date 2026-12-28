@@ -189,7 +189,7 @@ UTF-8（由 Unix 与 Go 语言之父 Ken Thompson 和 Rob Pike 在一家餐馆�
 | **`浣犲ソ`**（一堆古怪汉字） | 原文 `"你好"` 是 **UTF-8** 字节（`E4 BD A0 E5 A5 BD`），被系统错当成 **GBK** 解码了 | 按 UTF-8 重新读取（常见于 Windows 终端 / CSV） |
 | **`��`**（黑底白色问号菱形 `U+FFFD`） | 原文 `"你好"` 是 **GBK** 字节（`C4 E3 BA C3`），被强行按 **UTF-8** 解码，因不符合前缀规则被替换成 `U+FFFD` | **注意**：若已落库覆盖则信息已永久丢失，必须修复上游写入编码！ |
 | **`ä½\xa0å¥½`**（欧文符号） | 原文是 **UTF-8**，中间某层错当成 **ISO-8859-1（Latin-1）** 解码了 | 常见于老版本 Tomcat GET 参数、老 Java `.properties` 文件 |
-| **Excel 打开 UTF-8 CSV 中文全乱码** | Excel 在 Windows 上双击打开无 BOM 的 CSV 时，默认用本地 ANSI（GBK）去猜！ | 导出 CSV 时在文件最开头加上 3 字节 UTF-8 BOM（`EF BB BF`） |
+| **Excel 打开 UTF-8 CSV 中文全乱码** | Excel 在 Windows 上双击打开无 BOM 的 CSV 时，默认用本地 **ANSI**（即 Windows 系统默认地区编码，简体中文版 Windows 下就是 GBK）去猜！ | 导出 CSV 时在文件最开头加上 3 字节 UTF-8 BOM（`EF BB BF`） |
 
 <DiagramSlot
   id="cs-enc-04-mojibake-detective"
@@ -254,7 +254,7 @@ UTF-8（由 Unix 与 Go 语言之父 Ken Thompson 和 Rob Pike 在一家餐馆�
 | --- | --- | --- | --- |
 | **Go** | `len("你好😀")` → **`10`** | **UTF-8 字节数**（`3 + 3 + 4 = 10` 个 `byte`/`uint8`） | `utf8.RuneCountInString(s)` → **`3`**（`rune` 是 `int32` 码点！） |
 | **Java / JS / TS** | `"你好😀".length()` → **`4`** | **UTF-16 代码单元数**（`1 + 1 + 2 = 4`） | Java `s.codePointCount(0, s.length())` / JS `[...s].length` → **`3`** |
-| **Python 3** | `len("你好😀")` → **`3`** | **Unicode 码点数**（PEP 393 自动按 1/2/4B 内部存储） | `len(s.encode("utf-8"))` 才是字节数 `10` |
+| **Python 3** | `len("你好😀")` → **`3`** | **Unicode 码点数**（内部自动按字符范围选 1/2/4B 存储，即 PEP 393 优化） | `len(s.encode("utf-8"))` 才是字节数 `10` |
 
 *补充提醒*：在 Go 里按字节切字符串 `s[:4]` 会直接把 `"好"` 劈成半截无效字节变成乱码！遍历或按字符切片必须用 `for _, r := range s` 或先转 `[]rune(s)`（详见 [Go 零基础与 string/byte/rune](/02-backend/go/04-slice-map-interface)）。
 

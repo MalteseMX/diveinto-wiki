@@ -58,7 +58,7 @@ JVM 果断换了思路——从一组 **“绝对不可能死”的根对象（G
 - **强引用**（普通 `Object o = new Object()`）：宁可 OOM 死掉也不回收。
 - **软引用（`SoftReference`）**：内存还够就不动，快要 OOM 前才清理（适合做老式内存图片缓存，现代更推荐 Caffeine）。
 - **弱引用（`WeakReference`）**：**不管内存够不够，只要发生 GC 必回收**（典型应用：`ThreadLocalMap` 的 Entry Key——注意这正是 `ThreadLocal` 若不 `remove()` 会泄漏 Value 的根因！）。
-- **虚引用（`PhantomReference`）**：`get()` 永远返回 `null`，唯一作用是对象被回收时往 `ReferenceQueue` 发个通知（例如 Netty/NIO `Cleaner` 释放堆外 `DirectByteBuffer`）。
+- **虚引用（`PhantomReference`）**：`get()` 永远返回 `null`，唯一作用是对象被回收时往 `ReferenceQueue` 发个通知（例如 Netty/NIO **`Cleaner`**，即 JDK 9+ 基于虚引用在堆外对象被回收时自动触发释放原生内存的清理器机制）。
 
 ## 2. 第二步：怎么收垃圾才既快又不碎？分代假说与跨代困局
 
@@ -100,7 +100,7 @@ JVM 果断换了思路——从一组 **“绝对不可能死”的根对象（G
 
 工程师的解决方案叫 **记忆集（Remembered Set, RSet）**，它的经典落地实现是 **卡表（Card Table）**：
 - 把整个老年代切成一小格一小格的 **`512 字节` 卡片（Card）**（对应你待会会在 G1 日志里亲眼看到的 `CardTable entry size: 512`！）；
-- 用一个字节数组 `byte[] cardTable` 当索引账本：**只要老年代某张 512B 卡片里的对象被修改，指向了一个年轻代对象，JVM 就通过一段叫「写屏障（Write Barrier，类似引用赋值前后的 AOP 切面）」的小指令，顺手把这张卡标成 `DIRTY`（脏卡 = `0`）！**
+- 用一个字节数组 `byte[] cardTable` 当索引账本：**只要老年代某张 512B 卡片里的对象被修改，指向了一个年轻代对象，JVM 就通过一段叫「写屏障（Write Barrier，类似引用赋值前后的 AOP 切面）」的小指令，顺手把这张卡标成 `DIRTY`（HotSpot 底层实际用 **`0x00`** 表示脏卡、用 **`0xff`** 表示干净以省一条判等指令；下方示意图里的 `CLEAN (0xff)` / `DIRTY (0x00)` 即按此真实编码）！**
 - 下次 Minor GC 时，**再也不用扫描整个老年代，只需要顺着卡表里极少数标脏的 512B 卡片去扫就行了！**
 
 <DiagramSlot
@@ -155,7 +155,7 @@ GC 线程已经不回头扫**黑**的 `A` 了，扫**灰**的 `B` 又发现它�
 
 </DiagramSlot>
 
-*(记住这组黄金搭档：想破坏“漏标”，只要破坏两条充要条件中的**任意一条**就够了！CMS 选了“管新增（增量更新）”，G1 选了“管删除（SATB）”。)*
+*(记住这组黄金搭档：上面两条其实共同构成了漏标的充分必要条件——**各自都是必要条件，必须同时满足才会误删**！所以想破坏“漏标”，只要打破两条里的**任意一条**就够了：CMS 选了“管新增（增量更新）”，G1 选了“管删除（SATB）”。)*
 
 ## 4. 现代主力收集器演进：G1GC 与 JDK 25 分代 ZGC
 
@@ -348,7 +348,7 @@ java "-Dstdout.encoding=UTF-8" -Xms256m -Xmx256m -XX:+UseZGC -Xlog:gc,gc+heap,gc
 - **所有 `Pause` 都是亚毫秒级！** 看 `GC(3)`：整整回收了 **`148MB`（`172M → 36M`）** 并并发整理搬迁了 `19MB` 存活对象，但三次真正 STW 暂停加起来只有：
   `0.019ms + 0.017ms + 0.019ms = 0.055ms`（**55 微秒**！）；
   `GC(4)` 三次 STW 更是只有 **`0.046ms`（46 微秒）**！
-- **别误读最后那个 `0.015s`**：那是整轮**并发周期墙钟总时间**（期间业务线程一直在正常跑，看 `Allocated: 8M -> 12M` 就在并发期间继续分配！），**真正卡住用户的只有那 3 行带 `Pause` 的几十微秒！**
+- **别误读最后那个 `0.015s`**：那是整轮**并发周期墙钟总时间**（期间业务线程一直在正常跑，看上面统计表里的 `Used: 172M (67%) -> 180M (70%)` 就在并发 Mark 期间还在继续分配上涨！），**真正卡住用户的只有那 3 行带 `Pause` 的几十微秒！**
 
 <DiagramSlot
   id="java-gc-07-gen-zgc-timeline"
@@ -379,7 +379,7 @@ java "-Dstdout.encoding=UTF-8" -Xms256m -Xmx256m -XX:+UseZGC -Xlog:gc,gc+heap,gc
 2. **线上看到大量 `Humongous Allocation` 触发并发标记**：如本文实验抓到的 `512KB + 16B`，先查代码是不是在循环里 `new` 大缓冲数组或一次查出几十 MB 报表列表；确认合理则适当调大 `-XX:G1HeapRegionSize`（如从 `1M`/`2M` 调到 `4M`/`8M`），让对象回归正常年轻代回收。
 3. **看到 `Allocation Stall`（ZGC）或 `Evacuation Failure`（G1）**：说明**业务分配内存的速度跑赢了 GC 回收的速度**！解药依次是：排查是不是代码里有暴发式临时对象浪费 → **给足空闲堆空间余量（ZGC 强烈建议堆利用率别常年贴着 85%+，留足呼吸空间）** → 调大并发 GC 线程数（`-XX:ConcGCThreads`）。
 4. **永远不要手动在业务里调 `System.gc()`**（常见坑：RMI/DirectBuffer 兜底）；必要时加 `-XX:+ExplicitGCInvokesConcurrent` 让它至少走并发而不是硬触发 Full GC。
-5. **警惕老年代缓慢爬升（内存泄漏）**：任何 GC 调优都救不了真泄漏（例如静态 `HashMap` / 未 `remove` 的 `ThreadLocal` / 可变 Key 进 Map）。真正解法是抓 `jmap` / `jcmd GC.heap_dump` 用 MAT 排查——这正是本系列第 7 篇 [JVM 生产排障实战](/02-backend/java/13-jvm-troubleshooting) 的主场！
+5. **警惕老年代缓慢爬升（内存泄漏）**：任何 GC 调优都救不了真泄漏（例如静态 `HashMap` / 未 `remove` 的 `ThreadLocal` / 可变 Key 进 Map）。真正解法是抓 `jmap` / `jcmd GC.heap_dump` 用 MAT 排查——这正是本系列第 13 篇 [JVM 生产排障实战](/02-backend/java/13-jvm-troubleshooting) 的主场！
 
 ## 7. 常见追问
 

@@ -42,7 +42,7 @@ description: 讲透为什么自建邮件服务器发验证码 99% 进垃圾箱�
 1. **公有云默认封禁出站 TCP 25 端口**：AWS、阿里云、腾讯云为了防肉鸡发垃圾邮件，新开虚拟机默认直接把 25 端口堵死，申诉极难。
 2. **IP 声誉（IP Reputation）是历史信用分**：你新租一台云服务器的公网 IP，上一个租客可能刚拿它发过菠菜垃圾信，一出生就被列入全球黑名单（RBL/Spamhaus）！
 3. **反向 DNS（`rDNS / PTR`）配置繁琐**：收件方会反查“你这个 IP 反向解析回来的域名是不是你自己宣称的邮件主机名”。
-4. **维护退信与投诉反馈环（Feedback Loop）极重**：Gmail/Yahoo 不会自动给你写 API 报错，要靠解析各种五花八门的退信 DSN 与 ARF 投诉报告来剔除死地址。
+4. **维护退信与投诉反馈环（Feedback Loop）极重**：Gmail/Yahoo 不会自动给你写 API 报错，要靠解析各种五花八门的退信 **`DSN`**（Delivery Status Notification，邮件投递失败退信状态回执）与 **`ARF`**（Abuse Reporting Format，用户点“举报垃圾邮件”的标准化投诉报告格式）来剔除死地址。
 5. **协议本身又慢又脆**：传统 SMTP 一次发信要走好几轮明文/TLS 文本交互（`EHLO → MAIL FROM → RCPT TO → DATA`），遇上网络抖动极易超时；而**现代云邮件 HTTP API（如 Resend / SES v2 API）** 一次标准 REST POST 搞定、天然支持批量/模板/幂等键、自带高可用连接池和 Webhook 回调（送达、弹回、投诉、打开）。
 
 #### 2）防进垃圾箱“三件套”深度图解：`SPF` + `DKIM` + `DMARC`
@@ -78,7 +78,8 @@ mail.example.com.     IN  TXT  "v=spf1 include:amazonses.com -all"
 s1._domainkey.mail.example.com.  IN  TXT  "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A..."
 
 # 3. DMARC：总指挥官——定义失败处置策略与日报回传邮箱
-#    上线节奏：前 2~4 周 p=none 观察报告 → 确认无遗漏业务发信源 → p=quarantine → 最终 p=reject！
+#    adkim=r; aspf=r 表示 DKIM/SPF 域名“宽松对齐”(Relaxed，允许子域 mail.example.com 与主域 example.com 对齐；设为 s 则严格匹配)
+#    pct=100 表示对 100% 邮件生效（上线灰度期可先设 pct=20）；上线节奏：p=none 观察两周 → p=quarantine → p=reject！
 _dmarc.example.com.   IN  TXT  "v=DMARC1; p=reject; sp=reject; pct=100; adkim=r; aspf=r; rua=mailto:dmarc-reports@example.com"
 ```
 
@@ -130,7 +131,7 @@ _dmarc.example.com.   IN  TXT  "v=DMARC1; p=reject; sp=reject; pct=100; adkim=r;
   - 左上【基准测试 Smoke / Baseline · 2~5 分钟】：一条低矮平缓的水平线（如 10~50 RPS）。目标：建立“健康基准线（如当前版本 P99 = 38ms）”，每次发版后对比防性能悄然退化。
   - 右上【负载测试 Load Test · 30~60 分钟】：平稳爬坡到**预期日常峰值流量**后维持平台期，再平滑回落。目标：验证日常大促/早晚高峰 SLA（P99 < 200ms、错误率 < 0.1%）。
   - 左下【压力/极限测试 Stress / Spike Test · 阶梯爬坡】：像楼梯一样不断加压冲破正常峰值直到系统崩溃（另叠一条陡峭尖峰虚线表示“突发 Spike 瞬时洪峰”）。目标：**摸清真实最大容量拐点**、观察过载时会优雅限流还是直接 OOM 连环雪崩、流量回落后能不能自动恢复！
-  - 右下【浸泡测试 Soak / Endurance Test · 8~24 小时】：中等偏高负载（如峰值的 70%~80%）拉一条超级长的水平线。内嵌一条**红色斜向右上爬升的副曲线（堆内存 / 连接数）**。目标：**抓出短时 5 分钟压测永远抓不到的慢性毒药——内存泄漏、数据库连接/FD 句柄泄漏、GC 越来越慢！**
+  - 右下【浸泡测试 Soak / Endurance Test · 8~24 小时】：中等偏高负载（如峰值的 70%~80%）拉一条超级长的水平线。内嵌一条**红色斜向右上爬升的副曲线（堆内存 / 连接数）**。目标：**抓出短时 5 分钟压测永远抓不到的慢性毒药——内存泄漏、数据库连接 / `FD`（File Descriptor，操作系统文件描述符，每个打开的文件和网络 Socket 都占 1 个，漏光报 `Too many open files`）句柄泄漏、GC 越来越慢！**
 - **关键流向与高亮**：用醒目的红色放大镜圈出 Soak 右下角的缓慢斜坡：“第 10 分钟一切完美，第 6 小时 OOMKilled 崩盘！”
 
 </DiagramSlot>
@@ -299,7 +300,7 @@ spec:
 - **防坑铁律**：正式计分前跑 **1~3 分钟暖机（Warm-up）**；用接近线上分布的**二八热点数据集（如 20% 热数据接 80% 请求）**，绝不能只压单一假 ID。
 
 ### 坑 4：第一次跑混沌演练忘了给试验加 `duration` 过期时间，下班后整个周末都在丢包
-- **现象**：手动执行了 `tc qdisc` 注入丢包命令，测试一半紧急被叫去开会忘了清理，周一早会上才发现预发环境周末莫名慢了两天。
+- **现象**：手动执行了 **`tc qdisc`**（Linux `Traffic Control` 网卡队列规则命令，常用来给网卡人为注入延迟与丢包）注入丢包命令，测试一半紧急被叫去开会忘了清理，周一早会上才发现预发环境周末莫名慢了两天。
 - **防坑铁律**：严禁裸手敲不可自愈的 Linux `tc` 命令做混沌！一律走声明式工具（Chaos Mesh 等），**必须显式填写短 `duration` + `Abort` 自动中止策略 + 事前通知值班同事 + 实时紧盯大盘**。
 
 ## 4. 选型权衡（Trade-off）与生产实战视角

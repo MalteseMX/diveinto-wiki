@@ -26,7 +26,7 @@ description: 从 Go 泛型（any/comparable/~T）入门出发，全景拆解 syn
 
 ## 1. Go 泛型入门（Go 1.18+）：恰到好处的抽象，切忌滥用
 
-在 Go 1.18 之前，如果你想写一个通用工具函数 `Sum` 或 `Contains`，要么给 `int`、`int64`、`float64` 各复制粘贴一遍，要么退回 `any`（`interface{}`）配类型断言损失性能与类型安全。
+在 Go 1.18 之前，如果你想写一个通用工具函数 `Sum` 或 `Contains`，要么给 `int`、`int64`、`float64` 各复制粘贴一遍，要么退回 `any`（`interface{}`）配**类型断言**（运行期强行拆箱检查接口里装的是不是某个具体类型）损失性能与类型安全。
 
 Go 泛型只用三个核心概念就干净利落解决了 90% 的重复代码：
 1. **`[T any]`**：`any` 就是 `interface{}` 的别名，表示任意类型（适合做切片反转、通用 `MapSlice[T, R any]` 等不关心具体操作的容器工具）。
@@ -99,9 +99,9 @@ Go 泛型只用三个核心概念就干净利落解决了 90% 的重复代码：
 | :--- | :--- | :--- |
 | **`sync.WaitGroup`** | 等待一组 goroutine 全部完工。**Go 1.25+ 重磅新语法 `wg.Go(func() { ... })`** 自动完成 `Add(1)` + `defer Done()`！ | 经典写法切记 `wg.Add(1)` 必须在 **`go func()` 外面**调用！且严禁复制 `WaitGroup` |
 | **`sync.Once` / `OnceValue`** | 保证初始化逻辑在并发下**绝对只执行一次**（Go 1.21+ `sync.OnceValue` 直接返回带缓存的结果，省掉全局变量！） | 单例配置、全局连接池懒加载；注意：如果初始化函数 `panic` 了，`Once` 依然认为“已执行过”！ |
-| **`sync.Pool`** | 临时对象复用池（如 `bytes.Buffer`、编解码器），给每个 **P** 挂载私有无锁本地池减轻 GC 压力 | **① 放回前必须 `Reset()`，否则串用户隐私数据！② 池内对象随时可能被 GC 无声清走，绝不能当持久缓存或连接池！** |
+| **`sync.Pool`** | 临时对象复用池（如 `bytes.Buffer`、编解码器），给每个 **P**（Go 调度器分配的逻辑处理器，详见 06 篇）挂载私有无锁本地池减轻 GC 压力 | **① 放回前必须 `Reset()`，否则串用户隐私数据！② 池内对象随时可能被 GC 无声清走，绝不能当持久缓存或连接池！** |
 | **`sync.Map`** | 内部维护“只读无锁快照 `read` + 互斥写兜底 `dirty`”双表并发安全映射 | **只适合“读极多写极少”或“多协程各写不相交 Key”**！高频随机写入场景反而比 `RWMutex + map` 慢且费内存！ |
-| **`atomic.Int64`** | 直接映射到 CPU 硬件原子指令（如 `LOCK XADD`）的无锁并发原语（Go 1.19+ 强类型封装） | 纯计数器、布尔开关（`atomic.Bool`）、配置指针热替换（`atomic.Pointer[T]`），比 Mutex 快数倍且防误拷贝！ |
+| **`atomic.Int64`** | 直接映射到 CPU 硬件原子指令（如 x86 下的 **`LOCK XADD`**，一条不可被其他核心插队打断的“原子加法”机器指令）的无锁并发原语（Go 1.19+ 强类型封装） | 纯计数器、布尔开关（`atomic.Bool`）、配置指针热替换（`atomic.Pointer[T]`），比 Mutex 快数倍且防误拷贝！ |
 
 <DiagramSlot
   id="go-sync-03-pool-p-local-reuse"
@@ -137,7 +137,7 @@ mux.HandleFunc("GET /users/{id}", func(w http.ResponseWriter, r *http.Request) {
 
 ### 3.2 工业级最普及框架：Gin 洋葱模型中间件与 `c.Copy()` 竞态铁律
 
-在大中厂业务 API 里，**Gin** 依然是装机量最大的框架之一（底层基于零堆分配 Radix 前缀树路由，且复用 `sync.Pool` 缓存 `*gin.Context`）。你只要吃透它的**洋葱模型中间件**，就能同时秒懂 Express/Koa/Echo 等所有现代 Web 框架（以下为 Gin 框架示意代码，需 `go get github.com/gin-gonic/gin`）：
+在大中厂业务 API 里，**Gin** 依然是装机量最大的框架之一（底层基于零堆分配 **Radix 前缀树路由**——把有共同前缀的 URL 路径压成一棵紧凑树形索引，匹配极快且几乎不额外分配内存——且复用 `sync.Pool` 缓存 `*gin.Context`）。你只要吃透它的**洋葱模型中间件**，就能同时秒懂 Express/Koa/Echo 等所有现代 Web 框架（以下为 Gin 框架示意代码，需 `go get github.com/gin-gonic/gin`）：
 
 ```go
 // Gin 框架示意代码（需安装 github.com/gin-gonic/gin）

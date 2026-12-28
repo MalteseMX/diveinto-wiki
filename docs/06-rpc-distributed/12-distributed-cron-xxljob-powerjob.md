@@ -147,6 +147,8 @@ SELECT * FROM QRTZ_LOCKS WHERE SCHED_NAME = 'MyScheduler' AND LOCK_NAME = 'TRIGG
 public void autoRenewVip() {
     int shardIndex = XxlJobHelper.getShardIndex();  // 例如 0, 1, 2, 3
     int shardTotal = XxlJobHelper.getShardTotal();  // 例如 4
+    // 将业务日期在循环外一次固化（或取调度中心传参），避免 23:55 启动跨过 00:00 零点导致同批任务分裂成两个日期键！
+    LocalDate bizDate = LocalDate.now();
     long lastId = 0;
 
     // 千万别用 LIMIT offset, 1000 深分页！改用主键游标分批拉取！
@@ -155,7 +157,7 @@ public void autoRenewVip() {
         if (batch.isEmpty()) break;
         for (Member m : batch) {
             // 业务端必须配幂等键（bizDate + memberId），防重试/漂移重复扣费！
-            renewService.chargeIdempotently(m, LocalDate.now());
+            renewService.chargeIdempotently(m, bizDate);
         }
         lastId = batch.get(batch.size() - 1).getId();
     }
@@ -193,8 +195,8 @@ XXL-JOB 虽香，但在架构实战视野里它有 **3 个诚实短板**：① �
 | 对比维度 | **`XXL-JOB`** | **`ElasticJob`**（ShardingSphere 生态） | **`PowerJob`** |
 | --- | --- | --- | --- |
 | **架构形态** | **中心化**（独立 Admin + MySQL 锁） | **去中心化**（无 Admin，靠 ZooKeeper 协调） | **无锁化分布式 Server** + 高可用集群 |
-| **协调依赖** | 只需 MySQL（极简好运维！） | 依赖 ZooKeeper（团队多一层运维负担） | 关系库 + 内部高效通信（如 Akka/HTTP） |
-| **动态分片 / 防倾斜** | 静态分片广播（靠业务自己避倾斜） | 支持 ZK 感知节点增减**弹性重分片** | **原生 `Map / MapReduce`！**（像大数据框架一样动态拆子任务分发给空闲机！） |
+| **协调依赖** | 只需 MySQL（极简好运维！） | 依赖 ZooKeeper（团队多一层运维负担） | 关系库 + 内部高效通信（如 `Akka`（基于 Actor 消息邮箱的高并发通信框架）/HTTP） |
+| **动态分片 / 防倾斜** | 静态分片广播（靠业务自己避倾斜） | 支持 ZK 感知节点增减**弹性重分片** | **原生 `Map / MapReduce`（先将大任务拆片并行计算、再汇总归并的大数据经典批处理模型）！**（动态拆子任务分发给空闲机！） |
 | **DAG 工作流编排** | 不支持（仅靠“子任务 ID”极简串联） | 不支持 | **原生可视化 DAG 工作流！** |
 | **多语言与社区生态** | **国内统治级！**（Go/Python/Node 社区执行器极全） | 以 Java 生态为主，近年热度略缓 | Java/Python/Go 支持，功能先进但存量体量小于 XXL-JOB |
 | **一句话选型** | **90% 国内微服务默认首选！**（稳、简、资料多） | 已重度使用 ZK 且抗拒单点中心 Admin 的老牌 Java 团队 | **重度批处理数据倾斜（MapReduce）+ 轻量 DAG 编排场景** |

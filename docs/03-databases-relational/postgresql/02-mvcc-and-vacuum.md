@@ -61,6 +61,8 @@ ROLLBACK;
 -- 注意：ROLLBACK 之后哪怕你什么也没还原，立刻再查，balance 瞬间变回 100，ctid 还是 (0,1)！
 ```
 
+*(小注：虽然上面的 `SELECT` 同时吐出了 `cmin` 和 `cmax` 两列，但在物理 Tuple 24 字节行头里，它们共享 **同一块 4 字节 `t_cid` 槽位**——因为单条普通命令只看插入或删除序号，PostgreSQL 只是按指令视角分别映射显示为 `cmin` / `cmax` 两个别名，并不是多占了一倍空间。)*
+
 ### 1.1 PG 原地追加 vs MySQL Undo Log：一张图看透得失
 
 <DiagramSlot

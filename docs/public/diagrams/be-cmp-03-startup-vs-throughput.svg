@@ -55,7 +55,7 @@
   <rect x="34" y="102" width="582" height="422" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
   <rect x="34.75" y="102.75" width="580.5" height="36" rx="11" fill="#f8fafc"/>
   <rect x="34.75" y="126" width="580.5" height="12.75" fill="#f8fafc"/>
-  <text x="325" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="12" font-weight="700" fill="#0f172a">运行时间 → 业务吞吐曲线（示意图）</text>
+  <text x="325" y="120" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f172a">运行时间 → 业务吞吐曲线（定性趋势·非等比例示意）</text>
   <line x1="35" y1="138.5" x2="615" y2="138.5" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="1"/>
 </g>
 
@@ -80,7 +80,7 @@
   <!-- Axes -->
   <line x1="86" y1="442" x2="86" y2="144" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-slate)"/>
   <line x1="86" y1="442" x2="590" y2="442" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-slate)"/>
-  <text x="56" y="290" text-anchor="middle" transform="rotate(-90 56 290)" class="sans" font-size="10.5" font-weight="700" fill="#334155">业务吞吐 QPS</text>
+  <text x="56" y="290" text-anchor="middle" transform="rotate(-90 56 290)" class="sans" font-size="10.2" font-weight="700" fill="#334155">吞吐趋势 (非等比例)</text>
 
   <!-- X ticks -->
   

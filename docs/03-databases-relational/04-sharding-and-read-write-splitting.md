@@ -46,9 +46,9 @@ description: 从“别急着分库分表”开始，系统拆解读写分离主�
 | **1. 核心读强制走主库** | 对余额、订单状态、刚修改的详情直接打 `/*+ MASTER */` 走主库 | 简单粗暴、100% 强一致 | 占用少量主库读连接 |
 | **2. 写后短窗口走主库** | 用户写操作时在 Redis 记 `user:write_flag:{uid}`（TTL=2s），2 秒内该用户的读全路由主库 | 兼顾体验与主库压力 | 适合“只改自己看自己”场景 |
 | **3. 缓存同步 + 前端乐观更新** | 写成功直接把最新结果返回前端局部更新 | 零额外 DB 压力 | 不能替代服务端强一致校验 |
-| **4. 半同步复制 / GTID 等待** | 主库 commit 前等至少 1 台从库收到 relay log；或从库执行 `WAIT_FOR_EXECUTED_GTID_SET` | 降低丢数据与滞后风险 | 写延迟略增（跨机房慎用） |
+| **4. 半同步复制 / GTID 等待** | 主库 commit 前等至少 1 台从库收到 relay log（从库中继日志，存放主库传来的 Binlog 副本）；或从库执行 `WAIT_FOR_EXECUTED_GTID_SET` | 降低丢数据与滞后风险 | 写延迟略增（跨机房慎用） |
 
-> **监控红线**：永远盯住 `Seconds_Behind_Master`（或基于心跳表真实时间戳差值计算的延迟），因为单看复制线程空闲时的 `Seconds_Behind_Master` 偶有失真。
+> **监控红线**：永远盯住 `Seconds_Behind_Master`（MySQL `SHOW REPLICA STATUS` / `SHOW SLAVE STATUS` 里衡量从库落后主库秒数的核心监控指标，详见 [MySQL 三大日志与主从复制](/03-databases-relational/mysql/07-logs-ha-and-sharding)，或基于心跳表真实时间戳差值计算的延迟），因为单看复制线程空闲时的 `Seconds_Behind_Master` 偶有失真。
 
 ## 2. 分库分表核心设计：ShardKey、路由与「基因法」
 
@@ -84,8 +84,11 @@ rules:
         props: { algorithm-expression: ds_${user_id % 2} }
       tbl_inline:
         type: INLINE
-        props: { algorithm-expression: t_order_${user_id % 4} }
+        # 注意！绝不能直接写 user_id % 4（因为 2 整除 4：偶数进 ds_0 后对 4 取模只剩 0/2，奇数进 ds_1 只剩 1/3，会有一半物理表永久空置！）
+        props: { algorithm-expression: t_order_${(user_id / 2) % 4} }
 ```
+
+> **新手高危陷阱提示**：分库和分表共用同一个 `user_id` 时，千万不能写成 `ds_${user_id % 2}` 配 `t_order_${user_id % 4}`——因为库数 `2` 整除表数 `4`，偶数 `user_id` 进 `ds_0` 后模 `4` 永远只有 `0` 和 `2`，导致 `ds_0.t_order_1/3` 与 `ds_1.t_order_0/2` **整整一半物理表永久闲置**！必须先整除库数再取模（`(user_id / 2) % 4`），或直接采用对总分片数统一哈希后再分配库表。
 
 ### 2.2 面试王牌：「基因法」解决双维度单分片直查！
 

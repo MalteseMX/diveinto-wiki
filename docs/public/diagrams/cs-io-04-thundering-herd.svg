@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" role="img" aria-labelledby="t desc">
-  <title id="t">惊群效应 vs SO_REUSEPORT：1 个新连接进来，别把 8 个工人全喊醒！</title>
+  <title id="t">惊群效应 vs SO_REUSEPORT：1 个新连接进来，别把 4 个工人全喊醒！</title>
   <desc id="desc">理解高并发多进程网关中“抢连接 + 锁竞争”的浪费，以及内核级哈希分发的优雅解法</desc>
   <defs>
     <style>
@@ -44,7 +44,7 @@
 
   <rect x="32" y="23" width="88" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
   <text x="76" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">调度优化</text>
-  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">惊群效应 vs SO_REUSEPORT：1 个新连接进来，别把 8 个工人全喊醒！</text>
+  <text x="134" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">惊群效应 vs SO_REUSEPORT：1 个新连接进来，别把 4 个工人全喊醒！</text>
   <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">理解高并发多进程网关中“抢连接 + 锁竞争”的浪费，以及内核级哈希分发的优雅解法</text>
   <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
 
@@ -161,7 +161,7 @@
 
   <rect x="596" y="452" width="472" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
 <text x="608" y="470" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">• 额外收益：多核各自独立的 Accept 队列，连队列锁竞争也彻底消失！</text>
-<text x="608" y="486.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">• 扩展：配合 eBPF（SO_ATTACH_REUSEPORT_EBPF）还可自定义负载均衡策略</text>
+<text x="608" y="486.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#047857">• 扩展：配合 eBPF（Linux 内核可编程钩子）自定义负载均衡策略</text>
 
   <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
   <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">Linux 3.9+ 的 SO_REUSEPORT 是 Nginx、Envoy、Go/Rust 高性能多核服务消除监听队列锁与惊群的标配选项。</text>

@@ -73,7 +73,8 @@
 
   <!-- 4 Breakwater Layers -->
   
-    <line x1="248" y1="300" x2="280" y2="300" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+    <line x1="248" y1="275" x2="280" y2="275" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <line x1="248" y1="330" x2="280" y2="330" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
     <g filter="url(#sh)">
   <rect x="280" y="152" width="186" height="296" rx="10" fill="#fff" stroke="#0284c7" stroke-width="1.4"/>
   <rect x="280.7" y="152.7" width="184.6" height="34" rx="9" fill="#e0f2fe"/>
@@ -83,16 +84,22 @@
   <text x="331" y="169" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">网关租户级限流</text>
   <line x1="281" y1="186.5" x2="465" y2="186.5" stroke="#0284c7" stroke-opacity="0.35" stroke-width="1"/>
 </g>
-    <text x="373" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">按 Tier 独立令牌桶</text>
-<text x="373" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">导出算 100 Token 代价</text>
-<text x="373" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">A 超限返 429，B/C 零感!</text>
+    <text x="373" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">按 Tier 独立令牌桶</text>
+<text x="373" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">导出算 100 Token 代价</text>
+<text x="373" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">A 超限返 429，B/C 零感!</text>
+<line x1="296" y1="330" x2="450" y2="330" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<text x="373" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#047857">B/C 正常流量无阻畅通</text>
     <g>
-  <rect x="340.5" y="382" width="65" height="20" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
-  <text x="373" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#0c4a6e">拦截坏邻居 ↓</text>
+  <rect x="335" y="366" width="76" height="20" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="373" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#be123c">拦截坏邻居 ↓</text>
 </g>
+<line x1="373" y1="386" x2="373" y2="404" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+<rect x="310" y="406" width="126" height="24" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+<text x="373" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#881337">429 挡掉 A 突发洪峰</text>
   
 
-    <line x1="466" y1="300" x2="484" y2="300" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-in)"/>
+    <line x1="466" y1="275" x2="484" y2="275" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <line x1="466" y1="330" x2="484" y2="330" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
     <g filter="url(#sh)">
   <rect x="484" y="152" width="186" height="296" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>
   <rect x="484.7" y="152.7" width="184.6" height="34" rx="9" fill="#e0e7ff"/>
@@ -102,16 +109,22 @@
   <text x="535" y="169" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#312e81">异步队列公平调度</text>
   <line x1="485" y1="186.5" x2="669" y2="186.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
 </g>
-    <text x="577" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">严禁一条 FIFO 堵死 B!</text>
-<text x="577" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">按租户分片轮询</text>
-<text x="577" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">Weighted Fair Queue</text>
+    <text x="577" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">严禁一条 FIFO 堵死 B!</text>
+<text x="577" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">按租户分片轮询</text>
+<text x="577" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">Weighted Fair Queue</text>
+<line x1="500" y1="330" x2="654" y2="330" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<text x="577" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#047857">B/C 优先按配额出队</text>
     <g>
-  <rect x="544.5" y="382" width="65" height="20" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1"/>
-  <text x="577" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#312e81">拦截坏邻居 ↓</text>
+  <rect x="539" y="366" width="76" height="20" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="577" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#be123c">拦截坏邻居 ↓</text>
 </g>
+<line x1="577" y1="386" x2="577" y2="404" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+<rect x="514" y="406" width="126" height="24" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+<text x="577" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#881337">A 大任务在专属队列排队</text>
   
 
-    <line x1="670" y1="300" x2="688" y2="300" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
+    <line x1="670" y1="275" x2="688" y2="275" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <line x1="670" y1="330" x2="688" y2="330" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
     <g filter="url(#sh)">
   <rect x="688" y="152" width="186" height="296" rx="10" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
   <rect x="688.7" y="152.7" width="184.6" height="34" rx="9" fill="#fef3c7"/>
@@ -121,16 +134,22 @@
   <text x="739" y="169" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">DB 耗时与连接护栏</text>
   <line x1="689" y1="186.5" x2="873" y2="186.5" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1"/>
 </g>
-    <text x="781" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">单租户 statement_timeout</text>
-<text x="781" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">限制并发连接配额</text>
-<text x="781" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">慢查当场熔断不拖死库!</text>
+    <text x="781" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">单租户 statement_timeout</text>
+<text x="781" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">限制并发连接配额</text>
+<text x="781" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">慢查当场熔断不拖死库!</text>
+<line x1="704" y1="330" x2="858" y2="330" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<text x="781" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#047857">B/C 独享安全连接水位</text>
     <g>
-  <rect x="748.5" y="382" width="65" height="20" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
-  <text x="781" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#78350f">拦截坏邻居 ↓</text>
+  <rect x="743" y="366" width="76" height="20" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1"/>
+  <text x="781" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#be123c">拦截坏邻居 ↓</text>
 </g>
+<line x1="781" y1="386" x2="781" y2="404" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+<rect x="718" y="406" width="126" height="24" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+<text x="781" y="418" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#881337">超时强杀 A 拖库慢查</text>
   
 
-    <line x1="874" y1="300" x2="892" y2="300" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+    <line x1="874" y1="275" x2="892" y2="275" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr-ro)"/>
+    <line x1="874" y1="330" x2="892" y2="330" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
     <g filter="url(#sh)">
   <rect x="892" y="152" width="186" height="296" rx="10" fill="#fff" stroke="#059669" stroke-width="1.4"/>
   <rect x="892.7" y="152.7" width="184.6" height="34" rx="9" fill="#d1fae5"/>
@@ -140,9 +159,11 @@
   <text x="943" y="169" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">物理升舱 Silo 独享库</text>
   <line x1="893" y1="186.5" x2="1077" y2="186.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
 </g>
-    <text x="985" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">巨无霸客户流量持续超标</text>
-<text x="985" y="270" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">无感迁出 Pool 共享表</text>
-<text x="985" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">独享独立 DB 集群!</text>
+    <text x="985" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">巨无霸客户流量持续超标</text>
+<text x="985" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">无感迁出 Pool 共享表</text>
+<text x="985" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#1e293b">独享独立 DB 集群!</text>
+<line x1="908" y1="330" x2="1062" y2="330" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-em)"/>
+<text x="985" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#047857">B/C 留在 Pool 丝滑稳定</text>
     <g>
   <rect x="951.5" y="382" width="67" height="20" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
   <text x="985" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#064e3b">终极物理隔离</text>

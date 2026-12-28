@@ -28,6 +28,17 @@ description: 面向已熟悉 Jetpack Compose 或 React 的全栈工程师：一�
 
 ## 1. 核心代码 1:1 对照：同一个“待办计数器”页面
 
+先记住这张核心原语 1:1 速查表（正文对照）：
+
+| 维度 | Jetpack Compose（Kotlin） | SwiftUI（Swift） |
+| :--- | :--- | :--- |
+| 布局容器（纵/横/叠） | `Column` / `Row` / `Box` | `VStack` / `HStack` / `ZStack` |
+| 局部视图状态 | `remember { mutableStateOf() }` | `@State` |
+| 页面共享/跨层状态 | `ViewModel` + `StateFlow` | `@Observable` / `ObservableObject` |
+| 修饰符链 | `Modifier.padding().background()` | `.padding().background()` |
+| 懒加载长列表 | `LazyColumn` | `List` / `LazyVStack` |
+| 生命周期异步副作用 | `LaunchedEffect` | `.task { }` |
+
 ### Jetpack Compose（Kotlin）
 ```kotlin
 @Composable
@@ -62,7 +73,7 @@ struct TodoCounterScreen: View {
     @State private var items = ["学习 Compose", "看懂 SwiftUI"]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) { // .leading：逻辑左对齐（阿拉伯语等 RTL 语言下自动切为右对齐）
             Text("已完成：\(count)")
                 .font(.title2)
             Button("添加任务") {
@@ -71,7 +82,7 @@ struct TodoCounterScreen: View {
             }
             .buttonStyle(.borderedProminent)
 
-            List(items, id: \.self) { item in
+            List(items, id: \.self) { item in // KeyPath id: \.self 表示用字符串元素自身值作为列表唯一 key
                 Text("• \(item)")
             }
         }
@@ -105,6 +116,7 @@ struct TodoCounterScreen: View {
 // 1. @Binding：把父视图的状态“双向引用”传给子控件（类似 Compose 传 value + onValueChange）
 struct VolumeSlider: View {
     @Binding var level: Double
+    // $level 美元符号写法表示从 @State/@Binding 取出双向绑定投影（Binding<Double>）而非只读数值
     var body: some View { Slider(value: $level, in: 0...100) }
 }
 

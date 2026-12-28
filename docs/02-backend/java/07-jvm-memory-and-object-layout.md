@@ -154,7 +154,7 @@ BootstrapMethods:
       #67 Hello, JVM 25 -> \u0001     // \u0001 是占位符，运行时由 JDK 动态生成最高效的拼接字节数组逻辑！
 ```
 
-> **顺手更新一个过期八股！** 很多老面试题还在说“Java 字符串 `+` 拼接底层就是 `new StringBuilder().append()`”。那是 **JDK 8 时代**的旧黄历了！从 **JDK 9 到 JDK 25**，普通运行期 `+` 拼接都走 `invokedynamic` 调用 `StringConcatFactory.makeConcatWithConstants`，底层可以直接预估总长度、一次性分配 `byte[]`（Compact Strings），性能比 `StringBuilder` 扩容更好——**唯一依然要手写 `StringBuilder` 的场景是在 `for` 循环体里反复 `str += ...`**（因为每次循环都会执行一次 `invokedynamic` 生成新字符串对象，变成 `O(n²)` 拷贝！）。
+> **顺手更新一个过期八股！** 很多老面试题还在说“Java 字符串 `+` 拼接底层就是 `new StringBuilder().append()`”。那是 **JDK 8 时代**的旧黄历了！从 **JDK 9 到 JDK 25**，普通运行期 `+` 拼接都走 `invokedynamic`（JVM 用来把字符串拼装逻辑推迟到首次运行时动态绑定最省内存工厂的引导指令）调用 `StringConcatFactory.makeConcatWithConstants`，底层可以直接预估总长度、一次性分配 `byte[]`（Compact Strings），性能比 `StringBuilder` 扩容更好——**唯一依然要手写 `StringBuilder` 的场景是在 `for` 循环体里反复 `str += ...`**（因为每次循环都会执行一次 `invokedynamic` 生成新字符串对象，变成 `O(n²)` 拷贝！）。
 
 ## 3. 类加载机制与双亲委派：一张 `.class` 图纸怎么变成活的类？
 
@@ -211,7 +211,7 @@ protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundE
                 c = findClass(name);
             }
         }
-        if (resolve) resolveClass(c);
+        if (resolve) resolveClass(c); // 若 resolve=true，则顺便执行前文第 2 阶段“连接（验证/准备/解析）”
         return c;
     }
 }
@@ -360,7 +360,7 @@ RUNTIME_ID = 3
 - 场景 A `ANSWER = 2026` 在编译期就内联进 `main` 的字节码常量池了，跟 `ConstOnly` 类压根没关系，所以**没触发 `<clinit>`**；而场景 E `RUNTIME_ID = "jvm".length()` 必须运行期才能算出，于是**立刻触发了 `ConstOnly` 初始化**！
 - 场景 B 创建 `Child[3]` 时，JVM 生成的是动态数组类 `[LClassInitOrderDemo$Child;`，没初始化 `Child`。
 - 场景 C 通过子类读父类静态字段，**只触发了父类 `Parent` 的初始化**，子类 `Child` 依然纹丝不动！
-- 场景 D 严格遵循 **`1→2（父静态） → 3→4（子静态） → 5→6→7（父实例+构造） → 8→9→10（子实例+构造）`**。
+- 场景 D 严格遵循 **`1→2（父静态） → 3→4（子静态） → 5→6→7（父实例+构造） → 8→9→10（子实例+构造）`**。（其中场景 D 是续接场景 C 的同一次 JVM 进程，刚才场景 C 已经触发并初始化过父类 `Parent`，所以本次输出直接从 `3` 开始，不再重跑 `1、2`！）
 
 ### 5.2 实跑输出 2：零第三方依赖，用 `jcmd` 实测 JDK 25 默认 12B vs 紧凑 8B 对象头！
 

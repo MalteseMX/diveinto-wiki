@@ -122,6 +122,7 @@ def fake_rate(monkeypatch: pytest.MonkeyPatch):
 
 @pytest.mark.parametrize("amount,expected", [(0, 0.0), (100, 720.0), (12.5, 90.0)])
 def test_convert_to_cny(fake_rate, amount: float, expected: float):
+    # 注：fake_rate 在函数体里虽没直接读写，但写在形参里就会告诉 pytest 先激活它的 monkeypatch 替身动作！
     assert convert_to_cny(amount, "USD/CNY") == expected
 ```
 
@@ -148,6 +149,9 @@ def test_convert_to_cny(fake_rate, amount: float, expected: float):
 - **关键流向与高亮**：右下角绿色解法框：“① 模型里给关系配 `lazy='raise'`（把隐式查询彻底禁用，早暴露！）；② 查询时显式用 **`.options(selectinload(User.orders))`** 或 **`.options(joinedload(User.orders))`** 提前一次性拉完！”
 
 </DiagramSlot>
+
+> **报错名解析：为什么异步隐式懒加载会偏偏报出 `MissingGreenlet`？**
+> SQLAlchemy 内部为了把“同步风格的 ORM 属性访问”和“异步 `await` 驱动”拼在一起，在底层用 `greenlet`（轻量微线程协程切换桥）搭了一座上下文桥梁。普通写法 `user.orders` 只是一个点号读取属性，没法在上面加 `await` 关键字去让出事件循环，于是走不到这座桥梁，就会直接甩出 `MissingGreenlet`！记住解法：永远禁用隐式懒加载，查询时显式预加载关联表。
 
 ### 3.2 头号性能杀手：N+1 查询惨案与两大预加载解法
 

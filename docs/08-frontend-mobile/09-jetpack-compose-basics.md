@@ -64,7 +64,7 @@ fun Greeting(name: String, $composer: Composer, $changed: Int) {
 }
 ```
 
-**Slot Table（槽表）直觉**：React 在内存里建两棵 JS 虚拟 DOM 对象树来 Diff；Compose 则更省内存，底层维护一块类似 **文本编辑器 Gap Buffer 的紧凑数组**（记录组件调用位置、参数快照和 `remember` 缓存值）。状态改变时顺着数组线性比对差异，GC 压力极小，更契合手机有限的内存与电量！
+**Slot Table（槽表）直觉**：React 在内存里建两棵 JS 虚拟 DOM 对象树来 Diff；Compose 则更省内存，底层维护一块类似 **文本编辑器 `Gap Buffer`（带可移动空隙的紧凑连续数组，方便在中间原地高效增删 UI 槽位）** 的连续数据结构（记录组件调用位置、参数快照和 `remember` 缓存值）。状态改变时顺着数组线性比对差异，GC 压力极小，更契合手机有限的内存与电量！
 
 ## 2. 现代核心原理：重组（Recomposition）三大铁律
 
@@ -164,7 +164,7 @@ Compose 放弃了复杂嵌套的传统 Relative/LinearLayout 组合，日常 90%
   - 右图：`.background(Color.Blue).padding(16.dp)`
     - 最外层先涂满一整块 **大号蓝色背景**。
     - 再往里面缩进 **16dp 蓝色内边距**（标注“相当于 CSS `padding`！”），文字居中在蓝色大块里，蓝框四周宽出 16dp！
-- **关键流向与高亮**：底部附加一条实战高频陷阱图标：“`.clickable {}` 也同理！写 `.padding(16.dp).clickable {}` 外圈空白**点不中**；把 `.clickable {}` 放在 `.padding(16.dp)` 前面才能扩大手指可点击热区（符合移动端 ≥ 48dp 无障碍标准）！”
+- **关键流向与高亮**：底部附加一条实战高频陷阱图标：“`.clickable {}` 也同理！写 `.padding(16.dp).clickable {}` 外圈空白**点不中**；把 `.clickable {}` 放在 `.padding(16.dp)` 前面才能扩大手指可点击热区（符合移动端 `>= 48dp` 无障碍标准——注：Android 里的 **`dp`** 是密度无关像素 Density-independent Pixels，保证在不同分辨率屏幕上物理点击大小一致，字体则用跟随系统字号缩放的 **`sp`**）！”
 
 </DiagramSlot>
 

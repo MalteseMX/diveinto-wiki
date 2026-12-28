@@ -49,11 +49,21 @@ package cache
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/sync/singleflight"
 )
+
+var unlockScript = redis.NewScript(`
+if redis.call("get", KEYS[1]) == ARGV[1] then
+	return redis.call("del", KEYS[1])
+end
+return 0
+`)
 
 type ProductService struct {
 	rdb *redis.Client
@@ -61,6 +71,9 @@ type ProductService struct {
 }
 
 func (s *ProductService) GetProduct(ctx context.Context, id string) (string, error) {
+	if id == "" {
+		return "", errors.New("empty product id")
+	}
 	key := "product:" + id
 
 	// 1. 快路径：直接读 Redis（99.9% 命中）
@@ -75,28 +88,33 @@ func (s *ProductService) GetProduct(ctx context.Context, id string) (string, err
 			return val, nil
 		}
 
-		// 4. 跨进程抢分布式短锁（防 10 个 Pod 同时打 DB）
+		// 4. 跨进程抢随机 token 分布式短锁（防 10 个 Pod 同时打 DB；未抢到锁绝不直接击穿回源！）
 		lockKey := "lock:" + key
-		ok, _ := s.rdb.SetNX(ctx, lockKey, "1", 3*time.Second).Result()
-		if !ok {
-			time.Sleep(30 * time.Millisecond) // 短暂退避后重读缓存
+		token := uuid.NewString()
+		for retry := 0; retry < 3; retry++ {
+			ok, lockErr := s.rdb.SetNX(ctx, lockKey, token, 3*time.Second).Result()
+			if lockErr == nil && ok {
+				defer unlockScript.Run(context.Background(), s.rdb, []string{lockKey}, token)
+				// Double Check：刚拿到锁再看一眼，可能上一位持有者刚刚写入完成
+				if val, err := s.rdb.Get(ctx, key).Result(); err == nil {
+					return val, nil
+				}
+				raw, dbErr := queryProductFromDB(ctx, id)
+				if dbErr != nil {
+					return "", dbErr
+				}
+				bytes, _ := json.Marshal(raw)
+				ttl := 10*time.Minute + time.Duration(id[len(id)-1]%120)*time.Second
+				s.rdb.Set(ctx, key, bytes, ttl)
+				return string(bytes), nil
+			}
+			// 未抢到锁：短暂退避后重读缓存，绝不直接击穿打 DB 或误删别人的锁
+			time.Sleep(30 * time.Millisecond)
 			if val, err := s.rdb.Get(ctx, key).Result(); err == nil {
 				return val, nil
 			}
-			// 极端情况锁超时仍未建好，走降级/限流读 DB
-		} else {
-			defer s.rdb.Del(ctx, lockKey)
 		}
-
-		// 5. 真正查 DB 并写回（加随机抖动 TTL 防集体雪崩）
-		raw, err := queryProductFromDB(ctx, id)
-		if err != nil {
-			return "", err
-		}
-		bytes, _ := json.Marshal(raw)
-		ttl := 10*time.Minute + time.Duration(id[len(id)-1]%120)*time.Second
-		s.rdb.Set(ctx, key, bytes, ttl)
-		return string(bytes), nil
+		return "", fmt.Errorf("cache rebuild busy for key %s, trigger degraded fallback", key)
 	})
 	if err != nil {
 		return "", err
@@ -146,9 +164,10 @@ public class MultiLevelProductCache {
         return fresh;
     }
 
-    // 写完 DB 后调用：先删 Redis，再广播通知所有 Pod 清本地 L1
+    // 写完 DB 后调用：先立刻失效本机 L1，再删 Redis 并广播通知所有其他 Pod 清本地 L1
     public void evictAll(String id) {
         String key = "product:" + id;
+        l1.invalidate(key);
         redis.delete(key);
         redis.convertAndSend(INVALIDATE_CHANNEL, key);
     }

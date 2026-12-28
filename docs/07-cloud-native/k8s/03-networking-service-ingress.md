@@ -68,7 +68,7 @@ K8s 自己非常克制——它只制定了三大铁律和一个标准插件接�
 `Flannel` 和 `Calico` 干活（转发/防火墙/Service）重度依赖 Linux 几十年前留下的老古董——**`iptables` / Netfilter 协议栈**！当集群膨胀到几千个 Service、上万个 Pod、频繁扩缩容时，数据包要穿过又长又臭的几十层协议栈和成千上万条线性 `iptables` 规则，CPU 和延迟双双爆表！
 
 **`Cilium`**（CNCF 毕业顶级项目，如今 GKE Dataplane V2、EKS 等云巨头的新宠）直接祭出 Linux 内核革命性技术 **`eBPF`（extended Berkeley Packet Filter）**：
-- `eBPF` 允许你把一小段经过内核严格安全验证的高速字节码，**直接热挂载到网卡驱动刚收包的最底层（XDP / TC 钩子）和 Socket 系统调用层（sockops）**！
+- `eBPF` 允许你把一小段经过内核严格安全验证的高速字节码，**直接热挂载到网卡驱动刚收包的最底层（`XDP` / `TC` 钩子：分别位于网卡驱动层与内核流量控制层，能在数据包进入协议栈前完成高速转发或丢弃）和 Socket 系统调用层（`sockops`：拦截并优化套接字连接事件）**！
 - **有多凶残？** 数据包刚碰到虚拟网卡，**甚至还没走进冗长的 Linux TCP/IP 协议栈和 `iptables` 规则链**，就被 `eBPF` 查一张 `O(1)` 的内存哈希表（BPF Map）直接改好目标地址瞬间转发走了！
 - 同机两个 Pod 互访，甚至在 **`Socket` 层直接内存短路直连（Sockmap Redirect）**，绕过整个 TCP/IP 封装解包！
 - **一举多得**：不仅彻底消灭 `kube-proxy`（`kube-proxy replacement`）、原生支持 L3/L4/L7（HTTP/gRPC 路径级！）零信任策略、还能顺手白嫖神级全链路网络观测工具 **`Hubble`**！
@@ -253,7 +253,7 @@ options ndots:5
 4. **查 `NetworkPolicy` 防火墙**：是不是忘了放行 ingress/egress 规则（或者忘了放行去 `kube-system` 53 端口的 DNS 出口流量！）？
 
 ### 踩坑 3：配好了 `ClusterIP` 负载均衡，结果 `gRPC` 服务 10 个副本只打爆了 1 个！
-- **真相**：`Service` 默认是 **L4 四层（按 TCP 连接）** 分发！gRPC 底层跑在 **HTTP/2 多路复用** 上，客户端只建 1 条长连接就把 10,000 QPS 全塞进这一条管道里，后面 9 个副本躺平摸鱼，第 1 个副本 CPU 100% 打爆！（解决方法：Client-Side LB + `Headless Service` 解析全部 Pod IP，或者上 Envoy / Cilium / Istio 做 **L7 七层逐请求负载均衡**！详见后续《板块 06：gRPC 生产实战》。）
+- **真相**：`Service` 默认是 **L4 四层（按 TCP 连接）** 分发！gRPC 底层跑在 **HTTP/2 多路复用** 上，客户端只建 1 条长连接就把 10,000 QPS 全塞进这一条管道里，后面 9 个副本躺平摸鱼，第 1 个副本 CPU 100% 打爆！（解决方法：Client-Side LB + `Headless Service` 解析全部 Pod IP，或者上 Envoy / Cilium / Istio 做 **L7 七层逐请求负载均衡**！详见前文 [gRPC 生产级负载均衡实战](/06-rpc-distributed/04-grpc-production-lb)。）
 
 ## 5. 选型权衡（Trade-off）与生产实战视角
 

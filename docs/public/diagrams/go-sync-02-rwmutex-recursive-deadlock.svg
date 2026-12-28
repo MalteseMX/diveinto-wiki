@@ -147,7 +147,7 @@
   <!-- Bottom note explaining Go's anti-starvation rule + fix -->
   <rect x="38" y="446" width="1044" height="104" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3"/>
 <text x="50" y="463" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#134e4a">为什么 Go 要“禁止新读锁插队”？生产怎么 100% 根治这种三角死锁？</text>
-<text x="50" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#115e59">• 机制初衷：如果允许新读锁无限插队，连续不断的高并发读请求会让写者 W 永远拿不到锁（写饥饿），所以 Go 用 readerCount 减去 rwmutexMaxReaders 立红牌拦住新读锁。</text>
+<text x="50" y="483" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#115e59">• 机制初衷：如果允许新读锁无限插队，连续不断的高并发读请求会让写者 W 永远拿不到锁（写饥饿），所以 Go 会把内部读者计数瞬间调为极大负数、像立起红牌一样拦住新读锁。</text>
 <text x="50" y="499.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#115e59">• 隐藏杀伤：线上低并发压测永远不复现（因为没撞上 t2 的写者 W），一上线偶发写入就全服务卡死！</text>
 <text x="50" y="516" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#065f46">• 绿色铁律：对外导出函数负责加锁，内部复用逻辑统一拆成无锁私有函数 xxxLocked()，绝不嵌套重复 RLock()！</text>
   

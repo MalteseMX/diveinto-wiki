@@ -175,7 +175,7 @@
 </g>
   <text x="856" y="419" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#0c4a6e">@BatchSize(size = 50)</text>
   <text x="836" y="444" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#334155">• 仅发 1 + 2 条 IN(...) SQL!</text>
-<text x="836" y="459.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#334155">• WHERE order_id IN (1..50)</text>
+<text x="836" y="459.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#334155">• 分批 IN (1..50) 与 IN (51..100)</text>
 <text x="836" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#334155">• 完美解决多集合列表分页</text>
 <text x="836" y="490.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#334155">• 大厂 JPA 列表页标配！</text>
 

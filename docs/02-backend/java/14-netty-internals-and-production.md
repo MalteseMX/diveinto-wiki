@@ -61,8 +61,8 @@ JDK `ByteBuffer` 难用在于读写共用一个 `position`；Netty 的 **`ByteBu
 
 ### 2.1.1 生产内存池化核心：`PooledByteBufAllocator` 与 `FastThreadLocal`
 
-高频收发百万条小消息时，每次 `new ByteBuf` 再交给 GC 回收会把 JVM 停顿拖爆。Netty 默认启用仿 **jemalloc 伙伴系统** 的 `PooledByteBufAllocator`：
-- **四级分层管理**：`PoolArena`（按线程哈希分散减少锁竞争）→ `PoolChunk`（默认 **16MB** 或 4MB 大块内存，内部用满二叉树管理分配状态）→ `PoolPage`（默认 **8KB**）→ `PoolSubpage`（`< 8KB` 的小对象切分成 16B/32B/64B…等长小槽位，用位图追踪占用）。
+高频收发百万条小消息时，每次 `new ByteBuf` 再交给 GC 回收会把 JVM 停顿拖爆。Netty 默认启用仿 **jemalloc 伙伴系统**（内存池经典算法：把大块连续内存按 2 的幂次反复对半拆借、释放时相邻空闲块自动合并，极大压低外部碎片）的 `PooledByteBufAllocator`（可以按“酒店包整栋楼 → 分楼层 → 切单人床位”来理解它的四级管理）：
+- **四级分层管理**：`PoolArena`（按线程哈希分散的多座独立内存区，减少锁竞争）→ `PoolChunk`（默认 **16MB** 或 4MB 整栋“大块内存”，内部用满二叉树管理分配状态）→ `PoolPage`（默认 **8KB**，“标准楼层”）→ `PoolSubpage`（`< 8KB` 的小对象切分成 16B/32B/64B…等长“小床位”，用位图追踪占用）。
 - **无锁线程本地缓存**：每个 `EventLoop` 线程自带一份 `PoolThreadCache`，申请/归还常见大小（`tiny`/`small`/`normal`）几乎完全在线程本地无锁完成！
 - **`FastThreadLocal` 为什么比 JDK `ThreadLocal` 快？** JDK `ThreadLocal` 底层用开放寻址哈希表查槽（有哈希计算和碰撞探测）；Netty 的 `FastThreadLocalThread` 内部直接持有一个**数组 `Object[] indexedVariables`**，每个 `FastThreadLocal` 启动时领一个固定整型下标，读写直接按数组下标 **`O(1)` 一次访存**！
 
@@ -117,8 +117,8 @@ try {
     ServerBootstrap bootstrap = new ServerBootstrap()
         .group(bossGroup, workerGroup)
         .channel(Epoll.isAvailable() ? EpollServerSocketChannel.class : NioServerSocketChannel.class)
-        .option(ChannelOption.SO_BACKLOG, 1024)
-        .childOption(ChannelOption.TCP_NODELAY, true)
+        .option(ChannelOption.SO_BACKLOG, 1024) // TCP 握手排队队列上限，防高并发建连溢出丢包
+        .childOption(ChannelOption.TCP_NODELAY, true) // 关闭 Nagle 攒包合并算法，消除小包交互几十毫秒的延迟
         .childOption(ChannelOption.ALLOCATOR, PooledByteBufAllocator.DEFAULT)
         .childOption(ChannelOption.WRITE_BUFFER_WATER_MARK, new WriteBufferWaterMark(32 * 1024, 64 * 1024))
         .childHandler(new ChannelInitializer<SocketChannel>() {
@@ -128,7 +128,7 @@ try {
                     .addLast(new LengthFieldBasedFrameDecoder(1024 * 1024, 5, 4, 0, 0))
                     .addLast(new IdleStateHandler(60, 0, 0, TimeUnit.SECONDS))
                     .addLast(new HeartbeatCloseHandler()) // 捕获 READER_IDLE 后关闭死连接
-                    .addLast(businessGroup, new BizMessageHandler()); // 耗时业务卸载到独立线程池
+                    .addLast(businessGroup, new BizMessageHandler()); // 耗时业务甩给独立业务线程池，绝不卡死 EventLoop
             }
         });
     bootstrap.bind(9000).sync().channel().closeFuture().sync();
@@ -177,3 +177,5 @@ try {
   - *答法脉络*：明确区分！OS 零拷贝靠 `sendfile`/`mmap` 减少内核态↔用户态拷贝；Netty 既支持通过 `FileRegion.transferTo()` 调用 OS 零拷贝，又在用户态靠 `DirectByteBuf`、`CompositeByteBuf`、`slice()` 减少 JVM 内存数组复制。
 - **第 4 问（架构进阶）**：线上 Netty 网关运行两天后突然容器 OOM 被杀，但 Heap 监控只用了 40%，你怎么定位？
   - *答法脉络*：直奔**堆外直接内存泄漏**（`ByteBuf` 引用计数未 `release()`）和**慢消费者导致 `ChannelOutboundBuffer` 暴涨**两条最常见主线；讲出 `leakDetection` 级别排查、`-XX:MaxDirectMemorySize`、`WRITE_BUFFER_WATER_MARK` 背压水位线与 `jcmd VM.native_memory` 验证手段。
+
+> **Java 板块终极收官与横向串联**：至此，Java 全系列 14 篇（语言基础 → 集合 → JVM/GC → JMM/AQS → Spring Boot 3 & Spring 内核 → 线上排障 → Netty 生产实战）已全部打通！接下来强烈建议继续横向对比 Go 与 Python 的并发模型与 GC 哲学：[Java vs Go vs Python：并发模型、GC 与现代微服务架构选型终极对比](/02-backend/language-comparison)，建立真正跨语言的后端架构视野！

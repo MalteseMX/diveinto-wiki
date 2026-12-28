@@ -44,7 +44,7 @@ description: 从“10,000 个 Topic 把 Kafka 磁盘写崩”的真实业务痛�
 
 **RocketMQ 5.0（2022+）** 迎来了云原生时代最漂亮的一次手术——在客户端和 Broker 之间新增了无状态的 **`Proxy` 层**：
 - **客户端极致瘦身**：Go / Java / Python / C++ 全都通过统一的 **gRPC / Protobuf 标准协议**轻装连接 `Proxy`，无需再操心复杂的路由变化与重平衡细节；
-- **职责解耦（存算分离雏形）**：**`Proxy`** 专注做无状态计算层（协议接入、流控、消息过滤、重试路由、Pop 状态管理，随时随地 K8s HPA 一秒扩缩容）；**`Broker`** 专注做有状态存储层（纯死磕 `CommitLog` 高速落盘与副本高可用）。*(同时 5.0 依然兼容 `Local` 模式，即把 Proxy 内嵌进 Broker 进程里，小集群省资源部署！)*
+- **职责解耦（存算分离雏形）**：**`Proxy`** 专注做无状态计算层（协议接入、流控、消息过滤、重试路由、Pop 状态管理，随时随地靠 **K8s HPA**——Kubernetes 基于 CPU/延迟等指标自动增减 Pod 数量的弹性控制器，详见第 08 章——一秒扩缩容）；**`Broker`** 专注做有状态存储层（纯死磕 `CommitLog` 高速落盘与副本高可用）。*(同时 5.0 依然兼容 `Local` 模式，即把 Proxy 内嵌进 Broker 进程里，小集群省资源部署！)*
 
 <DiagramSlot
   id="mq-rmq-arch-01-cluster-topology"
@@ -73,7 +73,7 @@ description: 从“10,000 个 Topic 把 Kafka 磁盘写崩”的真实业务痛�
 于是 `NameServer` 做成了一个**轻量到令人发指（核心代码只有几千行！）的 AP 无状态注册中心**：
 1. **节点之间老死不相往来**：部署 3 台 NameServer（NS1、NS2、NS3），它们之间**零网络通信、零选主、零日志复制、零脑裂风险！** 挂了 2 台只剩 1 台照样对外服务！
 2. **Broker 全量广播心跳**：每台 Broker 同时向**所有** NameServer 建立长连接，**每隔 30 秒**上报一次全量心跳（含自身托管的全部 Topic 和 Queue 信息）；
-3. **过期自动摘除**：NameServer 内存里维护着一张纯哈希结构 `RouteInfoManager`（包含 5 张内存 Map 表：Topic→Queue 列表、BrokerName→主从地址、集群名→Broker 列表、Broker 存活时间戳、FilterServer 列表），后台线程每 **10 秒**扫一次：哪台 Broker 超过 **120 秒**没发心跳，就冷酷剔除！
+3. **过期自动摘除**：NameServer 内存里维护着一张纯哈希结构 `RouteInfoManager`（包含 5 张内存 Map 表：Topic→Queue 列表、BrokerName→主从地址、集群名→Broker 列表、Broker 存活时间戳、`FilterServer` 列表——早期用于独立进程过滤消息的历史组件表，现代版本多由 Broker 本地直接过滤，日常可忽略），后台线程每 **10 秒**扫一次：哪台 Broker 超过 **120 秒**没发心跳，就冷酷剔除！
 4. **客户端定期拉取**：Producer / Consumer 默认每隔 **30 秒**随便挑一台 NameServer 拉取最新路由表缓存在本地内存。
 
 | 对比维度 | 旧 Kafka + ZooKeeper | 现代 Kafka KRaft | RocketMQ NameServer |

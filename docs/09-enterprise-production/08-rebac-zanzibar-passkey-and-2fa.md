@@ -100,7 +100,7 @@ group:eng#member@group:frontend#member           # 前端组所有成员自动�
 doc:123#viewer@group:eng#member                  # 研发组成员是文档 123 的查看者
 ```
 
-注意最后三条的精妙之处——`@` 右侧不仅可以是单个用户 `user:bob`，还可以是一个 **Userset（用户集）** `group:eng#member`！再配上一份声明式的**权限模型 Schema**（下面用 OpenFGA 极简 DSL 演示）：
+注意最后三条的精妙之处——`@` 右侧不仅可以是单个用户 `user:bob`，还可以是一个 **Userset（用户集）** `group:eng#member`！再配上一份声明式的**权限模型 Schema**（下面用 OpenFGA 极简 **`DSL`**［Domain-Specific Language，专门描述权限拓扑而非通用编程的领域专用配置语言］演示）：
 
 ```text
 model
@@ -193,7 +193,7 @@ type doc
 **`Passkey`（通行密钥，底层协议栈是 W3C `WebAuthn` + FIDO2 硬件标准）** 用了一种彻底不同的思路——**非对称密码学（公钥放服务器，私钥锁在设备安全芯片里永不离开）+ 浏览器内核强制域名校验！**
 
 #### 2）Passkey 注册全链路（绑定真域名）
-当用户在 `https://bank.example.com` 点击“启用 Passkey”时，浏览器、系统安全芯片（iPhone Secure Enclave / Android StrongBox / Windows Hello TPM / YubiKey 物理钥匙）和后端之间上演了极其精密的 6 步配合：
+当用户在 `https://bank.example.com` 点击“启用 Passkey”时，浏览器、系统安全芯片（硬件隔离防提取的私钥保管模块，包括 iPhone Secure Enclave / Android StrongBox / Windows Hello TPM / YubiKey 物理钥匙）和后端之间上演了极其精密的 6 步配合：
 
 <DiagramSlot
   id="ent-auth-04-passkey-webauthn-register"
@@ -208,7 +208,7 @@ type doc
   - ② 浏览器调 `navigator.credentials.create(options)`，**由浏览器内核校验当前地址栏域名是否匹配 `rp.id`**（绝对不信任网页 JS 自己申报的域名！）。
   - ③ 用户通过面容/指纹/PIN 解锁本地**设备安全芯片（Authenticator）**。
   - ④ 安全芯片在内部为 `rp.id = "example.com"` **现场生成一对全新的非对称密钥**：`Private Key`（标注红锁：“死锁在芯片或端到端加密同步钥匙串里，JS 永远读不到！”）和 `Public Key` + `credentialId`。
-  - ⑤ 芯片用新私钥对 `challenge + clientDataJSON(含真实 origin) + authenticatorData(含 rpIdHash)` 做签名并返回给浏览器，再上传给后端。
+  - ⑤ 芯片用新私钥对 `challenge + clientDataJSON(含真实 origin) + authenticatorData(含 rpIdHash)` 做签名并附带 **`attestation` 对象**（由设备安全芯片签发的“私钥确实产自正版可信硬件且未出芯片”的公钥声明凭证）返回给浏览器，再上传给后端。
   - ⑥ 后端用收到的 `Public Key` 验证该签名、核对 `challenge`（核销防重放）、核对 `origin == "https://example.com"` 和 `rpIdHash == SHA256("example.com")`，然后**只把 `credentialId` + `Public Key` + `signCount` 存进数据库！**
 - **关键流向与高亮**：底部醒目提示框——“就算黑客把整张 `webauthn_credentials` 表拖走了，里面全是对外公开的公钥，**没有一个比特能用来冒充你登录！**”
 

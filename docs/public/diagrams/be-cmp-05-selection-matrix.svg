@@ -177,18 +177,18 @@
   <rect x="843" y="164" width="238" height="136" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
   <rect x="843.9" y="164.9" width="236.2" height="34" rx="11" fill="#ede9fe"/>
   <rect x="843.9" y="186" width="236.2" height="12.9" fill="#ede9fe"/>
-  <text x="962" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#4c1d95">问题 ④</text>
+  <text x="962" y="181" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#4c1d95">问题 ④（皆否兜底）</text>
   <line x1="844" y1="198.5" x2="1080" y2="198.5" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1"/>
 </g>
-    <text x="962" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">只是 3~5 人初创全栈</text>
+    <text x="962" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">前 3 题皆否：3~5 人</text>
 <text x="962" y="244" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">做普通 B/C 端 MVP，</text>
-<text x="962" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">以上极端全不占？</text>
+<text x="962" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0f172a">兜底该怎么选？</text>
 
     <!-- YES drop arrow -->
     <line x1="962" y1="300" x2="962" y2="348" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arr-vi)"/>
     <g>
-  <rect x="941" y="313" width="42" height="20" rx="10" fill="#6d28d9" stroke="#6d28d9" stroke-width="1"/>
-  <text x="962" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">兜底</text>
+  <rect x="928" y="313" width="68" height="20" rx="10" fill="#6d28d9" stroke="#6d28d9" stroke-width="1"/>
+  <text x="962" y="323" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#ffffff">皆否兜底</text>
 </g>
 
     <!-- Answer Card -->

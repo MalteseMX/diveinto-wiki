@@ -117,7 +117,7 @@ Prometheus 底层是 **TSDB（时序数据库）**，它怎么标识“一条独
   - `service` 10 种 × `method` 4 种 × `status` 5 种 = **只有 200 条序列**，几百 KB 内存轻松搞定！
 - 某个实习生图省事，想“以后好查哪个用户访问最多”，随手加了一个标签 `user_id`（或者把没归类的原始 URL `/users/9823412` 直接放进 `path` 标签！）：
   - **200 × 100 万个 `user_id` = 2 亿条独立时间序列！**
-  - TSDB 必须在内存里为**每一条**序列维护倒排索引项和活跃数据块元数据——**几分钟内 Prometheus 直接吃光 64GB 内存 `OOMKilled` 崩溃重启，全公司监控失明！**
+  - TSDB 必须在内存里为**每一条**序列维护**倒排索引项**（按标签键值对快速反查对应时间序列 ID 的内存映射表，原理详见 ES 篇）和活跃数据块元数据——**几分钟内 Prometheus 直接吃光 64GB 内存 `OOMKilled` 崩溃重启，全公司监控失明！**
 
 **防爆铁律**：**Label 标签值必须是“有界小集合”（如状态码段 `2xx/4xx/5xx`、路由模板 `/users/:id`、环境 `prod/staging`）；凡是无界唯一 ID（`user_id`、`order_id`、`trace_id`、客户端 IP、完整报错文本），统统滚去 `Logs` 和 `Traces`，绝不准踏进 Prometheus Label 半步！**
 
@@ -220,7 +220,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 ### 3.2 **`OpenTelemetry（OTel）`**：终结厂商锁定的大一统标准
 
 过去公司接了某商业 APM 厂商的私有 SDK，想换家便宜点的，得把 200 个微服务的埋点代码全拆重写！CNCF 把 OpenTracing 和 OpenCensus 合并成了今天的行业绝对霸主——**`OpenTelemetry（OTel）`**：
-- **统一规范与 SDK（甚至支持零代码 Auto-Instrumentation 字节码探针！）**：业务代码只管吐标准 OTLP 协议数据（Metrics + Logs + Traces 三合一）。
+- **统一规范与 SDK（甚至支持零代码 Auto-Instrumentation 字节码探针！）**：业务代码只管吐标准 **`OTLP`** 协议数据（OpenTelemetry Protocol，OpenTelemetry 统一传输协议，把 Metrics + Logs + Traces 三合一标准化输出）。
 - **神器 `OTel Collector`（独立中转水厂）**：所有服务都把遥测数据发给旁边的 Collector，由它统一走 **Receivers（接收） → Processors（批处理、脱敏敏感字段、做尾部采样！） → Exporters（任意分发给 Prometheus / Tempo / Jaeger / Loki / Datadog / ClickHouse）**。明天想换后端存储？**改 5 行 Collector YAML，业务代码一行不动！**
 
 <DiagramSlot
@@ -306,7 +306,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 ### 4.2 顺手记住 3 条生产反模式避坑铁律
 
 1. **按“用户症状”告警，别按“机器原因”狂叫**：CPU 95% 但接口 P99 还是 20ms、错误率 0%——半夜 3 点把 SRE 叫醒干嘛？把 **SLA/SLO（如 99.9% 可用性）错误预算燃烧率** 作为电话叫醒级（P0/P1）告警；CPU/内存趋势放白天工单看。
-2. **严控全栈遥测账单（FinOps 意识）**：大厂里经常发生“**可观测性账单高达基础设施总成本 15% ~ 30%**”的荒诞现象！降本四板斧：**砍掉无用 Debug 日志（或改异步/降级）、用 Loki/ClickHouse 替代高配全索引 ES、上尾部采样砍掉 99% 平庸成功 Trace、清理无人看过的冗余 Prometheus 指标与高基数 Label！**
+2. **严控全栈遥测账单（`FinOps` 云成本精细化运营意识）**：大厂里经常发生“**可观测性账单高达基础设施总成本 15% ~ 30%**”的荒诞现象！降本四板斧：**砍掉无用 Debug 日志（或改异步/降级）、用 Loki/ClickHouse 替代高配全索引 ES、上尾部采样砍掉 99% 平庸成功 Trace、清理无人看过的冗余 Prometheus 指标与高基数 Label！**
 3. **监控系统本身要与被监控业务物理隔离**：千万别把 Prometheus 和 Alertmanager 部署在和订单业务同一组容易被打爆的 K8s 节点上！业务集群雪崩时，你的报警系统必须活得好好的。
 
 ## 5. 常见追问

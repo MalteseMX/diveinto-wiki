@@ -74,6 +74,8 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 
 </DiagramSlot>
 
+*(先分清两类商品接口差异：自动续费会员、永久去广告等“非消耗品”验签发权后调用 `acknowledge` 确认交付即可；而钻石、AI 算力点这类可重复购买的**消耗品［Consumable］**则应调用 `consume` 标记“已消耗可再次购买”。)*
+
 > **为什么还要保留客户端主动触发的“恢复购买（Restore Purchases）”按钮？** 这是苹果审核必查项！常见于两个场景：① 用户换了一台新 iPhone 登录同一个 Apple ID，点“恢复购买”能同步拉回他历史上已买断的永久去广告权益或有效订阅（`AppStore.sync()` / 查询 `Transaction.currentEntitlements`）；② 购买扣款刚成功时地铁进隧道断网了，第 3 步上报后端失败，下次打开 App 扫描未 `finish()` 的挂起交易（Pending Transactions）重新上报补发！
 > **注意“账号切换串单坑”**：如果设备 A 的 Apple ID 买了年卡绑定在业务账号小明名下，小红在同一台手机登录业务账号小红后点了“恢复购买”，后端检查该 `originalTransactionId` **已经归属小明**——此时绝不能把小红也白送成 VIP，而应该返回友好提示“该订阅已绑定其他账号，请切换回原账号或联系客服”（或按业务策略支持严格验证后的迁移，绝不允许一票多吃！）。
 
@@ -100,6 +102,8 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 
 </DiagramSlot>
 
+*(先分清两类商品接口差异：自动续费会员、永久去广告等“非消耗品”验签发权后调用 `acknowledge` 确认交付即可；而钻石、AI 算力点这类可重复购买的**消耗品［Consumable］**则应调用 `consume` 标记“已消耗可再次购买”。)*
+
 顺带分享一个防“恶意白嫖退款”的 **架构进阶大招**：
 - **Apple `CONSUMPTION_REQUEST`（消费信息上报）**：黑产买完虚拟钻石/年卡立马秒点“误操作”向苹果申请退款，苹果会在后台悄悄发一条 **`CONSUMPTION_REQUEST`** 通知给你的服务器！如果你在 **12 小时内** 调用 API 如实回传证据（“该账号已注册 90 天、本次购买的 1000 颗钻石已消耗 100% / 已使用 18 小时高级功能、账号无异常”），**苹果拒绝恶意退款的概率会大幅飙升，实打实帮你保住真金白银的营收！**
 - **升级 / 降级 / 跨档位规则**：
@@ -124,6 +128,8 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 - **关键流向与高亮**：底部附一条现实工程权衡注释——“自己从零写完三端验签+通知+对账大约要 1~2 个人月；中小团队也可以考虑评估 **RevenueCat** 等成熟聚合 SDK 加速 MVP，但核心状态机与防串单原理必须自己门儿清。”
 
 </DiagramSlot>
+
+*(先分清两类商品接口差异：自动续费会员、永久去广告等“非消耗品”验签发权后调用 `acknowledge` 确认交付即可；而钻石、AI 算力点这类可重复购买的**消耗品［Consumable］**则应调用 `consume` 标记“已消耗可再次购买”。)*
 
 ---
 
@@ -152,13 +158,15 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 
 </DiagramSlot>
 
+*(先分清两类商品接口差异：自动续费会员、永久去广告等“非消耗品”验签发权后调用 `acknowledge` 确认交付即可；而钻石、AI 算力点这类可重复购买的**消耗品［Consumable］**则应调用 `consume` 标记“已消耗可再次购买”。)*
+
 #### 2）Google Play App Signing 双密钥安全 & `R8 / ProGuard` 混淆 + `mapping.txt` / `dSYM` 崩溃还原
 再把发版工程里最容易酿成终身遗憾的两条链路串起来：
 
 - **Google Play App Signing（上传密钥 vs 应用签名密钥分离）**：
   - 过去开发者自己保管唯一的签名密钥（Keystore），**一旦电脑坏了丢了或者被泄露，这辈子永远无法再更新这个包名的 App！**
-  - 开启 **Google Play App Signing** 后拆成两把钥匙：谷歌的 HSM 硬件金库死锁住真正的 **`App Signing Key`**（用它签最终下发给全球用户的包）；开发者手里拿的只是一把 **`Upload Key`**（用来证明上传 `.aab` 的确实是你）。**就算某天 Upload Key 不幸丢了或被离职员工带走，只要向谷歌申诉重置一把新的 Upload Key 即可，老用户无感平滑继续更新！**
-- **`R8 / ProGuard`（Android 混淆瘦身，现代 AGP 默认引擎为 R8）**：
+  - 开启 **Google Play App Signing** 后拆成两把钥匙：谷歌的 **`HSM`**（Hardware Security Module，物理防篡改硬件加密金库）死锁住真正的 **`App Signing Key`**（用它签最终下发给全球用户的包）；开发者手里拿的只是一把 **`Upload Key`**（用来证明上传 `.aab` 的确实是你）。**就算某天 Upload Key 不幸丢了或被离职员工带走，只要向谷歌申诉重置一把新的 Upload Key 即可，老用户无感平滑继续更新！**
+- **`R8 / ProGuard`（Android 混淆瘦身，现代 **`AGP`**［Android Gradle Plugin，安卓官方构建插件］默认引擎为 R8）**：
   - 它同时干 4 件事：① **Shrinking（代码与资源压缩，Tree-Shaking 删掉没用到的第三方库类/方法）**；② **Optimization（优化内联、剪枝）**；③ **Obfuscation（混淆：把 `PaymentManager.verifyOrder()` 重命名成 `a.b.c()`，大幅缩减包体积并增加反编译阅读门槛）**；④ **Desugaring（去糖化：让低版本安卓也能跑现代 Java/Kotlin 语法）**。
   - **经典踩坑——反射与序列化被 R8 误杀！** 例如你的 JSON 数据类 `UserDto` 没有被代码显式直接调 getter，而是被 **Gson / Moshi / Retrofit / 反射** 在运行时按字段名解析——R8 静态扫描以为“这字段名字改了/删了也没人管”，**Release 正式包一跑，所有字段全部解析成 `null` 或直接崩溃（而 Debug 包没开混淆完全正常！）**。所以必须配置 **`proguard-rules.pro`** 加上 `@Keep` 或保留规则（更现代推荐用编译期代码生成的 **Kotlinx Serialization / Moshi codegen** 彻底减少反射！）。
 - **崩溃符号表还原（Android `mapping.txt` & iOS `dSYM`）**：
@@ -181,6 +189,8 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 - **关键流向与高亮**：醒目警告标签：“**哪怕只差一次本地重编，dSYM 的 UUID 和线上包的 UUID 对不上，堆栈就彻底无法还原！** 所有正式包必须由统一 CI 机器构建并自动归档符号表。”
 
 </DiagramSlot>
+
+*(先分清两类商品接口差异：自动续费会员、永久去广告等“非消耗品”验签发权后调用 `acknowledge` 确认交付即可；而钻石、AI 算力点这类可重复购买的**消耗品［Consumable］**则应调用 `consume` 标记“已消耗可再次购买”。)*
 
 #### 3）iOS 发版核心概念速通（不让后端/全栈听天书）
 - **证书（Certificate）+ 描述文件（Provisioning Profile）**：苹果不让你随便把包拷进任意 iPhone 装——`Provisioning Profile` 就像一张“三方公证通行证”，里面把 **① 你的开发者证书（你是谁）、② App ID / Bundle ID（哪个 App）、③ 允许安装的测试设备 UDID 列表（只能装哪台手机）与权限能力 Capabilities（如 Push/IAP/Sign in with Apple）** 全部绑死。
@@ -208,12 +218,14 @@ description: 做 C 端 App 全栈绕不开的商业化与发版硬核实战：�
 
 </DiagramSlot>
 
+*(先分清两类商品接口差异：自动续费会员、永久去广告等“非消耗品”验签发权后调用 `acknowledge` 确认交付即可；而钻石、AI 算力点这类可重复购买的**消耗品［Consumable］**则应调用 `consume` 标记“已消耗可再次购买”。)*
+
 ## 3. 生产环境高频踩坑与排障实战
 
 ### 坑 1：Android 用户正常买了会员，3 天后莫名其妙全部被谷歌自动退款！
 - **现象**：用户扣款成功、会员也到账了，客服却在上线第 4 天收到雪片一样的投诉：“怎么没点退款，谷歌自己把钱退我了？”
 - **根因**：后端调用 `purchases.subscriptionsv2.get` 验证完发权后，**忘了调用 `purchases.subscriptions.acknowledge`（一次性消耗品则为 `consumeAsync`）！** Google Play 的消费者保护铁律是：订单未确认满 **3 天（72 小时）**，系统默认商家没发到货，**无条件自动全额退款**！
-- **防坑铁律**：在服务端发完权益的**同一可靠异步流程（或 Outbox 补偿表）里立即调用 Acknowledge API**，并监控“未 Acknowledge 超过 1 小时订单数”报警！
+- **防坑铁律**：在服务端发完权益的**同一本地事务 `Outbox` 补偿表**（即跟发 VIP 记录同事务落盘一条待确认任务，后台定时扫描重试直到谷歌返回成功，设计详见 [真实业务基建：支付闭环与本地消息表](/09-enterprise-production/05-auth-payment-risk-and-timezone)）里立即调用 Acknowledge API，并监控“未 Acknowledge 超过 1 小时订单数”报警！
 
 ### 坑 2：iOS 提审时苹果审核员说“我点购买没反应 / 沙盒报错”——后端忘了做 Sandbox 自动回落！
 - **现象**：生产上线前在苹果提审（App Review），明明线上后端测试没问题，审核员测支付却始终失败！

@@ -55,7 +55,7 @@
   <rect x="38" y="106" width="660" height="416" rx="12" fill="#f8fafc" stroke="#6366f1" stroke-width="1.6"/>
   <rect x="38.8" y="106.8" width="658.4" height="36" rx="11" fill="#e0e7ff"/>
   <rect x="38.8" y="130" width="658.4" height="12.8" fill="#e0e7ff"/>
-  <text x="368" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.8" font-weight="700" fill="#312e81">Go 1.27.5 实测 []int 容量跃迁阶梯（oldCap → newCap）</text>
+  <text x="368" y="124" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#312e81">Go 1.27.5 []int 容量跃迁阶梯（条长仅示容量规模，条内为倍率）</text>
   <line x1="39" y1="142.5" x2="697" y2="142.5" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1"/>
 </g>
   

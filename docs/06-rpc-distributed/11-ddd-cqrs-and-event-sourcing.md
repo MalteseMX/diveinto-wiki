@@ -27,7 +27,7 @@ description: 告别 300 张表、5000 行 Service 上帝类的贫血模型“大
 
 软件工程里把这个怪物叫做 **大泥球（Big Ball of Mud）**。
 
-**核心结论**：**DDD 不是为了多写几个装逼的目录和接口（DTO/VO/DO/PO/BO 全套抄一遍），它的唯一使命就是「对抗复杂性」——通过划清业务疆界（限界上下文）和锁死修改入口（聚合根），让 100 个人写出的 300 张表系统，依然像 5 张表那样各守城池、边界清晰、改一处绝不崩全局！**
+**核心结论**：**DDD 不是为了多写几个装逼的目录和接口（比如机械堆砌 `DTO` 数据传输对象 / `VO` 视图对象 / `DO` 数据表映射对象 / `PO` 持久化对象 / `BO` 业务对象 全套抄一遍），它的唯一使命就是「对抗复杂性」——通过划清业务疆界（限界上下文）和锁死修改入口（聚合根），让 100 个人写出的 300 张表系统，依然像 5 张表那样各守城池、边界清晰、改一处绝不崩全局！**
 
 ## 1. 第一步直觉推演：如果像搭乐高一样重切边界，会怎么设计？
 
@@ -171,9 +171,9 @@ public class Order {
 
 ### 2.3 六边形架构（Ports & Adapters）：把框架关在领域门外
 
-为了让上面的纯净 `Order` 类永远不被 Spring、MyBatis、RabbitMQ 的注解污染，DDD 社区最常搭配 **六边形架构（又称端口与适配器架构）**。本质就是**依赖倒置（DIP）**：
+为了让上面的纯净 `Order` 类永远不被 Spring、MyBatis、RabbitMQ 的注解污染，DDD 社区最常搭配 **六边形架构（又称端口与适配器架构）**。本质就是**依赖倒置（DIP，即让核心业务领域只依赖自己定义的抽象接口，而不是反过来依赖具体的数据库/MQ 框架）**：
 - **内环（领域核心层 `Domain`）**：纯 Java/Go/TS 代码！只定义业务对象与“端口接口”（`OrderRepository`、`PaymentGateway`），绝不 `import` 任何数据库或 HTTP 包！
-- **外环（适配器层 `Adapters`）**：分为 **驱动适配器**（左：REST Controller、gRPC 入口、MQ 消费者、CLI，把外部请求翻译成领域调用）与 **被驱动适配器**（右：MySQL JPA 实现、Redis 缓存、Kafka 发送器、Stripe SDK，去实现内环定义的接口！）。
+- **外环（适配器层 `Adapters`）**：分为 **驱动适配器**（左：REST Controller、gRPC 入口、MQ 消费者、CLI，把外部请求翻译成领域调用）与 **被驱动适配器**（右：MySQL **JPA**（Java 持久化对象关系映射规范）实现、Redis 缓存、Kafka 发送器、Stripe SDK，去实现内环定义的接口！）。
 
 **收益极其真实**：明天公司想把 MySQL 换成 PostgreSQL、把 RabbitMQ 换成 Kafka，内环核心业务规则**连一个字节都不用改**，只需要替换右侧的适配器！
 
@@ -279,7 +279,7 @@ public class Order {
 ### 5.1 千万别学成“教条主义 DDD”：四个最常见翻车姿势
 
 1. **文件夹 DDD（形式主义灾区）**：拉了个模板工程，建了 `interfaces / application / domain / infrastructure` 四层目录，结果 `OrderDTO → OrderCommand → OrderBO → OrderDO → OrderPO` 手动 copy 五遍字段，核心 `domain` 层里依然全是空壳 `get/set`！复杂度翻了 5 倍，收益为 **0**！
-2. **微颗粒度乱拆聚合**：看见 ERD 表关系图里有一条外键，就强行连成一棵 8 层深的大聚合，每次改个小备注就把整棵树 load 进内存再 save 回来，慢得像蜗牛还天天报乐观锁冲突。
+2. **微颗粒度乱拆聚合**：看见 **ERD**（数据库实体关系图，Entity-Relationship Diagram）里有一条外键，就强行连成一棵 8 层深的大聚合，每次改个小备注就把整棵树 load 进内存再 save 回来，慢得像蜗牛还天天报乐观锁冲突。
 3. **误用 `Event Sourcing` 当万能数据库**：把一个普通的“员工通讯录/商品后台配置”也强行做成事件溯源，半年后连“查目前有几个员工”都得维护一套复杂的异步投影与 Upcaster！**切记：ES 只用在天然是“账本/不可变流/高审计价值”的局部核心上下文（如财务总账、复式记账，见 [金融级防资损记账设计](/10-system-design/06-fintech-ledger-and-hot-account)），绝不强推全公司！**
 4. **领域事件丢了没察觉**：在事务里先 `repo.save(order)`，事务外顺手调 `kafka.send(event)`——Kafka 一抖动，订单成已支付，下游积分永久蒸发！**防坑铁律**：务必走 **Transactional Outbox 本地消息表 + CDC（或 RocketMQ 事务消息）** 保证原子投递！
 

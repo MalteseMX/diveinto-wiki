@@ -14,7 +14,7 @@ description: 补齐 HashMap 之外的常用集合版图（LinkedList 缓存局�
 
 ## 0. 写完业务代码，为什么还得懂“非主力集合”和网络 I/O？
 
-上一篇讲 `HashMap` 的文章（[集合源码解剖](/02-backend/java/06-collections-and-hashmap)）帮大家打透了日常 80% 场景里的动态数组与哈希表。但只要你开始写稍微复杂点的生产系统，很快就会撞上两堵墙：
+下一篇 [集合源码解剖](/02-backend/java/06-collections-and-hashmap) 将带大家打透日常 80% 场景里的动态数组与哈希表。但只要你开始写稍微复杂点的生产系统，很快就会撞上两堵墙：
 1. **剩下 20% 的数据结构刚需**：要做排行榜/定时任务 Top-K（`PriorityQueue`）、要按时间区间查配置（`TreeMap`）、要写撤销栈/BFS 队列（`ArrayDeque`）、要在线程池里缓冲任务（`BlockingQueue`）、要在遍历时删元素不崩掉（`Iterator` `fail-fast`）。
 2. **数据一离开内存就变慢一万倍**：程序总要读磁盘文件、发 HTTP、接十万个长连接 TCP。如果一直傻傻地一个字节一个字节发系统调用、或者每来一个连接就开一个沉重线程阻塞等字节，服务器瞬间就会被上下文切换拖死。
 
@@ -29,7 +29,7 @@ description: 补齐 HashMap 之外的常用集合版图（LinkedList 缓存局�
 原因有三层：
 1. **随机定位惨败**：`LinkedList` 是双向链表，哪怕调用 `list.get(50000)` 也要从头/尾指针一个一个节点往后跳几万步（`O(n)`），而 `ArrayList` 直接靠连续数组下标公式算出内存偏移，**1 步直达（`O(1)`）**！
 2. **内存膨胀 + GC 负担**：`LinkedList` 每多存 1 个 `Integer`，都要额外 `new` 一个 `Node` 对象（多付对象头 + `item` + `prev` + `next` 指针开销，内存体积膨胀数倍）。
-3. **CPU 缓存行局部性（Cache Locality）惨败**：现代 CPU 读内存不是 1 个字节 1 个字节读的，而是一口气预取 **64 字节缓存行**。`ArrayList` 底层是连续数组，扫过一个元素时后面好几个元素已经免费躺进高速 L1 Cache；而 `LinkedList` 的节点东一个西一个散落在堆里，每次 `cur = cur.next` 都可能踩空缓存去主内存苦等（**Pointer Chasing 指针追逐**）。即使是“中间插入”，`LinkedList` 也得先 `O(n)` 找位置，而 `ArrayList` 搬运后半段靠的是高度向量化的 `System.arraycopy` 整块内存拷贝！
+3. **CPU 缓存行局部性（Cache Locality）惨败**：现代 CPU 读内存不是 1 个字节 1 个字节读的，而是一口气预取 **64 字节缓存行**。`ArrayList` 底层是连续数组，扫过一个元素时后面好几个元素已经免费躺进高速 L1 Cache；而 `LinkedList` 的节点东一个西一个散落在堆里，每次 `cur = cur.next` 都可能踩空缓存去主内存苦等（**Pointer Chasing 指针追逐**）。即使是“中间插入”，`LinkedList` 也得先 `O(n)` 找位置，而 `ArrayList` 搬运后半段靠的是能利用 CPU **SIMD 向量化指令**（一条指令批量搬运多个连续元素）的 `System.arraycopy` 整块内存拷贝！
 
 ### 1.2 四大特种兵集合：`TreeMap`、`PriorityQueue`、`ArrayDeque`、`CopyOnWriteArrayList`
 
@@ -134,7 +134,7 @@ Java 传统的 `java.io` 把流分成两大家族：
 ### 2.3 第三代 **`Netty`**：为什么大厂高并发网关与 RPC 绝不直接裸写 JDK NIO？
 
 如果你尝试用原生 JDK NIO 从零写一个生产级聊天服务器或 RPC 框架，很快会被 4 座大山压垮：
-1. **API 繁琐且历史坑多**：`Selector` 空轮询 100% CPU 著名 Bug、手动 `flip()` 容易写错、`ByteBuffer` 定长不能自动扩容、多线并发处理断开重连极难写对。
+1. **API 繁琐且历史坑多**：`Selector` 空轮询 100% CPU 著名 Bug（底层 `epoll` 明明没连接真就绪却反复唤醒返回 0 个事件，导致外层 `while(true)` 空转烧满单核 CPU）、手动 `flip()` 容易写错、`ByteBuffer` 定长不能自动扩容、多线并发处理断开重连极难写对。
 2. **必须自己解决 TCP 粘包/拆包**：TCP 是没有消息边界的“自来水管字节流”！你连续发了两条 JSON，对方一次 `read` 可能收到“1 条半”（粘包），也可能只收到“半条”（拆包）。
 
 **Netty** 就是把 NIO 最脏最累的底层全部封装成工业级艺术品的网络框架（**Dubbo、RocketMQ、Elasticsearch、gRPC-Java、Spring WebFlux 底层全是它！**），记住它的四大杀手锏：
@@ -145,7 +145,7 @@ Java 传统的 `java.io` 把流分成两大家族：
 2. **`ChannelPipeline` 责任链**：把“解粘包 → 反序列化 → 心跳检测 → 业务 Handler → 编码回写”串成一条可插拔管道（入站 `InboundHandler` 正序、出站 `OutboundHandler` 逆序），像搭乐高一样清晰。
 3. **升级版 `ByteBuf`（双指针 + 池化 + 零拷贝视图）**：
    - 分离出 **`readerIndex`** 和 **`writerIndex`**，**读写彻底不用 `flip()`**，容量不够自动动态扩容！
-   - 使用 **内存池化（`PooledByteBufAllocator`）+ 堆外直接内存（Direct Buffer）** 减少 JVM 堆拷入内核的一次拷贝与 GC 抖动；
+   - 使用 **内存池化（`PooledByteBufAllocator`**，预先批发大块内存池切分复用，省去高频新建/回收触发 GC）+ **堆外直接内存（Direct Buffer**，绕开 JVM 堆直接分配在操作系统内存，省去从堆拷出的一次搬运）减少拷贝与 GC 抖动；
    - `CompositeByteBuf` 把请求头和请求体逻辑拼成一体、`slice()` 逻辑切分，**全程不复制底层字节**（用户态零拷贝）。
 4. **内置 4 大开箱即用解码器终结 TCP 粘包/拆包**：
    - 固定长度 `FixedLengthFrameDecoder`；

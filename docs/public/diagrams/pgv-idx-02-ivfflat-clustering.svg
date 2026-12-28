@@ -55,7 +55,7 @@
   <!-- Highlighted Voronoi cells for probes=3 -->
   <polygon points="240,110 470,110 410,275 215,245" fill="#d1fae5" fill-opacity="0.55" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
   <polygon points="40,110 240,110 215,245 40,285" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <polygon points="470,110 708,110 708,290 545,305 410,275" fill="#d1fae5" fill-opacity="0.45" stroke="#059669" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <polygon points="470,110 708,110 708,290 545,305 410,275" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
   <polygon points="40,285 215,245 270,390 165,540 40,540" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="6 4"/>
   <polygon points="215,245 410,275 430,405 270,390" fill="#fef3c7" fill-opacity="0.65" stroke="#f59e0b" stroke-width="2"/>
   <polygon points="410,275 545,305 560,445 430,405" fill="#e0f2fe" fill-opacity="0.65" stroke="#0284c7" stroke-width="2"/>
@@ -66,7 +66,7 @@
   <!-- Cell labels -->
   <text x="118" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#64748b">List 2</text>
   <text x="332" y="142" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">List 1</text>
-  <text x="585" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#064e3b">List 5</text>
+  <text x="585" y="152" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">List 5</text>
   <text x="112" y="375" text-anchor="start" dominant-baseline="central" class="sans" font-size="11" font-weight="400" fill="#64748b">List 6</text>
   <g>
   <rect x="257" y="267" width="98" height="22" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
@@ -79,7 +79,7 @@
   <!-- Centroids (stars) -->
   <polygon points="140.0,186.0 142.4,191.7 148.6,192.2 143.9,196.3 145.3,202.3 140.0,199.1 134.7,202.3 136.1,196.3 131.4,192.2 137.6,191.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
   <polygon points="335.0,186.0 337.4,191.7 343.6,192.2 338.9,196.3 340.3,202.3 335.0,199.1 329.7,202.3 331.1,196.3 326.4,192.2 332.6,191.7" fill="#047857" stroke="#ffffff" stroke-width="1"/>
-  <polygon points="565.0,191.0 567.4,196.7 573.6,197.2 568.9,201.3 570.3,207.3 565.0,204.1 559.7,207.3 561.1,201.3 556.4,197.2 562.6,196.7" fill="#047857" stroke="#ffffff" stroke-width="1"/>
+  <polygon points="565.0,191.0 567.4,196.7 573.6,197.2 568.9,201.3 570.3,207.3 565.0,204.1 559.7,207.3 561.1,201.3 556.4,197.2 562.6,196.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
   <polygon points="138.0,396.0 140.4,401.7 146.6,402.2 141.9,406.3 143.3,412.3 138.0,409.1 132.7,412.3 134.1,406.3 129.4,402.2 135.6,401.7" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
   <polygon points="306.0,319.5 308.8,326.2 316.0,326.8 310.5,331.5 312.2,338.5 306.0,334.7 299.8,338.5 301.5,331.5 296.0,326.8 303.2,326.2" fill="#d97706" stroke="#ffffff" stroke-width="1"/>
   <polygon points="492.0,354.5 494.8,361.2 502.0,361.8 496.5,366.5 498.2,373.5 492.0,369.7 485.8,373.5 487.5,366.5 482.0,361.8 489.2,361.2" fill="#0369a1" stroke="#ffffff" stroke-width="1"/>

@@ -155,7 +155,8 @@ WHERE ALL(i IN range(0, size(rels) - 2)
       WHERE rels[i].ts <= rels[i + 1].ts
         AND rels[i + 1].amount >= rels[i].amount * 0.85
         AND rels[i + 1].amount <= rels[i].amount)
-  // 额外过滤：中间账户不能重复出现，避免无意义的“8 字形”绕圈
+  // apoc.coll.toSet 来自 Neo4j 常用 APOC 扩展库，用于给列表去重；
+  // 闭环路径首尾都是 start，nodes(p)[0..-1] 切片去掉最后一个重复出现的 start 终点，防止把合法闭环误判成节点重复
   AND size(apoc.coll.toSet(nodes(p)[0..-1])) = size(nodes(p)) - 1
 RETURN [n IN nodes(p) | n.id] AS cycleAccounts,
        [r IN rels | {amt: r.amount, ts: r.ts}] AS trail
@@ -292,7 +293,7 @@ SELECT * FROM dept_tree;
 ### 4.2 写 Cypher 与运维 Neo4j 最常见的 5 个生产翻车点
 
 1. **忘记写跳数上限导致堆爆炸**：写出 `MATCH (a)-[*]-(b)` 这种裸星号变长路径，一旦图连通度高，一条慢查询就能吃光 JVM Heap 触发 OOM / Full GC。**铁律：生产代码里禁止裸 `*`，一律写明 `*1..N` 并加 `LIMIT` 与事务超时！**
-2. **用 `PROFILE` / `EXPLAIN` 检查 `DbHits` 和 `Eager` 算子**：Cypher 里一个不起眼的写法（比如同一个查询既读又写改同一标签）可能会触发优化器插入 `Eager` 算子——它必须把上一步**全部数据物化装进内存**才能往下走，数据一大瞬间 OOM！上线前必跑 `PROFILE` 盯着 `DbHits` 和 `Eager`。
+2. **用 `PROFILE` / `EXPLAIN` 检查 `DbHits` 和 `Eager` 算子**：其中 **`DbHits`** 代表查询每一步真实访问底层存储引擎的数据单元次数（数值暴涨往往意味着漏建索引或扫了大量无用边）；另一个大坑是，Cypher 里一个不起眼的写法（比如同一个查询既读又写改同一标签）可能会触发优化器插入 `Eager` 算子——它必须把上一步**全部数据物化装进内存**才能往下走，数据一大瞬间 OOM！上线前必跑 `PROFILE` 盯着 `DbHits` 和 `Eager`。
 3. **超大批量导入塞进单个事务**：一次性 `LOAD CSV` 导入 500 万条边不拆事务，事务日志和内存状态直接撑爆。**解法**：用 Neo4j 5 推荐的 `CALL { ... } IN TRANSACTIONS OF 1000 ROWS` 分批提交，或者离线全量初始建库用 `neo4j-admin database import` 极速直写底层文件。
 4. **未给 `MERGE` 字段建唯一性约束**：既引发全标签扫描（DbHits 飙升百万倍），又会在并发写入时产生两条一模一样的重复节点（必须配合 `CONSTRAINT FOR (u:User) REQUIRE u.id IS UNIQUE`）。
 5. **不参数化拼接 Cypher 字符串**：不仅有 **Cypher 注入** 安全漏洞，更致命的是每次拼出不同字面量（`'u1'`、`'u2'`）都会让执行计划缓存失效，CPU 全浪费在反复重新编译 Cypher AST 上！

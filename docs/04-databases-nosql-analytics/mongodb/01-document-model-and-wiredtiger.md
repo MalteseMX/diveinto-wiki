@@ -251,12 +251,12 @@ db.orders.find({
    - **铁律**：金额字段一律存 **最小货币单位整型（如分 `Int64`）** 或 BSON **`Decimal128`**！
 2. **惨案二：上线半年突然报 `Sort exceeded memory limit`**
    - **现象**：平时测试库只有几百条数据没事，生产表涨到百万级后某分页列表突然 500！
-   - **排查与防坑**：切记在开发/预发阶段开启 **`notablescan`** 或定期扫描慢查询日志（`system.profile` / `slowOpThresholdMs`）。千万别图省事给代码强行塞 `.allowDiskUse(true)` 把临时排序溢写到磁盘上拖死整机 IOPS——**正道是用 ESR 建好复合索引彻底消灭内存 `SORT`！**
+   - **排查与防坑**：切记在开发/预发阶段开启 **`notablescan`**（MongoDB 服务端参数：强制禁止执行任何没有命中索引的 `COLLSCAN` 全表扫描，一触发就当场报错抓出隐患！）或定期扫描慢查询日志（`system.profile` / `slowOpThresholdMs`）。千万别图省事给代码强行塞 `.allowDiskUse(true)` 把临时排序溢写到磁盘上拖死整机 IOPS——**正道是用 ESR 建好复合索引彻底消灭内存 `SORT`！**
 3. **惨案三：做“深分页” `skip(1000000).limit(20)` 直接拖垮数据库**
    - **根因**：`skip(1000000)` 依然要老老实实扫过并丢弃前面 100 万条索引项/文档！
    - **解法**：改用 **游标/范围翻页（Seek Method）**：记住上一页最后一条的 `(sortField, _id)`，下一页直接查 `{ createdAt: { $lt: lastTs }, _id: { $lt: lastId } }.limit(20)`，时间复杂度永远锁定 `O(20)`！
 4. **惨案四：以为“我只查单篇文档，所以不需要事务”——结果两个并发请求同时扣余额超卖了**
-   - **真相**：MongoDB 对 **单篇文档的修改天然是原子的**！正确写法是把条件判断塞进同一个 `updateOne` 里：`updateOne({ _id: uid, balance: { $gte: 100 } }, { $inc: { balance: -100 } })`（而不是“先 `find` 查余额到代码里 `if` 判断，再 `update` 覆盖回去”！）。
+   - **真相**：MongoDB 确实会对*单条写命令内部*的文档锁冲突自动做 `WriteConflict` 重试，但如果你代码里是“先发 `find` 查余额到应用内存 `if` 判断 → 再发 `update` 覆盖回去”，这是**两次完全独立的网络请求**，中间的时间窗并发完全不受引擎锁保护，一样会超卖！正确做法是把校验条件写进同一个原子 `updateOne` 里：`updateOne({ _id: uid, balance: { $gte: 100 } }, { $inc: { balance: -100 } })`。
 
 ## 4. 选型权衡（Trade-off）与生产实战视角
 

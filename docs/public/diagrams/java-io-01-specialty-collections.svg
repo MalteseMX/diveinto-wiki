@@ -201,7 +201,8 @@
   <rect x="604.5" y="447" width="79" height="22" rx="11" fill="#fff" stroke="#059669" stroke-width="1"/>
   <text x="644" y="458" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">写完原子切引用</text>
 </g>
-<text x="988" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">线程 W 加锁写</text>
+<line x1="946" y1="484" x2="910" y2="484" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-am)"/>
+<text x="996" y="484" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">线程 W 加锁写</text>
 <rect x="590" y="510" width="464" height="38" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
 <text x="822" y="529" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.3" font-weight="600" fill="#064e3b">读不加锁无冲突；代价是写放大 + 弱一致性（适合监听器/白名单等读 99% 场景）。</text>
   <line x1="32" y1="598" x2="1088" y2="598" stroke="#e2e8f0" stroke-width="1"/>

@@ -5,7 +5,7 @@ description: 从零手写纯 JDK 迷你三级缓存与动态代理事务实验�
 
 # Spring / Spring Boot 3 核心原理：IoC 三级缓存、AOP 动态代理与事务失效真相
 
-> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：无严格前置，了解 Java 反射与接口即可；若想理解 `ThreadLocal` 事务上下文可顺带看 [AQS 与并发](/02-backend/java/10-aqs-threadpool-and-virtual-threads)
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [Spring Boot 3 开发实战与 Web MVC 请求全链路](/02-backend/java/11-springboot3-mvc-and-mybatis) 建立整体 接口/ORM 体感，并了解 Java 反射与接口；若想理解 `ThreadLocal` 事务上下文可顺带看 [AQS 与并发](/02-backend/java/10-aqs-threadpool-and-virtual-threads)
 > **核心内容**：
 > - Spring 到底是怎么管着成百上千个 Bean 的？从零拆透 Bean 完整生命周期，以及 **为什么循环依赖非要搞出“三级缓存”**（两级到底哪一步会翻车？）
 > - AOP 动态代理底层 **JDK Proxy vs CGLIB** 到底差在哪？为什么 `proxy instanceof OrderServiceImpl` 会返回 `false`？
@@ -152,7 +152,7 @@ Spring AOP 的“代理外套”有两种织造工艺：
 | **底层原理** | 实现目标对象的**接口**（`Proxy.newProxyInstance`），生成 `$ProxyN` 类，转发给 `InvocationHandler.invoke` | 通过 ASM 动态生成目标类的**子类**（`OrderServiceImpl$$SpringCGLIB$$0`），重写非 final 方法拦截 |
 | **强制限制** | 目标类**必须实现至少一个接口**；生成的代理类**不是**实现类子类（`proxy instanceof Impl == false`！） | **无法代理 `final` 类**，也**无法重写拦截 `final` / `private` / `static` 方法**！ |
 | **Spring Boot 3 默认** | 若配置 `spring.aop.proxy-target-class=false` 且目标有接口时启用 | **Spring Boot 2.x / 3.x 默认 `true`（优先使用 CGLIB！）**，避免开发用具体类注入时直接报错 |
-| **性能特征** | 现代 JDK（17~25）反射调用已极度优化，生成代理类快 | 生成子类字节码稍慢，运行时调用重写方法极快（配合 FastClass / 现代 JVM 优化） |
+| **性能特征** | 现代 JDK（17~25）反射调用已极度优化，生成代理类快 | 生成子类字节码稍慢，运行时调用重写方法极快（传统通过 CGLIB 生成方法索引类 **FastClass** 避开反射调用；Spring 6+ 已随现代 JVM 优化逐渐弱化传统 FastClass） |
 
 <DiagramSlot
   id="java-spring-03-jdk-vs-cglib"
@@ -236,7 +236,7 @@ Spring 声明式事务本质上只靠 **`TransactionInterceptor`** + **`Platform
 
 #### Spring Boot 3 自动装配（别再背过时的 `spring.factories` 了！）
 
-面试被问“为什么加了一个 `spring-boot-starter-data-redis` 依赖，写一行 `@Autowired RedisTemplate` 就能直接用？”，顺着下面这条链路答：
+[第 11 篇](/02-backend/java/11-springboot3-mvc-and-mybatis) 已从“开发启动体验”视角带大家串联过自动装配流程；这里我们从 **SPI 演进与注解筛选机制** 切入补齐底层拼图。面试被问“为什么加了一个 `spring-boot-starter-data-redis` 依赖，写一行 `@Autowired RedisTemplate` 就能直接用？”时，顺着下面这条链路答：
 
 <DiagramSlot
   id="java-spring-04-boot3-autoconfig"
@@ -278,6 +278,8 @@ Spring 声明式事务本质上只靠 **`TransactionInterceptor`** + **`Platform
 - **关键流向与高亮**：底部附排障绝招：「加日志配置 `logging.level.org.springframework.jdbc.support.JdbcTransactionManager=DEBUG`，没看到 `Creating new transaction` 就是根本没进事务！」
 
 </DiagramSlot>
+
+*(注：图内象限 D 提到的古老引擎 **MyISAM** 之所以不支持事务，是因为它没有维护记录修改前镜像、用来支撑回滚的 **Undo Log 事务日志**；这将在后续 MySQL 事务篇展开。现代 MySQL 8+ 默认表引擎均已使用 InnoDB。)*
 
 ### 3.2 生产大坑二：大事务把数据库连接池彻底打爆！
 

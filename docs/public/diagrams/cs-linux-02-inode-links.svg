@@ -66,41 +66,46 @@
 
   <!-- Left: Directory entries -->
   <rect x="52" y="158" width="222" height="72" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="5 3"/>
-  <text x="163" y="184" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.4" font-weight="700" fill="#be123c">app.log（已被 rm!）</text>
-  <text x="163" y="208" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#9f1239">rm 只删了这个名字映射 →</text>
-  <line x1="78" y1="184" x2="246" y2="184" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="163" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#be123c">app.log（已被 rm!）</text>
+  <text x="163" y="206" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">唯一名字映射被删，但进程仍抓着</text>
+  <line x1="78" y1="182" x2="248" y2="182" stroke="#e11d48" stroke-width="1.8"/>
 
-  <rect x="52" y="254" width="222" height="68" rx="9" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
-  <text x="163" y="279" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">app_hard.log</text>
-  <text x="163" y="301" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#047857">硬链接（示意：共用 inode）</text>
+  <rect x="52" y="252" width="222" height="68" rx="9" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <text x="163" y="276" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.8" font-weight="700" fill="#064e3b">foo_hard.log（硬链接对照）</text>
+  <text x="163" y="299" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#047857">与原 foo.log 共用 inode (i_link=2)</text>
 
-  <rect x="52" y="346" width="222" height="70" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text x="163" y="371" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#4c1d95">app_sym.log</text>
-  <text x="163" y="393" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#6d28d9">软链接（独立 inode 存路径文本）</text>
+  <rect x="52" y="344" width="222" height="72" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="163" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#4c1d95">app_sym.log</text>
+  <text x="163" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#6d28d9">软链接（独立 inode 存路径文本）</text>
 
   <!-- Middle: Inodes -->
   <g filter="url(#sh)">
-    <rect x="388" y="158" width="296" height="172" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-    <rect x="388" y="158" width="296" height="32" rx="11" fill="#d97706"/>
-    <rect x="388" y="178" width="296" height="12" fill="#d97706"/>
-    <text x="536" y="174" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.6" font-weight="700" fill="#fff">inode #8848（权限 / 属主 / 大小 / 块指针）</text>
+    <rect x="388" y="152" width="296" height="142" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <rect x="388" y="152" width="296" height="28" rx="11" fill="#d97706"/>
+    <rect x="388" y="168" width="296" height="12" fill="#d97706"/>
+    <text x="536" y="166" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#fff">inode #8848（app.log 幽灵占用案）</text>
 
-    <rect x="406" y="206" width="124" height="58" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
-    <text x="468" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#475569">i_link 硬链接数</text>
-    <text x="468" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="16" font-weight="700" fill="#be123c">1 → 0</text>
+    <rect x="406" y="190" width="124" height="54" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+    <text x="468" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#475569">i_link 硬链接数</text>
+    <text x="468" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15.5" font-weight="700" fill="#be123c">1 → 0</text>
 
-    <rect x="542" y="206" width="124" height="58" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.2"/>
-    <text x="604" y="224" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">i_count 进程引用</text>
-    <text x="604" y="247" text-anchor="middle" dominant-baseline="central" class="mono" font-size="16" font-weight="700" fill="#e11d48">= 1 ⚡</text>
+    <rect x="542" y="190" width="124" height="54" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.2"/>
+    <text x="604" y="207" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#881337">i_count 进程引用</text>
+    <text x="604" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="15.5" font-weight="700" fill="#e11d48">= 1 ⚡</text>
 
-    <rect x="406" y="276" width="260" height="40" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
-    <text x="536" y="296" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#92400e">只有 i_link == 0 且 i_count == 0 才真释放!</text>
+    <rect x="406" y="254" width="260" height="30" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+    <text x="536" y="269" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#92400e">只有 i_link == 0 且 i_count == 0 才真释放!</text>
   </g>
 
+  <!-- Hardlink demo inode #7701 -->
+  <rect x="388" y="304" width="296" height="44" rx="8" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <text x="536" y="319" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">inode #7701（独立对照：正常硬链接）</text>
+  <text x="536" y="336" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.1" font-weight="400" fill="#047857">i_link = 2 · 删原 foo.log 仍剩 1 条，数据不丢</text>
+
   <!-- Symlink's own inode #9001 -->
-  <rect x="388" y="352" width="296" height="62" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="536" y="373" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#4c1d95">inode #9001（软链接自己的节点）</text>
-  <text x="536" y="395" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.3" font-weight="400" fill="#6d28d9">内容字符串: &quot;/var/log/app.log&quot; (删原名即悬空!)</text>
+  <rect x="388" y="358" width="296" height="58" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="536" y="378" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#4c1d95">inode #9001（软链接自己的节点）</text>
+  <text x="536" y="398" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.2" font-weight="400" fill="#6d28d9">内容字符串: &quot;/var/log/app.log&quot; (删原名即悬空!)</text>
 
   <!-- Right: Disk data blocks -->
   <g filter="url(#sh)">
@@ -129,10 +134,10 @@
   <text x="330" y="186" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#9f1239">已断开</text>
 </g>
 
-  <line x1="276" y1="288" x2="384" y2="260" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
+  <line x1="276" y1="286" x2="384" y2="322" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-em)"/>
   <g>
-  <rect x="295" y="277.5" width="66" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-  <text x="328" y="286" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#065f46">直指inode</text>
+  <rect x="291" y="296" width="76" height="17" rx="8.5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <text x="329" y="304.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#065f46">直指 #7701</text>
 </g>
 
   <line x1="276" y1="382" x2="384" y2="382" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-vi)"/>
@@ -147,10 +152,10 @@
 </g>
 
   <!-- Process fd=3 -> inode #8848 i_count -->
-  <path d="M 484 488 L 604 488 L 604 268" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
+  <path d="M 484 468 L 502 468 L 502 431 L 702 431 L 702 216 L 688 216" fill="none" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-ro)"/>
   <g>
-  <rect x="484" y="477" width="120" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
-  <text x="544" y="488" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">fd=3 锁住引用!</text>
+  <rect x="526" y="420" width="120" height="22" rx="11" fill="#e11d48" stroke="#be123c" stroke-width="1"/>
+  <text x="586" y="431" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#fff">fd=3 锁住 #8848!</text>
 </g>
 
   <!-- Rescue emerald box bottom right -->

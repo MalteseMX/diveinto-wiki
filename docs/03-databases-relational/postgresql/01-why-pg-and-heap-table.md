@@ -55,7 +55,7 @@ description: 从现代 SaaS 与 AI 创业公司的技术选型变化出发，深
 2. **极其严谨的 SQL 语义与数据类型**：老版本 MySQL 曾长期因为宽松的隐式转换被吐槽（比如把 `'abc'` 默默转成 `0` 塞进整数列、非法日期塞成 `0000-00-00`），而 PG 默认宁可报错也不帮你猜——哪怕多写一个空格或者类型不匹配，都会当场拦截。同时它原生自带 `UUID`、`ARRAY`（数组）、`JSONB`（二进制 JSON）、`inet/cidr`（IP 与网段）、`int4range/tstzrange`（时间与数值范围），甚至能写 `EXCLUDE USING gist` 直接在数据库层禁止“同一间会议室时间段重叠预订”。
 3. **无敌的插件扩展架构（Extensibility）**：PG 从诞生之初就把数据类型、操作符、索引方法都做成了可插拔接口。于是社区长出了一批封神级插件：`PostGIS`（地理信息领域事实上的全球霸主）、`pgvector`（AI 时代最火的向量扩展，详见 [Embedding 向量与三大相似度度量](/03-databases-relational/pgvector/01-embedding-and-similarity)）、`TimescaleDB`（把 PG 变成时序库）、`Citus`（分布式分片）、`pg_cron`（库内定时任务）。
 4. **真正的宽松开源许可证**：PG 采用类似 BSD/MIT 的 PostgreSQL License——**没有商业双授权顾虑，大厂可以自由二开、闭源商用或做云托管**，这也是 AWS Aurora、Supabase、Neon 等巨头敢放心押注它的法律基石。反观 MySQL 采用 GPL 协议且商标版权归 Oracle 所有，商业衍生束缚更多。
-5. **表达力爆表的查询引擎**：窗口函数、递归 CTE（`WITH RECURSIVE` 查组织树）、`LATERAL JOIN`、部分索引（Partial Index）、`INSERT ... ON CONFLICT ... RETURNING *`（写入的同时直接把数据库生成的 ID 和时间戳带回来，省掉一次额外查询），写复杂报表和后台逻辑时爽感极强。
+5. **表达力爆表的查询引擎**：窗口函数、递归 CTE（`WITH RECURSIVE` 查组织树）、`LATERAL JOIN`（横向关联，类似子查询里的 `for-each`，允许右侧子查询逐行引用左侧表当前行的字段参与计算）、部分索引（Partial Index）、`INSERT ... ON CONFLICT ... RETURNING *`（写入的同时直接把数据库生成的 ID 和时间戳带回来，省掉一次额外查询），写复杂报表和后台逻辑时爽感极强。
 6. **AI 与 Serverless 浪潮的顺风车**：新一代平台如 Supabase（开源 Firebase 替代）、Neon（计算存储分离 Serverless PG，支持像 Git 一样 `branch` 分支复制数据库）全部建在 PG 之上。AI 应用需要同时过滤 `tenant_id`、权限和向量相似度，PG 一条 SQL 就能把标量事务和语义检索粘在一起。
 
 > **保持进阶实战的清醒头脑：PG 不是银弹**
@@ -287,7 +287,7 @@ Uber 当时跑的是老版本 **PostgreSQL 9.2**，核心订单表特点是：**
 ```sql
 -- 对高频更新非索引列的表（如任务状态/计数器），预留 20% 页内空间给 HOT
 ALTER TABLE task_stats SET (fillfactor = 80);
--- 注：alter fillfactor 只影响后续新写入的页，老页要等重写（如 pg_repack）才生效
+-- 注：alter fillfactor 只影响后续新写入的页，老页要等重写（如用 pg_repack 在线重建，或停机期用 VACUUM FULL，详见下一篇表膨胀章节）才生效
 
 -- 诊断线上表到底有没有吃满 HOT 红利（看 hot_ratio！）
 SELECT

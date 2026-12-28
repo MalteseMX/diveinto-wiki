@@ -218,7 +218,7 @@ SELECT * FROM products WHERE attrs @> '{"brand": "Apple", "specs": {"ram": 16}}'
 当然，工程上还有更接地气的防冲突三板斧：
 - 单行库存扣减/余额变更：直接用原子 SQL `UPDATE account SET balance = balance - 100 WHERE id = 1 AND balance >= 100;`，或者 `SELECT ... FOR UPDATE` 悲观行锁；
 - 区间/唯一约束防冲突：交给 **`UNIQUE`** 或前面讲过的 **`EXCLUDE USING gist`**；
-- 跨多行复杂业务不变量（如上面的值班医生/转账对账）：开 **`SERIALIZABLE` + 指数退避重试**，或者用 `pg_advisory_xact_lock`（事务级咨询锁）。
+- 跨多行复杂业务不变量（如上面的值班医生/转账对账）：开 **`SERIALIZABLE` + 指数退避重试**，或者用 `pg_advisory_xact_lock`（事务级**咨询锁**：开发者自行约定一个整数 Key，在 DB 内部做应用层互斥协作，不绑定具体表或数据行，且事务结束自动释放）。
 
 *(提醒一句极常见的 MySQL → PG 迁移坑：MySQL 默认隔离级别是 `REPEATABLE READ`，而 **PG 默认是 `READ COMMITTED`**！在 PG `READ COMMITTED` 下，同一事务里连续跑两条相同 `SELECT`，中间如果别人提交了新数据，第二次 `SELECT` 会看到新值！)*
 
@@ -291,7 +291,7 @@ CREATE TABLE events_2026_02 PARTITION OF events
 1. **预处理语句（Prepared Statements）报错**：旧版 PgBouncer（`< 1.21`）在事务模式下，A 客户端刚 `PREPARE stmt1`，下个事务切到别的 Backend 就报 `prepared statement "stmt1" does not exist`！解法：升级到 **PgBouncer 1.21+**（并设置 `max_prepared_statements`），或在 JDBC/psycopg/pgx 驱动层关掉服务端预编译。
 2. **会话级 `SET` 污染邻居**：千万别用 `SET search_path = ...` 或 `SET work_mem = ...`，会遗留给下一个借走这个 Backend 的别家租户！**必须用 `SET LOCAL ...`**（只在当前事务有效，提交自动清零）。
 3. **临时表（`TEMP TABLE`）与游标**：跨事务失效，改用 `ON COMMIT DROP` 或 CTE。
-4. **`LISTEN / NOTIFY` 与会话级 `pg_advisory_lock`**：不能走 Transaction 模式，必须给它们单独配一条直连或 `Session` 模式连接池（业务分布式锁改用**事务级** `pg_advisory_xact_lock`）。
+4. **`LISTEN / NOTIFY` 与会话级 `pg_advisory_lock`**：**会话级 `pg_advisory_lock` 把锁死死绑在后端连接会话上**，事务提交不会释放——在 Transaction Pooling 模式下可能被下一位借走连接的陌生请求继承或导致死锁无法解开！因此它们必须单独走直连或 `Session` 模式连接池，而高并发业务协同强烈建议改用**事务结束自动解锁的 `pg_advisory_xact_lock`**。
 
 ## 5. 常见追问
 

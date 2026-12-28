@@ -124,7 +124,7 @@
   <text x="920" y="315" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" font-weight="700" fill="#312e81">③ 固定：finally 释放资源与异常</text>
 
   <rect x="770" y="362" width="300" height="44" rx="8" fill="#ffffff" stroke="#c7d2fe"/>
-  <text x="920" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" fill="#312e81">源码：<tspan class="mono" font-weight="700">AQS acquire</tspan> · <tspan class="mono" font-weight="700">JdbcTemplate</tspan>（好莱坞原则）</text>
+  <text x="920" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" fill="#312e81">源码：<tspan class="mono" font-weight="700">AQS</tspan> · <tspan class="mono" font-weight="700">JdbcTemplate</tspan>（别调我，我来调你）</text>
 
   <!-- Footer -->
   <rect x="32" y="438" width="1056" height="34" rx="8" fill="#0f172a"/>

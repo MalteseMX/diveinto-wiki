@@ -114,7 +114,8 @@ description: 从“为什么 B+ 树在高频随机写入下写放大惨重、把
 - **`Filter Block`（过滤器块 —— `Bloom Filter` 布隆过滤器）**：**LSM 读性能的救命恩人！** 每个 SSTable 会算出一份紧凑的布隆过滤器位图（平均每 Key 只需约 `10 bit`，假阳性率约 `1%`！原理见 [Redis 生产实战中的布隆过滤器](/04-databases-nosql-analytics/redis/04-production-patterns)：说“不存在”**100% 绝对不存在**，说“存在”有 1% 概率误报）。查一个根本不存在的 Key 时，**只需查内存里的 Bloom Filter 就能跳过 99% 的磁盘 Data Block IO！**
 - **`Index Block`（稀疏索引块）**：记录每个 Data Block 的最大边界 Key 及其在文件里的 `offset + size`。查 Key 时先二分查 `Index Block` 精准跳到唯一那个 `Data Block`，避免扫描整个 SSTable！
 - **`Metaindex Block`**：记录 `Filter Block`、属性统计块（行数、删除数、时间戳范围）等元数据块的位置。
-- **`Footer`（固定长度文件尾）**：永远蹲在文件最末尾固定几十字节！里面存着 `Index Block` 和 `Metaindex Block` 的指针，外加一个校验文件合法性的 **`Magic Number`（魔数）**。*(为什么放文件尾不放文件头？因为写 SSTable 时流式顺序写出 Data Blocks，直到最后才知道总共有多少块、索引在哪，直接追加一个 Footer 收尾最痛快！)*
+- **`Footer`（固定长度文件尾）**：永远蹲在文件最末尾固定几十字节！里面存着 `Index Block` 和 `Metaindex Block` 的指针，外加一个校验文件合法性的 **`Magic Number`（魔数**——一段写死的固定指纹字节，防止误读错文件格式或磁盘损坏）。*(为什么放文件尾不放文件头？因为写 SSTable 时流式顺序写出 Data Blocks，直到最后才知道总共有多少块、索引在哪，直接追加一个 Footer 收尾最痛快！)*
+- **`Partitioned Index / Filter`（分片索引与过滤器，应对超大 SSTable）**：当单个大 SSTable 达到几十上百 MB 时，如果把整份 Index Block 和 Bloom Filter 一股脑全塞进常驻内存依然很重；RocksDB 允许把它们也切成小片并存进 `Block Cache` **按需懒加载**，既保留 O(1) 定位又不爆内存。
 - **外围控制双胞胎 `MANIFEST` + `CURRENT`**：`MANIFEST` 是一个记录“哪一层现在有哪些 SSTable 文件、最大最小 Key 是多少”的日志；`CURRENT` 里只写一行当前最新的 `MANIFEST` 文件名。每次 Flush 或 Compaction 完成后原子更新它们，崩溃重启绝不会丢文件或读到半截损坏表！
 
 <DiagramSlot
@@ -156,7 +157,7 @@ description: 从“为什么 B+ 树在高频随机写入下写放大惨重、把
 
 #### 3. 混合与特化策略：`FIFO` 与 `Tiered + Leveled`（现代前沿！）
 - **`FIFO Compaction`**：专门用来存 TTL 过期缓存/时序监控数据——压根不合并！总大小超过上限直接把最老的文件整块 `rm` 删掉，**写放大 ≈ 1**，爽到极点！
-- **`Tiered + Leveled` 混合策略**（RocksDB `Universal Compaction` / ScyllaDB `ICS` / Apache Cassandra 5.0 `UCS` / Pebble 的进化思路）：上层新热数据先用 Tiered 吸收突发写入狂暴降写放大，下层冷大块数据用 Leveled 控住空间放大和读延迟！
+- **`Tiered + Leveled` 混合策略**（RocksDB `Universal Compaction` / ScyllaDB `ICS`（增量合并，分片控空间避免 2× 爆盘） / Apache Cassandra 5.0 `UCS`（统一合并，按分层密度动态自适配 Tiered 与 Leveled） / Pebble 的进化思路）：上层新热数据先用 Tiered 吸收突发写入狂暴降写放大，下层冷大块数据用 Leveled 控住空间放大和读延迟！
 
 <DiagramSlot
   id="db-lsm-04-stcs-vs-lcs-compaction"
@@ -212,7 +213,7 @@ Google 写了轻量级 **LevelDB**，但它是单线程后台 Compaction、缺�
 2. **`Prefix Bloom Filter`（前缀布隆过滤器）**：普通 Bloom Filter 只能加速精准等值点查 `GET(user:123)`，范围扫描 `SCAN(user:123:*)` 时直接失效；RocksDB 允许指定前缀提取器（如前 8 字节是 `user_id`），在范围扫描前先判断某个 SSTable 里到底有没有该用户的任意一条订单，**没有直接整文件跳过！**
 3. **多线程并发 Flush & `Subcompaction`（子合并切分）**：把一个超大 `L0 → L1` 单线程卡脖子的合并任务，按 Key 范围劈成好几份同时多线程跑，吃满现代多核 CPU 与 NVMe 并发队列！
 4. **`BlobDB` / `Titan`（大 Value 键值分离，降写放大核弹！）**：
-   - 想一想：如果你的业务存的是 `20B 的 Key` + `16KB 的 JSON/图片缩略图 Value`，每次 Compaction 把这 `16KB` 大块 Value 跟着 Key 反复重写 `20` 遍，写放大简直丧心病狂（其实来自论文 **WiscKey** 的思想）！
+   - 想一想：如果你的业务存的是 `20B 的 Key` + `16KB 的 JSON/图片缩略图 Value`，每次 Compaction 把这 `16KB` 大块 Value 跟着 Key 反复重写 `20` 遍，写放大简直丧心病狂（其实来自经典论文 **WiscKey** “Key 与大 Value 分离存储、LSM-Tree 只保留轻量的 Key 与值偏移指针”的思想）！
    - **`BlobDB`（以及 PingCAP 开源的 `Titan`）**：当 Value 大于阈值（如 `1KB` 或 `4KB`）时，**只把短短的 `Key -> (Blob 文件号, 偏移量)` 指针留在 LSM-Tree 里参与 Compaction，大块 Value 直接写进独立的 Append-Only Blob 文件！** Compaction 搬运的数据量瞬间骤降 `10~50 倍`，写放大断崖式下降！*(代价：读一次多一次指针跳转，且 Blob 文件需要独立垃圾回收 GC。)*
 
 ## 3. 生产环境高频踩坑与排障实战

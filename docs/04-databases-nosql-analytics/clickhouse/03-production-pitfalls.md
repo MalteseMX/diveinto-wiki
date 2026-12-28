@@ -309,5 +309,5 @@ ClickHouse 二话不说，试图把 **5000 万行的 `orders` 全部塞进内存
 
 ---
 
-**ClickHouse 系列完结！** 从 **Elasticsearch 倒排/Lucene/BM25/冷热调优** 到 **ClickHouse 列存/SIMD/MergeTree/五大防炸库红线**，你已经完整打通了现代全栈“搜索 + 实时分析”两大超级引擎的底层任督二脉！
-下一步，你可以继续探索板块 04 里的 Redis 缓存实战、MongoDB 文档引擎、Neo4j 图数据库，以及刚提到的“胶水层” **CDC（Canal/Debezium）与 Flink 实时流计算**。
+**ClickHouse 系列完结！** 到这里，你已经从 **Lakehouse（Parquet / Iceberg / DuckDB / Doris）** 到 **ClickHouse（列存 / SIMD / MergeTree / 五大防炸库红线）** 彻底打通了现代全栈分析引擎的底座！
+下一步，你可以顺着目录继续探索主打“全文检索与相关性”的 **Elasticsearch**，以及 **MongoDB 文档引擎、Neo4j 图数据库、Redis 缓存实战** 与 **CDC（Canal/Debezium）+ Flink 实时流计算**。

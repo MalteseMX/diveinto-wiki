@@ -60,7 +60,7 @@ watchEffect((onCleanup) => {
 </script>
 ```
 
-> **提示**：上面代码处于 `<template>` 中时 Vue 会自动解包 `ref`（不用写 `.value`），直接写 <code v-pre>{{ totalPrice }}</code>；而在 `<script setup>` JS 逻辑里必须写 `totalPrice.value`。
+> **提示**：上面代码处于 `<template>` 中时 Vue 会自动解包 `ref`（不用写 `.value`），直接写 <code v-pre>{{ totalPrice }}</code>；而在 `<script setup>` JS 逻辑里必须写 `totalPrice.value`。另外上面的 **`onCleanup`** 专门用来防止“网络竞态覆盖”：比如用户快速输入 `a` 再输入 `ab`，若旧请求 `a` 恰好比 `ab` 慢返回，不靠 `onCleanup` 取消的话列表就会被过时的 `a` 结果覆盖。
 
 ### 1.1 `ref` vs `reactive`：为什么解构后界面突然不更新了？
 
@@ -217,7 +217,7 @@ function reactive(raw) {
 </DiagramSlot>
 
 - **`Pinia`（官方唯一推荐）**：彻底砍掉了老 Vuex 繁琐的 `mutations`（同步）与 `actions`（异步）区分，直接用 Setup Store 语法（跟写 `<script setup>` 一模一样：`ref` 是 state，`computed` 是 getter，普通函数是 action）。**唯一常见坑**：解构 store 里的状态同样要用 `storeToRefs(store)`，方法可以直接解构。
-- **`Vue Router` 与线上 404 必踩坑**：现代 SPA 常用 `createWebHistory()`（URL 干净无 `#` 号）。用户直接刷新 `/orders/123` 时，浏览器会真去请求 Nginx 上的 `/orders/123` 文件，没有就会报 `404`！解决方案是后端 Nginx 必须配一行：`try_files $uri $uri/ /index.html;`，把未知路径回退交给前端路由处理。
+- **`Vue Router` 与线上 404 必踩坑**：现代 **`SPA`**（Single-Page Application 单页应用：整个网站只有 1 份真实 `index.html`，所有页面切换全由前端 JS 改写 URL 并替换组件）常用 `createWebHistory()`（URL 干净无 `#` 号）。用户直接刷新 `/orders/123` 时，浏览器会真去请求 Nginx 上的 `/orders/123` 文件，没有就会报 `404`！解决方案是后端 Nginx 必须配一行：`try_files $uri $uri/ /index.html;`，把未知路径回退交给前端路由处理。
 - **权限守卫提醒**：`router.beforeEach` 控制前端跳转和菜单隐藏**只是改善体验**，真正安全鉴权永远在后端 API 校验 JWT / RBAC 权限！
 
 ## 4. 选型权衡：Vue 3 vs React 怎么看？

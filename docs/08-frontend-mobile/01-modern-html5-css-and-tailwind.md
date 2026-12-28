@@ -314,7 +314,7 @@ CSS 里存在一个叫**层叠上下文（Stacking Context）** 的机制，你�
 - **内置统一设计令牌（Design Tokens）**：`px-4`（`1rem`）、`bg-blue-600`、`rounded-lg` 都是约束好的标准化设计档位，彻底消灭“13px vs 15px”的随意拼凑。
 - **直接解锁内联 `style` 做不到的能力**：响应断点 `md:px-6`、悬停/聚焦状态 `hover:bg-blue-700`、暗黑模式 `dark:bg-slate-800` 都能就地写完，不用在 `.vue/.tsx` 和 `.css` 两个文件间疯狂来回切换！
 - **按需摇树打包极小（Tree-Shaking / JIT 扫描）**：Tailwind 构建时会扫描你所有源码文件，**只把真正用过的几十上百个原子类打包进最终 CSS 产物**。再庞大的全站项目，最终 gzip 后 CSS 往往也就 **10KB ~ 30KB**，比传统动辄几百 KB 的全量组件 CSS 小一个数量级！
-- **靠组件化消除重复**：嫌那一长串 class 在十个地方复制太啰嗦？别急着写 CSS `@apply`，**在 React/Vue 里抽一个 `<PrimaryButton />` 组件才是正解**！
+- **靠组件化消除重复**：嫌那一长串 class 在十个地方复制太啰嗦？别急着写 CSS `@apply`（Tailwind 提供的“在自定义 CSS 类名里批量套娃复用一堆原子类”指令，滥用会让 CSS 体积重新膨胀、失去复用边界），**在 React/Vue 里抽一个 `<PrimaryButton />` 组件才是正解**！
 
 <DiagramSlot
   id="fe-css-05-tailwind-vs-traditional-css"
@@ -342,7 +342,7 @@ CSS 里存在一个叫**层叠上下文（Stacking Context）** 的机制，你�
 ### 7.2 常见追问
 
 **第 1 问（校招入门）：为什么你不在页面里全用 `<div>`，而是区分 `<header>`、`<main>`、`<h1>`、`<button>`？**
-> 答法脉络：先说本质——HTML 表达结构与语义，CSS 才管长相。再落到三个实打实的收益：① 搜索引擎爬虫依赖语义识别标题与正文权重（影响 SEO）；② 屏幕阅读器能帮视障用户跳过导航直接读正文；③ 原生 `<button>` 免费自带 `Tab` 聚焦、`Enter`/`Space` 触发和 `disabled` 状态，用 `<div>` 冒充得自己补一堆键盘和 ARIA 逻辑。
+> 答法脉络：先说本质——HTML 表达结构与语义，CSS 才管长相。再落到三个实打实的收益：① 搜索引擎爬虫依赖语义识别标题与正文权重（影响 SEO）；② 屏幕阅读器能帮视障用户跳过导航直接读正文；③ 原生 `<button>` 免费自带 `Tab` 聚焦、`Enter`/`Space` 触发和 `disabled` 状态，用 `<div>` 冒充得自己补一堆键盘和 **`ARIA`**（Accessible Rich Internet Applications，无障碍属性规范，专门向读屏软件宣告控件角色与展开/禁用等状态）逻辑。
 
 **第 2 问（基础深入）：什么是 CSS 盒模型？`box-sizing: border-box` 有什么用？**
 > 答法脉络：拆开 `content / padding / border / margin` 四层 → 直指默认 `content-box` 的反直觉痛点（`width: 50%` 加了 `padding` 总宽超过 `50%` 直接撑换行）→ 给出 `border-box` 让 `width` 包含内容+内边距+边框，所以现代项目和 Tailwind 都在全局重置里默认开启它。

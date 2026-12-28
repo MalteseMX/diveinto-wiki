@@ -26,7 +26,7 @@ description: 全站压轴综合系统设计篇：彻底解剖 Redis ZSet 复合 
 
 ### 1.1 入门方案：Redis `ZSet` 与致命的“同分排序精度陷阱”
 
-如果是 10 万～100 万用户的中小型游戏积分榜，Redis 的 **有序集合 `ZSet`（底层压缩列表/listpack + 跳表 SkipList）** 是天生神兵：
+如果是 10 万～100 万用户的中小型游戏积分榜，Redis 的 **有序集合 `ZSet`（底层 `listpack`［Redis 7.0 起用来替代旧版 `ziplist` 的紧凑连续内存列表，小集合省内存］+ 跳表 SkipList）** 是天生神兵：
 - 更新分数：`ZADD lb:daily 9527 "user_1001"`（时间复杂度 `O(log N)`）；
 - 查 Top 100：`ZREVRANGE lb:daily 0 99 WITHSCORES`（毫秒级飞快）；
 - 查我的排名：`ZREVRANK lb:daily "user_1001"`（`O(log N)`，注意返回从 `0` 开始，展示给用户需 `+1`）。
@@ -213,7 +213,7 @@ Worker 每次分批拉 2,000 行，新手一定会这么写：
   - **④ 多模型路由与熔断降级**：统一 AI 网关屏蔽各家厂商差异——主模型超时/触发 429 限流/5xx 时，毫秒级自动 **Fallback** 到备用云厂商模型或轻量自部署模型；按 Prompt 预算精确截断并附带引用编号 `[1]..[5]`。
   - **⑤ SSE 流式穿透网关（关键防坑！）**：后端以 `Content-Type: text/event-stream` 逐 Token 推送；**Nginx / Envoy 必须显式配置 `proxy_buffering off` 与 `X-Accel-Buffering: no`**，并关掉流响应压缩攒包，否则用户对着白屏干等 15 秒后整段字一坨突然弹出！
   - **⑥ 现代前端交互体验**：客户端使用 `fetch` + `ReadableStream` 解析 SSE 帧（注：原生 `EventSource` 只支持 GET 且不便带自定义 Authorization Header！）+ **`AbortController` 支持用户随时点击“停止生成”立刻掐断下游计费** + `[1]` 引用角标点击弹出右侧原文预览高亮。
-- **关键流向与高亮**：下方横拉一条 **OpenTelemetry Trace 追踪带**（参考 [可观测性三支柱](/07-cloud-native/ecosystem/04-observability-pillars)），依次拆解出每个关键指标 Span：`Rewrite(120ms) → HybridSearch(45ms) → Rerank(180ms) → LLM TTFT 首字延迟(650ms) → TPOT 每字延迟(25ms) → 异步写入 Token 计费账单`！
+- **关键流向与高亮**：下方横拉一条 **OpenTelemetry Trace 追踪带**（参考 [可观测性三支柱](/07-cloud-native/ecosystem/04-observability-pillars)），依次拆解出每个关键指标 Span：`Rewrite(120ms) → HybridSearch(45ms) → Rerank(180ms) → LLM TTFT 首字延迟(650ms) → TPOT（Time Per Output Token，吐出每个后续字的平均耗时）每字延迟(25ms) → 异步写入 Token 计费账单`！
 
 </DiagramSlot>
 
@@ -238,6 +238,7 @@ WITH vector_hits AS (
 keyword_hits AS (
     SELECT id, doc_id, content, page_no,
            ROW_NUMBER() OVER (
+               -- 提示：PG 原生 'simple' 只按空格和标点切词，生产中文知识库须装 zhparser / pg_jieba 或 pg_bigm 扩展！
                ORDER BY ts_rank_cd(fts_tsv, plainto_tsquery('simple', $4)) DESC
            ) AS k_rank
     FROM kb_chunks

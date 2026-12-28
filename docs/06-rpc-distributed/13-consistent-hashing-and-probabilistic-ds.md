@@ -91,6 +91,8 @@ description: 分布式缓存分片与海量流量统计的双绝学！从普通�
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+// 注意：java.util.TreeMap 非线程安全！生产中若路由线程高并发 route() 同时节点上下线调用 addNode/removeNode，
+// 需替换为 ConcurrentSkipListMap，或在变更时 copy-on-write 构造新环后通过 volatile 引用整体原子替换
 public class ConsistentHashRing {
     private final TreeMap<Long, String> ring = new TreeMap<>();
     private final int virtualNodesPerShard;

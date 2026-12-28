@@ -77,8 +77,8 @@
   <!-- Step 2: ServerHello -->
   <line x1="920" y1="268" x2="204" y2="298" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-am)"/>
   <g>
-  <rect x="354" y="270" width="412" height="24" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
-  <text x="560" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">② ServerHello：选定套件 + 服务器临时公钥 + CA 证书 + CertificateVerify + Finished</text>
+  <rect x="294" y="270" width="532" height="24" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="560" y="282" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#78350f">② ServerHello：选定套件 + 服务器临时公钥 + CA 证书 + CertificateVerify(防冒充) + Finished(防篡改)</text>
 </g>
 
   <!-- Verify Identity bubble on left -->

@@ -103,9 +103,20 @@ Python 用**迭代器协议**优雅地破局：只要一个对象实现了 `__it
 
 假设你有 20 个调用下游微服务的函数，现在老板要求：“给所有外部调用加上超时重试 3 次 + 耗时日志，但别把业务函数改得乱七八糟。”
 
-既然函数是一等公民，你就可以写一个**接收函数 `fn`、返回一个新函数 `wrapper` 的高阶函数**。Python 的 `@retry(max_attempts=3)` 语法糖，翻译过来纯粹就是：
+既然函数是一等公民，你就可以写一个**接收函数 `fn`、返回一个新函数 `wrapper` 的高阶函数**。Python 的 `@retry(max_attempts=3)` 语法糖，写成真实源码就是三层套壳函数，翻译过来纯粹就是 `flaky_rpc = retry(max_attempts=3)(flaky_rpc)`（第一对括号传配置生成装饰器，第二对括号把原函数装进去）：
 ```python
-flaky_rpc = retry(max_attempts=3)(flaky_rpc)
+import functools
+
+def retry(max_attempts: int = 3):       # 第 1 层：接收配置参数
+    def decorator(fn):                  # 第 2 层：接收被装饰的原函数
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):   # 第 3 层：每次真实调用时执行包装逻辑
+            for _ in range(max_attempts - 1):
+                try: return fn(*args, **kwargs)
+                except RuntimeError: pass
+            return fn(*args, **kwargs)
+        return wrapper
+    return decorator
 ```
 
 <DiagramSlot
@@ -148,7 +159,7 @@ flaky_rpc = retry(max_attempts=3)(flaky_rpc)
 
 很多初学者以为 `super()` 就是“直接调用我写的那个父类”。**大错特错！** 在多继承（尤其是菱形继承 `D(B, C)`，而 `B`、`C` 都继承自 `A`）里，如果 `B` 和 `C` 各自硬调 `A.__init__()`，`A` 就会被初始化**两次**！
 
-Python 用 **`C3 线性化算法`** 为每个类算出一张唯一、无重复、尊重局部顺序的查找链表 **`D.__mro__`**：`['D', 'B', 'C', 'A', 'object']`。而 **`super()` 的真正含义是：“按当前实例的 `MRO` 名单，把接力棒传给下一个排队的类！”**——所以在菱形图里，`B` 里的 `super()` 调的**竟然是兄弟类 `C`**，最终 `A` 只干净地执行**一次**！
+Python 用 **`C3 线性化算法`** 为每个类算出一张唯一、无重复、尊重局部顺序的查找链表 **`D.__mro__`**：`['D', 'B', 'C', 'A', 'object']`（核心直觉记住两条规则：**子类永远排在父类前面**，且严格保留括号里 `class D(B, C)` **从左到右的声明顺序**，共享祖先 `A` 顺延到所有子类后面且只留一次）。而 **`super()` 的真正含义是：“按当前实例的 `MRO` 名单，把接力棒传给下一个排队的类！”**——所以在菱形图里，`B` 里的 `super()` 调的**竟然是兄弟类 `C`**，最终 `A` 只干净地执行**一次**！
 
 <DiagramSlot
   id="py-func-04-c3-mro-diamond"
@@ -189,7 +200,7 @@ Python 用 **`C3 线性化算法`** 为每个类算出一张唯一、无重复�
 
 写现代 Python（尤其是 FastAPI + Pydantic + SQLAlchemy 2.0 工程），类型注解已经不是加分项，而是**生存底线**：
 - **核心认知铁律**：Python 的类型注解（`def add(a: int, b: int) -> int:`）**默认只在开发期给 IDE / `mypy` / `pyright` 做静态检查，运行期解释器根本不强检！** 实跑 `add("foo", "bar")` 照样欢快地吐出 `"foobar"`！（想要运行期真校验外部 JSON，交给 `Pydantic v2`！）
-- **`Protocol`（结构化子类型 / 静态鸭子类型）**：类似于 Go 的隐式接口！只要某个类实现了 `def close(self) -> None:`，哪怕它根本没继承 `Closable`，类型检查器也认它满足 `Closable` 协议（加上 `@runtime_checkable` 还能支持 `isinstance()`）。这彻底摆脱了“为了传个测试桩非要继承一个庞大抽象基类”的笨重耦合并发。
+- **`Protocol`（结构化子类型 / 静态鸭子类型）**：核心意思就是 **“只要你长得像鸭子（实现了约定的方法），我就认你是鸭子”**——哪怕某各类完全没有写 `class MyFile(Closable):` 显式继承它，只要它身上有 `def close(self) -> None:`，类型检查器就认它满足 `Closable` 协议（加上 `@runtime_checkable` 还能支持 `isinstance()`）。这彻底摆脱了“为了传个测试替身非要继承一个庞大抽象基类”的笨重耦合。
 - **`@dataclass(frozen=True, slots=True)`**：告别手写枯燥的 `__init__`、`__repr__`、`__eq__` 模板代码！加上 `frozen=True` 自动变成不可变值对象（防误改，还可哈希当字典键），加上 `slots=True`（3.10+）再顺手把 `__dict__` 内存省掉！
 
 ## 5. 跟着我跑一遍：CPython 3.15 实跑验证全部核心机制

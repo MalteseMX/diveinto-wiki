@@ -119,7 +119,7 @@ uts    -> uts:[4026532604]
 | --- | --- | --- | --- |
 | **PID** | `CLONE_NEWPID` | “我是这台机器的 1 号祖宗进程！” | 实跑 `ps` 里只看见 `PID 1 (sh)` 和 `PID 9 (ps)`，看不到宿主机几百个进程；但宿主机上它其实只是个普通进程（比如 `PID 28419`） |
 | **NET** | `CLONE_NEWNET` | “我独占一块 `lo` 和一块 `eth0` 网卡、独立 IP 与端口表！” | 同台宿主机同时跑 10 个 Nginx 容器，每个都放心监听 `:80`，互不冲突 |
-| **MNT** | `CLONE_NEWNS` | “我独占一个全新的 `/` 根目录和整棵磁盘挂载树！” | 配合 `pivot_root`，容器里只看得到自己镜像里的 `/etc`、`/usr`，看不到宿主机 `/home`（最早的命名空间，历史原因 flag 叫 `NEWNS`） |
+| **MNT** | `CLONE_NEWNS` | “我独占一个全新的 `/` 根目录和整棵磁盘挂载树！” | 配合 **`pivot_root`**（Linux 系统调用，用于把当前进程看到的 `/` 根目录切换成容器自己的镜像目录），容器里只看得到自己镜像里的 `/etc`、`/usr`，看不到宿主机 `/home`（最早的命名空间，历史原因 flag 叫 `NEWNS`） |
 | **IPC** | `CLONE_NEWIPC` | “信号量、共享内存、消息队列只有我这组进程能访问！” | 防止容器 A 偷窥或踩坏容器 B 的 SysV IPC / POSIX 消息队列 |
 | **UTS** | `CLONE_NEWUTS` | “我有自己专属的主机名（hostname）和 NIS 域名！” | 每个容器有自己的 hostname（默认等于容器短 ID），日志和终端提示符各自独立 |
 | **USER** | `CLONE_NEWUSER` | “我在容器里是呼风唤雨的 `root`（UID 0），其实在宿主机上只是个毫无权限的普通小兵（如 UID 100000）！” | **Rootless 容器**的核心防线！注意上面实跑里 Docker Desktop 默认未开启 `userns-remap`，所以 `user` 仍是宿主机默认编号 `4026531837` |
@@ -334,7 +334,7 @@ overlay / overlay rw,relatime,
 ### 踩坑 3：宿主机上跑了 20 个不同项目，全靠容器“安全隔离”，被一个漏洞一锅端
 - **现象**：某个面向公网的 PHP/Java 老服务被 RCE 远程执行漏洞打穿，攻击者进容器后发现自己居然是 `root`（`uid=0`），甚至该容器当初为了省事误加了 `--privileged` 或挂载了 `/var/run/docker.sock`！
 - **致命后果**：挂载了 `docker.sock` **几乎完全等价于把宿主机最高 `root` 权限双手奉上**——攻击者在容器内一句 `docker run -v /:/host --rm alpine chroot /host sh` 就直接逃逸控制整台宿主机！
-- **防坑铁律**：**绝不在不可信业务容器里挂载 `docker.sock` 或开启 `--privileged`**；默认丢弃多余 Linux `Capabilities`（`--cap-drop=ALL`，只按需加回必需项如 `NET_BIND_SERVICE`），并配合 `seccomp` 系统调用白名单与非 `root` 用户运行。
+- **防坑铁律**：**绝不在不可信业务容器里挂载 `docker.sock` 或开启 `--privileged`**；默认丢弃多余 Linux **`Capabilities`**（内核权限能力拆分机制，相当于把原本“非死即生”的一整块 `root` 超级权限拆成几十枚细粒度小令牌——生产标配先用 `--cap-drop=ALL` 全部收走，只按需发回如 `NET_BIND_SERVICE` 这种绑定特权端口的小权限），并配合 **`seccomp`**（System Call Filter，系统调用白名单机制，拦截容器进程调用危险内核指令）与非 `root` 用户运行。
 
 ### 踩坑 4：明明用了 `OverlayFS`，小文件密集写/数据库 I/O 却慢得出奇
 - **根因**：数据库文件、Elasticsearch 索引、高频改写的 SQLite 或大日志一旦落在 `lowerdir`，每次首次写触发整文件 `copy_up`，还会叠加 OverlayFS 目录 lookup 与元信息损耗；此外老版本 XFS 没开 `ftype=1` 还会直接导致 OverlayFS 损坏或无法使用。

@@ -240,10 +240,10 @@ query KillServer {
 
 哪怕不嵌套，黑客还可以利用 **Alias 别名**在同一个请求里重复写 1,000 次 `a1: search(...) a2: search(...) ...` 绕过基于 HTTP 请求数的网关限流！
 **生产五道防线（缺一不可）**：
-1. **深度限制（Query Depth Limiting）**：解析 AST 语法树，嵌套超过例如 5 层直接拒收；
+1. **深度限制（Query Depth Limiting）**：先将 GraphQL 查询语句解析成 **AST（抽象语法树，把嵌套字段关系展开成树状结构用来精确统计层数与算分）**，嵌套超过例如 5 层直接拒收；
 2. **复杂度/成本打分（Query Complexity Analysis）**：给普通标量字段计 1 分，列表字段按 `limit` 乘系数（如上限 50），总分超过预算（如 500 分）直接拒绝执行！
 3. **强制分页上限**：禁止无 `limit` 的全量列表，如 `first` 最大不得超过 `50`；
-4. **持久化查询（Persisted Queries / APQ 白名单）**：**生产公网最强终极防线！** 发布前端时把所有合法查询语句提前算好 SHA-256 哈希登记在服务端白名单里，线上客户端只允许传哈希值（禁止客户端自由拼写任意陌生 GraphQL 查询！）；
+4. **持久化查询白名单（`Persisted Operations` / `Trusted Documents`，注意区别于 `APQ`）**：**生产公网最强终极防线！** 这里务必分清两个常混用的概念：Apollo 默认的 **`APQ`（Automatic Persisted Queries，自动持久化查询）** 只是**动态省流与 CDN 缓存协议**（客户端先传 Query Hash，若服务端未缓存则回传完整 Query 动态注册——它依然允许陌生 Query 执行，不能防 DoS 攻击！）；而真正用来防攻击的是 **构建期持久化查询白名单（Persisted Operations）**：发布前端时把所有合法查询语句提前算好 SHA-256 哈希登记在服务端，线上直接关停任意查询执行、只放行白名单里的哈希！
 5. **网关限流改按“消耗点数”而非按“HTTP QPS”计费**，并加上执行超时保护。
 
 #### 致命坑 3：HTTP 缓存、CDN 与监控告警“集体失明”
@@ -257,7 +257,7 @@ query KillServer {
 写到这里，如果是一个 **100% TypeScript 全栈团队**（例如用 Next.js + Prisma/Drizzle 写 SaaS），他们看到上面的 GraphQL Schema + Codegen + DataLoader + APQ 可能会皱起眉头：“我前后端都是我自己一个人写的 TS，为什么要维护两套代码、配一大堆生成脚本？”
 
 这就是 **tRPC** 在近几年爆火的原因！
-- **零 Schema 文件、零代码生成步骤**：你在服务端写一个带 `zod` 校验的 TypeScript Router 函数，**仅仅 `export type AppRouter = typeof appRouter` 导出一个纯类型**（运行时零字节开销！）；
+- **零 Schema 文件、零代码生成步骤**：你在服务端写一个带 `zod`（TypeScript 生态主流的运行时入参校验与类型推导库）校验的 TypeScript Router 函数，**仅仅 `export type AppRouter = typeof appRouter` 导出一个纯类型**（运行时零字节开销！）；
 - 前端代码 `import type { AppRouter }` 后，立刻在 IDE 里获得 **100% 自动补全和编译期类型校验**！只要后端把字段名 `userName` 改成 `fullName`，前端根本不用启动运行，VS Code 当场就划满红线报错！
 - 底层其实依然是极简的 HTTP/JSON（配合 `superjson` 自动保留 `Date`、`Map`、`Set` 类型）。
 - **但必须清醒看到它的边界**：**tRPC 的“类型魔法”完全寄生在共享的 TypeScript 编译期类型系统里！** 一旦出现 Go/Java/Python 后端、iOS Swift / Android Kotlin 原生端，或者要给外部客户发开放 API，tRPC 当场失去魔力！
@@ -282,7 +282,7 @@ query KillServer {
 | **类型安全方式** | 契约生成（OpenAPI） | 强 Schema SDL | **TS 零 Codegen 共享类型** | 强 `.proto` 编译生成 |
 | **浏览器 / CDN 缓存** | **极佳**（GET 天然友好） | 较差（POST + HTTP 200，需 APQ） | 仅 Query 走 GET 可缓存 | 差（需 gRPC-Web / 网关） |
 | **解决 Over/Under-fetching** | 一般（靠 BFF 专门定制） | **最强**（客户端按需取） | 靠函数定制（类似轻量 BFF） | 强（契约紧凑，非动态裁剪） |
-| **跨语言与外部生态** | **全球最通用** | 好（多语言有成熟库） | **差（限 TS 全栈 Monorepo）** | **极强**（多语言后端首选） |
+| **跨语言与外部生态** | **全球最通用** | 好（多语言有成熟库） | **差（限 TS 全栈 `Monorepo`，即前后端放在同一 Git 仓库共享代码的单仓模式）** | **极强**（多语言后端首选） |
 | **学习与运维门槛** | 最低 | **最高**（N+1/DoS/缓存/Federation） | 极低（TS 团队零门槛） | 中（`.proto` + K8s L7 LB） |
 | **黄金主战场** | 对外 OpenAPI、通用 CRUD、缓存重场景 | 复杂网状数据后台、多端灵活聚合平台（GitHub/Shopify 式） | **Next.js / TS 全栈单体或创业 SaaS** | **微服务内部东西向高频互调**、流式/AI 通信 |
 

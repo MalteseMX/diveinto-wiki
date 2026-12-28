@@ -76,7 +76,7 @@
 <line x1="206" y1="208" x2="206" y2="244" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>
 <text x="206" y="262" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10" font-weight="700" fill="#be123c">合并为 1 个 4x 大文件（新旧并存！）</text>
 <rect x="64" y="278" width="136" height="58" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
-<text x="132" y="307" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#64748b">旧大文件 (未删)</text>
+<text x="132" y="307" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="400" fill="#64748b">旧 4 个小文件 (未删)</text>
 <rect x="212" y="278" width="136" height="58" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
 <text x="280" y="307" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">新合并 4x 文件</text>
 <g>

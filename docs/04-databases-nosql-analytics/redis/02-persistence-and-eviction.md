@@ -267,9 +267,9 @@ mem_fragmentation_ratio:1.40      # 碎片率 = used_memory_rss / used_memory
    - **现象**：某天市场部做了拉新活动，新用户缓存塞满了 8GB。因为默认或误配了 `allkeys-lru`，一个**还有 20 秒过期的分布式锁 Key** 和一个关键的幂等令牌被悄悄淘汰了！线上瞬间出现**双倍发券资损**。
    - **防坑铁律**：**缓存库与“不可丢失状态库（分布式锁、令牌、防重表、订单计数）”必须物理隔离部署成不同实例！** 缓存实例用 `allkeys-lru` / `allkeys-lfu` + 合理告警（`used_memory > 80%`）；锁与关键状态实例强制 **`noeviction`** + 严格设置 TTL 与告警！
 3. **惨案三：突然发现 `used_memory` 只有 5GB，但容器监控显示 15GB，差点直接扩容加钱**
-   - **排查步骤**：先查 `INFO memory` 看 `mem_fragmentation_ratio`（如果是 3.0，确认严重外碎片）；再查 `INFO clients` 看是不是有异常客户端连接堆积导致 `client-output-buffer` 爆掉（注意：正常 `used_memory` 包含客户端缓冲，但高并发 Pub/Sub 或从库全量同步缓冲往往飙得吓人！）；最后再查 `INFO persistence` 看有没有正在卡着的 `fork()` 引发 COW 膨胀。如果是纯碎片，先试 `MEMORY PURGE`（让 jemalloc 尝试释放空闲页）或评估开启 `activedefrag yes`（配置 `active-defrag-ignore-bytes` 与 `threshold-lower/upper` 控制整理 CPU 占比）。
+   - **排查步骤**：先查 `INFO memory` 看 `mem_fragmentation_ratio`（如果是 3.0，确认严重外碎片）；再查 `INFO clients` 看是不是有异常客户端连接堆积导致 `client-output-buffer` 爆掉（注意：正常 `used_memory` 包含客户端缓冲，但高并发 Pub/Sub 或主库暂存给正在全量追赶的从库的数据输出缓冲——详见下篇主从复制——往往飙得吓人！）；最后再查 `INFO persistence` 看有没有正在卡着的 `fork()` 引发 COW 膨胀。如果是纯碎片，先试 `MEMORY PURGE`（让 jemalloc 尝试释放空闲页）或评估开启 `activedefrag yes`（配置 `active-defrag-ignore-bytes` 与 `threshold-lower/upper` 控制整理 CPU 占比）。
 4. **惨案四：AOF 重写期间磁盘写满了，整个集群写入全挂！**
-   - **原因**：`base` + 旧 `incr` + 正在写入的新 `base` 同时存在，需要至少 **2 倍以上**的当前磁盘余量。务必监控 Redis 节点磁盘水位（超过 70% 告警），并在 `appendfsync` 和 `no-appendfsync-on-rewrite yes`（重写期间主线程暂时跳过 fsync，用丢失风险换不卡死）之间根据业务等级审慎取舍。
+   - **原因**：`base` + 旧 `incr` + 正在写入的新 `base` 同时存在，需要至少 **2 倍以上**的当前磁盘余量。务必监控 Redis 节点磁盘水位（超过 70% 告警），并在 `appendfsync` 和 `no-appendfsync-on-rewrite yes`（重写期间主线程暂时跳过 `fsync()`，相当于重写阶段临时退化为 `appendfsync no`——若大盘重写耗时长达 30 秒且此时断电，可能丢失整个重写周期内的数据，用丢失风险换不卡死）之间根据业务等级审慎取舍。
 
 ## 4. 选型权衡（Trade-off）与生产实战视角
 

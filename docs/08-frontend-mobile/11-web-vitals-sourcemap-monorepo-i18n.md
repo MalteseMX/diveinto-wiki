@@ -50,7 +50,7 @@ description: 面向后端转全栈的进阶工程化指南：讲透 Core Web Vit
 
 Google 推进的 **Core Web Vitals** 已成为全球 SEO 排名与大厂前端监控大盘的通用语言。类比后端看延迟不看平均值、而看 P95/P99，前端规范要求使用真实用户监控（RUM，Real User Monitoring，例如接入官方 `web-vitals` 库上报埋点）统计 **P75** 分位值——因为平均数会被高速 Wi-Fi 桌面用户严重拉低，掩盖掉大量弱网手机用户的痛苦。
 
-1. **`LCP`（最大内容绘制，`<= 2.5s`）**：测量首屏“主角”（Banner 大图或主标题）渲染耗时。拖慢元凶通常是服务端 `TTFB` 慢、阻塞渲染的大 JS/CSS、图片未压缩，或主图藏在懒加载/CSS 背景里太晚被发现。优化：首屏主图**禁加 `loading="lazy"`**，改加 `fetchpriority="high"` 与 `<link rel="preload">`，图片转 `WebP`/`AVIF` 并用 SSR/SSG 直出 HTML。
+1. **`LCP`（最大内容绘制，`<= 2.5s`）**：测量首屏“主角”（Banner 大图或主标题）渲染耗时。拖慢元凶通常是服务端 **`TTFB`**（Time To First Byte，首字节时间——发出请求到收到服务器首个响应字节的耗时）慢、阻塞渲染的大 JS/CSS、图片未压缩，或主图藏在懒加载/CSS 背景里太晚被发现。优化：首屏主图**禁加 `loading="lazy"`**，改加 `fetchpriority="high"` 与 `<link rel="preload">`，图片转 `WebP`/`AVIF` 并用 SSR/SSG 直出 HTML。
 2. **`INP`（交互至下一帧绘制，`<= 200ms`）**：2024 年正式取代旧指标 **`FID`**。因为 `FID` 只测**首次**点击的**排队输入延迟**，完全漏掉了回调执行卡顿与渲染重绘耗时；`INP` 覆盖停留期间**每一次交互**的 `输入延迟 + 回调执行 + 下一帧绘制`。优化：把超过 **50ms** 的长任务拆开让出主线程（`scheduler.yield()`、Web Worker、分批渲染），非紧急更新用 `startTransition`，减少无意义重渲染。
 3. **`CLS`（累积布局偏移，`<= 0.1`）**：量化非用户主动触发的“画面乱跳”，直觉公式是 `位移受影响面积比例 × 最大移动距离比例`。优化：所有图片、视频、广告位与卡片**必须预留 `width`/`height` 或 `aspect-ratio`**；动画只改 `transform`/`opacity`；Web 字体配 `font-display: swap` 与 `size-adjust`。
 
@@ -58,7 +58,7 @@ Google 推进的 **Core Web Vitals** 已成为全球 SEO 排名与大厂前端�
 
 现代打包工具（Vite / Webpack / Rspack）上线前会做两件破坏可读性的事：**压缩（Minify）**（把所有换行和空格删光，压成 1 行）和 **混淆（Mangle）**（把 `calculateOrderDiscount` 改名叫 `t`）。这么做能把 JS 体积砍掉 60%+，但也让线上堆栈彻底变成天书。
 
-怎么在不泄露源码的前提下看懂报错？答案就是 **`SourceMap`**——一份通常以 `.js.map` 结尾的 JSON 映射表，里面用极其紧凑的 **VLQ 编码** 记录了“压缩后第 1 行第 48291 列”对应“原始 `src/utils/price.ts` 第 37 行第 14 列，变量名原本叫 `coupon`”。
+怎么在不泄露源码的前提下看懂报错？答案就是 **`SourceMap`**——一份通常以 `.js.map` 结尾的 JSON 映射表，里面用极其紧凑的 **`VLQ` 编码**（Variable-Length Quantity，变长编码——用尽量少的 ASCII 字符压缩存储大量行号/列号偏移差值，防止 `.map` 体积比代码本身还大）记录了“压缩后第 1 行第 48291 列”对应“原始 `src/utils/price.ts` 第 37 行第 14 列，变量名原本叫 `coupon`”。
 
 <DiagramSlot
   id="fe-perf-02-sourcemap-sentry"
@@ -193,7 +193,7 @@ export function useToggleTodo() {
 - **核心元素与标注**：
   - 左列标红 `❌ 物理属性（margin-left: 12px; text-align: left; right: 8px;）`：在 `LTR` 下正常；切到 `RTL` 时，头像靠右贴边但间距仍死锁在左边，文字紧贴头像撞车，红点压在文字上方！
   - 右列标绿 `✅ 逻辑属性（margin-inline-start: 12px; text-align: start; inset-inline-end: 8px;）`：在 `LTR` 下“起点 = 左、终点 = 右”；切到 `RTL` 时浏览器**自动把起点翻转成右、终点翻转成左**，头像、间距、右对齐文本、左侧红点角标全部完美对称镜像！
-- **关键流向与高亮**：卡片下方列出小贴士：“方向性图标（返回箭头、步骤条前进图标）需要加 `rtl:scale-x-[-1]` 翻转，但**时钟、视频播放键、勾选号不要翻转**！”
+- **关键流向与高亮**：卡片下方列出小贴士：“方向性图标（返回箭头、步骤条前进图标）需要加 `rtl:scale-x-[-1]`（Tailwind 任意值语法，意为在 RTL 环境下水平按 `-1` 倍镜像翻转）翻转，但**时钟、视频播放键、勾选号不要翻转**！”
 
 </DiagramSlot>
 

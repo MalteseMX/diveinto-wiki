@@ -73,7 +73,7 @@ description: 彻底告别往 Kafka 里塞裸 JSON 引发的线上崩溃与带宽
 - **Bytes `5..N`（`Binary Payload`，紧凑二进制数据体）**：可以是 **Avro**、**Protobuf**（额外会跟一段紧凑的 Message Index 数组，标明用的是 `.proto` 文件里的第几个 message），甚至也可以是 **JSON Schema** 约束后的 JSON！
 
 **完整的生产与消费时序（记住：绝不是每发一条消息都发一次 HTTP 去查 Registry！）**：
-1. **Producer 启动/首次发送**：客户端先查本地内存缓存，发现 `OrderEvent` 最新 Schema 还没注册 → 调 Registry 的 `POST /subjects/orders-value/versions`。Registry **先跑兼容性校验**，通过后分配 `schema_id = 42`，落盘并写进 Kafka 内部一个单分区 compacted 的特殊 Topic **`_schemas`**（非常漂亮的“自举/吃自己狗粮”设计，无须额外再运维一套 MySQL！），把 `42` 返给 Producer。
+1. **Producer 启动/首次发送**：客户端先查本地内存缓存，发现 `OrderEvent` 最新 Schema 还没注册 → 调 Registry 的 `POST /subjects/orders-value/versions`。Registry **先跑兼容性校验**，通过后分配 `schema_id = 42`，落盘并写进 Kafka 内部一个单分区 **`compacted`**（日志压缩策略：按消息 Key 去重，只永久保留每个 Key 最新的一条版本记录而清理旧覆盖值）的特殊 Topic **`_schemas`**（非常漂亮的“自举/吃自己狗粮”设计，无须额外再运维一套 MySQL！），把 `42` 返给 Producer。
 2. **Producer 高速连发**：客户端把 `Schema → 42` 缓存进内存！接下来每秒发 10 万条消息时，**零网络开销**直接拼出 `0x00 + 42(4B) + Avro/Protobuf 字节流` 推入 Kafka。
 3. **Consumer 消费解码**：拉到字节流 → 剥出前 5 字节拿到 `id = 42` → 先查本地 `LRU/Map` 缓存；**仅首次遇到 `42` 时**发一次 `GET /schemas/ids/42` 拉回 Writer Schema 缓存起来 → 以后每秒解 10 万条消息全在本地内存秒解！
 
@@ -141,7 +141,7 @@ Schema Registry 最值钱的地方，不是省那几十字节带宽，而是 **�
 
 看一眼两者的根本设计差异就瞬间懂了：
 - **Protobuf** 依然在二进制里给每个字段前面塞了 **1~2 字节的 Field Tag（编号 + wire type）**，所以即使没有 `.proto` 文件，也能大概看出字段号并跳过不认识的字段。
-- **Avro** 走得更极致：**二进制载荷里既没有字段名，连数字 Field Tag 都没有！** 写一条 `{orderId: 10086, userId: 9001, status: "PAID"}`，磁盘上就老老实实顺序紧密排列着 `10086` 的 ZigZag 变长整数、`9001` 的 ZigZag 变长整数、长度 `4` + `"PAID"`——**压缩率在主流跨语言格式里几乎称王！**
+- **Avro** 走得更极致：**二进制载荷里既没有字段名，连数字 Field Tag 都没有！** 写一条 `{orderId: 10086, userId: 9001, status: "PAID"}`，磁盘上就老老实实顺序紧密排列着 `10086` 的 **ZigZag 变长整数**（将有符号正负整数按 `0, -1, 1, -2, 2...` 交错映射成 `0, 1, 2, 3, 4...` 再变长编码，避免 `-1` 这种小负数在补码下暴涨成 10 个字节）、`9001` 的 ZigZag 变长整数、长度 `4` + `"PAID"`——**压缩率在主流跨语言格式里几乎称王！**
 
 **那没有 Tag 也没有字段名，改了字段顺序或者删了字段怎么解码？**
 秘诀在于 **Avro 强制同时持有两份 Schema 进行“现场对齐（Schema Resolution）”**：
@@ -302,7 +302,7 @@ operations:
 1. **Avro “改字段名”误删线上历史数据**：研发觉得 `userName` 不优雅，直接改成了 `username`，却忘了加 `"aliases": ["userName"]`。结果 Avro 和 Schema Registry 把它当成了 **“删掉了旧字段 + 新建了默认值新字段”**——老数据里的用户名全变成了 `null`！**防坑铁律**：永远别裸改名，必须配合 `aliases`，或者走三步演进（加新双写 → 切读 → 删旧）。
 2. **只开 `BACKWARD`，重放 7 天前老消息当场炸裂**：见 2.2 节的 `v1→v2→v3` 回溯坑！**防坑铁律**：重要业务 Topic 统一用 **`BACKWARD_TRANSITIVE` / `FULL_TRANSITIVE`**，并在 CI PR 阶段就拦截。
 3. **跨语言 `BigDecimal` / 时间戳精度错乱**：Avro/Protobuf 原生基础类型没有 `Decimal`（金融金额！），有人偷懒用 `double` / `float` 存钱，结果 `0.1 + 0.2 = 0.30000000000000004` 算丢几分钱！还有人用 Avro `logicalType: timestamp-millis`，结果 Go/Python/Java 某一边读出微秒单位差了 1000 倍！**防坑铁律**：**金额一律用最小货币单位 `int64`（如分 `amountCents`）+ 币种枚举（见 [全局时区与金额铁律](/09-enterprise-production/05-auth-payment-risk-and-timezone)）**，时间戳字段名强制带单位后缀（如 `createdAtEpochMs`）。
-4. **Protobuf 在 Kafka 里误删字段并复用了 Tag 编号**：删了旧字段 `int32 age = 3` 后，新人顺手加了个 `string email = 3`，直接触发灾难级解码错乱！**防坑铁律**：Protobuf 删除字段时，**必须同时加 `reserved 3; reserved "age";` 永久锁死编号和名称**，并在 CI 跑 `buf breaking`！
+4. **Protobuf 在 Kafka 里误删字段并复用了 Tag 编号**：删了旧字段 `int32 age = 3` 后，新人顺手加了个 `string email = 3`，直接触发灾难级解码错乱！**防坑铁律**：Protobuf 删除字段时，**必须同时加 `reserved 3; reserved "age";` 永久锁死编号和名称**，并在 CI 跑 `buf breaking`（专门检测 Protobuf 契约破坏性变更的命令行工具 `buf` 的拦截指令）！
 5. **排障小痛点：Kafka 命令行工具怎么看懂二进制消息？** 团队换上 Avro/Protobuf 后，运维半夜排障敲 `kafka-console-consumer` 发现满屏乱码直接傻眼！**防坑铁律**：切换二进制前，提前配齐 **`kafka-avro-console-consumer` / `kcat`（配合 `-s value=avro -r http://sr:8081`）或可视化平台（Redpanda Console / AKHQ / Kafka UI）**，接通 Schema Registry 一键明文预览！
 
 ## 5. 常见追问

@@ -67,9 +67,9 @@
       <rect x="48" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
       <text x="156" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
       <rect x="60" y="216" width="192" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-      <text x="156" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col  (保留)</text>
+      <text x="156" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col (phone) 保留</text>
       <rect x="60" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-      <text x="156" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (新增可空/默认)</text>
+      <text x="156" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col (mobile) 可空</text>
 
       <!-- Bi-directional arrow between DB and App -->
       <line x1="156" y1="272" x2="156" y2="306" stroke="#0369a1" stroke-width="2" marker-start="url(#arr-sk)" marker-end="url(#arr-sk)"/>
@@ -80,7 +80,7 @@
   <rect x="119.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
   <text x="156" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">在线版本 v1</text>
 </g>
-      <text x="156" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">读写：仅 old_col</text>
+      <text x="156" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">读写：仅 old_col (phone)</text>
 <text x="156" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#0c4a6e">新列 0 感知</text>
 
       <!-- Tip -->
@@ -106,9 +106,9 @@
       <rect x="314" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
       <text x="422" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
       <rect x="326" y="216" width="192" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-      <text x="422" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col  (全量)</text>
+      <text x="422" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col (phone) 全量</text>
       <rect x="326" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-      <text x="422" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (实时+回填)</text>
+      <text x="422" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col (mobile) 回填</text>
 
       <!-- Bi-directional arrow between DB and App -->
       <line x1="422" y1="272" x2="422" y2="306" stroke="#4338ca" stroke-width="2" marker-start="url(#arr-in)" marker-end="url(#arr-in)"/>
@@ -119,8 +119,8 @@
   <rect x="385.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
   <text x="422" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">滚动发布 v2</text>
 </g>
-      <text x="422" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">写：old + new 双写</text>
-<text x="422" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">读：仍走 old_col</text>
+      <text x="422" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">写：phone + mobile 双写</text>
+<text x="422" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">读：仍走 old_col (phone)</text>
 
       <!-- Tip -->
       <rect x="314" y="404" width="216" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
@@ -145,9 +145,9 @@
       <rect x="580" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
       <text x="688" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
       <rect x="592" y="216" width="192" height="20" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-      <text x="688" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col  (对账一致)</text>
+      <text x="688" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#334155">old_col (phone) 一致</text>
       <rect x="592" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-      <text x="688" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (100% 齐备)</text>
+      <text x="688" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col (mobile) 齐备</text>
 
       <!-- Bi-directional arrow between DB and App -->
       <line x1="688" y1="272" x2="688" y2="306" stroke="#d97706" stroke-width="2" marker-start="url(#arr-am)" marker-end="url(#arr-am)"/>
@@ -159,11 +159,11 @@
   <text x="688" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">滚动发布 v3</text>
 </g>
       <text x="688" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">写：仍保持双写</text>
-<text x="688" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">读：切至 new_col!</text>
+<text x="688" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#78350f">读：切至 new_col (mobile)!</text>
 
       <!-- Tip -->
       <rect x="580" y="404" width="216" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
-<text x="592" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">保留 old_col 同步写入</text>
+<text x="592" y="422" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">保留 phone 同步写入</text>
 <text x="592" y="438.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">留最后一条无痛回滚退路！</text>
 
       <line x1="812" y1="289" x2="830" y2="289" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
@@ -184,9 +184,9 @@
       <rect x="846" y="186" width="216" height="84" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
       <text x="954" y="202" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#334155">数据库 Schema 状态</text>
       <rect x="858" y="216" width="192" height="20" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
-      <text x="954" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#9f1239" text-decoration="line-through">old_col  (已 DROP)</text>
+      <text x="954" y="226" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#9f1239" text-decoration="line-through">old_col (phone) 已删</text>
       <rect x="858" y="242" width="192" height="20" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-      <text x="954" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col  (唯一权威)</text>
+      <text x="954" y="252" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#065f46">new_col (mobile) 唯一</text>
 
       <!-- Bi-directional arrow between DB and App -->
       <line x1="954" y1="272" x2="954" y2="306" stroke="#047857" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
@@ -197,7 +197,7 @@
   <rect x="917.5" y="318" width="73" height="20" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1"/>
   <text x="954" y="328" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">稳定运行 v4</text>
 </g>
-      <text x="954" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">读写：仅 new_col</text>
+      <text x="954" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">读写：仅 new_col (mobile)</text>
 <text x="954" y="374" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">停写后确认零引用</text>
 
       <!-- Tip -->

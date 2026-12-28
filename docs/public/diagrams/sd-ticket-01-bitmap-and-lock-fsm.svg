@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="t desc">
+  <title id="t">12306 区间位图碰撞判定与 15 分钟锁座 CAS 状态机</title>
+  <desc id="desc">用二进制位图在纳秒级解决多站区间重叠售卖，并用单向 CAS 状态机消除 15 分钟关单与支付回调并发竞态</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
+    </style>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-sk" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="526" rx="16" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1118.5" height="524.5" rx="15.25" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <rect x="32" y="23" width="118" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+  <text x="91" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">区间位图与锁座</text>
+  <text x="164" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">12306 区间位图碰撞判定与 15 分钟锁座单向 CAS 状态机</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">左看二进制按位与如何解决分段车票重叠售卖；右看 WHERE status='HELD' 如何终结关单撞支付竞态</text>
+  <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
+
+  <rect x="28" y="96" width="1064" height="386" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
+
+  <!-- Left Card: Interval Bitmap -->
+  <g filter="url(#sh)">
+    <rect x="44" y="114" width="522" height="352" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="44.7" y="114.7" width="520.6" height="34" rx="9" fill="#e0f2fe"/>
+    <rect x="44.7" y="136" width="520.6" height="12.7" fill="#e0f2fe"/>
+    <text x="305" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#0c4a6e">① 12306 区间位图（0=空闲，1=占用 · Redis Lua 原子执行）</text>
+  </g>
+
+  <text x="305" y="169" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#1e293b">车次 G102：北京 ── seg0 ──► 天津 ── seg1 ──► 济南 ── seg2 ──► 南京 ── seg3 ──► 上海</text>
+
+  <!-- Bit cells header -->
+  <rect x="64" y="190" width="482" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="116" y="212" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#475569">07A 当前状态</text>
+  <text x="116" y="232" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" fill="#64748b">(南京→上海已售)</text>
+  <rect x="196" y="200" width="76" height="40" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="234" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">0</text><text x="234" y="231" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" fill="#047857">seg0 空</text>
+  <rect x="282" y="200" width="76" height="40" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="320" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#064e3b">0</text><text x="320" y="231" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" fill="#047857">seg1 空</text>
+  <rect x="368" y="200" width="76" height="40" rx="6" fill="#ffe4e6" stroke="#e11d48"/><text x="406" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">1</text><text x="406" y="231" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" fill="#be123c">seg2 占</text>
+  <rect x="454" y="200" width="76" height="40" rx="6" fill="#ffe4e6" stroke="#e11d48"/><text x="492" y="214" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11" font-weight="700" fill="#881337">1</text><text x="492" y="231" text-anchor="middle" dominant-baseline="central" class="sans" font-size="7.8" fill="#be123c">seg3 占</text>
+
+  <!-- Passenger A -->
+  <rect x="64" y="266" width="482" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
+  <text x="78" y="287" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#064e3b">✓ 乘客甲买 北京→南京 (掩码 mask = 1 1 0 0)</text>
+  <text x="78" y="308" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.9" fill="#047857">判空：0011 &amp; 1100 == 0000（无重叠！可买）</text>
+  <text x="78" y="326" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.9" font-weight="700" fill="#064e3b">锁座：0011 | 1100 == 1111（4 段全部锁死）</text>
+
+  <!-- Passenger B -->
+  <rect x="64" y="350" width="482" height="62" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
+  <text x="78" y="371" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">✕ 乘客乙随后买 天津→南京 (掩码 mask = 0 1 0 0)</text>
+  <text x="78" y="393" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.9" font-weight="700" fill="#be123c">判空：1111 &amp; 0100 == 0100 ≠ 0（区间冲突，Lua 返回 0 拒绝！）</text>
+
+  <rect x="64" y="424" width="482" height="30" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="305" y="439" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">超时释放只做一次按位清除：bitmap = bitmap &amp; (~mask) → 精确吐回北京→南京区间！</text>
+
+  <!-- Right Card: 15-min Seat Hold State Machine -->
+  <g filter="url(#sh)">
+    <rect x="586" y="114" width="490" height="352" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+    <rect x="586.7" y="114.7" width="488.6" height="34" rx="9" fill="#d1fae5"/>
+    <rect x="586.7" y="136" width="488.6" height="12.7" fill="#d1fae5"/>
+    <text x="831" y="131" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#064e3b">② 15 分钟锁座单向 CAS 状态机（防双抢 &amp; 支付撞关单）</text>
+  </g>
+
+  <rect x="731" y="166" width="200" height="44" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="831" y="182" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#0c4a6e">AVAILABLE (可售)</text>
+  <text x="831" y="199" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" fill="#0369a1">位图对应 bit 为 0</text>
+
+  <line x1="831" y1="210" x2="831" y2="244" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <text x="952" y="226" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.2" font-weight="700" fill="#0369a1">Lua 锁座 + 发 15m 延迟消息</text>
+
+  <rect x="716" y="246" width="230" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="831" y="263" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#78350f">HELD (锁定待支付)</text>
+  <text x="831" y="281" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" fill="#92400e">expire_at = now + 15min</text>
+
+  <!-- Branch Left: Pay Success -->
+  <line x1="775" y1="294" x2="700" y2="334" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
+  <rect x="606" y="336" width="198" height="58" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="705" y="356" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#064e3b">SOLD (永久已售)</text>
+  <text x="705" y="376" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8" fill="#047857">WHERE status='HELD'</text>
+
+  <!-- Branch Right: Timeout Release -->
+  <line x1="887" y1="294" x2="962" y2="334" stroke="#e11d48" stroke-width="2" marker-end="url(#arr-ro)"/>
+  <rect x="854" y="336" width="202" height="58" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="955" y="354" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.6" font-weight="700" fill="#881337">CANCELLED (超时释放)</text>
+  <text x="955" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" fill="#be123c">清位图 → 回 AVAILABLE</text>
+  <text x="955" y="384" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.1" font-weight="700" fill="#be123c">+ 触发候补队列兑现</text>
+
+  <rect x="606" y="408" width="450" height="46" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-dasharray="4 2"/>
+  <text x="831" y="423" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">⚡ 14:59.99 支付撞上 15:00.00 关单仲裁规则：</text>
+  <text x="831" y="440" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.3" fill="#9f1239">仅 WHERE status='HELD' 影响行数=1 者胜；若关单先赢，迟到支付自动触发原路退款！</text>
+
+  <line x1="32" y1="494" x2="1088" y2="494" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="512" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">核心铁律：查余票读 (车次+起点+终点) 聚合缓存；真正下单锁座才用 Redis Lua 操作座位区间位图 + DB 单向 CAS。</text>
+</svg>

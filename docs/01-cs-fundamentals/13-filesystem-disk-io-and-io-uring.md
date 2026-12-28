@@ -51,7 +51,7 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 
 默认情况下，你调用 `read()` / `write()` 走的是 **Buffered I/O（缓冲 I/O）**：
 
-- **读路径**：先看内核 `PageCache`（以 4KB 页为单位缓存热点文件）里有没有。命中直接拷贝给用户态（微秒级）；未命中则触发缺页/磁盘读，顺带做**预读（Read-Ahead）**，把相邻数据也拉进缓存。
+- **读路径**：先看内核 `PageCache`（以 4KB 页为单位缓存热点文件）里有没有。命中直接拷贝给用户态（微秒级）；未命中则触发**缺页（Page Fault：要读的数据还不在内存里，CPU 暂停并触发内核从磁盘加载）**/磁盘读，顺带做**预读（Read-Ahead）**，把相邻数据也拉进缓存。
 - **写路径**：先把数据拷贝进 `PageCache`，将对应的页标为 **Dirty Page（脏页）**，然后 `write()` **立刻返回成功**！真正的落盘由内核后台 `flush` 线程按策略异步刷出，Linux 常见默认值如下：
   - `vm.dirty_background_ratio = 10`（脏页占可用内存 10% 时，后台线程悄悄开始异步刷盘，业务不阻塞）；
   - `vm.dirty_ratio = 20`（脏页涨到 20% 时，**强行阻塞业务写线程**同步刷盘，引发线上毛刺！）；
@@ -62,7 +62,7 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 1. **双重缓存（Double Buffering）**：数据库自己已经有 `Buffer Pool`（动辄占 70% 内存），内核又在 `PageCache` 里存一份一模一样的数据页，白白浪费内存。
 2. **脏页抖动（Flush Stall）**：内核不知情地积攒了几个 GB 脏页，突然达到 `vm.dirty_ratio` 阈值，强制把所有业务写线程挂起同步刷盘，导致线上 P99 延迟飙升到数秒。
 
-因此数据库通常打开文件时指定 **`O_DIRECT`（Direct I/O，直接 I/O）**：绕过内核 `PageCache`，DMA 直接在用户态内存缓冲区和磁盘之间搬运数据（代价是缓冲区地址、长度和文件偏移必须按块大小 512B/4KB 对齐）。而 **`Kafka` 反其道而行之**：它不用自己的大堆内存做缓存，反而把绝大部分内存留给操作系统的 `PageCache`，再配合 `sendfile` 零拷贝，直接把文件页送进网卡。
+因此数据库通常打开文件时指定 **`O_DIRECT`（Direct I/O，直接 I/O）**：绕过内核 `PageCache`，由 **`DMA`（Direct Memory Access，直接内存访问控制器——磁盘硬件自己把数据搬进用户内存，不用 CPU 当苦力逐字节拷贝）** 直接在用户态内存缓冲区和磁盘之间搬运数据（代价是缓冲区地址、长度和文件偏移必须按块大小 512B/4KB 对齐；**同时切记：`O_DIRECT` 只是绕过了系统 PageCache，依然绕不开硬盘硬件自带的 DRAM 写缓存，不加 `fsync`/`O_DSYNC` 断电照样可能丢数据**）。而 **`Kafka` 反其道而行之**：它不用自己的大堆内存做缓存，反而把绝大部分内存留给操作系统的 `PageCache`，再配合 `sendfile` 零拷贝，直接把文件页送进网卡。
 
 <DiagramSlot
   id="cs-fs-02-buffered-vs-direct-io"
@@ -81,7 +81,7 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 1. 该文件的所有脏数据页（data）；
 2. 该文件的元数据（metadata：文件大小、修改时间、Extent 映射等），并且触发硬盘的 cache flush 命令（`FUA`/Flush Cache）。
 
-而 **`fdatasync(fd)`** 更聪明：如果这次写入没有改变文件大小（比如数据库预分配好固定大小的 WAL 文件，只覆盖写入预留空间），它就**跳过刷写时间戳等非必要元数据**，减少一次随机磁盘 I/O。这就是为什么 Redis AOF、MySQL Redo Log、PostgreSQL WAL 和 Kafka 都极力偏爱**顺序追加 + 预分配文件 + `fdatasync`**。
+而 **`fdatasync(fd)`** 更聪明：如果这次写入没有改变文件大小（比如数据库预分配好固定大小的 **`WAL`（Write-Ahead Logging，预写日志：先顺序记一笔改账再动主数据表，防断电丢更新）** 文件，只覆盖写入预留空间），它就**跳过刷写时间戳等非必要元数据**，减少一次随机磁盘 I/O。这就是为什么 Redis AOF、MySQL Redo Log、PostgreSQL WAL 和 Kafka 都极力偏爱**顺序追加 + 预分配文件 + `fdatasync`**。
 
 | 写入策略 | 断电丢失窗口 | 典型吞吐量级 | 常见应用 |
 | :--- | :--- | :--- | :--- |
@@ -101,7 +101,7 @@ description: 从 inode 与 ext4 块布局、Buffered I/O 与 Direct I/O，一路
 
 当你修改 SSD 上一个 4KB 页时，SSD 内部的 **FTL（闪存转换层）** 只能把新数据写到另一个空白页，把旧页标为失效。等空白块快用完了，SSD 后台做 **GC（垃圾回收）**：把一个快满的块里还有效的数据读出来搬到别处，再把整个块擦除。这就导致 **“应用层只写了 1GB，闪存颗粒实际被写入了 3GB~10GB”**——这就是**写放大（Write Amplification）**。
 
-如果业务频繁做随机 4KB 原地修改，SSD 寿命骤降且延迟毛刺暴增。所以现代存储引擎（RocksDB、ClickHouse、Kafka）几乎都在往**顺序追加写（Append-Only / LSM-Tree）** 靠拢，把随机修改变成连续的大块顺序写。
+如果业务频繁做随机 4KB 原地修改，SSD 寿命骤降且延迟毛刺暴增。所以现代存储引擎（RocksDB、ClickHouse、Kafka）几乎都在往**顺序追加写（Append-Only / `LSM-Tree`——先把随机增删改攒在内存和顺序日志里，凑够一批再排序归并整块写盘的数据结构）**靠拢，把随机修改变成连续的大块顺序写。
 
 ### 2.4 为什么 `epoll` 救不了磁盘 I/O，而 `io_uring` 可以？
 
@@ -128,7 +128,7 @@ Linux 5.1 引入的 **`io_uring`** 彻底换了思路：在用户态和内核态
 
 1. **`rm` 了 50GB 的大日志，`df -h` 空间却没释放！**
    - **根因**：某个进程还持有该文件的打开句柄（fd），Linux 只有在 `link_count == 0` **且** 打开句柄数为 0 时才真正回收数据块。
-   - **排查与急救**：执行 `lsof +L1`（或 `lsof | grep deleted`）找到占用进程；如果是线上服务不想重启，可以向 `/proc/<pid>/fd/<fd>` 写入空内容（`: > /proc/<pid>/fd/3`）直接截断释放。
+   - **排查与急救**：执行 `lsof +L1`（或 `lsof | grep deleted`）找到占用进程；如果是线上服务不想重启，可以向 `/proc/<pid>/fd/<fd>` 写入空内容（`: > /proc/<pid>/fd/3`，Shell 里冒号 `:` 代表空操作、配合 `>` 把该文件原地截断为 `0` 字节，同时不破坏进程握着的句柄）直接释放空间。
 2. **小文件海量堆积导致 `No space left on device`，但磁盘明明只用了 30%！**
    - **根因**：`inode` 用完了！每个文件哪怕只有 1 字节也要占 1 个 `inode`。
    - **排查**：`df -i` 查看各分区 inode 使用率。防范方式是避免在单目录平铺百万级小图或小缓存文件，改用对象存储（S3/OSS）或二级哈希目录。

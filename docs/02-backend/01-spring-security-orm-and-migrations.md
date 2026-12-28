@@ -15,9 +15,9 @@ description: 一次性打通后端工程三大高频失分重灾区：Spring Sec
 
 刚写完人生第一个“增删改查 Demo”时，你可能觉得后端开发很简单：收个 HTTP 请求，查个表，改个字段，上线收工。可一旦项目真的进入 10 人团队、日活 10 万人的生产环境，下面三起真实事故几乎每家公司都经历过：
 
-1. **鉴权像打补丁的破渔网**：小王在 30 个 Controller 方法开头各抄了一遍 `if (token == null) return 401;`。某天新加了一个“导出全量用户手机号”的接口忘了粘贴这行代码，接口直接裸奔公网；更糟的是，另一个同事在异步导出线程里读取“当前登录用户”，拿到的竟然是 `null`，或者更恐怖的——**上一个线程残留下来的别人账号**。
-2. **ORM 黑盒在早高峰偷偷放冷箭**：测试库只有 50 条订单，界面秒开。上线后某企业客户名下有 1,000 条订单，列表页瞬间转圈 8 秒，数据库 CPU 飙到 100%。打开 SQL 日志一看，页面为了展示每笔订单的商品名称，背后竟然静悄悄发出了 **1,001 条 SQL**（著名的 N+1 查询）；与此同时，Go 微服务那边的“批量禁用账号”功能上线后发现怎么改 `active = false` 都落不了库，原来 ORM 把零值默默丢掉了。
-3. **手工发 SQL 引发“本地好好的，线上炸翻天”**：周四发版前，张三在钉钉群发了一段 `add_column.sql`，提醒大家“记得先在测试库跑、再在生产库跑”。结果周五发版时，李四忘了执行生产库 SQL，新代码一启动直接全站 `Unknown column` 报错 500；下周王五干脆把 `ALTER TABLE orders ADD INDEX ...` 塞进程序启动脚本，10 个 Kubernetes Pod 同时启动抢着锁表，线上直接卡死 12 分钟。
+1. **鉴权像打补丁的破渔网**：小王在 30 个 Controller（请求入口控制器）方法开头各抄了一遍 `if (token == null) return 401;`。某天新加了一个“导出全量用户手机号”的接口忘了粘贴这行代码，接口直接裸奔公网；更糟的是，另一个同事在异步导出线程里读取“当前登录用户”，拿到的竟然是 `null`，或者更恐怖的——**上一个线程残留下来的别人账号**。
+2. **ORM 黑盒在早高峰偷偷放冷箭**：测试库只有 50 条订单，界面秒开。上线后某企业客户名下有 1,000 条订单，列表页瞬间转圈 8 秒，数据库 CPU 飙到 100%。打开 SQL 日志一看，页面为了展示每笔订单的商品名称，背后竟然静悄悄发出了 **1,001 条 SQL**（著名的 **N+1 查询**：先查 1 次主列表，再为每条记录单独发 1 次明细查询，一共 1+N 次）；与此同时，Go 微服务那边的“批量禁用账号”功能上线后发现怎么改 `active = false` 都落不了库，原来 ORM（下文第 2 节详讲的数据库表映射工具）把零值默默丢掉了。
+3. **手工发 SQL 引发“本地好好的，线上炸翻天”**：周四发版前，张三在钉钉群发了一段 `add_column.sql`，提醒大家“记得先在测试库跑、再在生产库跑”。结果周五发版时，李四忘了执行生产库 SQL，新代码一启动直接全站 `Unknown column` 报错 500；下周王五干脆把 `ALTER TABLE orders ADD INDEX ...` 塞进程序启动脚本，10 个 Kubernetes Pod（容器运行实例）同时启动抢着锁表，线上直接卡死 12 分钟。
 
 **用一句话记住这三个看似分散、其实都在守护同一件事的主题**：
 
@@ -27,12 +27,12 @@ description: 一次性打通后端工程三大高频失分重灾区：Spring Sec
 
 ### 1.1 第一步直觉方案与它的致命缺陷
 
-零基础新手最先想到的方案，是在 `HandlerInterceptor`（拦截器）或 AOP 切面里做登录校验：“反正所有请求都进 Controller，拦在门口不就行了？”
+零基础新手最先想到的方案，是在 `HandlerInterceptor`（Spring MVC 请求拦截器）或 AOP 切面（按方法调用自动织入的统一钩子）里做登录校验：“反正所有请求都进 Controller，拦在门口不就行了？”
 
 但现实很快会打脸：
-- **协议层漏洞**：浏览器发起跨域请求前会先发一个 `OPTIONS` 预检请求（不带 JWT！），如果你在业务拦截器里拦死了它，前端全线报 CORS 红字错误。
-- **静态资源与多安全策略冲突**：公开文档 `/swagger-ui/**`、内部监控 `/actuator/prometheus`、面向 C 端的 JWT 接口、面向运维的 Basic/mTLS 接口，如果全塞进一个巨型 `if-else` 拦截器，很快就变成谁也不敢改的屎山。
-- **防御深度不足**：Servlet 规范最外圈是 `Filter`，请求在进入 Spring MVC 的 `DispatcherServlet` 之前就应该完成身份验证和基础防护（安全响应头、请求防火墙拦截畸形路径如 `//` 或 `;`），防止恶意流量耗费反序列化与参数绑定开销。
+- **协议层漏洞**：浏览器发起跨域请求前会先发一个 `OPTIONS` 预检请求（浏览器在发正式跨域请求前，先主动问服务器“允不允许跨站和带自定义 Header”的探路请求，本身不带 JWT！），如果你在业务拦截器里拦死了它，前端全线报 CORS（跨域资源共享）红字错误。
+- **静态资源与多安全策略冲突**：公开文档 `/swagger-ui/**`、内部监控 `/actuator/prometheus`、面向 C 端的 JWT 接口、面向运维的 Basic/mTLS（双向 TLS 证书认证）接口，如果全塞进一个巨型 `if-else` 拦截器，很快就变成谁也不敢改的屎山。
+- **防御深度不足**：Servlet 规范最外圈是 `Filter`，请求在进入 Spring MVC 的 `DispatcherServlet`（Spring MVC 的总路由调度入口）之前就应该完成身份验证和基础防护（安全响应头、请求防火墙拦截畸形路径如 `//` 或 `;`），防止恶意流量耗费反序列化（把 JSON 请求体还原成 Java 对象）与参数绑定开销。
 
 于是 Spring Security 选择了一条更彻底的道路：**直接驻扎在 Servlet Filter 层，用一套可编排、可多链并存的安全过滤器管道接管一切。**
 
@@ -40,13 +40,13 @@ description: 一次性打通后端工程三大高频失分重灾区：Spring Sec
 
 很多初学者背了十遍这三个类名还是晕——其实它们解决的是一个极朴素的“跨世界通信”问题：
 
-- **Tomcat（Servlet 容器）** 不认识 Spring 的 IoC 容器，它只负责启动并调用实现了 `jakarta.servlet.Filter` 的过滤器。
-- **Spring IoC 容器** 里躺着我们写的各种 `@Service`、`JwtService`、`UserDetailsService` 依赖 Bean，真正懂鉴权逻辑的对象必须由 Spring 管理。
+- **Tomcat（Servlet 容器）** 不认识 Spring 的 IoC 容器（帮业务自动创建并保管所有组件对象的“大管家工厂”），它只负责启动并调用实现了 `jakarta.servlet.Filter` 的过滤器。
+- **Spring IoC 容器** 里躺着我们写的各种 `@Service`、`JwtService`、`UserDetailsService` 依赖 Bean（交由 Spring 工厂创建和托管的对象实例），真正懂鉴权逻辑的对象必须由 Spring 管理。
 
 所以 Spring Security 架了两座桥：
 
 1. **`DelegatingFilterProxy`（Tomcat 里的“前台传话筒”）**：它是一个标准的 Servlet Filter，注册在 Tomcat 过滤器链里，自己不干任何安全活儿，只负责在请求到来时去 Spring IoC 容器里找一个名叫 `springSecurityFilterChain` 的 Bean，把请求原封不动转交过去。
-2. **`FilterChainProxy`（Spring 里的“安检总调度台”）**：它就是那个名叫 `springSecurityFilterChain` 的真身 Bean。它手里拿着**一组** `SecurityFilterChain`（你可以为 `/actuator/**` 定义第 1 条只允许内网 IP/Basic 的链，为 `/api/**` 定义第 2 条无状态 JWT 链！）。请求进来后，它按 `Order` 顺序挑出**第一条**路径匹配的链，然后像流水线一样挨个执行该链里的十几个专门过滤器。
+2. **`FilterChainProxy`（Spring 里的“安检总调度台”）**：它就是那个名叫 `springSecurityFilterChain` 的真身 Bean。它手里拿着**一组** `SecurityFilterChain`（你可以为 `/actuator/**` 定义第 1 条只允许内网 IP/Basic 的链，为 `/api/**` 定义第 2 条无状态 JWT 链！）。请求进来后，它按 `@Order` 优先级顺序挑出**第一条**路径匹配的链，然后像流水线一样挨个执行该链里的十几个专门过滤器。
 3. **`SecurityFilterChain`（某类接口的“专属安检通道”）**：里面的每一个小过滤器只干一件极小的事——加安全响应头、处理 CORS、解析凭证、判断有没有权限、捕获安全异常并翻译成 HTTP `401` / `403`。
 
 <DiagramSlot
@@ -119,7 +119,8 @@ public class SecurityConfig {
 这里面藏着**四个新手最容易踩爆的细节**：
 
 1. **为什么无状态 API 可以 `csrf.disable()`，而 Cookie 会话系统绝不能关？**
-   CSRF（跨站请求伪造）攻击能得手，靠的是“浏览器访问坏网站时，会自动把你域名下的 Cookie 悄悄带给后端”。如果你的接口**严格只从 HTTP Header `Authorization: Bearer <jwt>` 读取令牌**，第三方网站根本无法让浏览器自动加上这个自定义头，自然没有 CSRF 风险。**但如果你的前端把 JWT 存进了 `HttpOnly Cookie`（很多 BFF/SSR 全栈架构为了防 XSS 会这么干！）——那你就重新暴露在 CSRF 火力下了！** 此时必须重新开启 CSRF 令牌校验，或严格校验 `Origin`/`Referer` 并配合 `SameSite=Lax/Strict`。
+   CSRF（跨站请求伪造）攻击能得手，靠的是“浏览器访问坏网站时，会自动把你域名下的 Cookie 悄悄带给后端”。如果你的接口**严格只从 HTTP Header `Authorization: Bearer <jwt>` 读取令牌**，第三方网站根本无法让浏览器自动加上这个自定义头，自然没有 CSRF 风险。**但如果你的前端把 JWT 存进了 `HttpOnly Cookie`（禁止前端 JS 读取的浏览器凭证，很多 BFF 前后端聚合层或 SSR 服务端渲染全栈架构为了防 XSS 跨站脚本窃取数据会这么干！）——那你就重新暴露在 CSRF 火力下了！** 此时必须重新开启 CSRF 令牌校验，或严格校验 `Origin`/`Referer` 并配合 `SameSite=Lax/Strict`（限制跨站请求自动带 Cookie 的浏览器安全属性）。
+   *(顺带一提，上面配置里的 `http.csrf(csrf -> ...)` 这种函数式嵌套写法就是 Spring Security 6 强制推行的 **Lambda DSL** 风格。)*
 2. **自定义 `JwtAuthenticationFilter` 务必继承 `OncePerRequestFilter`**：
    Servlet 内部出现 `forward` 或 `error` 分发时，普通 `Filter` 可能对同一个请求执行两次；继承 `OncePerRequestFilter` 能保证每次外部请求只验签一次。
    > **反面警示**：`permitAll()` 并不等于“跳过 `JwtAuthenticationFilter`”！只是授权阶段不拦你。如果一个已登录用户访问公开接口但恰好带了过期 Token，你的 `jwtFilter` 里千万别直接 throw 异常把公开接口搞挂，而是记录日志后不设置 `SecurityContext`，直接 `filterChain.doFilter(request, response)` 交给后续规则决定是放行还是报 `401`。
@@ -129,7 +130,7 @@ public class SecurityConfig {
    - `401 Unauthorized`（语义其实是 *Unauthenticated*）：**“你是谁？我没认出你”**（没带 Token、Token 过期、签名不对）。
    - `403 Forbidden`：**“我知道你是张三，但你没资格进机房”**（权限不足、角色不对、CSRF 校验失败）。
    - **隐藏坑**：`hasRole("ADMIN")` 在底层会自动拼接成 `"ROLE_ADMIN"` 去比对权限集合！如果你在 `JwtAuthenticationFilter` 里塞的是 `new SimpleGrantedAuthority("ADMIN")`，永远返回 **`403`**——要么统一存 `"ROLE_ADMIN"`，要么改用不加前缀的 `hasAuthority("ADMIN")`。
-   - **另一个隐藏坑**：如果你用 `JwtAuthenticationFilter` **直接绕过**了 `AuthenticationManager`（无状态验签时很常见，只有登录接口 `POST /api/auth/login` 才调用 `authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(user, pass))` 走 `DaoAuthenticationProvider` + `PasswordEncoder` 验密），千万注意不要自己拿明文 `equals` 对比密码，一定要走 `BCrypt`/`Argon2` 编码器（原理详见 [现代 Web 安全与实用密码学](/01-cs-fundamentals/10-web-security-and-crypto)）。
+   - **另一个隐藏坑**：如果你用 `JwtAuthenticationFilter` **直接绕过**了 `AuthenticationManager`（无状态验签时很常见，只有登录接口 `POST /api/auth/login` 才调用 `authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(user, pass))` 走 `DaoAuthenticationProvider` + `PasswordEncoder` 验密），千万注意不要自己拿明文 `equals` 对比密码，一定要走 `BCrypt`/`Argon2`（专为防暴力破解设计的抗硬件加速慢哈希算法）编码器（原理详见 [现代 Web 安全与实用密码学](/01-cs-fundamentals/10-web-security-and-crypto)）。
 
 ### 1.4 生产级致命暗坑：`SecurityContextHolder` 在异步线程与虚拟线程里的传递灾难
 
@@ -146,7 +147,7 @@ Spring Security 默认把当前登录用户的 `Authentication` 存放在 **`Sec
 很多开发查完百度，得意洋洋地加上一句全局配置：
 `SecurityContextHolder.setStrategyName(SecurityContextHolder.MODE_INHERITABLETHREADLOCAL)`。
 
-**大错特错！这是生产环境最恶心的“用户串号越权漏洞”制造机！**
+**大错特错！这是生产环境最恶心的“用户串号越权漏洞”制造机！** 原因在于机制本身：JDK 的 `InheritableThreadLocal` 只在 **`new Thread()` 首次创建子线程的那一瞬间** 从父线程拷贝一次上下文；可生产环境里用的是**线程池（老线程会被反复回收复用，根本不再 `new`！）**——假设管理员 A 触发异步任务恰好创建了池线程 `W1`，管理员身份就会一直残留在 `W1` 里；下一秒普通用户 B 复用同一个 `W1` 执行任务时，竟会直接继承并冒用管理员 A 的身份！
 
 <DiagramSlot
   id="be-orm-02-context-threadlocal-trap"
@@ -224,8 +225,8 @@ ORM（Object-Relational Mapping，对象关系映射）的初衷极其美好：*
 
 </DiagramSlot>
 
-- **血泪坑 ①：`N+1` 查询爆炸**：上图的 `for` 循环触发 101 条 SQL 非常隐蔽，往往在 Jackson 序列化 JSON 自动调用 getter 时才爆发。**三大解法**：① 单集合关联用 JPQL `JOIN FETCH` 或 `@EntityGraph` 一次拉回；② **但注意一对多集合 `JOIN FETCH` + 分页（`LIMIT`）会触发 Hibernate 灾难性的“全表拉进内存再分页（HHH90003004 警告）”！** 此时正解是改用 `@BatchSize(size = 50)` 或拆成两步查询（先查 100 个主表 ID，再 `WHERE order_id IN (...)` 查明细）；③ 报表/列表页直接投影成轻量 DTO/Record（不查整棵 Entity 对象树）。
-- **血泪坑 ②：`LazyInitializationException` 与 `open-in-view` 毒药**：Spring Boot 默认居然开着 `spring.jpa.open-in-view: true`（OSIV），让数据库 `Session` 一直活着直到 Controller 返回 HTTP 响应。表面上“不报错了”，实际上如果在 Controller 里调了个 2 秒才返回的外部短信接口，**这条宝贵的 HikariCP 数据库连接就会白白干等 2 秒**！并发 50 直接拖垮整个数据库连接池。**生产铁律：第一天就显式配置 `spring.jpa.open-in-view: false`，在 Service 事务内组装好返回 DTO！**
+- **血泪坑 ①：`N+1` 查询爆炸**：上图的 `for` 循环触发 101 条 SQL 非常隐蔽，往往在 Jackson 序列化 JSON 自动调用 getter 时才爆发。**三大解法**：① 单集合关联用 **JPQL**（面向 Java 实体类名而非数据库表名的 Hibernate 查询语言）`JOIN FETCH` 或 `@EntityGraph` 一次拉回；② **但注意一对多集合 `JOIN FETCH` + 分页（`LIMIT`）会触发 Hibernate 灾难性的“全表拉进内存再分页（HHH90003004 警告）”！** 此时正解是改用 `@BatchSize(size = 50)` 或拆成两步查询（先查 100 个主表 ID，再 `WHERE order_id IN (...)` 查明细）；③ 报表/列表页直接**投影成轻量 DTO/Record**（只查接口真正需要的几列字段并装进精简只读对象，不查整棵 Entity 对象树）。
+- **血泪坑 ②：`LazyInitializationException` 与 `open-in-view` 毒药**：Spring Boot 默认居然开着 `spring.jpa.open-in-view: true`（OSIV），让数据库 `Session` 一直活着直到 Controller 返回 HTTP 响应。表面上“不报错了”，实际上如果在 Controller 里调了个 2 秒才返回的外部短信接口，**这条宝贵的 HikariCP（Spring Boot 默认高性能数据库连接池）连接就会白白干等 2 秒**！并发 50 直接拖垮整个数据库连接池。**生产铁律：第一天就显式配置 `spring.jpa.open-in-view: false`，在 Service 事务内组装好返回 DTO！**
 
 #### （2）`MyBatis` vs `jOOQ`：掌控感与类型安全的双雄
 
@@ -245,13 +246,13 @@ List<OrderSummary> rows = dsl
     .fetchInto(OrderSummary.class);
 ```
 
-没有 Hibernate 脏检查魔法、没有 N+1 暗箭、也没有 MyBatis XML 字符串盲写错误。**唯一代价**：构建链需要多一步 codegen，且商业版对 Oracle/SQL Server 收费（PostgreSQL/MySQL 开源社区版完全免费）。
+没有 Hibernate 脏检查魔法、没有 N+1 暗箭、也没有 MyBatis XML 字符串盲写错误。**唯一代价**：构建链需要多一步 **codegen**（编译前由插件连接库表自动生成 Java 类文件的代码生成步骤），且商业版对 Oracle/SQL Server 收费（PostgreSQL/MySQL 开源社区版完全免费）。
 
 ### 2.2 Go 生态：`GORM` 四大高频坑 vs `sqlc`
 
 Go 语言讲究“显式、少魔法、零反射偏好”，但生态里最流行的 `GORM` 却带了点偏 Ruby/Java 的便利魔法——结果以下四个坑每年制造无数线上 Bug：
 
-1. **零值更新被悄悄忽略**：用结构体调用 `db.Model(&user).Updates(User{Active: false, Age: 0})` 时，**GORM 会直接忽略 `false`、`0`、`""` 这类 Go 语言零值字段**，SQL 里压根不会出现 `active = false`！正解：要么改传 `map[string]any{"active": false, "age": 0}`，要么显式加上 `.Select("active", "age")`，要么结构体字段用指针 `*bool`（但代码会变丑）。
+1. **零值更新被悄悄忽略**：用结构体调用 `db.Model(&user).Updates(User{Active: false, Age: 0})` 时，**GORM 会直接忽略 `false`、`0`、`""` 这类 Go 语言零值字段**，SQL 里压根不会出现 `active = false`！正解：要么改传 `map[string]any{"active": false, "age": 0}`（字符串键、任意值的通用键值对字典），要么显式加上 `.Select("active", "age")`，要么结构体字段用布尔指针 `*bool`（靠 `nil` 区分“没传字段”和 `false`“明确传假”，但代码会变丑）。
 2. **`First` 报错 vs `Find` 静默为空**：
    - `db.Where("email = ?", e).First(&u)` 没查到数据时，会返回 **`gorm.ErrRecordNotFound`**（很多人忘了判断它，误当成 500 告警）；而且 `First` 还会擅自帮你拼一个 `ORDER BY id LIMIT 1`！
    - 反过来，`db.Where("email = ?", e).Find(&u)` 没查到数据时 **`err == nil`**！你如果不检查 `tx.RowsAffected == 0` 或 `u.ID == 0`，代码就会拿着空结构体继续往下发券！
@@ -270,14 +271,14 @@ ORDER BY o.id DESC
 LIMIT sqlc.arg(page_size);
 ```
 
-执行 `sqlc generate`，它会直接用真正的 SQL 解析器校验表名、列名与类型，**生成零反射、零黑盒、纳秒级映射的纯正 Go 代码（配合 `pgx/v5` 连接池）**！当然代价是：特别花哨的动态多条件筛选列表（15 个可选过滤项），纯写静态 SQL 略显啰嗦，常搭配 `pgx` 动态构建器或少量手写 SQL 互补。
+执行 `sqlc generate`，它会直接用真正的 SQL 解析器校验表名、列名与类型，**生成零反射、零黑盒、纳秒级映射的纯正 Go 代码（配合 `pgx/v5` 高性能 Go 原生 PostgreSQL 驱动与连接池）**！当然代价是：特别花哨的动态多条件筛选列表（15 个可选过滤项），纯写静态 SQL 略显啰嗦，常搭配 `pgx` 动态构建器或少量手写 SQL 互补。
 
 ### 2.3 TypeScript 生态：`Prisma` 演进与痛点 vs `Drizzle`
 
 在现代全栈 Node.js / Next.js 圈子里，过去几年是 `Prisma` 和 `Drizzle` 的双雄争霸：
 
 - **`Prisma`**：它最大的杀手锏是极致的开发体验——一份直观的 `schema.prisma` 声明文件，一键生成丝滑的 TS 类型客户端和内置迁移工具。**但它在生产与 Serverless 场景一直背着历史包袱**：早期 Prisma 需要在 Node 进程旁边附带一个 **Rust 编写的独立 Query Engine 二进制引擎**（压缩后依然十几 MB），导致在 AWS Lambda / Cloudflare Workers 边缘节点冷启动慢、内存开销偏大、包体积超限，且某些复杂 SQL 子查询与事务行为不如原生 SQL 直观。*(值得关注的是 Prisma 团队近年正积极演进，推出 `driverAdapters` 与去 Rust 引擎二进制的轻量路线以追赶 Serverless 体验。)*
-- **`Drizzle ORM`（口号：“如果你懂 SQL，你就懂 Drizzle”）**：彻底摒弃独立引擎二进制，用纯 TypeScript 函数贴着 SQL 语法写查询，体积仅数十 KB，**原生无缝跑在 Cloudflare Workers、Vercel Edge 与 Bun 上**，生成的 SQL 和手写几乎一字不差，还能极其透明地控制 `LEFT JOIN`、CTE 与 Postgres JSONB 操作。**权衡**：上手前你必须真的懂 SQL 概念（它不替你隐藏 JOIN），自动嵌套对象聚合写法比 Prisma 稍微啰嗦一点点。
+- **`Drizzle ORM`（口号：“如果你懂 SQL，你就懂 Drizzle”）**：彻底摒弃独立引擎二进制，用纯 TypeScript 函数贴着 SQL 语法写查询，体积仅数十 KB，**原生无缝跑在 Cloudflare Workers、Vercel Edge 与 Bun 上**，生成的 SQL 和手写几乎一字不差，还能极其透明地控制 `LEFT JOIN`、**CTE**（SQL 里用 `WITH` 编写的临时子查询表）与 PostgreSQL **JSONB**（支持建索引的二进制 JSON 列类型）操作。**权衡**：上手前你必须真的懂 SQL 概念（它不替你隐藏 JOIN），自动嵌套对象聚合写法比 Prisma 稍微啰嗦一点点。
 
 ### 2.4 三大语言现代 ORM 横向决策速查表
 
@@ -301,9 +302,9 @@ LIMIT sqlc.arg(page_size);
 ### 3.1 四大主流生态迁移工具怎么干活？
 
 1. **`Flyway`（Java / JVM 绝对霸主）**：极简 SQL-first 哲学。文件放 `db/migration/`，命名严格遵守 **`V1__create_orders.sql`**、`V2__add_payment_idx.sql`（双下划线！），还有 **`R__`** 前缀的可重复迁移（适合视图/存储过程，内容变了自动重跑）。底层建一张 **`flyway_schema_history`** 表。
-2. **`Liquibase`（企业级多库与回滚王者）**：用 YAML / XML / JSON / 注解 SQL 描述 `changeSet`，抽象出“数据库无关语法”（一份变更集同时生成 MySQL 与 PostgreSQL 方言），原生支持相对清晰的 `rollback` 声明与更丰富的企业级前置条件校验（Preconditions）。代价是写法比纯 SQL 啰嗦。
-3. **`Alembic`（Python / SQLAlchemy 黄金搭档）**：配合 SQLAlchemy 模型使用 `alembic revision --autogenerate -m "add col"` 自动比对差异生成迁移脚本（有向无环图 DAG 版本链，存 `alembic_version` 表）。
-   - **Alembic 两大血泪坑**：① **`--autogenerate` 并不是万能的**——它经常识别不出字段**重命名**（误判成 `drop_column` + `add_column` 直接删光你线上数据！），也不完全覆盖自定义 PG 索引或部分 CHECK 约束，生成后**必须人工逐行审查！** ② 两个开发者并行建迁移分支合并后会出现 **`Multiple head revisions`（双头分叉）**，必须用 `alembic merge heads` 收口。
+2. **`Liquibase`（企业级多库与回滚王者）**：用 YAML / XML / JSON / 注解 SQL 描述 `changeSet`，抽象出“数据库无关语法”（一份变更集同时生成 MySQL 与 PostgreSQL 方言），原生支持相对清晰的 `rollback` 声明与更丰富的企业级前置条件校验（Preconditions，即执行迁移前先自动检查表或字段是否存在的护栏规则）。代价是写法比纯 SQL 啰嗦。
+3. **`Alembic`（Python / SQLAlchemy 黄金搭档）**：配合 SQLAlchemy 模型使用 `alembic revision --autogenerate -m "add col"` 自动比对差异生成迁移脚本（单向无环版本演进链 DAG，存 `alembic_version` 表）。
+   - **Alembic 两大血泪坑**：① **`--autogenerate` 并不是万能的**——它经常识别不出字段**重命名**（误判成 `drop_column` + `add_column` 直接删光你线上数据！），也不完全覆盖自定义 PG 索引或部分 `CHECK` 约束（字段合法取值范围检查，如 `age >= 0`），生成后**必须人工逐行审查！** ② 两个开发者并行建迁移分支合并后会出现 **`Multiple head revisions`（双头分叉）**，必须用 `alembic merge heads` 收口。
 4. **`golang-migrate`（Go 生态简洁派）**：每个版本号配一对 **`000001_init.up.sql`** 与 **`000001_init.down.sql`**，状态表仅存 `version` 和 **`dirty`** 布尔值。
    - **致命坑**：某条 SQL 执行到一半失败了（例如 MySQL 非事务 DDL 建了第一张表、第二张表语法错），表会被标成 **`dirty = true`** 并彻底锁死后续所有迁移！你**不能**盲目强行 `force` 改回 `false`，必须先人工确认数据库真实残留状态、修复或清理脏对象，再显式 `force` 到准确版本号！
 
@@ -332,7 +333,7 @@ LIMIT sqlc.arg(page_size);
 
 想象一下：周三下午 3 点你发版，代码里新加了一条 `V18__alter_orders_add_note.sql`：
 1. **启动超时循环杀 Pod**：K8s 探针等待 `readinessProbe` 60 秒；大表 `ALTER` 跑了 3 分钟还没完，K8s 以为 Pod 假死，**直接 `kill -9` 杀掉重启**！MySQL 留下一堆半截锁与 `dirty` 状态，整个发布陷入无限崩溃循环！
-2. **线上业务雪崩**：如果 MySQL/PG 某条 DDL 拿了表级元数据锁（MDL / AccessExclusiveLock），哪怕只被一个 5 秒的慢查询挡在前面，后面进来的**所有正常读写请求全部排在 DDL 后面堵死**，30 秒内连接池爆满、全站 502！
+2. **线上业务雪崩**：如果 MySQL/PG 某条 DDL 拿了表级元数据锁（MDL / `AccessExclusiveLock`），哪怕只被前面一条 **5 秒慢查询**挡住，后面新来的**所有普通 `SELECT`/`UPDATE` 请求都会卡在 DDL 后面公平排队死等**（不能插队抢跑），结果几十秒内连接池爆满、全站 502！
 3. **新旧版本共存期炸裂（最常见！）**：滚动发布时，老 Pod（运行 v1 代码）和新 Pod（运行 v2 代码）会在 3 分钟内**同时访问同一个数据库**！如果你在 `V18` 里直接把 `user_name` 改名成 `full_name` 或 `DROP COLUMN`，**新表一改完，还在接流量的老 Pod 当场 100% 报错崩溃**！
 
 **大厂唯一正确的组合拳：把迁移执行解耦成独立受控阶段（CI/CD 的 Pre-sync Job 或单独人工评审流水线），并严格遵守 `Expand-Contract`（扩展—收缩）四步零停机改表法！**

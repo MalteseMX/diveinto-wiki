@@ -29,6 +29,13 @@ description: 告别只会背 B+ 树却看不懂执行计划：手把手逐列拆
 
 ### 1.1 MySQL `EXPLAIN` 必盯 5 列黄金信号
 
+执行 `EXPLAIN SELECT ...` 后会吐出一张宽表，日常排查死盯这 **5 列**：
+1. **`type`**（访问方式等级，见下图光谱：至少要到 `range` 及以左，看到 `ALL` 全表扫直接报警）；
+2. **`key`**（优化器**最终实际选中的索引名**，`NULL` 代表没用任何索引）；
+3. **`key_len`**（实际用到了联合索引里的**几个字节**，一眼判断最左前缀走到哪一列截断）；
+4. **`rows`**（优化器估算要扫描的行数，越接近实际返回行数越好）；
+5. **`Extra`**（最关键的“幕后真相”提示：`Using index` / `Using index condition` / `Using filesort` / `Using temporary`）。
+
 <DiagramSlot
   id="db-explain-01-mysql-access-spectrum"
   title="MySQL EXPLAIN type 访问性能光谱（从神速 const 到灾难 ALL）"
@@ -93,7 +100,7 @@ Execution Time: 1.91 ms
 | **5** | `SELECT * FROM orders LIMIT 20 OFFSET 1000000` | **深分页弃行灾难**：老老实实回表读 100 万行再扔掉前 999,980 行。 | 游标分页：`WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC LIMIT 20`（或延迟关联子查询先扫 ID 再回表） |
 | **6** | `WHERE status != 'CLOSED'` / `NOT IN (subquery)` | **否定条件**区分度极低；且 `NOT IN` 只要子查询含 **`NULL`**，整条查询永远返回 **0 行**（三值逻辑大坑！）。 | 改为正枚举 `IN ('OPEN','PAID')`；排除集合一律用 **`NOT EXISTS`** |
 | **7** | 联合索引 `(a, b, c)` 却查 `WHERE b = 2 AND c = 3` | 违反**最左前缀**，跳过首列 `a` 无法有效二分定位。 | 调整查询或新建 `(b, c)` 索引（区分度高的等值列放最左！） |
-| **8** | `WHERE a = 1 AND b > 5 AND c = 3`（索引 `(a, b, c)`） | **范围查询截断**：`b > 5` 之后 `c` 不再全局有序，仅能靠索引下推过滤 `c` 不能直接定位。 | 范围列尽量放联合索引**最右边** → 建 **`(a, c, b)`**！ |
+| **8** | `WHERE a = 1 AND b > 5 AND c = 3`（索引 `(a, b, c)`） | **范围查询截断**：`b > 5` 之后 `c` 不再全局有序，仅能靠 **索引下推（ICP**——在存储引擎层提前拿索引里的 `c` 过滤掉不匹配行后再回表，原理见 [MySQL B+ 树与索引](/03-databases-relational/mysql/04-bplus-tree-and-index)）减少无效回表，不能直接二分定位。 | 范围列尽量放联合索引**最右边** → 建 **`(a, c, b)`**！ |
 | **9** | `SELECT COUNT(*) FROM orders WHERE status = 1`（千万行） | 高并发精确计数扫描大量索引页拖慢 CPU。 | 精准总量小表实时查；大表走异步缓存计数器 / ClickHouse 汇总 / 估值 `pg_class.reltuples` |
 | **10** | `SELECT *` 查出含 50KB `JSON/TEXT` 大字段的列表页 | 强行回表读大页 + 撑爆网络带宽与 `InnoDB Buffer Pool`！ | **显式列出列表页真要用的小列**，尽量命中覆盖索引，正文详情点开再查 |
 

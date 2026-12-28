@@ -5,7 +5,7 @@ description: 站到架构师视角，从吞吐、延迟尾抖动、Topic 承载�
 
 # Kafka vs RocketMQ 业务场景选型全景对比（附 RabbitMQ / Pulsar 边界）
 
-> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完本板块前 5 篇（[Kafka 三篇](/05-message-queues/kafka/01-architecture-and-high-throughput) + [RocketMQ 两篇](/05-message-queues/rocketmq/01-architecture-and-storage)）
+> **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：⚠️ **新手初次学习建议先跳过本篇**，先读完后面的 [Kafka 三篇](/05-message-queues/kafka/01-architecture-and-high-throughput) 与 [RocketMQ 两篇](/05-message-queues/rocketmq/01-architecture-and-storage)，建立概念后再回看本篇横向对比最轻松！
 > **核心内容**：
 > - 为什么一线互联网大厂很少争吵“Kafka 和 RocketMQ 谁更好”，而是同时养着两套栈？
 > - 从 **12 个核心工程维度**彻底看清两者的真实强项与致命短板，面试被问到技术选型不再只会干巴巴背“Kafka 吞吐高、RocketMQ 功能多”！
@@ -48,12 +48,12 @@ description: 站到架构师视角，从吞吐、延迟尾抖动、Topic 承载�
 | # | 对比维度 | Apache Kafka（含 4.0 KRaft） | Apache RocketMQ（含 5.0） | 谁更占优 / 关键提醒 |
 | --- | --- | --- | --- | --- |
 | 1 | **诞生定位与基因** | 分布式事件流管道、日志汇聚、流计算总线 | 核心交易异步解耦、分布式事务、定时触发 | 各司其职 |
-| 2 | **协调与元数据组件** | KRaft（`__cluster_metadata` Raft Quorum，强一致 **CP**，已去 ZK） | `NameServer`（无状态零通信 **AP**）+ 5.0 可选 `Controller`（主从选主） | RocketMQ 极简好运维 |
-| 3 | **底层存储模型** | 每个 Partition 独立 `.log` + `.index` + `.timeindex` | 全局唯一 `CommitLog` + 20B `ConsumeQueue` + `IndexFile` | 看 Topic 数与读写模式 |
+| 2 | **协调与元数据组件** | KRaft（内置 `__cluster_metadata` 元数据主题走 Raft 共识选主，强一致 **CP**，已去 ZK） | `NameServer`（无状态零互联的 **AP** 路由通信录）+ 5.0 可选 `Controller`（主从选主） | RocketMQ 极简好运维 |
+| 3 | **底层存储模型** | 每个 Partition 独立 `.log` + `.index` + `.timeindex` | 全局唯一 `CommitLog`（全 Topic 混写同组日志文件）+ 20B 索引 `ConsumeQueue` + `IndexFile` | 看 Topic 数与读写模式 |
 | 4 | **单机吞吐能力** | **极高**（凑批 + 压缩 + `sendfile` 轻松达数十万~百万 TPS / 数百 MB/s） | **高**（通常十万级 TPS，批量下同样强悍，略逊极端大吞吐流） | **Kafka 略胜一筹** |
 | 5 | **端到端延迟与尾抖动** | 默认凑批下约 `5~50ms`；**多 Topic/分区爆炸后抖动剧增** | 毫秒级（通常 `1~10ms`）；单 `CommitLog` **写延迟极度平稳** | **交易低抖动选 RocketMQ** |
 | 6 | **单集群 Topic 承载** | 建议百~千级（总分区控在几万~十余万内；再多写盘退化随机写） | **轻松承载万级甚至十万级 Topic**（写始终单文件顺序追加） | **RocketMQ 完胜** |
-| 7 | **消费模型** | Pull（配 `CooperativeSticky` 增量重平衡 + KIP-848 服务端协议） | Pull / Push（长轮询假推）/ **5.0 Pop 无状态共享消费（突破队列上限）** | 5.0 Pop 对 K8s 弹性更丝滑 |
+| 7 | **消费模型** | Pull（配 `CooperativeSticky` 增量重平衡避免全员暂停 + KIP-848 服务端协调协议） | Pull / Push（长轮询假推）/ **5.0 Pop 无状态共享消费（多实例共用一队列，突破队列数上限）** | 5.0 Pop 对 K8s 弹性更丝滑 |
 | 8 | **事务消息 / EOS** | 幂等 Producer + 跨分区事务（**强项在 Kafka→Kafka 流计算闭环**） | **原生 Half 半消息 + 二阶段 + 反向回查**（天生对接“本地 DB + MQ”） | **业务事务选 RocketMQ** |
 | 9 | **延迟 / 定时消息** | **无原生支持**（需业务自己搭时间轮/多级延迟 Topic/外部表） | **4.x 18 档位 → 5.0 `TimerWheel` 任意秒级精准延迟（最长 3 天+）** | **RocketMQ 完胜** |
 | 10 | **过滤、重试与死信** | 无原生 Tag/SQL 过滤、无内置 `%RETRY%`/`%DLQ%`（需 Spring Kafka 等自建） | **开箱即用**：Tag 零解包/SQL92、16 阶梯退避、死信队列、消息轨迹 | **RocketMQ 完胜** |

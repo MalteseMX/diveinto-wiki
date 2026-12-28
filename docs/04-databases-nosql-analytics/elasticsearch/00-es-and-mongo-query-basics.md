@@ -288,7 +288,7 @@ db.orders.updateOne(
   {
     $set: { status: 'SHIPPED' },          // 只改 status，其他字段纹丝不动！
     $addToSet: { tags: 'vip' },           // 'vip' 已存在，不会重复插入！（若用 $push 会变成 ['vip','vip']！）
-    $inc: { 'items.0.qty': 1 }            // 原子把第一个商品数量 +1
+    $inc: { 'items.0.qty': 1 }            // 点号下标 .0. 表示 items 数组第 0 个元素；原子把第一个商品数量 +1
   }
 );
 ```
@@ -422,7 +422,7 @@ db.orders.aggregate([
 ### Elasticsearch 起步避坑
 1. **不要全量依赖 `dynamic: true`**：未知字段要么被猜错类型拒写整批日志，要么字段数爆炸（超过 `index.mapping.total_fields.limit` 默认 1000）拖垮集群！生产务必先设计好 `Mapping`。
 2. **区分 `match` vs `term` 与 `text` vs `keyword`**：但凡出现“明明数据就在库里，查出来却是 0 条”，**第一时间 `GET /索引/_mapping` 看该字段到底是 `text` 还是 `keyword`**，再检查大小写与分词器（用 `_analyze` API 一眼验明正身）。
-3. **深分页炸内存（`from + size > 10000`）**：ES 默认拒绝 `from + size` 超过 10000（原因在于协调节点要把每个分片前 10000+ 条全拉回内存归并排序，极易 OOM）。深度翻页必须改用 **`search_after` + `PIT`**，详见 [ES 分布式读写与深分页](/04-databases-nosql-analytics/elasticsearch/02-distributed-nrt-and-pagination)。
+3. **深分页炸内存（`from + size > 10000`）**：ES 默认拒绝 `from + size` 超过 10000（原因在于协调节点要把每个分片前 10000+ 条全拉回内存归并排序，极易 OOM）。深度翻页必须改用 **`search_after` + `PIT`（Point In Time，先在服务端冻结查询时刻的轻量快照视图，防翻页途中新写入插队导致漏行或重行，详见 [02 篇](/04-databases-nosql-analytics/elasticsearch/02-distributed-nrt-and-pagination)）**。
 4. **不要往 `text` 字段跑 `aggs` 聚合排序**：默认禁止开启 `fielddata`，强行打开会瞬间打爆 JVM 堆内存。聚合/排序一律落在 `keyword` 或数值字段上！
 
 ### MongoDB 起步避坑

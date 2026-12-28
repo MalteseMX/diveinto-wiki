@@ -256,7 +256,7 @@ Lucene 工程师的做法是：**给磁盘上的 `Term Dictionary` 再做一层�
 为了解决这个问题，Lucene 在**写入建索引时**，顺手悄悄多存了一份**按列组织的磁盘正排结构**——这就是 **`DocValues`（文档值）**！
 - 它把所有文档的 `price` 单独紧密排成一列：`[4999, 5999, 2999, 6999, ...]`；
 - 把所有文档的 `brand` 单独紧密排成一列：`["华为", "苹果", "小米", "华为", ...]`；
-- **关键在于**：`DocValues` 存在**磁盘**里（文件后缀 `.dvd` / `.dvm`），靠操作系统 **`PageCache`** 缓存，**几乎不占用珍贵的 JVM 堆内存**！（而且因为它是列式存储，和后面我们要学的 [ClickHouse 列存引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine) 简直是异曲同工！）
+- **关键在于**：`DocValues` 存在**磁盘**里（文件后缀 `.dvd` / `.dvm`），靠操作系统 **`PageCache`** 缓存，**几乎不占用珍贵的 JVM 堆内存**！（而且因为它是列式存储，和同一板块的 [ClickHouse 列存引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine) 简直是异曲同工！）
 
 那臭名昭著的 **`FieldData`** 又是什么鬼？
 对于 **不分词字段**（如 `keyword`、`integer`、`date`、`boolean`），ES 默认**自动开启 `DocValues`**。
@@ -290,7 +290,7 @@ Lucene 工程师的做法是：**给磁盘上的 `Term Dictionary` 再做一层�
 | **是否分词** | ✅ 是（按 `analyzer` 切碎为多个 Term） | ❌ 否（整串原样作为一个 Term 存入） |
 | **适用查询** | 全文检索 `match` / `match_phrase`（模糊语义） | 精确匹配 `term` / `terms`（订单号、枚举状态、标签） |
 | **是否支持 `DocValues`** | ❌ 不支持（排序/聚合会触发危险的 `FieldData`） | ✅ 默认开启（安全高效撑起 `sort` / `aggs`） |
-| **空间开销** | 不存 `DocValues`，但存词位置/词频/norms | 存 `DocValues`，不存位置信息与 `norms` |
+| **空间开销** | 不存 `DocValues`，但存词位置/词频/norms（字段长度归一化算分因子，关掉后无法区分长短文权重） | 存 `DocValues`，不存位置信息与 `norms` |
 | **典型字段** | 商品标题、文章正文、日志 `message` | `user_id`、`order_status`、`city`、`brand` |
 
 **那如果同一个字段（比如 `product_name`），我既想全文搜索它，又想按完整商品名做聚合统计怎么办？**

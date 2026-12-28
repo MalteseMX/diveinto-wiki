@@ -67,7 +67,7 @@
   <text x="71" y="194" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#0c4a6e">①</text>
 </g>
 <text x="90" y="194" text-anchor="start" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">BEGIN; SELECT * FROM users WHERE id &gt;= 1;</text>
-<text x="90" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.3" font-weight="400" fill="#475569">快照读 → 生成 ReadView (m_ids=[101], min=101, max=102)</text>
+<text x="90" y="216" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#475569">快照读 → 生成 ReadView (假定 T1 读写 trx_id=101, m_ids=[101], max=102)</text>
 <text x="90" y="234" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">结果：仅 1 行 (1, &#39;A&#39;)</text>
 <g filter="url(#sh)">
   <rect x="584" y="244" width="488" height="72" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>

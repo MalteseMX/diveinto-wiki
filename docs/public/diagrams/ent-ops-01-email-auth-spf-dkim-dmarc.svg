@@ -108,20 +108,29 @@
   <line x1="500" y1="228" x2="500" y2="248" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-in)"/>
   <line x1="680" y1="228" x2="680" y2="248" stroke="#4338ca" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-in)"/>
 
-  <!-- Bottom 3 fate outcomes -->
+  <!-- Bottom outcomes: 3 failed policy fates (left/mid) + PASS inbox (right) -->
   <g>
-  <rect x="80" y="404" width="280" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-  <text x="220" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#1e293b">p=none → 放行但发报表记账</text>
+  <rect x="46" y="408" width="234" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="163" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#1e293b">p=none → 放行但发报表记账</text>
 </g>
   <g>
-  <rect x="420" y="404" width="280" height="36" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
-  <text x="560" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#78350f">p=quarantine → 丢进垃圾箱</text>
+  <rect x="292" y="408" width="234" height="36" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+  <text x="409" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#78350f">p=quarantine → 丢进垃圾箱</text>
 </g>
   <g>
-  <rect x="760" y="404" width="280" height="36" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
-  <text x="900" y="422" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">p=reject → 直接拒收弹回</text>
+  <rect x="538" y="408" width="234" height="36" rx="7" fill="#ffe4e6" stroke="#e11d48" stroke-width="1"/>
+  <text x="655" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#881337">p=reject → 直接拒收弹回</text>
 </g>
-  <line x1="949" y1="382" x2="949" y2="403" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
+  <g>
+  <rect x="814" y="408" width="260" height="36" rx="7" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+  <text x="944" y="426" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#064e3b">✓ 对齐通过 → 进主收件箱 Inbox</text>
+</g>
+  <line x1="965" y1="382" x2="965" y2="407" stroke="#047857" stroke-width="2" marker-end="url(#arr-em)"/>
+  <path d="M 885 382 L 885 394 L 163 394 L 163 407" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+  <line x1="409" y1="394" x2="409" y2="407" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+  <line x1="655" y1="394" x2="655" y2="407" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr-ro)"/>
+  <rect x="764" y="386" width="52" height="16" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="0.9"/>
+  <text x="790" y="394" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8" font-weight="700" fill="#881337">未通过</text>
 
   <rect x="44" y="454" width="1032" height="48" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5 3"/>
 <text x="56" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#115e59">💡 经典洞见：即使邮件被中间人转发导致来源 IP 变了（SPF 挂掉），只要正文未被篡改，DKIM 验签依然通过，整封信的 DMARC 就能顺利放行进收件箱！</text>

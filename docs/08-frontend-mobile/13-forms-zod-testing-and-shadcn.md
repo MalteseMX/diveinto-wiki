@@ -22,7 +22,7 @@ description: 面向后端转全栈工程师的现代前端工程化三件套：R
 
 ## 1. Zod + React Hook Form：一份 Schema 的单一真相源
 
-你可以把 **Zod** 类比成后端的 `Bean Validation` / `Pydantic`，但它的绝杀是：**运行时校验完，还能直接用 `z.infer<>` 推导 TypeScript 类型**！配合 **React Hook Form（非受控组件为主，输入一个字母不会重渲染整个大表单）**，性能与类型安全双丰收。
+你可以把 **Zod** 类比成后端的 `Bean Validation` / `Pydantic`，但它的绝杀是：**运行时校验完，还能直接用 `z.infer<>` 推导 TypeScript 类型**！配合 **React Hook Form（以“非受控组件”为主——区别于每次击键都更新 `useState` 并触发整个表单重绘的“受控组件”，RHF 默认让输入框自己保存在 DOM 里并通过 `ref` 取值，输入一个字母不会重渲染整个大表单）**，性能与类型安全双丰收。
 
 <DiagramSlot
   id="fe-form-01-zod-single-source-schema"
@@ -57,11 +57,12 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 export function RegisterForm({ onSubmit }: { onSubmit: (v: CreateUserInput) => Promise<void> }) {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<CreateUserInput>({
     resolver: zodResolver(createUserSchema),
-    mode: "onBlur",
+    mode: "onBlur", // 触发校验时机：输入框失去焦点时校验（避免用户刚敲第1个字母就报红错）
   });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {/* register("email") 返回 ref/onChange/onBlur 属性对象，把 DOM 输入框接管进 RHF */}
       <input {...register("email")} placeholder="邮箱" />
       {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
       <input {...register("username")} placeholder="用户名" />
@@ -78,7 +79,7 @@ export function RegisterForm({ onSubmit }: { onSubmit: (v: CreateUserInput) => P
 ## 2. shadcn/ui：为什么全栈团队都在从黑盒组件库迁出来？
 
 后端工程师很容易理解 **“接口与实现分离”**：
-- **Radix UI（无头原语，Headless UI）**：只提供交互与无障碍行为（键盘方向键切换、Esc 关闭弹窗、Focus Trap 焦点锁定、ARIA 属性），**一行 CSS 样式都没有**。
+- **Radix UI（无头原语，Headless UI）**：只提供交互与无障碍行为（键盘方向键切换、Esc 关闭弹窗、Focus Trap 焦点锁定、**ARIA 属性**［如 `aria-expanded`、`role="dialog"` 等供屏幕阅读器理解控件状态的无障碍属性］），**一行 CSS 样式都没有**。
 - **Tailwind CSS**：提供原子化样式工具类。
 - **shadcn/ui**：运行 `npx shadcn@latest add dialog`，它**直接把 `dialog.tsx` 源码拷贝进你的仓库** `src/components/ui/`，而不是藏在 `node_modules` 里！
 
@@ -96,7 +97,7 @@ export function RegisterForm({ onSubmit }: { onSubmit: (v: CreateUserInput) => P
   type="分层架构图"
   goal="帮后端转全栈工程师建立务实的测试投入比例，避免写出又慢又脆的 UI 测试"
 >
-- **整体布局**：三层金字塔，从下到上依次为“底层（~60%）：Vitest 单元测试（Zod Schema、工具函数、Hook）”、“中层（~30%）：Testing Library + MSW 组件集成测试（按角色/文本查找，Mock 网络请求）”、“顶层（~10%）：Playwright E2E 端到端测试（真实 Chromium 跑登录→下单核心主链路）”。
+- **整体布局**：三层金字塔，从下到上依次为“底层（~60%）：Vitest 单元测试（Zod Schema、工具函数、Hook）”、“中层（~30%）：Testing Library + MSW 组件集成测试（按角色/文本查找，Mock 网络请求）”、“顶层（~10%）：Playwright **`E2E`**（End-to-End 端到端，启动真实 Chromium 跑完登录→下单全链路）测试”。
 - **核心元素与标注**：左侧标注“执行速度（毫秒 → 秒级）”，右侧标注“真实用户信心（局部逻辑 → 全链路真实浏览器）”。
 - **关键流向与高亮**：底部附注避坑提示：“用 `getByRole`/`getByLabelText`，少测内部实现细节与脆弱的 CSS 类名”。
 </DiagramSlot>

@@ -68,7 +68,7 @@ Java 很早就自带了一套 `implements Serializable` + `ObjectOutputStream` �
 1. **无法跨语言**：输出的二进制格式是 Java 私有方言，Go、Python、前端 JS 根本读不懂！
 2. **体积臃肿、性能差**：它把完整的类全限定名、字段描述符、父类结构全塞进了字节流里。马上你在实跑实验里会亲眼看到，**仅仅 `{id: 42, name: "Alice"}` 两个极小字段，Java 原生序列化竟占了 `94 字节`，而 UTF-8 JSON 只有 `24 字节`（接近 4 倍膨胀）！**
 3. **`serialVersionUID` 脆弱坑**：如果类没显式写死 `private static final long serialVersionUID = 1L;`，JVM 会根据字段/方法签名自动算一个哈希值。只要你往老类里**顺手加了一个无关字段**，`serialVersionUID` 一变，Redis 里存着的老对象反序列化当场抛 `InvalidClassException`！
-4. **臭名昭著的安全黑洞（反序列化 RCE 远程代码执行漏洞）**：黑客只要构造一段恶意字节流，利用 Classpath 里某些常用库的 `readObject()` “利用链（Gadget Chain）”，在你服务器刚反序列化字节流的那一瞬间就能执行任意操作系统命令！（如历史上的 CommonsCollections / Fastjson 等安全血泪史）。
+4. **臭名昭著的安全黑洞（反序列化 RCE 远程代码执行漏洞）**：黑客只要构造一段恶意字节流，利用 Classpath 里某些常用库的 `readObject()` “利用链（Gadget Chain，即黑客把系统/依赖库里原本无害的几个方法像多米诺骨牌一样首尾串接起来，在反序列化瞬间顺藤摸瓜触发恶意命令）”，在你服务器刚反序列化字节流的那一瞬间就能执行任意操作系统命令！（如历史上的 CommonsCollections / Fastjson 等安全血泪史）。
 
 ### 2.2 现代序列化选型速查
 
@@ -134,10 +134,11 @@ Java 很早就自带了一套 `implements Serializable` + `ObjectOutputStream` �
 
 ### 3.3 `var` 推断、现代 `HttpClient` 与 `Scoped Values`：那些极易忽略的实用拼图
 
-在补齐日常写法时，还有三个现代 Java（JDK 10 → 25）的特性值得用对、别用歪：
+在补齐日常写法时，还有四个现代 Java（JDK 10 → 25）的特性值得用对、别用歪：
 1. **局部变量类型推断 `var`（JDK 10+）**：它**不是**把 Java 变成动态语言（`var` 在编译期就锁死具体类型，依然是强类型！）。它最适合用在**右边类型已经一目了然**的长声明里（如 `var map = new HashMap<String, List<Order>>();`）；但**严禁**写 `var data = service.process(id);`——代码审查的人根本看不出 `data` 是什么类型，反而拖累可读性！另外记住 `var` 只能用于局部变量，不能用于字段、方法参数和返回值，也不能只写 `var x = null;`。
 2. **标准库 `java.net.http.HttpClient`（JDK 11+）**：彻底告别上古的 `HttpURLConnection`，原生支持 **HTTP/2、异步 `CompletableFuture` 与超时配置**，简单服务发内部 HTTP 请求甚至不需要额外引入第三方客户端。
 3. **`Scoped Values`（作用域值，JDK 25 正式转正，JEP 506）**：过去我们总爱用 `ThreadLocal` 存当前请求的 `TraceId` 或用户上下文，结果在 Tomcat 线程池里忘了 `remove()` 就串号泄漏，在百万个**虚拟线程**上每个线程都拷一份 `ThreadLocalMap` 又极费内存。`ScopedValue` 采用**结构化不可变绑定**——出了 `ScopedValue.where(KEY, val).run(...)` 的作用域就**自动销毁，想忘都忘不掉！** 它天生适配虚拟线程与结构化并发（详见 [AQS、线程池与虚拟线程](/02-backend/java/10-aqs-threadpool-and-virtual-threads)）。
+4. **柔性构造体（Flexible Constructor Bodies，JDK 25 正式转正，JEP 513）**：老 Java 硬性规定构造器第一行必须是 `super(...)` 或 `this(...)`；现在允许先做参数合法性校验或局部预处理再调用父类构造器，省去把脏数据先塞进父类、再尴尬拦截的问题。
 
 ### 3.4 `record`、`sealed` 类与模式匹配 `switch`：写代数数据类型有多爽！
 
@@ -222,8 +223,8 @@ findFirst 结果 = CCC（dddd/eeeee 压根没被处理！）
 
 1. **在 `parallelStream()` 里做数据库/RPC 阻塞 I/O 或修改共享 `ArrayList`**：`parallelStream()` 默认共用全局的 **`ForkJoinPool.commonPool()`**（线程数约等于 CPU 核数 - 1）！如果你在里面发慢 HTTP 请求，瞬间会把整个 JVM 里所有其他并行任务全堵死！同时往普通 `ArrayList` 里 `.add()` 会并发丢失元素甚至数组越界。**I/O 密集并发一律改用显式线程池或虚拟线程，绝不用 `parallelStream()`！**
 2. **用 `Collectors.toMap(User::getId, User::getName)` 遭遇两个经典 NPE/异常**：① Key 重复时默认直接抛 `IllegalStateException: Duplicate key`（务必传合并函数 `(v1, v2) -> v2`）；② **Value 为 `null` 时内部调 `Map.merge` 竟会直接抛 `NullPointerException`！**（哪怕 `HashMap` 本身明明支持 `null` 值！）
-3. **滥用反射在热点路径扫全包或高频 `invoke()`**：启动慢、GC 压力大。生产框架都在启动期一次性扫描缓存元数据（例如 Spring `BeanDefinition`），运行期尽可能使用字节码代理或预编译 `MethodHandle`。
-4. **Java 升级避坑**：`record` 适合做 DTO、事件对象、查询参数、只读缓存值，但**别把 `record` 当作 Hibernate/JPA 数据库 Entity**（JPA 要求可变无参构造器与字段代理）；同时注意在 Spring Boot 3 里使用 Jackson 时，最新 Jackson 已原生支持 `record` 的序列化/反序列化。
+3. **滥用反射在热点路径扫全包或高频 `invoke()`**：启动慢、GC 压力大。生产框架都在启动期一次性扫描缓存元数据（例如 Spring `BeanDefinition`），运行期尽可能使用字节码代理（如在内存里动态生成并编译字节码子类的 **CGLIB / ByteBuddy**，详见 [第 12 篇](/02-backend/java/12-spring-core-and-transactions)）或预编译 `MethodHandle`（JVM 官方提供的轻量级方法句柄，可绕过反射的每次安全访问检查）。
+4. **Java 升级避坑**：`record` 适合做 DTO、事件对象、查询参数、只读缓存值，但**别把 `record` 当作 Hibernate/JPA 数据库 Entity**（JPA 要求可变无参构造器与字段代理）；同时注意 JSON 序列化工具 **Jackson 从 `2.12+` 起**才原生支持 `record` 的序列化与反序列化（Spring Boot 3 默认内置 2.15+，开箱即用；若混用 2.11 及更老版本且未配参数名模块则需留意）。
 
 ### 5.2 选型权衡与通向超深水区的桥梁
 

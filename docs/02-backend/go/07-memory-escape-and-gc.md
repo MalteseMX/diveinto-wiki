@@ -46,8 +46,9 @@ Go 没有让所有线程抢同一堆内存，而是把整个堆按大小分级�
 
 1. **第 1 级：`mcache`（每个 P 私有的“口袋零钱包”——完全无锁！）**
    - 记得上一篇 `runtime.p` 里那个 `mcache *mcache` 吗？每个 P 独享一份，**同一时刻只有一个 M 在用这个 P，所以申请内存压根不需要加任何锁！**
-   - 内部按 `size class × 2`（区分**含指针 `scan`** 与**不含指针 `noscan`**，不含指针的对象 GC 直接跳过不扫，省下巨量 CPU！）缓存了约 136 条 `mspan`。
+   - 内部按 `size class × 2`（第 0 号保留用于超大特殊对象，实际共 **67 个常规尺码档位** × 含指针 **`scan`** 与不含指针 **`noscan`** 两轨，即 **134 个常用 `mspan` 槽位**，连同 0 号保留档位数组总长 **136**；其中不含指针的纯数值/字节对象 GC 直接跳过不扫，省下巨量 CPU！）缓存可用 `mspan`。
    - **Tiny 微对象分配器**：小于 **16B 且不含指针** 的迷你对象（比如小整数、短字符串、bool），甚至会被塞进同一块 16B `tiny` 槽里拼单共享，大幅省内存！
+   *(下文的 `mcache` 源码里还会出现 `reusableNoscan`（可复用的无指针空闲链表）与 `flushGen`（记录所属 GC 清扫代次，换核归还时校对），知道它们都是为了把同档位内存反复就地周转、减少跨层申请即可。)*
 2. **第 2 级：`mcentral`（全进程共享的“分尺码仓库”——按尺码分锁！）**
    - 如果 `P0` 的 `32B` `mspan` 用光了，它只需去 **`32B` 专属的 `mcentral`** 加一把细粒度锁补货，**完全不会挡住 `P1` 去 `64B` 的 `mcentral` 补货**！
    - 每个 `mcentral` 维护两组 `spanSet`：`partial`（还有空闲格的 span）和 `full`（全满的 span），并用双槽 `[2]` 区分本轮 GC 已清扫（`swept`）与未清扫（`unswept`），实现惰性清扫。
@@ -143,7 +144,7 @@ escape-gc/main.go:69:21: append does not escape
 - 老教材里都在死背“只要 `make([]byte, n)` 的 `n` 是运行期变量，就**必定**逃逸到堆”！
 - 可你亲眼看 Go 1.27.5 的真实输出：`escape-gc/main.go:56:13: make([]byte, n) does not escape`！
 - **真相**：从 Go 1.25+ 开始，编译器引入了**可变长度小切片栈分配优化（backing store for variable-sized slices）**——当这个切片**没有逃出函数**、且运行时发现 `n` 不太大（超过栈分配上限时才自动回落到堆）时，**它优先直接在栈上开临时缓冲区，零堆分配！** 如果你在面试里能先说“传统老版本会因编译期大小未知逃逸，但我在 Go 1.27 实测过 `-gcflags="-m"`，只要切片不逃出作用域，现代 Go 已经支持动态小切片先尝试栈分配”，面试官绝对眼前一亮！
-- 再对照另外几行：第 24 行 `moved to heap: u`（返回局部变量指针 `&u`）、第 31 行 `moved to heap: count`（闭包捕获计数器）、第 42 行 `42 escapes to heap`（传进 `fmt.Println` 的 `any` 参数触发装箱）、第 48 行 `make([]byte, 131072) escapes to heap`（128KB 超过 64KB 栈阈值）。
+- 再对照另外几行：第 24 行 `moved to heap: u`（返回局部变量指针 `&u`）、第 31 行 `moved to heap: count`（闭包捕获计数器）、第 42 行 `"interface boxed value:" escapes to heap` 与 `42 escapes to heap`（**小疑问**：怎么连常量字符串也逃逸？因为它们传给了接收 `any` 变参切片的 `fmt.Println(...)`，真正被装箱上堆的是 **16 字节的字符串头描述符** 外衣，底层的只读字面量字节依然躺在静态数据区！）、第 48 行 `make([]byte, 131072) escapes to heap`（128KB 超过 64KB 栈阈值）。
 
 ### 2.3 三色标记 + 混合写屏障：为什么不会误删存活对象？
 
@@ -279,7 +280,7 @@ GC workload complete: NumGC=12, HeapAlloc=16 MB, RetainedBlocks=25
 | `@0.217s` | 启动后 0.217 秒 | 本次 GC 开始的相对时间戳 |
 | `9%` | `9%` | 程序启动至今，**总 CPU 时间中花在 GC 上的累计百分比**（`memstats.gc_cpu_fraction * 100`，一般生产健康值为 `<5%~10%`，若飙到 `30%+` 就是分配过多/内存太紧！） |
 | `5.0+15+0 ms clock` | 墙钟耗时三段 | `STW1(SweepTerm 5.0ms) + 并发标记(15ms) + STW2(MarkTerm 0ms)`。**注意**：本机 Windows 开发机 16 核瞬时调度抖动放大了 `STW1` 到 5.0ms；在空闲 Linux 生产容器里通常在 **0.05~0.5ms**！ |
-| `80+0.99/0/0+0 ms cpu` | 全核累计 CPU 时间 | `STW1(16P×5.0≈80) + Assist(0.99ms) / Dedicated+Fractional(0ms) / Idle(0ms) + STW2(0ms)`。**重点盯第一个 `Assist` 数字**：本例几乎没有，若线上飙高说明分配速率把 GC 打爆了！ |
+| `80+0.99/0/0+0 ms cpu` | 全核累计 CPU 时间 | `STW1(16P×5.0≈80) + Assist / Dedicated+Fractional / Idle + STW2(0ms)`（其中中间三段 **`0.99 / 0 / 0` 从左到右按位分别对应 `Assist / Dedicated+Fractional / Idle`**）。**重点盯第一个 `Assist` 数字**：本例几乎没有，若线上飙高说明分配速率把 GC 打爆了！ |
 | `19->19->12 MB` | `heap0 -> heap1 -> heap2` | GC 开始时堆 `19MB` → 标记结束时堆 `19MB` → **存活对象真实大小（Live Heap）`12MB`**！ |
 | `19 MB goal` | `19 MB` | 本轮 GC Pacer 期望完成时堆不超过的目标水位线（注意 `gc 11` 存活 `9MB`，`GOGC=100` → 下一轮目标恰好 `~19MB`！`gc 10` 存活 `8MB` → 下一轮目标 `16MB`！严丝合缝！） |
 | `0 MB stacks, 0 MB globals` | Go 新版新增字段！ | 本轮扫描了多少 MB 协程栈、多少 MB 全局变量（很多老博客没讲这两个字段，Go 1.27.5 明确打印！） |

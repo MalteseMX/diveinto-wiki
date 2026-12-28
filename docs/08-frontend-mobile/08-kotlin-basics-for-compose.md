@@ -95,7 +95,7 @@ val riskyLen: Int = nickname!!.length // 🚨 生产代码严禁随手写 !!
 
 顺手认识 Kotlin 的作用域“五小只”里在 Compose/业务最常见的三个（别死记，看一眼返回值与内部指代）：
 - **`let`**：内部用 `it`，返回最后一行结果——最常配 `?.let { }` 做非空判空执行。
-- **`apply`**：内部用 `this`，返回**对象自身**——最常做链式初始化配置（如 `Intent().apply { action = ...; putExtra(...) }`）。
+- **`apply`**：内部用 `this`，返回**对象自身**——最常做链式初始化配置（如 `Intent().apply { action = ...; putExtra(...) }`，其中 `Intent` 是 Android 用于跨页面跳转或传递启动参数的意图载体对象）。
 - **`also`**：内部用 `it`，返回**对象自身**——适合插在链条中间顺手打日志或做校验副作用。
 
 ## 2. `data class` 与 `sealed interface`：不可变状态机黄金搭档
@@ -261,11 +261,11 @@ fun loadProfile(userId: Long) {
 
 | 类型 | 冷流 / 热流 | 有无初始值 | 保留最新值（粘性） | 典型使用场景 |
 | :--- | :--- | :--- | :--- | :--- |
-| **`Flow<T>`** | **冷流**（没人 `collect` 就不启动生产） | 无 | 否（每次收集重新跑一遍） | 数据库 Room 查询流、下载进度、数据变换管道 |
+| **`Flow<T>`** | **冷流**（没人 `collect` 就不启动生产） | 无 | 否（每次收集重新跑一遍） | 数据库 **`Room`**（Android 官方本地 SQLite ORM 数据库库）查询流、下载进度、数据变换管道 |
 | **`StateFlow<T>`** | **热流**（随时广播） | **必须有初始值** | **是**（新订阅者立刻收到当前最新状态，且相同值自动去重） | **UI 持久状态（`UiState`、列表数据、开关状态）** |
 | **`SharedFlow<T>`** | **热流** | 无 | 可配 `replay`（默认 `0`，不粘性重放） | **一次性事件**（Toast 弹窗、页面跳转、错误提示） |
 
-**为什么不能把 Toast 提示放进 `StateFlow` 里？**——经典横竖屏旋转血坑！你发了一个 `showToast = "下单成功"` 进 `StateFlow`；用户刚看完 Toast 把手机横过来，Activity 重建重新订阅 `StateFlow`，**粘性最新值立刻重放了一遍，“下单成功”又当场弹了一次！**
+**为什么不能把 Toast 提示放进 `StateFlow` 里？**——经典横竖屏旋转血坑！你发了一个 `showToast = "下单成功"` 进 `StateFlow`；用户刚看完 Toast 把手机横过来，**`Activity`**（Android 单个独立屏幕界面与生命周期窗口控制器）重建重新订阅 `StateFlow`，**粘性最新值立刻重放了一遍，“下单成功”又当场弹了一次！**
 
 解决方案：持久界面状态用 `StateFlow`（`collectAsStateWithLifecycle()` 收集，切后台自动停收集省电！）；一次性事件用 **`SharedFlow(replay = 0)`** 或单消费者 **`Channel` + `receiveAsFlow()`**（防止多订阅者重复消费或无订阅者时丢事件）。
 

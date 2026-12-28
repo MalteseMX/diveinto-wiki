@@ -94,15 +94,19 @@
   <line x1="540" y1="192" x2="488" y2="270" stroke="#6366f1" stroke-width="1.8" marker-end="url(#arr-in)"/>
   <text x="278" y="222" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#312e81">gRPC 热查</text>
 
-  <!-- Store Gateway + Compactor -->
-  <rect x="676" y="232" width="398" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
-  <text x="875" y="254" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#134e4a">Thanos Store Gateway（冷数据读代理）</text>
-  <text x="875" y="276" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#115e59">本地缓存轻量 index-header · 按需 HTTP Range 拉取 Block</text>
-  <line x1="680" y1="192" x2="810" y2="232" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <!-- Store Gateway + Compactor (side-by-side so each directly connects to S3) -->
+  <rect x="676" y="236" width="194" height="134" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="773" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#134e4a">Thanos Store Gateway</text>
+  <text x="773" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#0f766e">（冷数据读代理）</text>
+  <text x="773" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#115e59">本地缓存轻量 index-header</text>
+  <text x="773" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#115e59">按需 HTTP Range 拉取 Block</text>
+  <line x1="680" y1="192" x2="773" y2="236" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
 
-  <rect x="676" y="312" width="398" height="68" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
-  <text x="875" y="334" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">Thanos Compactor（单例后台管家）</text>
-  <text x="875" y="356" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">合并小 Block + 生成 5m / 1h 降采样（1 年曲线秒开！）</text>
+  <rect x="882" y="236" width="192" height="134" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="978" y="264" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.4" font-weight="700" fill="#064e3b">Thanos Compactor</text>
+  <text x="978" y="284" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#047857">（单例后台管家）</text>
+  <text x="978" y="318" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#047857">合并小 Block + 降采样</text>
+  <text x="978" y="338" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="400" fill="#047857">生成 5m/1h（1年曲线秒开）</text>
 
   <!-- Upload arrows Sidecar -> S3 -->
   <line x1="200" y1="342" x2="200" y2="404" stroke="#059669" stroke-width="2" marker-end="url(#arr-em)"/>
@@ -110,8 +114,8 @@
   <text x="344" y="382" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#064e3b">每 2 小时落盘不可变 Block → 上传冷存</text>
 
   <!-- Store Gateway / Compactor <-> S3 -->
-  <line x1="800" y1="380" x2="800" y2="404" stroke="#0d9488" stroke-width="1.8" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
-  <line x1="950" y1="380" x2="950" y2="404" stroke="#059669" stroke-width="1.8" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
+  <line x1="773" y1="370" x2="773" y2="404" stroke="#0d9488" stroke-width="1.8" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+  <line x1="978" y1="370" x2="978" y2="404" stroke="#059669" stroke-width="1.8" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
 
   <!-- Bottom: Object Storage -->
   <rect x="46" y="408" width="1028" height="62" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>

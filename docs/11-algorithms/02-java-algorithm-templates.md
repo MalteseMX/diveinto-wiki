@@ -575,6 +575,7 @@ private void siftDown(int[] nums, int heapSize, int i) {
 //   >  target : lowerBound(nums, target + 1)
 //   <  target : lowerBound(nums, target) - 1
 //   <= target : lowerBound(nums, target + 1) - 1
+//   ⚠️ 溢出提醒：若题干 target 可能取到 Integer.MAX_VALUE，target + 1 会溢出为负数！此时应改写 nums[mid] > target 判定。
 int lowerBound(int[] nums, int target) {
     int l = 0, r = nums.length - 1; // 闭区间 [l, r]
     while (l <= r) {
@@ -1084,8 +1085,10 @@ int minDistance(String word1, String word2) {
 ```java
 int maxProfit(int k, int[] prices) {
     int INF = Integer.MIN_VALUE / 2;
-    // dp[j][0]: 至多完成 j 笔交易且当前不持股的最大利润
-    // dp[j][1]: 至多完成 j 笔交易且当前持股的最大利润
+    // dp[j][0]: 至多完成 j-1 笔交易且当前不持股的最大利润
+    // dp[j][1]: 至多完成 j-1 笔交易且当前持股的最大利润
+    // 为什么开 k + 2 行而非 k + 1 行？多开第 j=0 行作为“哨兵状态”（永远置 -INF 无效值），
+    // 这样内层循环状态转移写 dp[j - 1][0] 时就不会在 j=0 处数组越界，省去大量 if 特判！
     int[][] dp = new int[k + 2][2];
     for (int j = 0; j <= k + 1; j++) {
         dp[j][0] = INF;

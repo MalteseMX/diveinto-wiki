@@ -112,7 +112,7 @@
   <!-- Offline gap sync box -->
   <rect x="64" y="368" width="992" height="72" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
   <text x="560" y="392" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#78350f">⑥ 离线重连「按 seqID 精准补洞」（再也不怕弱网漏消息！）</text>
-<text x="560" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">小红本地最大 seqID = 98，突然收到 101 → 发现缺了 99、100 两个洞 → 主动发起 pull(conv_id, from=99, to=100) 补齐！</text>
+<text x="560" y="414" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#92400e">（如另一次断网重连）小红本地最大 seqID = 101，却跳过 102 收到 103 → 发现缺了 102 → 主动 pull(conv_id, from=102, to=102) 补齐！</text>
   
   <line x1="32" y1="484" x2="1088" y2="484" stroke="#e2e8f0" stroke-width="1"/>
   <text x="560" y="504" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">一句话记闭环：client_msg_id 防重复发两条，三重 ACK 保链路不丢，连续递增 seqID 保接收端能自查补洞。</text>

@@ -110,7 +110,7 @@ Parquet 最精妙的地方在文件最末尾的 **`Footer`（元数据尾）**�
 
 Iceberg 彻底抛弃了用“目录路径”表示分区和文件清单的蠢办法，改用一棵极其优雅的 **不可变元数据树**，最顶端只靠一个**唯一的原子指针**切换生死：
 
-1. **`Catalog`（目录指针锚点，如 AWS Glue / Hive Metastore / Nessie / 现代标准 `Iceberg REST Catalog`）**：只干一件极小的事——**记录表 `orders` “当前最新的 `metadata.json` 在哪个 S3 路径”**，并且支持 **原子比较并交换（CAS / Atomic Swap）**！
+1. **`Catalog`（目录指针锚点，如 AWS Glue / Hive Metastore / `Nessie`（像 Git 分支与 Tag 一样管理数据湖版本的目录服务）/ 现代标准 `Iceberg REST Catalog`）**：只干一件极小的事——**记录表 `orders` “当前最新的 `metadata.json` 在哪个 S3 路径”**，并且支持 **原子比较并交换（CAS / Atomic Swap**——仅当远端指针仍然等于我刚读到的旧版本 `v1` 时，才允许一次性替换成新版本 `v2`，否则说明中间有人抢先提交必须重算，彻底防并发覆盖）！
 2. **`Metadata File`（`v1.metadata.json`, `v2.metadata.json`）**：记录整张表的 Schema 演化历史、分区规范演化历史、以及指向所有历史**快照（Snapshot）** 的列表。
 3. **`Manifest List`（清单列表，`snap-xxx.avro`）**：一个快照对应一个 Manifest List，里面列着该快照包含哪些 Manifest 文件，以及**每个 Manifest 的分区边界摘要**（读 SQL 时连无关的 Manifest 文件都不用打开！）。
 4. **`Manifest Files`（清单文件，`*.avro`）**：精确列出属于该快照的每一个 Parquet 数据文件的**完整路径、大小、行数、以及列级 `min/max/null_count` 统计值！**（**彻底消灭 S3 昂贵缓慢的 `LIST` 遍历操作！**）
@@ -171,9 +171,9 @@ Iceberg 彻底抛弃了用“目录路径”表示分区和文件清单的蠢办
 | :--- | :--- | :--- | :--- |
 | **出身与背书** | Netflix 发起 → 开源界**最中立事实标准**（AWS/Snowflake/Databricks/阿里/字节全拥抱！） | Databricks 发起（Spark 亲儿子生态） | Uber 发起（为高频 CDC 入湖而生） |
 | **元数据设计** | 树形快照 JSON + Avro Manifest 层层裁剪 | `_delta_log` JSON 事务日志 + Checkpoint Parquet | Timeline 时间轴 + 索引（Bloom/Record Index） |
-| **Schema 与隐藏分区** | **绝对强项**（原生隐藏分区 + 零重写分区演进） | 支持演化（引入 Liquid Clustering 替代老分区） | 支持演化，强在 Record 级索引加速 UPSERT |
-| **高频流式 Upsert** | v2/v3 + Equality/Deletion Vectors 快速追平 | 强（Deletion Vectors） | **老牌强项**（原生内建多种索引极快定位更新行） |
-| **多引擎中立与互通** | **生态最广**（Spark/Flink/Trino/DuckDB/StarRocks/Doris/Snowflake 全一等公民） | 强靠 Spark/Databricks（推 **UniForm** 兼吐 Iceberg 元数据） | Flink/Spark 强，其他轻量引擎支持稍弱 |
+| **Schema 与隐藏分区** | **绝对强项**（原生隐藏分区 + 零重写分区演进） | 支持演化（引入 Liquid Clustering（基于空间填充曲线动态聚类，免手工死板分区）替代老分区） | 支持演化，强在 Record 级索引加速 UPSERT |
+| **高频流式 Upsert** | v2/v3 + Equality/Deletion Vectors（删除标记位图）快速追平 | 强（Deletion Vectors） | **老牌强项**（原生内建多种索引极快定位更新行） |
+| **多引擎中立与互通** | **生态最广**（Spark/Flink/Trino/DuckDB/StarRocks/Doris/Snowflake 全一等公民） | 强靠 Spark/Databricks（推 **UniForm**（通用格式：写 Delta 时自动兼吐一份 Iceberg 元数据实现跨生态互通）） | Flink/Spark 强，其他轻量引擎支持稍弱 |
 
 *(当前行业大势极其清晰：**新开绿色项目，几乎一边倒优先选 `Apache Iceberg`！** 尤其是 2024 年 Databricks 收购 Tabular 并在 Delta 推进 UniForm 兼容 Iceberg 之后，Iceberg 实质上已成为全行业最大公约数。)*
 
@@ -235,11 +235,11 @@ df = con.execute("""
 当数据规模真的飙升到几十 TB ~ 几 PB，或者你需要把看板**直接面向成千上万个 C 端/B 端客户高并发毫秒级开放**时，轮到真正的分布式重装部队登场！
 
 1. **`Trino`（原名 PrestoSQL）—— 分布式联邦查询之王**
-   - **定位**：**完全无状态、不拥有任何存储**的 MPP 内存计算集群（Coordinator + Worker）。
+   - **定位**：**完全无状态、不拥有任何存储**的 **MPP（大规模并行处理，多台机器切片并行跑同一条 SQL）** 内存计算集群（Coordinator + Worker）。
    - **杀手锏**：**跨源联邦大 `JOIN`！** 一条 SQL 里可以直接 `JOIN` **S3 上的 `Iceberg` 十亿行历史表** ＋ **线上 `PostgreSQL` 的小维表** ＋ **`Elasticsearch` 的标签** ＋ **`Kafka` 的实时流**，横向扩到几百台 Worker 算 PB 级即席查询（Ad-hoc）毫不费力！
    - **短板**：它不是为“每毫秒 1000 QPS、P99 `<50ms` 面向外部客户的看板”而生的，高并发短查询调度开销较大。
 2. **`Apache Doris` / `StarRocks` —— 现代全能实时 MPP 分析库**
-   - 两者血缘极近（StarRocks 早期派生自 Doris，目前各自高速演进，都属于极简 **`FE（管理/优化） + BE（计算存储一体）`** 架构、原生兼容 MySQL 协议、内置工业级 **CBO 代价优化器**！）。
+   - 两者血缘极近（StarRocks 早期派生自 Doris，目前各自高速演进，都属于极简 **`FE（管理/优化） + BE（计算存储一体）`** 架构、原生兼容 MySQL 协议、内置工业级 **CBO（基于代价的优化器，根据表行数与统计分布自动算出最省成本的 JOIN 顺序）**！）。
    - **相比 `ClickHouse` 的三大王牌差异**：
      - **多表实时大 `JOIN` 极强**：内置自动 Colocate Join、Shuffle Join、Broadcast Join 与 **Runtime Filter（运行时动态过滤）**，不用像 ClickHouse 那样被迫把一切费劲拍平成超级大宽表！
      - **真正的实时主键更新（`Unique Key` + Merge-on-Write）**：业务订单表状态从 `UNPAID` 变 `PAID`、金额微调，经 Flink CDC 实时灌进来**直接精准覆盖更新、查询立刻可见最新值**，不用像 ClickHouse 那样战战兢兢等异步 Merge！

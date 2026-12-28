@@ -79,7 +79,7 @@
   <!-- Ellipsis exponential explosion badge -->
   <text x="366" y="410" text-anchor="middle" dominant-baseline="central" class="mono" font-size="14" font-weight="700" fill="#be123c">⋮   ⋮   ⋮   每一层分支数翻倍 ≈ O(2ⁿ)   ⋮   ⋮   ⋮</text>
   <rect x="116" y="428" width="500" height="28" rx="7" fill="#e11d48"/>
-  <text x="366" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">总计穷举所有「整数分拆方案」：2^(30-1) ≈ 5.36亿~10.7亿次路径探测！</text>
+  <text x="366" y="442" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#ffffff">总计穷举所有「整数分拆方案」：2^(30-1) ≈ 5.37 亿种组合，探测直奔十亿级！</text>
 
   <!-- Right Panel: Growth Curve Table -->
   <rect x="720" y="100" width="368" height="370" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
@@ -102,7 +102,7 @@
 
   <rect x="738" y="296" width="332" height="58" rx="8" fill="#fff1f2" stroke="#fda4af"/>
   <text x="756" y="318" class="mono" font-size="13" font-weight="700" fill="#9f1239">n = 30</text>
-  <text x="756" y="339" class="sans" font-size="10.5" fill="#be123c">约 10.7 亿次尝试</text>
+  <text x="756" y="339" class="sans" font-size="10.5" fill="#be123c">2^29 ≈ 5.37 亿种分段</text>
   <rect x="942" y="311" width="112" height="26" rx="13" fill="#fecdd3"/>
   <text x="998" y="324" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#9f1239">数秒~十数秒卡死</text>
 

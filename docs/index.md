@@ -48,71 +48,77 @@ features:
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">9 篇</span>
     <h4>00 · 零基础启蒙、路线与工程实践</h4>
-    <p>4 篇纯小白前置启蒙（编程/终端、二进制、HTTP/JSON、数据结构直觉），以及成长路线、选型地图、面试表达、设计模式/测试/正则与 RFC/ADR/CR/On-call。</p>
+    <p>4 篇纯小白前置启蒙（编程/终端、二进制、HTTP/JSON、数据结构直觉），以及成长路线、技术选型、面试表达、设计模式/测试/正则与工程协作（RFC/ADR/值班规范）。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">13 篇</span>
     <h4>01 · 计算机基础</h4>
-    <p>组成原理、编码、IP/NAT/DNS、Linux、Git、进程线程协程、零拷贝、epoll、文件系统/io_uring、TCP/HTTP 与安全。</p>
+    <p>CPU 与内存组成、UTF-8 编码、IP/NAT/DNS、Linux 命令、Git 原理、进程/线程/协程、零拷贝、高并发事件驱动（epoll）、磁盘 I/O、TCP/HTTP 与 Web 安全。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">31 篇</span>
     <h4>02 · 后端语言与框架</h4>
-    <p>Java（含 Netty）、Go、Python、Node.js/TypeScript 运行时、Spring Security、ORM 与数据库迁移。</p>
+    <p>Java（含 Netty 网络编程）、Go、Python、Node.js/TypeScript 运行时、后端认证鉴权、数据库映射框架（ORM）与平滑改表工具。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">17 篇</span>
     <h4>03 · 关系型与向量数据库</h4>
-    <p>SQL、MySQL InnoDB、EXPLAIN 与连接池、读写分离与分库分表、PostgreSQL、pgvector、LSM-Tree 与 NewSQL。</p>
+    <p>SQL 语法与执行原理、MySQL InnoDB、慢查询排查与连接池、读写分离与分库分表、PostgreSQL、AI 向量检索（pgvector）、写优化引擎（LSM-Tree）与分布式 SQL。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">21 篇</span>
     <h4>04 · NoSQL、搜索与 OLAP</h4>
-    <p>Redis、缓存三件套、MongoDB、Elasticsearch（含中文分词与 PG 对比）、ClickHouse、湖仓、Neo4j、CDC 与 Flink。</p>
+    <p>Redis 缓存与防雪崩、MongoDB 文档库、Elasticsearch 全文搜索（含中文分词与 PG 对比）、ClickHouse 分析引擎、数据湖仓、图数据库 Neo4j、数据变更同步（CDC）与实时流计算（Flink）。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">10 篇</span>
     <h4>05 · 消息队列与异步架构</h4>
-    <p>MQ 基础、Kafka、RocketMQ、RabbitMQ/NATS/MQTT、Schema Registry、序列化与幂等/Outbox/DLQ 代码模板。</p>
+    <p>MQ 削峰解耦基础、Kafka、RocketMQ、RabbitMQ/NATS/MQTT、消息格式规范（Schema Registry）、序列化与防丢防重（Outbox/死信队列）代码模板。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">14 篇</span>
     <h4>06 · RPC 与分布式系统</h4>
-    <p>微服务演进、RESTful、gRPC、Dubbo 3、CAP/Raft/etcd、分布式事务、Temporal、幂等防线、BFF/GraphQL 与 DDD。</p>
+    <p>微服务演进、RESTful 接口规范、gRPC、Dubbo 3、分布式一致性与协调（CAP/Raft/etcd）、分布式事务、工作流引擎（Temporal）、高可用幂等、接口聚合（BFF/GraphQL）与领域建模（DDD）。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">16 篇</span>
     <h4>07 · Docker、K8s 与云原生</h4>
-    <p>Docker、Kubernetes、Envoy/APISIX、Istio、GitOps、可观测性、CI/CD、KEDA、Cilium eBPF 与成本调优。</p>
+    <p>Docker 容器、Kubernetes 编排、网关（Envoy/APISIX）、服务网格（Istio）、自动化发布（GitOps）、监控追踪可观测、CI/CD、事件自动扩缩（KEDA）、内核加速网络（eBPF）与云成本调优。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">14 篇</span>
     <h4>08 · 前端与移动端</h4>
-    <p>HTML/CSS/Tailwind、JS/TS、Vite、Vue 3、React/Next.js、Zod/shadcn/ui、测试、Compose 与 SwiftUI 对照。</p>
+    <p>HTML/CSS/Tailwind、JS/TS、Vite、Vue 3、React/Next.js、表单校验（Zod）与组件库（shadcn/ui）、自动化测试、Android Compose 与 iOS SwiftUI 对照。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">14 篇</span>
     <h4>09 · 生产基建与 AI 工程</h4>
-    <p>服务器选型、延迟优化、Push、对象存储/HLS、支付与时区、发布与排障、RAG/MCP/Evals、开源协议与 RRULE/PDF。</p>
+    <p>服务器与账单选型、全球网络加速、移动端推送、大文件存储与视频点播、支付与时区踩坑、发布与救火、AI 检索（RAG）/工具协议（MCP）/评测、开源协议与日程/PDF 生成。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">16 篇</span>
     <h4>10 · 系统设计场景</h4>
-    <p>设计方法、GDPR、多活/多租户、大表迁移、秒杀、复式记账、IM/Feed/短链、排行榜、WebRTC、LBS、协同文档、推荐系统、抢票选座、通知/Webhook、限流/Token 配额与分布式爬虫。</p>
+    <p>设计五步法、跨国合规（GDPR）、多活与多租户隔离、亿级大表无停机迁移、秒杀防超卖、金融复式记账、聊天/Feed/短链、排行榜、音视频通话（WebRTC）、定位派单（LBS）、协同文档、推荐系统、抢票选座、通知触达、分布式限流与爬虫调度。</p>
   </div>
   <div class="roadmap-card">
     <span class="roadmap-card-status ready">4 篇</span>
     <h4>11 · 算法与手撕代码</h4>
-    <p>复杂度与数据结构入门、LeetCode 题单，以及 Java / Go / Python 高频算法模板。</p>
+    <p>复杂度预算与数据结构入门、LeetCode 分场景题单，以及 Java / Go / Python 高频手撕代码模板。</p>
   </div>
 </div>
 
 ## 实验代码与仓库
 
-配套可运行实验位于仓库 [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 目录（`go` / `java` / `python`）。克隆到本地后进入对应目录运行：
+配套可运行实验位于仓库 [`labs/`](https://github.com/MalteseMX/diveinto-wiki/tree/main/labs) 目录（含 `go` / `java` / `python`）。
+
+> [!NOTE] 零基础读者提示
+> 如果你当前只是想先看懂原理，**完全不需要下载仓库或配置本地代码环境**，直接点击上方「零基础启蒙」在线阅读网页即可；当你学到后端章节想亲手验证输出时，再按下面步骤用 Git（版本管理工具）把源码下载到本机并按对应语言的环境要求运行：
 
 ```bash
+# 1. 把仓库代码下载（克隆）到本地电脑（需提前安装 Git）
 git clone https://github.com/MalteseMX/diveinto-wiki.git
+
+# 2. 进入实验代码目录（分别对应 go / java / python 子目录）
 cd diveinto-wiki/labs
 ```
 

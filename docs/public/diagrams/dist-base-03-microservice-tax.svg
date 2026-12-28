@@ -102,9 +102,9 @@
 <text x="636" y="454" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#881337">⚠ N 条流水线、K8s 容器编排与网格</text>
 <text x="636" y="478" text-anchor="start" dominant-baseline="central" class="sans" font-size="10" font-weight="400" fill="#9f1239">版本兼容矩阵 + 多倍空载内存消耗</text>
 <g>
-  <rect x="40" y="516" width="1040" height="36" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text x="560" y="534" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#78350f">工业界共识：只有当你原本被「大泥球协作与单点故障」收的痛更重时，付微服务这笔税才划算！</text>
+  <rect x="40" y="512" width="1040" height="32" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="560" y="528" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" font-weight="700" fill="#78350f">工业界共识：只有当你原本被「大泥球协作与单点故障」收的痛更重时，付微服务这笔税才划算！</text>
 </g>
-  <line x1="32" y1="548" x2="1088" y2="548" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="560" y="568" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">工业界共识：只有当你原本被“大泥球协作与单点故障”收的痛更重时，付微服务这笔税才划算！</text>
+  <line x1="32" y1="554" x2="1088" y2="554" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="560" y="572" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.8" fill="#475569">架构演进铁律：能用清晰模块边界的单体稳稳扛住业务时，绝不为炫技提前交这四笔税。</text>
 </svg>

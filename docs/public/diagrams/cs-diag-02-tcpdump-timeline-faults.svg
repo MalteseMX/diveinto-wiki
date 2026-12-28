@@ -156,8 +156,8 @@
   <path d="M 153.05 424.22 L 156.68 427.96 L 163.28 420.48" fill="none" stroke="#ffffff" stroke-width="2.6399999999999997" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
     <rect x="46" y="462" width="224" height="46" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.3"/>
-<text x="58" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">健康特征：Flags 规整、RTT 稳定、窗口充裕，</text>
-<text x="58" y="496.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">无重传尖刺。</text>
+<text x="58" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">健康特征：已用 Wireshark 相对序号(seq=0)，</text>
+<text x="58" y="496.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">Flags 规整、RTT 稳定、无重传尖刺。</text>
 
     <!-- Lane 2: RST -->
     <g>
@@ -180,7 +180,7 @@
     <rect x="320" y="352" width="212" height="66" rx="7" fill="#fff1f2" stroke="#e11d48" stroke-width="1.2"/>
     <text x="426" y="371" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#881337">客户端立刻抛出：</text>
 <text x="426" y="386" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#be123c">Connection reset by peer</text>
-<text x="426" y="401" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.8" font-weight="400" fill="#be123c">或 Broken pipe</text>
+<text x="426" y="401" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="400" fill="#be123c">或 Broken pipe(对端强断开)</text>
     <rect x="314" y="462" width="224" height="46" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>
 <text x="326" y="480" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">常见原因：服务端 idleTimeout &lt; 客户端池保</text>
 <text x="326" y="496.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#9f1239">活时间 / 进程崩溃。</text>
@@ -214,7 +214,7 @@
 </g>
     <!-- RTO exponential backoff block -->
     <rect x="590" y="360" width="208" height="72" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 2"/>
-    <text x="694" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">若连 ACK 都丢失 → RTO 退避：</text>
+    <text x="694" y="376" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="700" fill="#78350f">连 ACK 也丢 → RTO 超时重传退避：</text>
     <rect x="600" y="390" width="32" height="18" rx="3" fill="#fde68a"/><text x="616" y="399" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="700" fill="#78350f">200ms</text>
     <rect x="638" y="390" width="52" height="18" rx="3" fill="#fbbf24"/><text x="664" y="399" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="700" fill="#78350f">400ms</text>
     <rect x="696" y="390" width="90" height="18" rx="3" fill="#d97706"/><text x="741" y="399" text-anchor="middle" dominant-baseline="central" class="mono" font-size="7.6" font-weight="700" fill="#fff">800ms → ...</text>

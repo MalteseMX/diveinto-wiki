@@ -95,7 +95,7 @@
   <line x1="835" y1="194.5" x2="1065" y2="194.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
 </g>
     <text x="856" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#047857">docs/adr/0001.md</text>
-<text x="856" y="250" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#047857">Accepted / Superseded</text>
+<text x="856" y="250" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.6" font-weight="400" fill="#047857">Accepted(已采纳) / Superseded(已被取代)</text>
 <text x="856" y="276" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="400" fill="#047857">永久留存防重复吵架</text>
     
     

@@ -132,7 +132,7 @@
 <text x="900" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#881337">1 bit · 0 (偏置废弃)</text>
 <rect x="950" y="534" width="104" height="28" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
 <text x="1002" y="548" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="700" fill="#064e3b">2 bit · 锁标志 01</text>
-<text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="600" fill="#312e81">锁标志位含义：01 = 无锁（历史偏向锁已废弃）  |  00 = 轻量级锁（指向栈帧 Lock Record）  |  10 = 重量级锁（ObjectMonitor）  |  11 = GC 标记</text>
+<text x="560" y="576" text-anchor="middle" dominant-baseline="central" class="mono" font-size="8.6" font-weight="600" fill="#312e81">锁标志：01=无锁(偏向锁已废) | 00=轻量锁(JDK22+用Lock Stack,旧为Lock Record) | 10=重量锁(Monitor) | 11=GC标记</text>
   <line x1="32" y1="628" x2="1088" y2="628" stroke="#e2e8f0" stroke-width="1"/>
   <text x="560" y="648" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">JDK 25 正式转正 -XX:+UseCompactObjectHeaders（JEP 519），实测大堆内存服务普遍直省 10%~20% 堆空间并提升缓存密度。</text>
 </svg>

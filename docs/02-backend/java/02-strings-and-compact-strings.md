@@ -45,7 +45,7 @@ description: 从零彻底打通 Java String 的全部面试核心：为什么必
 ### 2.2 彻底算清：`String s = new String("abc");` 到底创建了几个对象？
 
 别靠死记硬背“1 个或 2 个”，直接用脑子画两块内存，再拿 **JDK 25 的 `javap -c`** 铁证核对！
-- **情况 A（常量池里此前没有 `"abc"`）**：创建 **2 个**对象——① 类加载/首次解析字面量 `"abc"` 时在堆中创建对象并登记进常量池（`StringTable`）；② 执行 `new String(...)` 时又在普通堆区创建一个外壳对象 `s`（注意在现代 HotSpot 里，两者甚至能共享底层只读 `byte[] value` 数组引用，但外层 `String` 对象本体确实是两个，所以 `s == "abc"` 为 **`false`**！）。
+- **情况 A（常量池里此前没有 `"abc"`）**：创建 **2 个**对象——① 类加载/首次解析字面量 `"abc"` 时在堆中创建对象并登记进常量池（`StringTable`）；② 执行 `new String(...)` 时又在普通堆区创建一个外壳对象 `s`（注意在现代 HotSpot 里，如果是复用原 String 的只读 `byte[] value` 数组，底层字节数组本身可以共享，但外层 `String` 对象外壳确实另新建了一个，所以 `s == "abc"` 依然为 **`false`**！）。
 - **情况 B（常量池里早就有 `"abc"` 了）**：字面量直接复用池中已有对象，只新建 **1 个**堆对象 `s`。
 
 <DiagramSlot
@@ -71,6 +71,8 @@ description: 从零彻底打通 Java String 的全部面试核心：为什么必
 </DiagramSlot>
 
 ### 2.3 真刀真枪看字节码：`StringLab.bytecodeDemo` 的 `javap -v` 实证
+
+> 初学者看下面这组字节码**完全不用去背 `ldc`、`astore_1` 这些指令名**，只需要盯着每一行右边的 `//` 中文注释和紧接着的 3 条总结即可！
 
 下面这段输出截取自我们在 **JDK 25** 上对 [`labs/java/basics/StringLab.java`](https://github.com/MalteseMX/diveinto-wiki/blob/main/labs/java/basics/StringLab.java) 执行 `javap -c -p -v StringLab` 的**真实结果**：
 
@@ -278,7 +280,7 @@ StringBuilder :     4.97 ms (len=50000)
 
 1. **滥用 `intern()` 打爆 `StringTable` 导致 Full GC / 延迟尖刺**：千万不要把高基数的随机用户请求 ID、UUID、时间戳字符串拿去调 `.intern()`！大量几乎不重复的 Key 会塞满 `StringTable` 哈希桶造成严重碰撞，拖慢所有字符串驻留与 GC 扫描。只有像“国家码、业务枚举、固定几十个省份名”这种**低基数、高重复**字符串才考虑驻留（或直接用 Java `enum`！）。
 2. **用 `String` 存数据库密码/私钥**：`String` 不可变且可能被留在常量池或堆中直到 GC 才回收，Dump 堆快照就能明文读到密码。安全敏感凭据（如 JCE 密钥、密码校验缓冲区）建议用 `char[]` 或 `byte[]`，用完立刻 `Arrays.fill(pwd, '\0')` 擦除。
-3. **正则 ReDoS 与循环里重复 `split` / `Pattern.compile`**：高频热路径里避免每次调 `str.split(...)` 重复编译正则，提前声明 `private static final Pattern` 预编译或手写 `indexOf` 切分。
+3. **正则 ReDoS（恶意构造输入让正则表达式陷入灾难性指数级回溯，瞬间打满单核 CPU `100%`）与循环里重复 `split` / `Pattern.compile`**：高频热路径里避免每次调 `str.split(...)` 重复编译正则，提前声明 `private static final Pattern` 预编译或手写 `indexOf` 切分。
 4. **日志拼接误用 `+` 导致白算字符串**：虽然 SLF4J 用 `log.debug("user={}", user.toJson())` 能省掉字符串拼接，但如果参数本身是个耗时方法 `user.toJson()`，在 INFO 级别下方法依然会被先执行！记得加 `if (log.isDebugEnabled())` 或避免在热路径参数里塞重计算。
 
 ### 7.2 选型权衡（Trade-off）与架构视野

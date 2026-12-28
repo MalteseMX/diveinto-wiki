@@ -63,10 +63,10 @@ Go 语言的设计者（吸收了 CSP 通信顺序进程模型）换了个思路
 type hchan struct {
 	qcount   uint           // 当前环形队列里实际有多少个元素（len(ch) 读它）
 	dataqsiz uint           // 环形队列总容量（cap(ch) 读它；无缓冲 chan 为 0）
-	buf      unsafe.Pointer // 指向长度为 dataqsiz 的底层环形数组
+	buf      unsafe.Pointer // 指向底层环形数组（unsafe.Pointer 即绕过类型检查的通用底层内存指针）
 	elemsize uint16         // 单个元素占用的字节数
 	closed   uint32         // 0=未关闭，1=已关闭（原子读/锁内写）
-	elemtype *_type         // 元素类型元数据（GC 扫描与拷贝依赖它）
+	elemtype *_type         // 元素类型元数据（描述该类型大小与指针布局，GC 扫描与拷贝依赖它）
 	sendx    uint           // 下一次写入 buf 的下标（写完 +1，到头回绕为 0）
 	recvx    uint           // 下一次从 buf 读取的下标（读完 +1，到头回绕为 0）
 	recvq    waitq          // 阻塞等待接收的 Goroutine 双向队列（存 *sudog）
@@ -83,7 +83,7 @@ type waitq struct {
 > **为什么需要 `sudog` 这一层“包装纸”，而不直接把 `*g` 放进链表？**
 > 一个 Goroutine 同一时刻可能同时参加好几个 Channel 的等待——最典型的就是 `select { case <-ch1: ... case <-ch2: ... }`。它需要同时挂进 `ch1.recvq` 和 `ch2.recvq` 两条不同的双向链表。如果链表节点直接写在 `g` 结构体身上，`g.next` 只有一个字段，立刻就打架了！所以 Go 用 `sudog` 当“多张挂号单”，每条等待队列挂一张，指向同一个 `g` 即可。
 
-同时注意 `makechan` 的一个小细节：如果元素类型**不包含指针**（例如 `chan int`、`chan struct{}`），`runtime` 会把 `hchan` 和 `buf` 分配在一块连续内存里，并标记为 `noscan`，**GC 扫描时直接跳过这个 Channel**；如果元素里含指针，才会分开分配，方便 GC 精确扫描。另外 Go 的 `hchan` 是分配在**堆**上的指针，所以把 `ch` 作为函数参数值传递时，拷贝的只是 8 字节指针，函数内外操作的始终是同一根管道。
+同时注意 `makechan` 的一个小细节：如果元素类型**不包含指针**（例如 `chan int`、`chan struct{}`），`runtime` 会把 `hchan` 和 `buf` 分配在一块连续内存里，并标记为 `noscan`（意思是“里面全是纯数值、绝无指针，GC 垃圾回收扫描时直接跳过省下大量 CPU”）；如果元素里含指针，才会分开分配，方便 GC 精确扫描。另外 Go 的 `hchan` 是分配在**堆**上的指针，所以把 `ch` 作为函数参数值传递时，拷贝的只是 8 字节指针，函数内外操作的始终是同一根管道。
 
 ### 2.2 一次发送（`ch <- x`）与接收（`<-ch`）的完整魔法路径
 
@@ -91,7 +91,7 @@ type waitq struct {
 
 1. **快速失败（无锁预检）**：如果是非阻塞发送（`select` 带 `default`）且没关且肯定写不进去，**根本不加锁**直接返回 `false`。
 2. **加锁后发现已关闭**：如果 `c.closed != 0`，立刻解锁并触发 **`panic("send on closed channel")`**！
-3. **直接交接快路径（`recvq` 有人在等）**：如果接收队列 `recvq` 不为空，说明对面早就饿着肚子等在那里了！Go **根本不把数据放进 `buf` 中转**，而是直接调用 `sendDirect`——把 A 手里的 `x` **直接内存拷贝（`memmove`）到 B 的栈变量地址 `sg.elem` 上**，然后把 B 的状态从等待态改成可运行态（`goready`），塞进当前 P 的 `runnext` 槽位优先调度！
+3. **直接交接快路径（`recvq` 有人在等）**：如果接收队列 `recvq` 不为空，说明对面早就饿着肚子等在那里了！Go **根本不把数据放进 `buf` 中转**，而是直接调用 `sendDirect`——把 A 手里的 `x` **直接内存拷贝（`memmove`）到 B 的栈变量地址 `sg.elem` 上**（如果开启了并发 GC，此处还会顺带触发一次“写屏障”，即通知垃圾回收器更新指针标记、防止活对象被误删），然后把 B 的状态从等待态改成可运行态（`goready`），塞进当前 P 的 `runnext` 槽位优先调度！
 4. **缓冲还有空位**：`qcount < dataqsiz`，把 `x` 放进 `buf[sendx]`，`sendx` 前移（到末尾回绕 `0`），`qcount++`，解锁走人。
 5. **缓冲满了 / 无缓冲且没人等**：A 申请一个 `sudog`（从当前 P 的 `sudogcache` 复用，避免堆分配），把自己的 `g` 和指向 `x` 的指针填进去，挂到 `c.sendq` 队尾，随后调用 **`gopark`**——**主动释放底层 OS 线程 M，让自己进入 `_Gwaiting` 睡眠状态**，等将来某个接收方 B 来把自己唤醒！
 

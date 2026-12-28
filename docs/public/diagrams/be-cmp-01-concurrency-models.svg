@@ -117,7 +117,7 @@
   <rect x="254" y="374" width="87" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b"/><text x="297.5" y="390" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.5" font-weight="700" fill="#78350f">Carrier-2</text>
   <g>
   <rect x="65" y="421" width="280" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
-  <text x="205" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.5" font-weight="700" fill="#064e3b">JEP 491 已解决 synchronized 钉死！</text>
+  <text x="205" y="432" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">JDK 24+ 已解决 synchronized 占死 OS 线程!</text>
 </g>
 
   <line x1="205" y1="456" x2="205" y2="478" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
@@ -170,7 +170,7 @@
   <rect x="419" y="413" width="118" height="32" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
   <text x="478" y="429" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="400" fill="#334155">Global Queue</text>
   <rect x="545" y="413" width="156" height="32" rx="6" fill="#fff1f2" stroke="#e11d48"/>
-  <text x="623" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#881337">⚡ Sysmon 异步信号抢占</text>
+  <text x="623" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#881337">⚡ 监控线程强抢防死循环</text>
 
   <line x1="560" y1="456" x2="560" y2="478" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
 
@@ -202,7 +202,7 @@
   <rect x="962" y="237" width="86" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1"/>
   <text x="1005" y="248" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9" font-weight="700" fill="#064e3b">coro_3()</text>
 </g>
-  <text x="915" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">函数染色：async / await 协同让出控制权</text>
+  <text x="915" y="273" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="400" fill="#047857">需显式标注 async/await 协同让出执行权</text>
 
   <line x1="854" y1="286" x2="854" y2="324" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-em)"/>
   <g>
@@ -226,7 +226,7 @@
 
   <rect x="950" y="395" width="104" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
   <text x="1002" y="412" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.2" font-weight="700" fill="#334155">AnyIO 线程池</text>
-  <text x="1002" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.8" font-weight="400" fill="#64748b">def 同步路由</text>
+  <text x="1002" y="429" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.6" font-weight="400" fill="#64748b">普通同步函数丢池跑</text>
 
   <line x1="857" y1="456" x2="857" y2="478" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
 

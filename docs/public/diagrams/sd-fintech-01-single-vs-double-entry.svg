@@ -88,21 +88,21 @@
   <text x="781" y="258" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9" font-weight="700" fill="#064e3b">ledger_entries（只追加 Append-Only · 严禁 UPDATE / DELETE！）</text>
   
     <rect x="526" y="280" width="510" height="28" rx="5" fill="#f0f9ff" stroke="#bae6fd"/>
-    <text x="540" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#0c4a6e">用户托管账户 (User_Wallet)</text>
-    <text x="806" y="294" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0369a1">借 Debit: -100.00</text>
-    <text x="966" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">资金流出方</text>
+    <text x="540" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#0c4a6e">银行待清算资金 (Bank_Clearing)</text>
+    <text x="806" y="294" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#0369a1">借 Debit: 100.00</text>
+    <text x="966" y="294" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">资产增加(DIRECTION=1)</text>
   
 
     <rect x="526" y="314" width="510" height="28" rx="5" fill="#ecfdf5" stroke="#a7f3d0"/>
     <text x="540" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#064e3b">商家待结算户 (Merchant_Payable)</text>
-    <text x="806" y="328" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#047857">贷 Credit: +95.00</text>
-    <text x="966" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">实得货款</text>
+    <text x="806" y="328" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#047857">贷 Credit: 95.00</text>
+    <text x="966" y="328" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">实得货款(DIRECTION=2)</text>
   
 
     <rect x="526" y="348" width="510" height="28" rx="5" fill="#fffbeb" stroke="#fde68a"/>
     <text x="540" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.4" font-weight="700" fill="#78350f">平台抽佣收入户 (Platform_Fee)</text>
-    <text x="806" y="362" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#d97706">贷 Credit:  +5.00</text>
-    <text x="966" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">平台佣金</text>
+    <text x="806" y="362" text-anchor="start" dominant-baseline="central" class="mono" font-size="8.6" font-weight="700" fill="#d97706">贷 Credit:  5.00</text>
+    <text x="966" y="362" text-anchor="start" dominant-baseline="central" class="sans" font-size="8.1" font-weight="400" fill="#64748b">平台佣金(DIRECTION=2)</text>
   
 
   <!-- Balance scale check -->

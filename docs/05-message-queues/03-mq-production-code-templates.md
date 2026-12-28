@@ -37,6 +37,8 @@ description: 告别纯理论空谈：提供可直接抄进生产的 Kafka / Rock
 </DiagramSlot>
 
 ```sql
+-- 说明：下面建表 DDL 以 MySQL 8.0+ 为例；下文 Go 代码采用 PostgreSQL 占位符($1)与 ON CONFLICT DO NOTHING 语法。
+-- 若项目实际使用 MySQL，请将参数占位符改为 ?，幂等插表改为 INSERT IGNORE INTO consumed_event(...)。
 -- 1) 生产端：本地消息表（与业务表同库）
 CREATE TABLE outbox_event (
     id           BIGINT PRIMARY KEY,
@@ -76,23 +78,33 @@ func flushOutboxBatch(ctx context.Context, db *sql.DB, publish func(topic, key s
 	if err != nil {
 		return err
 	}
-	defer rows.Close()
 
-	var ids []int64
-	for rows.Next() {
-		var id int64
-		var eventID, topic string
-		var payload []byte
-		if err := rows.Scan(&id, &eventID, &topic, &payload); err != nil {
-			return err
-		}
-		if err := publish(topic, eventID, payload); err == nil {
-			ids = append(ids, id)
-		}
+	type outboxRow struct {
+		id      int64
+		eventID string
+		topic   string
+		payload []byte
 	}
-	for _, id := range ids {
-		if _, err := tx.ExecContext(ctx, `UPDATE outbox_event SET status='SENT' WHERE id=$1`, id); err != nil {
+	var batch []outboxRow
+	for rows.Next() {
+		var r outboxRow
+		if err := rows.Scan(&r.id, &r.eventID, &r.topic, &r.payload); err != nil {
+			rows.Close()
 			return err
+		}
+		batch = append(batch, r)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close() // 先读取进内存切片并关闭游标；注意若 publish 网络延迟极高，生产更建议用 CDC 监听 Binlog/WAL 免除长事务持锁
+
+	for _, item := range batch {
+		if err := publish(item.topic, item.eventID, item.payload); err == nil {
+			if _, err := tx.ExecContext(ctx, `UPDATE outbox_event SET status='SENT' WHERE id=$1`, item.id); err != nil {
+				return err
+			}
 		}
 	}
 	return tx.Commit()
@@ -144,18 +156,24 @@ func consumeLoop(ctx context.Context, r *kafka.Reader, db *sql.DB, dlq *kafka.Wr
 		if err != nil {
 			return err
 		}
-		if err := handleIdempotent(ctx, db, msg); err != nil {
-			if errors.Is(err, ErrPoisonPill) {
-				_ = dlq.WriteMessages(ctx, kafka.Message{
+
+		// 同一条 msg 就地做有界重试：绝不能带着失败直接 continue 去 Fetch 下一条，否则下一条提交更高 Offset 会永久覆盖丢掉本条消息！
+		const maxRetry = 3
+		for attempt := 0; attempt <= maxRetry; attempt++ {
+			err = handleIdempotent(ctx, db, msg)
+			if err == nil {
+				break
+			}
+			if errors.Is(err, ErrPoisonPill) || attempt == maxRetry {
+				if pubErr := dlq.WriteMessages(ctx, kafka.Message{
 					Key: msg.Key, Value: msg.Value,
 					Headers: []kafka.Header{{Key: "error", Value: []byte(err.Error())}},
-				})
-				_ = r.CommitMessages(ctx, msg)
-				continue
+				}); pubErr != nil {
+					return pubErr // 连 DLQ 都写不进去则退出让出分区，绝不提交 Offset 丢消息
+				}
+				break
 			}
-			// 瞬时故障：短暂退避后不提交，触发重试
-			time.Sleep(500 * time.Millisecond)
-			continue
+			time.Sleep(time.Duration(1<<attempt) * 200 * time.Millisecond)
 		}
 		if err := r.CommitMessages(ctx, msg); err != nil {
 			return err
@@ -205,9 +223,10 @@ def run_consumer(consumer: Consumer, handle_fn, dlq_send):
         msg = consumer.poll(timeout=1.0)
         if msg is None or msg.error():
             continue
+        key = msg.key().decode() if msg.key() is not None else ""
         for attempt in range(4):
             try:
-                handle_fn(msg.key().decode(), msg.value())  # 内部包含 DB 唯一键去重事务
+                handle_fn(key, msg.value())  # 内部包含 DB 唯一键去重事务
                 consumer.commit(message=msg, asynchronous=False)
                 break
             except ValueError as poison:

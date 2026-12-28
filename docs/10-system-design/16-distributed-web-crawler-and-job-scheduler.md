@@ -5,7 +5,7 @@ description: 经典且在 AI 时代重新爆火的系统设计题：拆解 URL F
 
 # 分布式网页爬虫与 URL 调度系统（搜索引擎 / AI RAG 采集底座）
 
-> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [一致性哈希与四大概率数据结构](/06-rpc-distributed/13-consistent-hashing-and-probabilistic-ds) 与 [对象存储与大文件直传](/09-enterprise-production/04-object-storage-and-media)
+> **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [一致性哈希与四大概率数据结构](/06-rpc-distributed/13-consistent-hashing-and-probabilistic-ds) 与 [对象存储与大文件直传](/09-enterprise-production/04-object-storage-and-media)。*(索引说明：本篇聚焦分布式网页抓取与 URL 调度；若要查“定时任务 Cron 调度平台 / XXL-JOB / 时间轮”，请移步 [分布式任务调度系统](/06-rpc-distributed/12-distributed-cron-xxljob-powerjob)。)*
 > **核心内容**：
 > 1. 为什么随便写个 `while queue:` 多线程抓网页，半小时后不是把对方小网站打挂被拉黑，就是陷入日历翻页死循环；
 > 2. **Mercator 经典双层 URL Frontier**：前队列保优先级（新鲜度/权重），后队列按域名隔离保**礼貌性（Politeness）**；
@@ -30,7 +30,7 @@ Seed URLs ──► [ URL Frontier（双层调度器） ]
                         ▼
                [ Fetcher Worker 池 ]
                  ├── 静态 HTML 池（HTTP/2 轻量并发，90% 流量）
-                 └── JS 动态渲染池（Playwright 独立低并发池，10% SPA 网页）
+                 └── JS 动态渲染池（**Playwright**［无头真实浏览器自动化内核，专门启动浏览器执行 JS 渲染页面］独立低并发池，10% **SPA**［Single Page Application 单页应用，HTML 初始壳为空、必须跑完 JS 才能看到正文］网页）
                         │  (配合本地独立缓存 DNS 解析器 + 遵守 robots.txt)
                         ▼
                [ 内容解析 & 去重管道 ]
@@ -38,6 +38,14 @@ Seed URLs ──► [ URL Frontier（双层调度器） ]
                  ├── SimHash（64 位指纹，海明距离 ≤ 3 判为近似重复！）
                  └── 抽取新链接 ──► URL 规范化 & Bloom 去重 ──► 回填 Frontier
 ```
+
+<DiagramSlot
+  id="sd-crawler-01-frontier-and-simhash"
+  src="/diagrams/sd-crawler-01-frontier-and-simhash.svg"
+  title="Mercator 双层礼貌队列（左）与 SimHash 鸽巢近似去重（右）"
+  type="调度与去重架构图"
+  goal="一眼看清按域名拆桶 + 小顶堆如何保礼貌不封 IP，以及 64 位 SimHash 切 4 段如何靠鸽巢原理做到 O(1) 近似网页去重"
+/>
 
 ## 2. 礼貌性（Politeness）设计：为什么后队列要按域名绑定？
 
@@ -80,7 +88,7 @@ def split_4_chunks(fp64: int) -> list[int]:
 ## 4. 爬虫陷阱防护与稳定性细节
 
 - **限制 URL 长度与路径深度**：拒绝长度 `> 2048` 字节或目录层级超过 `10` 层（或同一路径段重复出现 3 次如 `/a/b/a/b/a/b`）的链接；
-- **单域名抓取配额与超时**：每个域名设单次任务最大抓取页数上限，防止某个论坛翻页吃干全部资源；单页面下载上限（如 `5MB`），防恶意超大文件炸弹拖 OOM；
+- **单域名抓取配额与超时**：每个域名设单次任务最大抓取页数上限，防止某个论坛翻页吃干全部资源；单页面下载上限（如 `5MB`），防恶意超大文件炸弹拖 **`OOM`**（Out Of Memory，进程内存耗尽直接崩溃）；
 - **遵守 `robots.txt` 与缓存**：每个域名抓之前先拉 `robots.txt`（网站自己贴在门口的“哪些页面欢迎抓、哪些别抓、隔几秒抓一次”的君子协定）缓存 24 小时，识别 `Disallow` 和 `Crawl-delay`；
 - **正文存储冷热分离**：原始压缩 HTML（Gzip/Zstd）存 **对象存储（S3/OSS）**，元数据（URL、状态码、以及用于下次判断“网页改没改过、改过才重新下载”的指纹标记 `ETag` / 修改时间 `Last-Modified`）存数据库。
 

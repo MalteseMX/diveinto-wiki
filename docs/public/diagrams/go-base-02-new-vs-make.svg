@@ -118,8 +118,8 @@
 <text x="610" y="337" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">make(T) 核心特征（仅限三大内置引用类型！）</text>
 <text x="610" y="357" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">• 适用范围：仅限 slice / map / chan（其他类型编译报错！）</text>
 <text x="610" y="373.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">• 动作：不仅分配内存，还初始化内部运行时骨架：</text>
-<text x="610" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">  - slice：24B 描述符 + 底层数组   - map：哈希表头 hmap</text>
-<text x="610" y="406.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">  - chan：环形队列 + 锁 + 等待队列 hchan</text>
+<text x="610" y="390" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">  - slice：24B 描述符 + 数组  - map：哈希表内部结构 hmap</text>
+<text x="610" y="406.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.2" font-weight="400" fill="#047857">  - chan：通道内部结构 hchan（含环形队列+锁+等待队列）</text>
 <text x="610" y="423" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.8" font-weight="400" fill="#047857">• 返回值：始终是类型 T 本身（绝不是指针 *T！）</text>
 
   <!-- Bottom red panic warning -->

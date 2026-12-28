@@ -18,7 +18,7 @@ description: 拆透中文分词（standard/ngram/IK/smart vs max_word/拼音/同
 - “商品库每天 2 亿次查询，同时要算 **品牌×价格段×发货地×评分 4 维度分面计数（Facets）**，还能扛住双 11 流量不拖垮交易主库吗？”
 - “我们要给全站 5000 万条文章改中文分词词典并重算倒排权重，**不能停机一秒钟**，你在 PG 里怎么零锁表完成？”
 
-反过来，如果你的业务只有 50 万条后台订单要按手机号/公司名模糊搜，你还非要运维一套 3 节点 64GB 内存的 ES 集群，面试官同样会觉得你**过度设计、不会算 ROI**。
+反过来，如果你的业务只有 50 万条后台订单要按手机号/公司名模糊搜，你还非要运维一套 3 节点 64GB 内存的 ES 集群，面试官同样会觉得你**过度设计、不会算 ROI（投入产出比）**。
 
 这一篇就把 **CJK 中文分词工程实战** 和 **PG vs ES 真实能力边界** 一次性讲透。
 
@@ -47,7 +47,7 @@ description: 拆透中文分词（standard/ngram/IK/smart vs max_word/拼音/同
 
 ### 1.1 生产级中文搜索 Mapping 黄金组合（多字段 Multi-fields）
 
-真实电商/内容平台绝不会只给 `title` 配一个分词器，而是用 **`fields` 挂多个子字段**，同一份标题同时服务精确匹配、中文分词、前缀联想和拼音搜索：
+下面这份多字段 Mapping 配置直观展示了如何把细粒度分词、同义词、拼音与前缀联想挂在同一字段下（*注：下例为方便阅读写进了 `//` 注释，仅 Kibana Dev Tools 直接支持；若用 `curl` 或脚本导入 JSON，请先去掉 `//` 注释*）：
 
 ```json
 PUT /products_v2
@@ -101,7 +101,7 @@ PUT /products_v2
         "fields": {
           "keyword": { "type": "keyword", "ignore_above": 256 }, // 精确排序/聚合
           "pinyin":  { "type": "text", "analyzer": "my_pinyin" }, // 搜 lyjzej 命中
-          "ngram":   { "type": "text", "analyzer": "edge_ngram_idx", "search_analyzer": "standard" }
+          "ngram":   { "type": "text", "analyzer": "edge_ngram_idx", "search_analyzer": "standard" } // 写入按前缀切 1~10 字，查询时用 standard 按单字/空格切分并建议配合 operator: "and" 匹配前缀，防止把输入再切碎扩张
         }
       }
     }

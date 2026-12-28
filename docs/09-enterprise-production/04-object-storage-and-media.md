@@ -100,7 +100,7 @@ description: 告别把图片视频塞 MySQL BLOB 或本地磁盘：横评 S3/OSS
   - ① **申请通行证**：前端发 `POST /api/files/presign`（仅传元数据：`fileName`, `size`, `mime`, `sha256` — 只有 200 字节！）。
   - ② **鉴权签发**：后端校验登录态、单文件大小配额与 MIME 白名单 → 在数据库先插一条 **`status = PENDING`** 的草稿记录 → 返回 **Pre-signed PUT URL**（锁定 `Key` + `Content-Type` + `Content-Length` + `10 分钟过期`）或 **STS 临时凭证**。
   - ③ **字节流直飞云端**：前端直接 `PUT` 文件流到 **S3/OSS/R2**（粗绿箭头标「**彻底绕开业务后端！0 占用后端带宽与堆内存！**」）。
-  - ④ **防伪造确认（二选一高亮）**：A. 云端 **上传成功 Callback 回调**（带云厂商 RSA/HMAC 签名验真）或 B. 对象存储 Event 通知 / 前端 notify 后后端亲自调 **`HeadObject`** 核实真实 `size`、校验文件头 **Magic Bytes** 防伪装脚本、触发异步杀毒扫描！
+  - ④ **防伪造确认（二选一高亮）**：A. 云端 **上传成功 Callback 回调**（带云厂商 RSA/HMAC 签名验真）或 B. 对象存储 Event 通知 / 前端 notify 后后端亲自调 **`HeadObject`** 核实真实 `size`、校验文件头 **Magic Bytes**（魔数，即文件二进制最开头的固定特征字节，如 PNG 必为 `89 50 4E 47`，光改文件名后缀骗不过它）防伪装脚本、触发异步杀毒扫描！
   - ⑤ **状态落定**：核验通过才将 DB 记录翻为 **`status = ACTIVE`**！
 
 </DiagramSlot>
@@ -194,7 +194,7 @@ req, err := presignClient.PresignPutObject(ctx, &s3.PutObjectInput{
 - **左栏攻击链路**：① CEO 上传私有文件《绝密财报.pdf》（哈希 `9a3f...`）→ ② 攻击者**不持有真实文件**，只提交哈希 `9a3f...` 给 `/check-hash` → ③ 后端直接返回「命中秒传！已绑定 `object_key`」→ ④ 攻击者直接下载绝密财报！（红色大印章：**`跨租户越权数据泄露！`**）
 - **右栏正确解法（三把锁）**：
   1. **两表分离**：`physical_blobs`（物理块：`blob_id`, `sha256`, `object_key`, `ref_count`，只读内部使用） vs `user_files`（逻辑文件：`file_id`, `tenant_id`, `owner_id`, `blob_id`, `acl`）。
-  2. **缩小去重信任边界**：**绝不对跨企业租户的敏感私有文件盲目全局秒传！** 仅在“同一用户/同一企业租户内部”或“公开资源池”去重；若做超高敏 SaaS，给每个租户用独立 KMS 密钥（DEK）信封加密，物理上就彻底隔绝了跨租户哈希碰撞！
+  2. **缩小去重信任边界**：**绝不对跨企业租户的敏感私有文件盲目全局秒传！** 仅在“同一用户/同一企业租户内部”或“公开资源池”去重；若做超高敏 SaaS，给每个租户用独立 KMS 密钥（**`DEK`**，Data Encryption Key 数据加密密钥——先用它加密文件内容，再用 KMS 主密钥把 DEK 本身锁起来的“信封加密”模式）加密，物理上就彻底隔绝了跨租户哈希碰撞！
   3. **拥有权证明（Proof of Ownership, PoW）**：即使允许同租户/公域去重，也不能只交一个公开哈希就放行——服务器随机抽几个随机字节偏移区间（如“请报出第 `1342KB~1344KB` 和 `8912KB~8914KB` 拼接后的动态 HMAC”），**证明你本地硬盘里真的躺着完整文件字节，才给你秒传！**
 
 </DiagramSlot>

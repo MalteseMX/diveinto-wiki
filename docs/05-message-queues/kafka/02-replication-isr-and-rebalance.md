@@ -120,7 +120,7 @@ Kafka 给出了一个极聪明的折中方案——**`ISR`（In-Sync Replicas，
 
 同样是老规则，换一个场景：`Leader` 刚收到 **`m1`**（`LEO=2, HW=1`），`Follower1` 刚写完 **`m1`** 但还没更新 HW（`LEO=2, HW=1`），此刻 **Leader 和 Follower1 同时断电！**
 
-1. `Follower1` 先醒了过来，立刻按照老规则截断到自己的 `HW=1`（删掉 `m1`），成为新 Leader；
+1. `Follower1` 先醒了过来（假设它仍在末代 ISR 中且优先恢复成为新主，或极端情况下开启了允许非 ISR 选主），立刻按照老规则截断到自己的 `HW=1`（删掉 `m1`），成为新 Leader；
 2. 此时有个 Producer 连上来写入了一批新消息 **`m2`**！新 Leader（原 Follower1）把 **`m2`** 写在了 **`offset = 1`** 的位置！此刻它推进了 `LEO=2, HW=2`；
 3. 现在旧 Leader 醒了，作为 Follower 重新入队。它一看自己本地 **`offset = 1` 处明明存着一条 `m1`**，而且发现自己 `HW=1` 没有比新 Leader 高——**旧版逻辑直接认为 `offset=1` 之前的日志不用截断！** 它转头就从新 Leader 的 `offset=2` 往后继续拉 `m3`。
 4. **恐怖的平行宇宙诞生了**：同样是 `offset = 1`，**原 Follower1（现 Leader）存的是 `m2`，原 Leader（现 Follower）存的却是 `m1`！** 同一个 Partition 两个副本的内容永久分叉错乱！
@@ -187,7 +187,7 @@ Kafka 0.11 引入了极其优雅的 **`Leader Epoch`** 机制——思路就跟�
 4. **Topic 分区数变了**：运维手动把 `Partition` 从 8 扩到了 16。
 
 **为什么传统 Rebalance 会酿成“风暴灾难”？**
-我们先看一眼协调者怎么工作：每个消费组都会根据 `hash(group.id) % 50` 哈希映射到 `__consumer_offsets` 的某一个分区，**那个分区 Leader 所在的 Broker，就是这个消费组的 `Group Coordinator`（大管家）**。
+我们先看一眼协调者怎么工作：每个消费组都会根据 `hash(group.id) % 50` 哈希映射到 `__consumer_offsets` 的某一个分区（其中 `50` 是内部主题 `__consumer_offsets` 的默认分区数 `offsets.topic.num.partitions`），**那个分区 Leader 所在的 Broker，就是这个消费组的 `Group Coordinator`（大管家）**。
 
 在旧版 **Eager（急切式 / Stop-The-World）协议**下，哪怕 100 个 Consumer 里**只有第 100 号实例发版重启了 1 秒钟**，也会执行极其粗暴的“全部推倒重来”：
 1. **Revoke All（全员交枪）**：另外 **99 个完全健康的消费者必须立刻停下手头工作**，把手里的所有分区全部归还（进入类似 JVM STW 的暂停状态，**全组吞吐量瞬间跌成 0**！）；

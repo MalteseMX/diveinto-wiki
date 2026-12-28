@@ -66,7 +66,7 @@ spec:
 2. **全量刷新灾难**：每改一个 Pod，早期 `iptables` 模式要锁住并重写一大片规则，更新耗时高达数秒。
 3. **排障黑盒**：一个包在某个节点被莫名其妙 `DROP` 了，你很难立刻说清是哪条 NetworkPolicy 杀的。
 
-**Cilium** 直接在 Linux 内核的 **eBPF（扩展伯克利包过滤器）** 钩子（`TC` / `XDP` / `Socket` 层）上运行经内核校验器验证的安全字节码：
+**Cilium** 直接在 Linux 内核的 **eBPF（扩展伯克利包过滤器）** 钩子（`TC` / `XDP` / `Socket` 层：位于网卡驱动与内核流量控制最前端，能在包还没走完传统 **`Netfilter`**［Linux 内核包过滤与转发框架，`iptables` 只是往里写规则并靠 **`DNAT`** 目标地址转换把 Service 虚拟 IP 改写为真实 Pod IP］之前截获处理）上运行经内核校验器验证的安全字节码：
 - **O(1) 哈希查找**：Service 到 Pod IP 的映射保存在内核 **BPF Map（哈希表）** 里，不管是 10 个还是 10 万个 Service，查询时间永远是常数级！
 - **Socket 层直连绕行**：本机 Pod 调另一个 Service 时，甚至在 TCP `connect()` 阶段就直接把目标 IP 改成真实 Pod IP，连内核协议栈里的 NAT 转发路径都省掉了。
 - **Hubble 可观测性**：所有 L3/L4/L7 网络流、DNS 解析延迟、被策略丢弃的包都会实时上报，一句命令就能看清“是谁拦截了我的请求”。
@@ -123,7 +123,7 @@ hubble observe --to-pod prod/payment-svc --http-status 500
    - **Memory**：强烈建议 **`requests == limits`**（或留极小余量），因为内存是**不可压缩资源**，超了就会被直接 OOM Kill，不像 CPU 只是降速。
    - **CPU**：按 **P95 稳态真实用量 + 20%** 设置 `requests`；至于 `CPU limits`，**很多大厂（如 Google/Uber 实践）甚至对延迟敏感的核心在线服务取消 CPU limit**，避免 Linux **CFS Quota 节流（Throttling）** 导致毛刺——哪怕宿主机明明很空闲，Pod 也因为 100ms 周期内配额耗尽被强行挂起！
 2. **VPA（Vertical Pod Autoscaler）推荐模式**：开启 `updateMode: "Off"` 只收集过去 7 天的真实水位建议，交给开发者或自动化脚本温和修正 `requests`，别在生产上盲目开 `Auto` 自动重启 Pod。
-3. **节点池分层 + Spot/竞价实例**：无状态计算、离线批处理、CI Runner 放到便宜 60%~80% 的 Spot/抢占式实例上，配合 `PodDisruptionBudget (PDB)` 与多可用区打散保证高可用。
+3. **节点池分层 + Spot/竞价实例**：无状态计算、离线批处理、CI Runner 放到便宜 60%~80% 的 Spot/抢占式实例上，配合 **`PodDisruptionBudget (PDB)`**（最少保留可用副本数规则——防节点缩容或维护驱逐时一次踢光全部 Pod）与多可用区打散保证高可用。
 4. **Karpenter 替代传统 Cluster Autoscaler**：按等待调度 Pod 的实际碎片规格动态选择最划算的机型（Bin-packing 装箱），几秒钟拉起新节点，并在低谷自动合并空余节点省钱。
 
 ```yaml
@@ -181,10 +181,10 @@ kubectl describe vpa order-svc-vpa -n prod
 ## 5. 常见追问
 
 - **第 1 问（校招）**：K8s 里 `requests` 和 `limits` 有什么区别？分别影响什么？
-  - *答法脉络*：`requests` 给**调度器**看，决定 Pod 能不能放进某台节点；`limits` 给**宿主机内核 cgroup** 看，CPU 超了会被节流（Throttling），内存超了会被直接 OOM Kill。
+  - *答法脉络*：`requests` 给**调度器**看，决定 Pod 能不能放进某台节点；`limits` 给**宿主机内核 `cgroup`**（Control Group，内核严格限制每个容器 CPU/内存上限的配额账本）看，CPU 超了会被节流（Throttling），内存超了会被直接 OOM Kill。
 - **第 2 问（社招）**：你们有个 Kafka 消费服务，为什么用原生 HPA 扛不住大促积压？怎么改？
   - *答法脉络*：点出 I/O 密集型任务积压时 CPU 往往不高 → 引入 **KEDA** 直接盯 Kafka `consumer lag` → 讲清 `0↔1` 与 `1↔N` 分工、`cooldownPeriod` 防抖和 `maxReplicaCount <= partition` 约束。
 - **第 3 问（社招进阶）**：为什么有些团队会给核心在线服务的 CPU `limit` 去掉，反而 P99 延迟更好了？
-  - *答法脉络*：解释 Linux CFS Quota 默认按 100ms 周期限流，突发流量在 20ms 内用完配额后剩余 80ms 会被强行挂起（哪怕宿主机很闲），造成严重毛刺；去掉 limit 但保留合理的 `requests` 保障底线份额即可（前提是做好租户隔离防吵闹邻居）。
+  - *答法脉络*：解释 Linux CFS Quota 默认按 100ms 周期限流，突发流量在 20ms 内用完配额后剩余 80ms 会被强行挂起（哪怕宿主机很闲），造成严重毛刺；去掉 limit 但保留合理的 `requests` 保障底线份额即可（前提是做好租户隔离防**吵闹邻居**——即同一宿主机上某容器抢占全部算力拖垮旁边服务的现象）。
 - **第 4 问（架构进阶）**：集群扩展到几千个 Service 后网络延迟升高，怎么从架构上根治？
   - *答法脉络*：定位 `iptables` `O(N)` 线性匹配和全量规则刷新瓶颈 → 中期可切 `IPVS`（O(1) 哈希但仍走 Netfilter） → 长期切 **Cilium eBPF** 做 `kube-proxy replacement`，配合 Socket 层直连和 Hubble 全链路可观测。

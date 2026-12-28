@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="t desc">
-  <title id="t">从零基础到一线大厂 5 年资深全栈的四阶认知跃迁</title>
+  <title id="t">从零基础到现代全栈生产实战的四阶认知跃迁</title>
   <desc id="desc">四级阶梯展示 Lv0 到 Lv3 的典型身份、核心心态、解锁技术域及工程视角扩展。</desc>
   <defs>
     <style>
@@ -30,7 +30,7 @@
   <!-- Header -->
   <rect x="32" y="24" width="112" height="24" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
   <text x="88" y="36" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">阶梯演进架构图</text>
-  <text x="158" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">从零基础到一线大厂 5 年资深全栈的四阶认知跃迁</text>
+  <text x="158" y="36" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">从零基础到现代全栈生产实战的四阶认知跃迁</text>
   <text x="32" y="68" dominant-baseline="central" class="sans" font-size="12.5" fill="#475569">看清每个阶段的本质能力差距：不是多背 20 个框架名字，而是工程视角与权衡能力的逐级跃升</text>
   <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
 
@@ -60,7 +60,7 @@
     <rect x="308" y="332" width="236" height="12" fill="#e0f2fe"/>
     <rect x="320" y="317" width="44" height="20" rx="6" fill="#0284c7"/>
     <text x="342" y="327" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">Lv1</text>
-    <text x="374" y="327" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0c4a6e">校招夯基 · 0~1 年</text>
+    <text x="374" y="327" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#0c4a6e">校招夯基 · 入门实战</text>
     <text x="322" y="366" class="sans" font-size="11.5" font-weight="700" fill="#0369a1">心态：「把单机功能写对写稳」</text>
     <line x1="322" y1="378" x2="530" y2="378" stroke="#e2e8f0" stroke-width="1"/>
     <text x="322" y="399" class="sans" font-size="11" fill="#334155">• 主语言语法、字符串与异常</text>
@@ -81,7 +81,7 @@
     <rect x="572" y="234" width="236" height="12" fill="#ccfbf1"/>
     <rect x="584" y="219" width="44" height="20" rx="6" fill="#0f766e"/>
     <text x="606" y="229" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">Lv2</text>
-    <text x="638" y="229" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#134e4a">社招进阶 · 1~3 年</text>
+    <text x="638" y="229" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#134e4a">社招进阶 · 原理调优</text>
     <text x="586" y="268" class="sans" font-size="11.5" font-weight="700" fill="#0f766e">心态：「懂底层、会调优、能救火」</text>
     <line x1="586" y1="280" x2="794" y2="280" stroke="#e2e8f0" stroke-width="1"/>
     <text x="586" y="302" class="sans" font-size="11" fill="#334155">• JVM / ZGC / GMP 源码与日志</text>
@@ -112,7 +112,7 @@
     <rect x="836" y="138" width="240" height="12" fill="#d1fae5"/>
     <rect x="848" y="122" width="44" height="20" rx="6" fill="#059669"/>
     <text x="870" y="132" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.5" font-weight="700" fill="#ffffff">Lv3</text>
-    <text x="902" y="132" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#064e3b">资深架构 · 3~5 年</text>
+    <text x="902" y="132" dominant-baseline="central" class="sans" font-size="13.5" font-weight="700" fill="#064e3b">资深架构 · 权衡落地</text>
     <text x="850" y="172" class="sans" font-size="11.5" font-weight="700" fill="#047857">心态：「在成本/合规/性能间权衡」</text>
     <line x1="850" y1="184" x2="1062" y2="184" stroke="#a7f3d0" stroke-width="1"/>
     <text x="850" y="208" class="sans" font-size="11" fill="#1e293b">• 异地多活与单元化架构</text>

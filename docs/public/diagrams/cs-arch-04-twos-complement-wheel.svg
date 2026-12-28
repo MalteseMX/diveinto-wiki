@@ -67,8 +67,8 @@
   <text x="492" y="540" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.6" font-weight="700" fill="#ffffff">⚡ +1 悬崖回绕!</text>
 </g>
 
-  <!-- Green dashed subtraction-as-addition arc: +1 -> -1 going clockwise vs back 1 -->
-  <path d="M 424 308 A 65 65 0 1 1 332 308" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
+  <!-- Green dashed subtraction-as-addition arc: 0 -> -1 going clockwise vs back 1 -->
+  <path d="M 378 289 A 65 65 0 1 1 332 308" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-em)"/>
   <text x="378" y="344" text-anchor="middle" dominant-baseline="central" class="mono" font-size="12" font-weight="700" fill="#065f46">mod 256</text>
   <text x="378" y="364" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="600" fill="#047857">顺时针 +255 格</text>
   <text x="378" y="380" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.2" font-weight="700" fill="#047857">= 倒退 1 格！</text>
@@ -147,7 +147,7 @@
   <line x1="701" y1="150.5" x2="1073" y2="150.5" stroke="#059669" stroke-opacity="0.35" stroke-width="1"/>
 </g>
   <text x="716" y="170" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">钟表 8 位总共 256 个刻度（mod 256）。</text>
-<text x="716" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">从 +1 倒退 2 格 = 顺时针转 254 格。</text>
+<text x="716" y="188" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">从 0 倒退 1 格 = 顺时针转 255 格。</text>
 <text x="716" y="206" text-anchor="start" dominant-baseline="central" class="mono" font-size="10.2" font-weight="700" fill="#065f46">(-1) ≡ 256 - 1 = 255 = 1111 1111</text>
 <text x="716" y="224" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.4" font-weight="400" fill="#1e293b">硬件不用造减法器，只需复用加法器！</text>
 <text x="716" y="242" text-anchor="start" dominant-baseline="central" class="mono" font-size="9.8" font-weight="400" fill="#047857">1 + (-1) = 0000 0001 + 1111 1111 = 0</text>

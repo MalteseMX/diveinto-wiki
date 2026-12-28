@@ -67,7 +67,7 @@
   <!-- hotGoodPath time bar -->
   <text x="186" y="234" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.6" font-weight="700" fill="#065f46">hotGoodPath</text>
   <rect x="202" y="214" width="42" height="40" rx="6" fill="#059669"/>
-  <text x="258" y="234" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">19.70 ms（预编译正则 + strings.Builder）</text>
+  <text x="258" y="234" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">19.70 ms（包级 regexp.MustCompile 预编译 + Builder）</text>
 
   <!-- Callout badge right -->
   <rect x="906" y="162" width="156" height="92" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>

@@ -219,6 +219,7 @@ ZREVRANK rank:points:202612 "alice"
 
 # 延迟队列用法：score 存到期 Unix 秒时间戳，定时拉取 [0, 当前时间] 的任务
 ZADD mall:delay:unpaid 1798230000 "order:88001"
+# 注：Redis 6.2+ 推荐统一使用 ZRANGE mall:delay:unpaid 0 1798230050 BYSCORE LIMIT 0 10 替代旧命令 ZRANGEBYSCORE
 ZRANGEBYSCORE mall:delay:unpaid 0 1798230050 LIMIT 0 10
 # 预期输出：1) "order:88001"
 ```
@@ -286,7 +287,7 @@ PFMERGE uv:home:week uv:home:20261219 uv:home:20261220 ... uv:home:20261225
 
 #### 8. `GEO`（地理位置：附近 5km 的外卖骑手）
 
-底层其实偷偷复用了 `ZSet`（把二维经纬度编码成一个 52 位 Geohash 整数塞进 `score` 里！），让你不用装专业 GIS 数据库就能秒算“附近门店/骑手”：
+底层其实偷偷复用了 `ZSet`（把二维经纬度网格按 Z 字形曲线折叠成一维 52 位 Geohash 整数塞进 `score` 里——地理位置越近的点整数前缀越相似！），让你不用装专业 GIS 数据库就能秒算“附近门店/骑手”：
 
 ```text
 # 添加骑手坐标（注意顺序：先经度 longitude，再纬度 latitude，最后成员名！）
@@ -326,7 +327,7 @@ GEOSEARCH geo:riders:sh FROMLONLAT 121.4750 31.2310 BYRADIUS 5 km ASC WITHDIST C
 XADD mq:order:paid MAXLEN ~ 100000 * order_id "88001" amount "199.00"
 # 预期输出："1798230001234-0"
 
-# 创建消费者组（$ 表示只读从现在起的新消息，0 表示从头读）
+# 创建消费者组（$ 表示只读从现在起的新消息，0 表示从头读；MKSTREAM 表示若 Stream 尚不存在则自动新建空流避免报错）
 XGROUP CREATE mq:order:paid cg-email $ MKSTREAM
 # 预期输出：OK
 

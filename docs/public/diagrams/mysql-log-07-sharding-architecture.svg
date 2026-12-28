@@ -126,7 +126,7 @@
   <text x="238" y="328.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.8" font-weight="700" fill="#78350f">★ 基因法绝招：同时支持按 user_id 和 order_id 精确路由（零广播扫全库！）</text>
 </g>
 <rect x="54" y="348" width="278" height="42" rx="7" fill="#fff" stroke="#0284c7" stroke-width="1.2"/>
-<text x="146" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">user_id 二进制 ...0110</text>
+<text x="146" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10" font-weight="700" fill="#0c4a6e">user_id 二进制 ...1100</text>
 <rect x="262" y="355" width="60" height="28" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="292" y="369" text-anchor="middle" dominant-baseline="central" class="mono" font-size="10.5" font-weight="700" fill="#78350f">1011</text>
 <line x1="332" y1="369" x2="394" y2="369" stroke="#d97706" stroke-width="2" marker-end="url(#arr-am)"/>

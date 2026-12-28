@@ -132,7 +132,7 @@
       <text x="325" y="468" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">G4</text>
 <text x="325" y="482" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#fff">2KB</text>
     
-    <text x="224" y="512" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#047857">✓ 纯用户态换 3 个寄存器指针，不惊动内核！</text>
+    <text x="224" y="512" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.1" font-weight="700" fill="#047857">✓ 纯用户态换指针（M:N 可跨线程迁移至 Thread 2/3）</text>
   </g>
 
   <!-- Thread 2 -->

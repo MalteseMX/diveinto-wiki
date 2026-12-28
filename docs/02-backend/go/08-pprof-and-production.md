@@ -174,7 +174,7 @@ Showing top 12 nodes out of 139
       ...
 ```
 
-**看到痛点了吗？** 默认按 `flat` 排，前排全被 `memmove`、`nextFreeIndex`、`preemptM` 这些底层零件占满了，新手完全晕头转向！**马上加上 `-cum` 参数再看真实输出**：
+**看到痛点了吗？** 默认按 `flat` 排，前排全被 `semasleep`、`cgocall`、`memmove`、`nextFreeIndex`、`preemptM` 这些底层零件占满了，新手完全晕头转向！（注：上面出现 `runtime.semasleep` 和 `runtime.cgocall` 是因为本实跑样本采自 **Windows 本机**——Go 调用 Windows 系统时钟或控制台底层 API 会经过类似 `cgocall` 的系统桥接层，而在 Linux 下通常显示为普通 `syscall`；看火焰图或 `-cum` 时只需继续往外层业务函数追即可。）**马上加上 `-cum` 参数再看真实输出**：
 
 ```text
 Showing top 12 nodes out of 139
@@ -309,7 +309,7 @@ go tool pprof -diff_base=heap_t1.prof -top heap_t2.prof
 `diff_base` 一减，稳如泰山的正常缓存瞬间归零，**真正持续增长的泄漏点像黑夜里的探照灯一样跃然纸上！**
 
 ### 踩坑 3：查锁竞争 / Channel 阻塞却抓出空文件！
-默认情况下，Go 运行时为了零性能损耗，**`mutex` 和 `block` Profile 采样率默认都是 `0`（关闭）！** 必须在服务启动时显式开启适当采样率（如 `runtime.SetMutexProfileFraction(5)` 和 `runtime.SetBlockProfileRate(1000)`——注意 `SetBlockProfileRate(1)` 全量采集在高并发下开销较大，建议按微秒/毫秒级阈值设，如 `1_000_000` 纳秒 = 1ms 才记录），排查锁竞争和死锁/慢阻塞才会有数据。
+默认情况下，Go 运行时为了零性能损耗，**`mutex` 和 `block` Profile 采样率默认都是 `0`（关闭）！** 必须在服务启动时显式开启适当采样率（如 `runtime.SetMutexProfileFraction(5)` 和 `runtime.SetBlockProfileRate(1000)`——注意这两个 API 的**单位完全不同**：`SetBlockProfileRate(ns)` 按**单次阻塞时长纳秒阈值**采样，设 `1000` 代表阻塞超 `1μs` 才记录，生产常设为 `1_000_000` 即 `1ms` 以免开销过大；而 `SetMutexProfileFraction(N)` 按**每 `N` 次锁竞争抽样 `1` 次的概率**记录），排查锁竞争和死锁/慢阻塞才会有数据。
 
 ### 踩坑 4：抓 CPU Profile 忘了关注 **采样窗口与 `Total samples`**
 如果你在业务极低谷时抓 5 秒 CPU Profile，只采到几条样本，偶然噪声会把某个 `syscall` 或背景线程放大成 50%！**生产抓 CPU Profile 至少抓 `30s`（`?seconds=30`）且必须在流量高峰/压测稳定期间抓**，才有统计学置信度。另外想看“为什么某一次请求突然慢了 500ms（尾延迟毛刺），但平均 CPU 不高”？光靠 `pprof` 往往不够，需要请出 Go 的另一大神器 **`go tool trace`（执行追踪器）**，能精确看到每一毫秒每个 P 在跑哪个 G、哪一微秒发生了 GC STW 和网络唤醒！
@@ -343,7 +343,7 @@ go tool pprof -diff_base=heap_t1.prof -top heap_t2.prof
 | **`go tool trace`** | 纳秒~毫秒级 P/M/G 时间线、STW、syscall、channel 阻塞因果链 | 中等（文件体积增长快，勿长开） | 专治 **`pprof` 看不清的尾延迟毛刺与调度饥饿**（短窗口抓 1~5s 即可） |
 | **`-race`（TSan）** | 精确捕获所有运行到路径的数据竞争 | 极高（CPU 2~20×、内存 5~10×） | **仅限 CI / 单测 / 预发**，严禁上线生产；且它**只能报“运行覆盖到的路径”**，未触发的分支抓不到 |
 
-顺便提一个 Go 1.26/1.27 正在演进的新热点：运行时也在持续探索更轻量的 **Goroutine Leak 检测与分析能力**（我们阅读 `runtime/mgc.go` 时就看到了 `goroutineLeakDone` 相关实验支持），不过当下生产通用黄金标准依然是 `pprof goroutine` + 严格的 `context.Context` 规范 + 单测里用 **`uber-go/goleak`** 自动断言测试结束后零 Goroutine 泄漏！
+顺便提一个 Go 1.26/1.27 正在演进的新热点：运行时也在持续探索更轻量的 **Goroutine Leak 检测与分析能力**（我们阅读 `runtime/mgc.go` 时就看到了 `goroutineLeakDone` 相关实验支持——通俗来说，就像 GC 找无主内存垃圾一样，只要发现一批卡死协程死等的那条 Channel 再也没有任何活着的外部协程持有引用，就能断定它们成了永远醒不来的“僵尸协程孤岛”），不过当下生产通用黄金标准依然是 `pprof goroutine` + 严格的 `context.Context` 规范 + 单测里用 **`uber-go/goleak`** 自动断言测试结束后零 Goroutine 泄漏！
 
 ## 5. 常见追问
 

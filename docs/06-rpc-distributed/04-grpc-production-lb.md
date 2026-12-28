@@ -88,7 +88,7 @@ description: 直击大厂社招高频王牌坑点——剖析为什么 HTTP/2 �
 #### 解法三：Service Mesh 服务网格（Istio Sidecar）——业务代码彻底“失明”，基础设施兜底
 这是现代大厂（尤其多语言异构超大规模 K8s 集群）的终极自动化形态：
 - 业务容器依然傻傻地调用普通的 `rec-svc:50051`（连 `dns:///` 和 `round_robin` 都不用写！）；
-- K8s 给每个业务 Pod 悄悄塞进一个叫 **Envoy Sidecar** 的伴生代理容器，利用 `iptables` / `eBPF` 透明劫持 Pod 进出的所有流量；
+- K8s 给每个业务 Pod 悄悄塞进一个叫 **Envoy Sidecar** 的伴生代理容器，利用 `iptables` / **`eBPF`**（Linux 内核态可编程挂载技术，能在不改业务代码下实现无侵入高速网络拦截与流量转发，详见 [K8s 网络：CNI、Service 与 Ingress/Gateway](/07-cloud-native/k8s/03-networking-service-ingress)）透明劫持 Pod 进出的所有流量；
 - Sidecar 从控制面实时拿到全集群真实 Pod IP 列表，在 L7 维度完成 **请求级负载均衡、mTLS 双向零信任加密、灰度切流、超时重试、全链路指标采集**。
 
 代价是每个 Pod 多一份 Sidecar 的内存（通常 `50~150MB`）和少量 CPU/延迟开销，运维排查门槛更高（后续板块 07 的 Istio 篇章会继续深挖，含 Ambient Mesh 无 Sidecar 新演进）。
@@ -290,9 +290,9 @@ grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 ## 3. 生产环境高频踩坑与排障实战
 
 ### 事故 1：滚动发布时瞬间出现 0.5% 的 `UNAVAILABLE` / 502 报错
-- **现象**：每次 K8s 发布新版 gRPC 服务，哪怕配了 Readiness 探针，上线那几秒监控总能看到一波刺眼的 `UNAVAILABLE: connection closing`。
+- **现象**：每次 K8s 发布新版 gRPC 服务，哪怕配了 **Readiness 探针**（K8s 就绪检查：确认 Pod 准备就绪后才纳入转发名单，下线时先摘除流量），上线那几秒监控总能看到一波刺眼的 `UNAVAILABLE: connection closing`。
 - **根因**：旧 Pod 收到 `SIGTERM` 时，可能 `kube-proxy` / Envoy 还没来得及把旧 Pod IP 从转发池里摘掉（通常有 `1~5s` 异步传播延迟！），如果进程直接调用 `server.Stop()`（硬杀！），还在飞的 RPC 和刚进来的请求瞬间被腰斩！
-- **防坑铁律**：① 代码侧调用 **`GracefulStop()`**（先发 HTTP/2 `GOAWAY` 拒收新 Stream，耐心等正在跑的请求收尾）；② K8s Pod 配置 `preStop` 钩子 `sleep 5~10s`，留足摘流量时间窗口；③ 配合上文的 `MaxConnectionAge` 周期平滑换血。
+- **防坑铁律**：① 代码侧调用 **`GracefulStop()`**（先发 HTTP/2 `GOAWAY` 拒收新 Stream，耐心等正在跑的请求收尾）；② K8s Pod 配置 **`preStop` 钩子**（容器在收到 `SIGTERM` 真正停机前先触发执行的一段退出前回调脚本）`sleep 5~10s`，留足摘流量时间窗口；③ 配合上文的 `MaxConnectionAge` 周期平滑换血。
 
 ### 事故 2：误把 `DEADLINE_EXCEEDED` 和 `UNAVAILABLE` 混着自动重试，酿成“重试风暴”
 - **现象**：下游数据库稍微慢了 200ms，客户端配置了自动重试 3 次，结果流量瞬间放大 **4 倍**（1 次首发 + 3 次重试），直接把原本只打到 80% 的数据库彻底压死，几分钟后全站雪崩！

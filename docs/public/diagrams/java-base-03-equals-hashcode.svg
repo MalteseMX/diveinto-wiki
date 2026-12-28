@@ -140,8 +140,7 @@
 <text x="606" y="417" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#064e3b">完美契约（record 类型还会自动帮你生成！）</text>
 <text x="606" y="437" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">• set.size() == 1 —— 去重精准生效！</text>
 <text x="606" y="453.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">• set.contains(new GoodKey(1001, &quot;SKU-A&quot;)) 返回 true！</text>
-<text x="606" y="470" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">• 工程铁律：同时用 IDE/Lombok/record 生成 equals 与 hashCode，且别用可变字段当 Key</text>
-<text x="606" y="486.5" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">！</text>
+<text x="606" y="470" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.2" font-weight="400" fill="#047857">• 工程铁律：同时用 IDE/Lombok/record 生成两者，勿用可变字段当 Key！</text>
   <line x1="32" y1="568" x2="1088" y2="568" stroke="#e2e8f0" stroke-width="1"/>
   <text x="560" y="588" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11" fill="#475569">两条铁律：① 若 a.equals(b) == true，则 a.hashCode() == b.hashCode() 必须恒成立；② 反之不要求（不同对象可碰撞同桶，靠 equals 区分）。</text>
 </svg>

@@ -5,7 +5,7 @@ description: 从转账断电与并发读花讲起，映射 ACID 底层四大支�
 
 # 并发读写如何不打架：事务隔离级别与 MVCC（Undo Log + ReadView）
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 MySQL Server 层与 InnoDB 存储引擎全景](/03-databases-relational/mysql/03-architecture-and-sql-flow) 与 [02 B+ 树与索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [03 MySQL Server 层与 InnoDB 存储引擎全景](/03-databases-relational/mysql/03-architecture-and-sql-flow) 与 [04 B+ 树与索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index)
 > **核心内容**：
 > - `ACID` 四个字母不是空洞的学术口号，在 InnoDB 里它们分别靠哪块具体的机制硬扛下来？
 > - 为什么数据库不能用一把简单的读写锁让所有人排队？**MVCC** 到底是怎么给每一条并发查询发一张“时间定格照片”，做到「**读不加锁、读写互不阻塞**」的？
@@ -36,7 +36,7 @@ UPDATE accounts SET balance = balance + 100 WHERE user_id = 'lisi';     -- ② �
 
 - **A（Atomicity，原子性）**：一组操作要么全部成功，要么全部回滚回原样。靠 **`Undo Log`（回滚日志）** 实现——每次改之前先把旧样子记下来，中途失败就照着反向操作一条条改回去。
 - **D（Durability，持久性）**：事务一旦收到 `COMMIT` 成功，就算下一毫秒拔掉电源，修改也绝不丢失。靠 **`Redo Log`（重做日志 + `fsync` 落盘）** 和上一篇的 **`Doublewrite Buffer`** 实现。
-- **I（Isolation，隔离性）**：并发跑的多个事务互相看不见对方的半成品。靠 **锁机制（Locks，第 04 篇）** + **MVCC（本篇主角）** 联合实现。
+- **I（Isolation，隔离性）**：并发跑的多个事务互相看不见对方的半成品。靠 **锁机制（Locks，第 06 篇）** + **MVCC（本篇主角）** 联合实现。
 - **C（Consistency，一致性）**：**它不是靠某个单一日志文件实现的，而是最终目的！** 数据库通过 `A + I + D` 再配合主键/唯一/外键/CHECK 约束，加上**业务代码自身的逻辑正确性**（比如不把“减 100”错写成“减 200”），共同守住“总资金前后守恒”的业务一致性底线。
 
 <DiagramSlot
@@ -310,4 +310,4 @@ InnoDB 在生成快照的那一瞬间，拍了一张全系统“活跃事务花�
 
 ---
 
-> **下一篇预告**：MVCC 搞定了“无锁读”，但只要遇到 `UPDATE`、`DELETE`、`SELECT ... FOR UPDATE` 这些“当前读”，或者线上突然跑一条 `ALTER TABLE`，**锁**就会亲自上场。Next-Key Lock 到底怎么切区间、什么时候会退化、线上死锁怎么排查？请继续阅读 [04 InnoDB 锁机制全景：行锁、间隙锁、临键锁与死锁剖析](/03-databases-relational/mysql/06-locks-and-deadlock)。
+> **下一篇预告**：MVCC 搞定了“无锁读”，但只要遇到 `UPDATE`、`DELETE`、`SELECT ... FOR UPDATE` 这些“当前读”，或者线上突然跑一条 `ALTER TABLE`，**锁**就会亲自上场。Next-Key Lock 到底怎么切区间、什么时候会退化、线上死锁怎么排查？请继续阅读 [06 InnoDB 锁机制全景：行锁、间隙锁、临键锁与死锁剖析](/03-databases-relational/mysql/06-locks-and-deadlock)。

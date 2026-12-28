@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t desc">
   <title id="t">中文乱码法医破案图：同一串字节，“拿错字典”会译出什么完全不同的鬼话？</title>
-  <desc id="desc">背下三个典型症状：古怪汉字（浣犲ソ）= UTF-8 当 GBK；西欧字母（ä½）= UTF-8 当 Latin-1；菱形问号（）= GBK 当 UTF-8</desc>
+  <desc id="desc">背下三个典型症状：古怪汉字（浣犲ソ）= UTF-8 当 GBK；西欧字母（ä½）= UTF-8 当 Latin-1；菱形问号（U+FFFD）= GBK 当 UTF-8</desc>
   <defs>
     <style>
       .sans { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif; }
@@ -45,7 +45,7 @@
   <rect x="32" y="23" width="111" height="25" rx="12.5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
   <text x="87.5" y="35.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="11.2" font-weight="700" fill="#0f766e">双轨错配对照图</text>
   <text x="157" y="35.5" dominant-baseline="central" class="sans" font-size="20" font-weight="700" fill="#0f172a">中文乱码法医破案图：同一串字节，“拿错字典”会译出什么完全不同的鬼话？</text>
-  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">背下三个典型症状：古怪汉字（浣犲ソ）= UTF-8 当 GBK；西欧字母（ä½）= UTF-8 当 Latin-1；菱形问号（）= GBK 当 UTF-8</text>
+  <text x="32" y="67" dominant-baseline="central" class="sans" font-size="12.2" fill="#475569">背下三个典型症状：古怪汉字（浣犲ソ）= UTF-8 当 GBK；西欧字母（ä½）= UTF-8 当 Latin-1；菱形问号（U+FFFD）= GBK 当 UTF-8</text>
   <line x1="32" y1="84" x2="1088" y2="84" stroke="#e2e8f0" stroke-width="1"/>
 
   <rect x="28" y="96" width="1064" height="498" rx="12" fill="#f8fafc" stroke="#eef2f6" stroke-width="1"/>
@@ -135,7 +135,11 @@
   <text x="548" y="462" text-anchor="middle" dominant-baseline="central" class="sans" font-size="9.4" font-weight="700" fill="#9f1239">UTF-8 解</text>
 </g>
   <rect x="612" y="438" width="444" height="54" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/>
-  <text x="642" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="14.5" font-weight="700" fill="#be123c">  (U+FFFD)</text>
+  <polygon points="650,451 660,462 650,473 640,462" fill="#334155"/>
+  <text x="650" y="462.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">?</text>
+  <polygon points="673,451 683,462 673,473 663,462" fill="#334155"/>
+  <text x="673" y="462.5" text-anchor="middle" dominant-baseline="central" class="sans" font-size="10.5" font-weight="700" fill="#ffffff">?</text>
+  <text x="692" y="462" text-anchor="start" dominant-baseline="central" class="sans" font-size="14" font-weight="700" fill="#be123c">(U+FFFD)</text>
   <text x="794" y="458" text-anchor="start" dominant-baseline="central" class="sans" font-size="10.1" font-weight="700" fill="#9f1239">违反 110/1110/10 规则！</text>
   <text x="794" y="475" text-anchor="start" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#be123c">原字节被覆盖成 EF BF BD，永久丢失！</text>
 

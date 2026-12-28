@@ -120,7 +120,7 @@ META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
 
 1. **参数反序列化与校验（站 ⑥）**：前端传来的 JSON 字节流，先由 `MappingJackson2HttpMessageConverter` 映射成 Java DTO 对象；如果参数前加了 `@Valid`（Jakarta Bean Validation），Hibernate Validator 会检查 `@NotBlank`、`@Min(1)`、`@Size(max = 50)` 等规则。校验失败会抛 `MethodArgumentNotValidException`，直接交给全局异常处理器返回友好的 `400 Bad Request` 参数错误列表，**业务代码里再也不用写十层 `if (req.getName() == null)`！**
 2. **统一返回体与全局异常兜底（站 ⑦）**：正常生产接口绝不会把 Java 的 `NullPointerException` 堆栈原样吐给前端（既丑又泄露表结构安全信息）。通过 `@RestControllerAdvice` + `@ExceptionHandler`，把自定义业务异常（如 `BizException(ErrorCode.STOCK_NOT_ENOUGH)`）、参数校验异常和兜底未知异常统一翻译成标准 JSON 结构（例如包含 `code`、`message`、`traceId`、`data`）。
-3. **一个真实工程细节**：`@RestControllerAdvice` 本质上是 Spring MVC 内部的 `ExceptionHandlerExceptionResolver`，它**只能接住进入 `DispatcherServlet` 之后的异常**。如果你的自定义 `Filter` 里（例如鉴权过滤器）直接 `throw new BizException(...)`，`@RestControllerAdvice` 根本接不到，客户端会收到 Tomcat 默认的难看 `500` 页面——在 `Filter` 里必须直接往 `response` 写入 JSON 错误体，或转发给 `HandlerExceptionResolver`。
+3. **一个真实工程细节**：`@RestControllerAdvice` 本质上是 Spring MVC 内部的 `ExceptionHandlerExceptionResolver`，它**只能接住进入 `DispatcherServlet` 之后的异常**。如果你的自定义 `Filter` 里（例如鉴权过滤器）直接 `throw new BizException(...)`，`@RestControllerAdvice` 根本接不到，客户端会收到 Tomcat 默认的难看 `500` 页面——在 `Filter` 里必须直接往 `response` 写入 JSON 错误体，或显式转发给 Spring MVC 的 `HandlerExceptionResolver`（全局异常分发解析器）。
 
 ### 2.1 高频必辨：`Filter` vs `Interceptor` vs `AOP` 到底怎么选？
 
@@ -147,7 +147,7 @@ META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
 | 对比维度 | `Filter`（过滤器） | `Interceptor`（拦截器） | `AOP`（切面） |
 | --- | --- | --- | --- |
 | **所属规范** | Jakarta Servlet 规范（Tomcat 管） | Spring MVC 框架 | Spring IoC / AspectJ 代理 |
-| **能否注入 Spring Bean** | 现代 Boot 注册为 Bean 即可 | 可以（原生 Spring 组件） | 可以（原生 Spring 组件） |
+| **能否注入 Spring Bean** | 把 Filter 类声明为 `@Component` 或通过 `FilterRegistrationBean` 托管实例即可（注意若手动 `new` 且未交由 Spring 管理，`@Autowired` 会失效） | 可以（原生 Spring 组件） | 可以（原生 Spring 组件） |
 | **能否覆盖非 Web 场景** | 不能（仅限 HTTP） | 不能（仅限 MVC 请求） | **能**（Service/Job/MQ 消费者均可） |
 | **拿到方法参数值/返回值** | 不能（只有原始字符/字节流） | 只能拿到方法元信息，拿不到实参 | **能**（`joinPoint.getArgs()` 与返回值） |
 | **拦截器内抛异常** | `@RestControllerAdvice` **接不到** | `@RestControllerAdvice` **能接到** | `@RestControllerAdvice` **能接到**（若由 Web 调用） |
@@ -233,7 +233,7 @@ Spring Bean 默认是 **单例（`singleton`）**——整个 JVM 进程里只�
 
 它们发给 MySQL 的真实底层指令完全不同：
 - **`#{username}`**：MyBatis 把 SQL 改写成 `SELECT ... WHERE username = ?`，走 JDBC 的 **`PreparedStatement`**。数据库提前把 SQL 语法树编译锁死，然后再单独把参数值 `"admin' OR '1'='1"` 当成**纯文本值**填进 `?` 号槽位——它永远只是个奇怪的用户名，不可能变成 `OR` 逻辑条件！顺带还能复用 MySQL 预编译语句结构。
-- **`${username}`**：MyBatis **直接做字符串替换**，发给数据库的 SQL 变成了 `WHERE username = 'admin' OR '1'='1'`！`OR '1'='1'` 恒为真，黑客一秒拖库，甚至配合多语句执行直接删表。
+- **`${username}`**：MyBatis **直接做字符串替换**，发给数据库的 SQL 变成了 `WHERE username = 'admin' OR '1'='1'`！`OR '1'='1'` 恒为真，黑客一秒拖库，若 JDBC 连接串还打开了多语句执行开关（`allowMultiQueries=true`），甚至能直接拼接分号删表。
 - **那 `${}` 还有存在的必要吗？** 有的——SQL 语法中，**表名、列名、排序方向（`ASC`/`DESC`）** 不能用 `?` 占位符。例如动态排序 `ORDER BY ${sortColumn} ${sortDir}`，此时**必须在 Java 代码里用严格白名单 `Set.of("created_at", "price")` 校验**，绝不能直接把前端字符串丢给 `${}`！
 
 ### 4.2 动态 SQL 的常见小坑
@@ -272,6 +272,8 @@ MyBatis 内置了两层查询缓存，听起来很美好，实际放到微服务
   - 底部结论绿框：「**生产铁律**：关闭 MyBatis 二级缓存！需要缓存时显式交由集中的 **Redis + 清晰失效策略** 管理。」
 
 </DiagramSlot>
+
+*(小注：在 Spring 中整合 MyBatis 时，底层实际通过 **`SqlSessionTemplate`**（Spring 托管的线程安全代理模板，按当前是否处于 `@Transactional` 事务自动决定复不复用或关闭 `SqlSession`）操作会话；因此无事务时一级缓存随单条 SQL 结束立即失效，而有事务时同一会话重复查同条 SQL 会命中一级缓存。如果遇到长事务担心同事务内读到旧缓存，可在配置里设为 `mybatis.configuration.local-cache-scope=STATEMENT`（每条 SQL 执行完立即清空一级缓存）彻底隔离。至于跨表、跨 Pod 极易引发脏读的**二级缓存**，生产一律禁用！)*
 
 ### 4.4 分页插件原理与 `N+1` 关联查询雪崩
 

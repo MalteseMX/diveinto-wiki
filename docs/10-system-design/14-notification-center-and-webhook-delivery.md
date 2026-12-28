@@ -7,7 +7,7 @@ description: 拆解企业级通知与 Webhook 两大高频系统设计题：多�
 
 > **阅读梯度**：`Lv1 校招夯基` → `Lv3 架构实战` ｜ **前置建议**：建议先读 [移动端 Push（APNs/FCM/厂商通道）](/09-enterprise-production/03-mobile-push-and-realtime) 与 [MQ 生产代码模板](/05-message-queues/03-mq-production-code-templates)
 > **核心内容**：
-> 1. 为什么 **OTP 验证码** 和 **营销促销推送** 绝对不能共用同一条 MQ 队列（队列饥饿惨案）；
+> 1. 为什么 **`OTP` 验证码**（One-Time Password，如登录/支付 6 位一次性动态短信验证码）和 **营销促销推送** 绝对不能共用同一条 MQ 队列（队列饥饿惨案）；
 > 2. **统一通知中台** 的核心抽象：模板渲染、渠道降级链（Push → 短信 → 邮件）、频控与时区免打扰（DND）；
 > 3. **Stripe / GitHub 级 Webhook 投递引擎**：HMAC-SHA256 签名防伪造、防重放时间戳、指数退避重试；
 > 4. 最关键的稳定性设计：**怎么防止一个宕机的客户接收端把你的 Webhook Worker 池全部拖死？**（按 Endpoint 独立限流与自动熔断）
@@ -41,6 +41,14 @@ description: 拆解企业级通知与 Webhook 两大高频系统设计题：多�
 ```
 
 > **成本优化实战**：SMS 短信一条约 `0.04~0.1 元`，而 App Push 几乎免费。很多产品采用 **“先发 Push，若 30 秒内未送达/未打开且为关键通知，再升级补发短信”**，能直接砍掉 60%+ 短信账单！
+
+<DiagramSlot
+  id="sd-notify-01-lanes-and-webhook-breaker"
+  src="/diagrams/sd-notify-01-lanes-and-webhook-breaker.svg"
+  title="统一通知三车道物理隔离与 Webhook 单商户舱壁熔断架构"
+  type="架构隔离对比图"
+  goal="直观记住 P0/P1/P2 三车道隔离防验证码饥饿，以及按 endpoint_id 独立熔断防止慢客户拖死全平台 Worker"
+/>
 
 ## 2. Stripe / GitHub 级高可靠 Webhook 投递引擎
 
@@ -92,7 +100,7 @@ func VerifyWebhook(secret, timestamp, sigHex string, rawBody []byte) bool {
 ## 3. 常见追问
 
 - **第 1 问（校招）**：为什么不能把验证码短信和营销推送放进同一个消息队列？
-  - *答法脉络*：营销群发瞬间百万量级会导致 **队头阻塞/队列饥饿**，延迟敏感的 OTP 验证码会超时失效。必须按 SLA **物理拆分独立优先级 Topic 和独立 Worker 池**。
+  - *答法脉络*：营销群发瞬间百万量级会导致 **队头阻塞/队列饥饿**，延迟敏感的 OTP 验证码会超时失效。必须按 **`SLA`**（Service Level Agreement，服务耗时与可用性等级协议——验证码要求 `<3s`，营销可容忍分钟级）**物理拆分独立优先级 Topic 和独立 Worker 池**。
 - **第 2 问（社招）**：设计对外 Webhook 推送时，怎么保证安全且客户不会收到假消息或被重放攻击？
   - *答法脉络*：① 每商户独立 Secret + **`HMAC-SHA256(timestamp + "." + raw_body)`** 签名 + 常量时间验签；② 时间戳 5 分钟有效窗口防重放；③ 拨号层校验真实解析 IP 屏蔽内网/云元数据防 SSRF 与 DNS 重绑定。
 - **第 3 问（架构进阶）**：如果有 10 个外部商户的回调接口同时挂了且超时 30 秒，你怎么保证其余 1 万个健康商户的 Webhook 毫无延迟？

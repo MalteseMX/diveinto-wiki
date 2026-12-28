@@ -5,7 +5,7 @@ description: 从 MDL 元数据锁堵死全库惨案、意向锁兼容性讲起�
 
 # InnoDB 锁机制全景：行锁、间隙锁、临键锁与死锁剖析
 
-> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [02 B+ 树与索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index) 与 [03 事务隔离级别与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc)
+> **阅读梯度**：`Lv0 零基础` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [04 B+ 树与索引底层](/03-databases-relational/mysql/04-bplus-tree-and-index) 与 [05 事务隔离级别与 MVCC](/03-databases-relational/mysql/05-transactions-and-mvcc)
 > **核心内容**：
 > - 为什么半夜顺手跑了一句看似无害的 `ALTER TABLE` 加个字段，结果 **3 秒钟把整个生产站点的登录和下单全堵死**？（MDL 元数据锁惨案！）
 > - 面试最让人发懵的 **`IS/IX` 意向锁** 到底有什么用？为什么两个事务同时抢了 `IX` 锁居然不打架？
@@ -71,7 +71,7 @@ description: 从 MDL 元数据锁堵死全库惨案、意向锁兼容性讲起�
 
 **线上改表保命三铁律**：
 1. **改表前先查长事务**：去 `information_schema.innodb_trx` 和 `SHOW PROCESSLIST` 看有没有未提交的长事务占着目标表。
-2. **加超时保护，绝不裸等**：执行 DDL 前先在当前会话设 **`SET SESSION lock_wait_timeout = 5;`**——拿不到 MDL 写锁 5 秒自动放弃失败重试，绝不堵死线上业务队列！（注：真正安全的做法还需配合 **Online DDL** 或 **`gh-ost` / `pt-osc`** 无锁改表工具，详见 `《亿级核心大表在线治理与零停机跨库迁移》`。）
+2. **加超时保护，绝不裸等**：执行 DDL 前先在当前会话设 **`SET SESSION lock_wait_timeout = 5;`**——拿不到 MDL 写锁 5 秒自动放弃失败重试，绝不堵死线上业务队列！（注：真正安全的做法还需配合 **Online DDL** 或 **`gh-ost` / `pt-osc`** 无锁改表工具，详见 [亿级核心大表在线治理与零停机跨库迁移](/10-system-design/04-billion-table-zero-downtime-migration)。）
 3. MySQL 8.0 里可以直接查 `performance_schema.metadata_locks` 精准定位到底是哪个罪魁祸首线程握着读锁不松手。
 
 ### 1.3 意向锁（IS / IX）：表锁的“极速前台登记牌”
@@ -294,4 +294,4 @@ RECORD LOCKS ... lock_mode X locks gap before rec insert intention waiting
 
 ---
 
-> **下一篇预告**：锁和 MVCC 守住了并发安全，可要是机房**突然拔电源**、或者流量涨到单机扛不住需要**主从复制、读写分离、慢 SQL 调优甚至分库分表**怎么办？请继续阅读板块 03 MySQL 收官大篇：[05 断电了怎么办：三大日志、两阶段提交、主从复制、慢 SQL 调优与分库分表](/03-databases-relational/mysql/07-logs-ha-and-sharding)。
+> **下一篇预告**：锁和 MVCC 守住了并发安全，可要是机房**突然拔电源**、或者流量涨到单机扛不住需要**主从复制、读写分离、慢 SQL 调优甚至分库分表**怎么办？请继续阅读板块 03 MySQL 收官大篇：[07 断电了怎么办：三大日志、两阶段提交、主从复制、慢 SQL 调优与分库分表](/03-databases-relational/mysql/07-logs-ha-and-sharding)。

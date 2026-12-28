@@ -73,9 +73,11 @@
 <text x="144" y="390" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">按 PK 分片读取</text>
 <text x="144" y="408" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.4" font-weight="400" fill="#64748b">限流保在线读!</text>
 
-  <!-- Middle: Dual pipelines -->
-  <line x1="244" y1="207" x2="294" y2="207" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
-  <line x1="244" y1="365" x2="294" y2="365" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <!-- Middle: Dual pipelines (both replicas feed both pipelines) -->
+  <line x1="244" y1="202" x2="294" y2="202" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-sk)"/>
+  <line x1="244" y1="220" x2="294" y2="348" stroke="#0369a1" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-sk)"/>
+  <line x1="244" y1="352" x2="294" y2="224" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#arr-teal)"/>
+  <line x1="244" y1="370" x2="294" y2="370" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
 
   <g filter="url(#sh)">
   <rect x="296" y="136" width="316" height="142" rx="10" fill="#fff" stroke="#6366f1" stroke-width="1.4"/>

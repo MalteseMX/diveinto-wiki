@@ -164,7 +164,7 @@
   <!-- Scavenger return to OS -->
   <line x1="722" y1="531" x2="774" y2="531" stroke="#059669" stroke-width="2" marker-start="url(#arr-em)" marker-end="url(#arr-em)"/>
   <rect x="776" y="508" width="186" height="46" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
-<text x="869" y="526.4" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#1e293b">③ OS mmap / madvise</text>
+<text x="869" y="526.4" text-anchor="middle" dominant-baseline="central" class="mono" font-size="9.4" font-weight="700" fill="#1e293b">④ OS mmap / madvise</text>
 <text x="869" y="542.04" text-anchor="middle" dominant-baseline="central" class="sans" font-size="8.5" font-weight="400" fill="#64748b">后台 scavenger 归还闲页</text>
 
   <!-- Bottom summary -->

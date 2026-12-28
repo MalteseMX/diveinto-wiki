@@ -7,7 +7,7 @@ description: 深度拆解 ClickHouse 灵魂引擎 MergeTree 的磁盘目录结�
 
 > **阅读梯度**：`Lv1~Lv2 进阶实战` → `Lv3 架构实战` ｜ **前置建议**：建议先读完 [01 OLTP vs OLAP 与列式引擎](/04-databases-nosql-analytics/clickhouse/01-olap-and-columnar-engine)
 > **核心内容**：
-> - ClickHouse 的 **`MergeTree`** 为什么名字里带个 **`Merge`（合并）**？它跟 LSM-Tree、以及刚学的 Lucene Segment 有什么神奇的血缘关系？
+> - ClickHouse 的 **`MergeTree`** 为什么名字里带个 **`Merge`（合并）**？它跟前面刚拆透的 **LSM-Tree**（以及后续将学到的 Lucene Segment）有什么神奇的血缘关系？
 > - **100 亿行数据**，MySQL 的 B+ 树索引要占好几十 GB 内存，而 ClickHouse 的 **`primary.idx` 稀疏索引** 竟然只需要区区 **`~20 MB`** 就能全放进内存、秒级跳过 99.9% 的数据！怎么做到的？
 > - 磁盘里那个神秘的 **`*.mrk`（标记文件）** 为什么要存“**两个偏移量**”？
 > - `ORDER BY`、`PRIMARY KEY`、`PARTITION BY` 到底怎么设计才不踩爆库？什么是 **二级跳数索引（Skip Index）**？
@@ -32,7 +32,7 @@ description: 深度拆解 ClickHouse 灵魂引擎 MergeTree 的磁盘目录结�
 
 ### 1.1 先学它的写盘哲学：像 Lucene 和 LSM-Tree 一样“只追加、后合并”
 
-还记得我们在 Elasticsearch 里见过的“不可变 Segment + 后台 Merge”吗？ClickHouse 的 `MergeTree` 简直是异父异母的亲兄弟！
+还记得前面 [LSM-Tree 与 RocksDB](/03-databases-relational/01-lsm-tree-sstable-and-rocksdb) 里见过的“不可变顺序落盘 + 后台合并”吗（后续的 Elasticsearch Lucene Segment 也是同一思想）？ClickHouse 的 `MergeTree` 简直是异父异母的亲兄弟！
 1. 当业务**批量插入（INSERT）** 10 万行数据时，ClickHouse **绝不去修改老文件**，而是在磁盘上新建一个独立目录，叫做一个 **Data Part（数据片段）**，比如叫 `202601_1_1_0`；
 2. 在落盘前，它先在内存里把这 10 万行数据严格按你定义的 **`ORDER BY` 排序键**排好队，然后按列拆成 `*.bin` 压缩文件写盘；
 3. 随着不断写入，分区里攒出一堆小 Part（`202601_1_1_0`、`202601_2_2_0`、`202601_3_3_0`……）；
@@ -137,7 +137,7 @@ ClickHouse 把每一张排好序的数据表，每隔 **`index_granularity = 819
 ### 2.2 `PARTITION BY`（分区键）铁律：它是管生命周期的，不是用来查数据的！
 
 新手最爱犯的惨剧：一看“按用户查得多”，就随手写了个 `PARTITION BY user_id` 或者 `PARTITION BY toStartOfMinute(event_time)`！
-- **结果 10 秒钟内库就炸了！** 100 万个 `user_id` = **100 万个独立分区目录**！每一次批量写入都要裂成几千个小 Part 目录写入磁盘，ZooKeeper/ClickHouse Keeper 元数据瞬间爆炸，重启加载都要卡半小时！
+- **结果 10 秒钟内库就炸了！** 100 万个 `user_id` = **100 万个独立分区目录**！每一次批量写入都要裂成几千个小 Part 目录写入磁盘，**ZooKeeper / ClickHouse Keeper**（负责在多副本之间协调表元数据与选主的分布式协调组件）元数据瞬间爆炸，重启加载都要卡半小时！
 
 **记住分区键的唯一正道**：
 - **分区是为了方便冷热清理和物理删除！** 比如 `ALTER TABLE app_logs DROP PARTITION '202501'`（秒级删掉一整个月几十亿行，零写放大！），以及配合 `TTL` 自动过期清理。

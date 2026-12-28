@@ -111,7 +111,7 @@
 <text x="56" y="472" text-anchor="start" dominant-baseline="central" class="sans" font-size="11.4" font-weight="700" fill="#064e3b">一行代码彻底根治：</text>
 <g>
   <rect x="184" y="459" width="315" height="26" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1"/>
-  <text x="341.5" y="485" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">private static volatile Singleton instance;</text>
+  <text x="341.5" y="472" text-anchor="middle" dominant-baseline="central" class="mono" font-size="11.2" font-weight="700" fill="#064e3b">private static volatile Singleton instance;</text>
 </g>
 <text x="560" y="505" text-anchor="end" dominant-baseline="central" class="sans" font-size="9.6" font-weight="400" fill="#047857">volatile 写前插入</text>
 <g>
